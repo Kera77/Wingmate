@@ -81,7 +81,7 @@ enum GoogleChatJump {
         var isMessageField: Bool { role == (kAXTextAreaRole as String) && isEmpty }
     }
 
-    /// "Péter Példa (Support - Admins)" → "Support - Admins"; a person's name stays.
+    /// "Jane Doe (Support - Team)" → "Support - Team"; a person's name stays.
     nonisolated static func conversationName(from title: String) -> String {
         let trimmed = title.trimmingCharacters(in: .whitespaces)
         guard trimmed.hasSuffix(")"), let open = trimmed.lastIndex(of: "(") else { return trimmed }
