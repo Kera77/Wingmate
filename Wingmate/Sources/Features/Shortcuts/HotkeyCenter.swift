@@ -1,8 +1,8 @@
 import AppKit
 import Carbon.HIToolbox
 
-/// Registers the features' shortcuts system-wide (spec SC-1), one hot key per combination with
-/// the features sharing it in press order (spec SC-5). Carbon hot keys need no permission.
+/// Registers the features' shortcuts system-wide (spec SC-1) and, beside them, the Quick shortcuts
+/// combination with its modules in press order (spec SC-10…SC-12). Carbon hot keys need no permission.
 @MainActor
 final class HotkeyCenter {
     static let signature: OSType = 0x4459_4E43 // "DYNC"
@@ -13,6 +13,7 @@ final class HotkeyCenter {
     /// Esc while a chain is being stepped through (spec SC-5).
     var onEscape: () -> Void = {}
     private static let pinNumber = 100
+    private static let quickNumber = 300
     private static let escapeNumbers: Set<Int> = [200, 201]
     private var references: [EventHotKeyRef] = []
     private var escapeReferences: [EventHotKeyRef] = []
@@ -31,8 +32,10 @@ final class HotkeyCenter {
         // Registers from the new state on the next run loop turn.
         observer = observeChanges { [store] in
             _ = store.shortcuts
-            _ = store.pressOrder
             _ = store.pinShortcut
+            _ = store.quickIsOn
+            _ = store.quickShortcut
+            _ = store.quickModules
         } onChange: { [weak self] in
             self?.register()
         }
@@ -71,8 +74,14 @@ final class HotkeyCenter {
             wanted[index + 1] = chain.shortcut
             chains[index + 1] = chain
         }
-        chainsByNumber = chains
         if let pin = store.pinShortcut { wanted[Self.pinNumber] = pin }
+        // Nothing ticked: the combination stays free for other apps (spec SC-10).
+        if store.quickIsOn, !store.quickModules.isEmpty {
+            wanted[Self.quickNumber] = store.quickShortcut
+            chains[Self.quickNumber] = (store.quickShortcut, store.quickModules)
+        }
+        chainsByNumber = chains
+        if wanted[Self.quickNumber] == nil { store.quickIsTaken = false }
         guard wanted != registered else { return }
         registered = wanted
 
@@ -82,6 +91,7 @@ final class HotkeyCenter {
             var reference: EventHotKeyRef?
             let id = EventHotKeyID(signature: Self.signature, id: UInt32(number))
             let status = RegisterEventHotKey(shortcut.keyCode, shortcut.modifiers, id, GetApplicationEventTarget(), 0, &reference)
+            if number == Self.quickNumber { store.quickIsTaken = status != noErr }
             if status == noErr, let reference {
                 references.append(reference)
             } else {

@@ -3,6 +3,10 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.10.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds110: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.10.11", items: [
+            WhatsNewItem(symbol: "command", title: "Quick shortcuts",
+                         text: "Settings › Modules › Quick shortcuts: tick modules and drag them into order; ⌃Space steps through them.")
+        ]),
         WhatsNewRelease(version: "1.10.10", items: [
             WhatsNewItem(symbol: "command", title: "One shortcut, several modules",
                          text: "Give modules one shortcut in Settings › Modules; press it again while holding the keys to step.")

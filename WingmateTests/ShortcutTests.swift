@@ -114,37 +114,58 @@ struct ShortcutChainTests {
 
     private let controlSpace = KeyShortcut(keyCode: UInt32(kVK_Space), modifiers: UInt32(controlKey), display: "⌃Space")
 
-    @Test func addingBuildsAChainInPressOrder() {
+    @Test func quickShortcutsStartOffOnControlSpace() {
         let store = makeStore()
-        store.set(controlSpace, for: .notes)
-        store.set(controlSpace, for: .calculator, adding: true)
-        store.set(controlSpace, for: .calendar, adding: true)
-        #expect(store.chain(for: controlSpace) == [.notes, .calculator, .calendar])
-        #expect(store.chains.count == 1)
-        store.move(.calendar, toPress: 0)
-        #expect(store.chain(for: controlSpace) == [.calendar, .notes, .calculator])
-        // Removing one moves the rest up (spec SC-8).
-        store.set(nil, for: .notes)
-        #expect(store.chain(for: controlSpace) == [.calendar, .calculator])
-        #expect(store.pressOrder == [.calendar: 0, .calculator: 1])
+        #expect(!store.quickIsOn)
+        #expect(ShortcutStore.same(store.quickShortcut, controlSpace))
+        #expect(store.quickModules.isEmpty)
+        #expect(!store.pinsWhenOpened(.notes))
     }
 
-    @Test func replacingTakesTheCombination() {
+    @Test func tickingKeepsPressOrderAndPins() {
+        let store = makeStore()
+        store.setQuickOn(true)
+        store.setQuick(.notes, true)
+        store.setQuick(.calculator, true)
+        store.setQuick(.notes, true)
+        #expect(store.quickModules == [.notes, .calculator])
+        store.setPins(.calculator, true)
+        // Pin works through Quick shortcuts without a module shortcut (spec SC-12).
+        #expect(store.pinsWhenOpened(.calculator))
+        store.setQuick(.notes, false)
+        #expect(store.quickModules == [.calculator])
+    }
+
+    @Test func quickShortcutsTakeTheCombination() {
         let store = makeStore()
         store.set(controlSpace, for: .notes)
-        store.set(controlSpace, for: .calculator, adding: true)
+        store.setQuickOn(true)
+        #expect(store.shortcuts.isEmpty)
+        // A module taking it back turns Quick shortcuts off (spec SC-8).
         store.set(controlSpace, for: .calendar)
-        #expect(store.shortcuts == [.calendar: controlSpace])
-        #expect(store.pressOrder.isEmpty)
+        #expect(!store.quickIsOn)
+        #expect(store.users(of: controlSpace) == ["Calendar"])
     }
 
     @Test func thePinShortcutStaysAlone() {
         let store = makeStore()
         store.set(controlSpace, for: .notes)
-        store.set(controlSpace, for: .calculator, adding: true)
         store.setPinShortcut(controlSpace)
         #expect(store.shortcuts.isEmpty)
-        #expect(store.pressOrder.isEmpty)
+    }
+
+    @Test func oldChainsMoveToQuickShortcuts() throws {
+        let name = "ShortcutChainTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        let named = ["notes": controlSpace, "calculator": controlSpace]
+        defaults.set(try JSONEncoder().encode(named), forKey: "featureShortcuts")
+        defaults.set(["notes": 1, "calculator": 0], forKey: "shortcutPressOrder")
+        let store = ShortcutStore(defaults: defaults)
+        #expect(store.quickIsOn)
+        #expect(store.quickModules == [.calculator, .notes])
+        #expect(store.shortcuts[.notes] == nil && store.shortcuts[.calculator] == nil)
+        #expect(defaults.object(forKey: "shortcutPressOrder") == nil)
     }
 
     @Test func stepsGoRound() {

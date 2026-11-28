@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Which modules are on, their order, menu bar icons and shortcuts, the module strip and the module
-/// switcher (spec M-3, M-7, SC-1, SC-2, QS-13, QS-14).
+/// switcher (spec M-3, M-7, SC-1, SC-2, SC-10, QS-13, QS-14).
 struct FeatureSettingsView: View {
     @Bindable var settings: AppSettings
     var shortcuts: ShortcutStore
@@ -65,6 +65,7 @@ struct FeatureSettingsView: View {
             } header: {
                 Text("Pin")
             }
+            QuickShortcutsSection(shortcuts: shortcuts, settings: settings)
             if let switcher { ModuleSwitcherSections(settings: switcher, modules: settings) }
             ModuleStripSection(settings: settings)
         }
@@ -95,7 +96,7 @@ private struct FeatureRow<Music: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 DragHandle()
-                SettingsRowLabel(title: feature.title, detail: shortcutSummary) {
+                SettingsRowLabel(title: feature.title, detail: shortcuts.shortcuts[feature]?.display) {
                     Image(systemName: feature.symbolName).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
@@ -124,60 +125,15 @@ private struct FeatureRow<Music: View>: View {
         .revealWhenOpened(isOpen)
     }
 
-    /// The modules sharing this one's shortcut, in press order (spec SC-5).
-    private var chain: [FeatureID] {
-        shortcuts.shortcuts[feature].map(shortcuts.chain(for:)) ?? []
-    }
-
-    /// "⌃Space · 2nd" for a module in a chain (spec SC-8).
-    private var shortcutSummary: String? {
-        guard let display = shortcuts.shortcuts[feature]?.display else { return nil }
-        guard chain.count > 1, let index = chain.firstIndex(of: feature) else { return display }
-        return "\(display) · \(KeyShortcut.ordinal(index + 1))"
-    }
-
-    /// Where the module stands in its chain (spec SC-8).
-    private var pressMenu: some View {
-        Picker("Press", selection: Binding(
-            get: { chain.firstIndex(of: feature) ?? 0 }, set: { shortcuts.move(feature, toPress: $0) }
-        )) {
-            ForEach(chain.indices, id: \.self) { Text(KeyShortcut.ordinal($0 + 1)).tag($0) }
-        }
-        .labelsHidden()
-        .fixedSize()
-        .help("Which press of the shortcut opens \(feature.title) while the modifiers are held")
-    }
-
-    /// A new combination another module uses waits for Replace or Add (spec SC-8).
+    /// A combination something else uses waits for Replace (spec SC-8).
     private func recorded(_ shortcut: KeyShortcut?) {
         pending = nil
         guard let shortcut else { return shortcuts.set(nil, for: feature) }
         if let current = shortcuts.shortcuts[feature], ShortcutStore.same(current, shortcut) { return }
-        if shortcuts.owners(of: shortcut, besides: feature).isEmpty {
+        if shortcuts.users(of: shortcut, besides: feature).isEmpty {
             shortcuts.set(shortcut, for: feature)
         } else {
             pending = shortcut
-        }
-    }
-
-    private func conflict(_ shortcut: KeyShortcut) -> some View {
-        let owners = shortcuts.owners(of: shortcut, besides: feature)
-        return VStack(alignment: .leading, spacing: 6) {
-            Text("\(shortcut.display) is used by \(owners.map(\.title).joined(separator: ", "))")
-                .font(.notch(size: 11))
-                .foregroundStyle(.secondary)
-            HStack(spacing: 8) {
-                Button("Replace") {
-                    shortcuts.set(shortcut, for: feature)
-                    pending = nil
-                }
-                Button("Add as \(KeyShortcut.ordinal(owners.count + 1)) press") {
-                    shortcuts.set(shortcut, for: feature, adding: true)
-                    pending = nil
-                }
-                Button("Cancel") { pending = nil }
-            }
-            .controlSize(.small)
         }
     }
 
@@ -205,18 +161,22 @@ private struct FeatureRow<Music: View>: View {
         // A little more room between the option rows (spec M-19).
         VStack(alignment: .leading, spacing: 10) {
             LabeledContent("Shortcut") {
-                HStack(spacing: 6) {
-                    if chain.count > 1 { pressMenu }
-                    ShortcutRecorder(shortcut: shortcuts.shortcuts[feature]) { recorded($0) }
-                }
+                ShortcutRecorder(shortcut: shortcuts.shortcuts[feature]) { recorded($0) }
             }
             .disabled(!isOn)
-            if let pending { conflict(pending) }
-            // Without a shortcut there is nothing to pin: shown unticked (spec SC-2).
+            if let pending {
+                ShortcutConflict(shortcut: pending, users: shortcuts.users(of: pending, besides: feature)) {
+                    shortcuts.set(pending, for: feature)
+                    self.pending = nil
+                } cancel: {
+                    self.pending = nil
+                }
+            }
+            // Without a shortcut there is nothing to pin: shown unticked (spec SC-2, SC-12).
             Toggle("Pin when opened with the shortcut", isOn: Binding(
                 get: { shortcuts.pinsWhenOpened(feature) }, set: { shortcuts.setPins(feature, $0) }
             ))
-            .disabled(!isOn || shortcuts.shortcuts[feature] == nil)
+            .disabled(!isOn || !shortcuts.hasShortcut(feature))
             // Hidden: still runs, opens with its shortcut or the swipe-up row (spec M-18).
             Toggle("Among the modules", isOn: Binding(
                 get: { settings.isListed(feature) }, set: { settings.setListed(feature, $0) }

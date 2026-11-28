@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.10.11] - 2026-11-28
+
+Test build.
+
+### Changed
+- Quick shortcuts (SC-10…SC-14): the module chain now has its own section in Settings › Modules,
+  beside the modules' own shortcuts: an on/off switch, the combination (⌃Space by default) and the
+  modules that are on, ticked and dragged into press order (1st, 2nd…). A module's Pin also works
+  when opened this way. Module shortcuts are exclusive again (*Replace* / *Cancel*, SC-8); a
+  v1.10.10 chain moves into Quick shortcuts on first launch. The tour (OB-19) and What's new
+  mention it.
+
 ## [1.10.10] - 2026-11-28
 
 Test build.
