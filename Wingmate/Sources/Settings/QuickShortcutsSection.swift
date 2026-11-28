@@ -21,17 +21,19 @@ struct QuickShortcutsSection: View {
     /// The ticked ones first in press order, then the rest in the modules' order (spec SC-11).
     private var rows: [FeatureID] {
         let modules = available
-        return shortcuts.quickModules.filter(modules.contains) + modules.filter { !shortcuts.quickModules.contains($0) }
+        let ticked = shortcuts.quickModules.filter { modules.contains($0) }
+        return ticked + modules.filter { !ticked.contains($0) }
     }
 
     /// The ticked modules that take part, in press order.
     private var chain: [FeatureID] {
-        shortcuts.quickModules.filter(available.contains)
+        let modules = available
+        return shortcuts.quickModules.filter { modules.contains($0) }
     }
 
     var body: some View {
         Section {
-            Toggle("Quick shortcuts", isOn: Binding(get: { shortcuts.quickIsOn }, set: switched))
+            Toggle("Quick shortcuts", isOn: Binding(get: { shortcuts.quickIsOn }, set: { switched($0) }))
             if pendingOn {
                 ShortcutConflict(shortcut: shortcuts.quickShortcut, users: others(of: shortcuts.quickShortcut)) {
                     shortcuts.setQuickOn(true)
@@ -65,7 +67,7 @@ struct QuickShortcutsSection: View {
                         let ticked = Set(shortcuts.quickModules)
                         // Modules that are off keep their place at the end (spec SC-11).
                         let hidden = shortcuts.quickModules.filter { !moved.contains($0) }
-                        shortcuts.quickModules = moved.filter(ticked.contains) + hidden
+                        shortcuts.quickModules = moved.filter { ticked.contains($0) } + hidden
                     }
             }
             .disabled(!shortcuts.quickIsOn)
@@ -107,8 +109,11 @@ struct QuickShortcutsSection: View {
 
     private func switched(_ isOn: Bool) {
         pendingOn = false
-        guard isOn, !others(of: shortcuts.quickShortcut).isEmpty else { return shortcuts.setQuickOn(isOn) }
-        pendingOn = true
+        if isOn, !others(of: shortcuts.quickShortcut).isEmpty {
+            pendingOn = true
+        } else {
+            shortcuts.setQuickOn(isOn)
+        }
     }
 
     /// Delete puts ⌃Space back: the combination is never empty (spec SC-10).
