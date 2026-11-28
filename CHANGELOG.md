@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [1.10.12] - 2026-11-29
+
+Test build.
+
+### Added
+- Shortcuts module (AK-1…AK-12): the Shortcuts app's shortcuts as coloured tiles, run with a
+  click in the background (spinner, tick, error on hover); search field focused on opening
+  (Return runs the first), folder picker, Recent row and last-run time, right-click *Edit in
+  Shortcuts* / *Pin to top* / *Hide* (eye button shows the hidden), text output in a strip with
+  Copy, file output into the Tray, + opens a new shortcut in the Shortcuts app. Home tile
+  *Shortcuts* (pinned or recent). New tour text (Work group) and first-use tip.
+- "ChatGPT finished" opens on a swipe down with its task and answer too (CN-11, CN-12): the
+  Codex Stop hook now hands Wingmate its input file; the old hook updates itself at launch.
+- The task drop-down also works in Wings mode, under the notch (CN-13); a finished notice with
+  nothing to tell gives a small bounce instead (CN-14).
+
 ## [1.10.11] - 2026-11-28
 
 Test build.

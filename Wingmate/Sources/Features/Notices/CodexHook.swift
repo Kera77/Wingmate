@@ -6,10 +6,22 @@ import Foundation
 enum CodexHook {
     static let marker = "wingmate://codex-finished"
     /// Wingmate's own Codex runs are skipped; the project is the session's folder, from the hook's
-    /// input when it names one; the app it runs in comes from `__CFBundleIdentifier`.
-    static let command = #"[ -n "$WINGMATE_CHAT" ] && exit 0; j=$(cat); "#
-        + #"c=$(printf '%s' "$j" | /usr/bin/sed -n 's/.*"cwd" *: *"\([^"]*\)".*/\1/p' | head -1); [ -z "$c" ] && c="$PWD"; "#
-        + #"open -g "wingmate://codex-finished?project=$(basename "$c" | sed 's/ /%20/g')&app=${__CFBundleIdentifier:-}""#
+    /// input when it names one; the app it runs in comes from `__CFBundleIdentifier`. The input
+    /// (which names the transcript and the answer) is kept in a temporary file whose name travels
+    /// in the link (spec CN-12).
+    static let command = #"[ -n "$WINGMATE_CHAT" ] && exit 0; f=$(mktemp "${TMPDIR:-/tmp}/wingmate-stop.XXXXXX") && cat > "$f"; "#
+        + #"c=$(/usr/bin/sed -n 's/.*"cwd" *: *"\([^"]*\)".*/\1/p' "$f" | head -1); [ -z "$c" ] && c="$PWD"; "#
+        + #"open -g "wingmate://codex-finished?project=$(basename "$c" | sed 's/ /%20/g')&info=$(basename "$f")"#
+        + #"&app=${__CFBundleIdentifier:-}""#
+
+    /// Rewrites an installed hook that still has an older command (spec CN-12).
+    static func upgradeIfNeeded() {
+        guard let hooks = try? read(), isInstalled(in: hooks) else { return }
+        let isCurrent = stopGroups(in: hooks).contains { group in
+            (group["hooks"] as? [[String: Any]] ?? []).contains { $0["command"] as? String == command }
+        }
+        if !isCurrent { try? setInstalled(true) }
+    }
 
     static var folder: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex")

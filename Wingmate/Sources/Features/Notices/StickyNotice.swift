@@ -46,6 +46,11 @@ struct StickyNotice: Equatable, Sendable {
         StickyNotice(title: "\(service) answered", detail: chat, date: Date(), opensChat: true, sourceName: service)
     }
 
+    /// Claude Code's or Codex's "finished", which a swipe down opens (spec CN-10, CN-11).
+    var isAIFinished: Bool {
+        task != nil || (!isQuestion && ["Claude finished", "ChatGPT finished"].contains(title))
+    }
+
     /// Who it is from, written beside its icon in the Wings (spec PV-37).
     var source: String {
         if let sourceName { return sourceName }

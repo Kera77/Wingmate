@@ -21,9 +21,12 @@ final class NoticeService {
     static let downloadStays: TimeInterval = 3
     /// "Claude finished" swiped down: its task and answer show under it (spec CN-10).
     var revealsTask = false
+    /// A swipe down on a finished notice with nothing to tell: it gives a little (spec CN-14).
+    var nudgesTask = false
 
     /// The rows the swiped-down "Claude finished" adds under itself (spec CN-10).
     var taskRowsHeight: CGFloat {
+        if nudgesTask { return 6 }
         guard revealsTask, let notice, notice.task != nil else { return 0 }
         return notice.answer == nil ? 40 : 60
     }
@@ -133,7 +136,7 @@ final class NoticeService {
         }
         if let notice = CodexHook.notice(from: url, now: Date()) {
             DiagnosticsLog.append("claude-hook", "codex finished app=\(notice.appIdentifier ?? "-")")
-            show(notice)
+            showCodex(notice, input: ClaudeHook.hookInput(from: url))
             return
         }
         guard let notice = ClaudeHook.notice(from: url, now: Date()) else { return }
@@ -172,6 +175,12 @@ enum ClaudeHook {
 
     /// The transcript of the session that stopped, from the hook's input file (which is removed).
     static func transcriptPath(from url: URL) -> String? {
+        hookInput(from: url)?["transcript_path"] as? String
+    }
+
+    /// The Stop hook's input (Claude Code's or Codex's), from its temporary file, which is removed
+    /// (spec CN-2b, CN-12).
+    static func hookInput(from url: URL) -> [String: Any]? {
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         guard let name = items.first(where: { $0.name == "info" })?.value,
               name.hasPrefix("wingmate-stop."), !name.contains("/")
@@ -180,8 +189,7 @@ enum ClaudeHook {
             let file = URL(fileURLWithPath: folder).appendingPathComponent(name)
             guard let data = try? Data(contentsOf: file) else { continue }
             try? FileManager.default.removeItem(at: file)
-            let input = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-            return input?["transcript_path"] as? String
+            return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
         }
         return nil
     }

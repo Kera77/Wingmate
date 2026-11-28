@@ -84,6 +84,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         services.calls.start()
         ClaudeHook.upgradeIfNeeded()
         ClaudeQuestionHook.upgradeIfNeeded()
+        CodexHook.upgradeIfNeeded()
+        // A file a shortcut hands back goes into the Tray (spec AK-9).
+        AppleShortcutsStore.shared.keepFile = { [tray = services.tray] in tray.add([$0]) }
         startDeviceAndMediaModules()
         services.updates.start()
         let notices = services.notices

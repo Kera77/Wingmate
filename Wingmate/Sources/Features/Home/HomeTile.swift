@@ -78,6 +78,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     case timer = "tools.timer"
     case stopwatch = "tools.stopwatch"
     case pomodoro = "tools.pomodoro"
+    case shortcuts = "appleShortcuts.shortcuts"
     case quickToggles = "tools.quickToggles"
     case keepAwake = "tools.keepAwake"
     case version = "info.version"
@@ -150,6 +151,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
         .timer: Info(feature: .tools, title: "Timer", size: .small),
         .stopwatch: Info(feature: .tools, title: "Stopwatch", size: .small),
         .pomodoro: Info(feature: .tools, title: "Pomodoro", size: .small),
+        .shortcuts: Info(feature: .appleShortcuts, title: "Shortcuts", size: .wide),
         .quickToggles: Info(feature: .tools, title: "Quick toggles", size: .wide),
         .keepAwake: Info(feature: .tools, title: "Keep Awake", size: .small),
         .version: Info(feature: .info, title: "Version", size: .small)

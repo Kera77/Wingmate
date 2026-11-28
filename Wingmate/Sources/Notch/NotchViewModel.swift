@@ -155,7 +155,7 @@ final class NotchViewModel {
 
     /// Modules that take the keyboard (text fields, Space for Quick Look).
     private static let typingFeatures: Set<FeatureID> = [
-        .calculator, .notes, .reminders, .notifications, .claudeChat, .clipboard, .tray, .terminal
+        .calculator, .notes, .reminders, .notifications, .claudeChat, .clipboard, .tray, .terminal, .appleShortcuts
     ]
 
     /// The notifications module's tab, kept across launches (spec UM-8).
