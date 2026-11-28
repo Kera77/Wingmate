@@ -28,6 +28,8 @@ enum OnboardingModuleTexts {
         .tools: "Timers, a stopwatch with laps and a pomodoro. Quick toggles like Keep Awake sit behind the switch "
             + "button at the top right. "
             + "Running timers stay beside the closed notch, with controls on hover.",
+        .appleShortcuts: "Your Shortcuts from the Shortcuts app as tiles: click one to run it. "
+            + "Search by typing, pin favourites to the top, and + makes a new one in the Shortcuts app.",
         .terminal: "A real shell inside the notch. "
             + "Run a quick command without opening a Terminal window.",
         .claudeChat: "Ask Claude or ChatGPT without leaving the app you are in. "

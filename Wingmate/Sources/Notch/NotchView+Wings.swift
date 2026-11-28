@@ -24,6 +24,7 @@ extension NotchView {
         case .terminal: WingLabel(symbol: "apple.terminal", text: TerminalStore.shared.selected?.title ?? "Terminal")
         case .tools: toolsWingLeft
         case .weather: weatherWingLeft
+        case .appleShortcuts: WingLabel(symbol: "square.stack.3d.up.fill", text: "Shortcuts")
         }
     }
 
@@ -48,6 +49,7 @@ extension NotchView {
         case .terminal: WingText(TerminalWing.tabs(TerminalStore.shared.sessions.count), dim: true)
         case .tools: toolsWingRight
         case .weather: weatherWingRight
+        case .appleShortcuts: WingText(AppleShortcutsWing.right(.shared), dim: true)
         }
     }
 

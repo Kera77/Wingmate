@@ -21,6 +21,7 @@ extension NotchController {
             }
             rootView.switcher = services.switcher
             rootView.closeNotifications = { [weak self] in self?.closeNotificationCard() }
+            rootView.collapsePanel = { [weak self] in self?.collapse() }
             rootView.clearNotifications = { [weak self] in self?.clearAllNotifications() }
             rootView.openFully = { [weak self] in self?.openFully() }
             rootView.backToWings = { [weak self] in self?.backToWings() }

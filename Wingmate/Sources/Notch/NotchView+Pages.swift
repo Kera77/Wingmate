@@ -75,7 +75,7 @@ extension NotchView {
             ClaudeChatFeatureView(service: chat, isActive: model.isExpanded && model.currentFeature == .claudeChat)
         case .battery:
             BatteryFeatureView(service: battery, isActive: model.isExpanded && model.currentFeature == .battery)
-        case .clipboard, .tray, .info, .music, .stats, .terminal, .tools, .weather, .claudeSessions:
+        case .clipboard, .tray, .info, .music, .stats, .terminal, .tools, .weather, .claudeSessions, .appleShortcuts:
             morePage(for: feature)
         }
     }
@@ -112,7 +112,7 @@ extension NotchView {
                 store: .shared, isActive: model.isExpanded && !model.isPreview && model.currentFeature == .terminal
             )
         default:
-            InfoFeatureView(geometry: geometry, screenName: model.screenName)
+            otherPage(for: feature)
         }
     }
 
@@ -280,5 +280,19 @@ extension NotchView {
             battery: battery, clipboard: clipboard,
             tray: tray, music: music
         )
+    }
+}
+
+extension NotchView {
+    /// The modules morePage leaves: Shortcuts (spec AK-1) and Info.
+    @ViewBuilder func otherPage(for feature: FeatureID) -> some View {
+        if feature == .appleShortcuts {
+            AppleShortcutsFeatureView(
+                store: .shared, isActive: model.isExpanded && !model.isPreview && model.currentFeature == .appleShortcuts,
+                close: collapsePanel
+            )
+        } else {
+            InfoFeatureView(geometry: geometry, screenName: model.screenName)
+        }
     }
 }

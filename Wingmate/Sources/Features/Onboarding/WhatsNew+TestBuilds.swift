@@ -3,6 +3,12 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.10.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds110: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.10.12", items: [
+            WhatsNewItem(symbol: "square.stack.3d.up.fill", title: "Shortcuts module",
+                         text: "Your Shortcuts as tiles: click to run, type to search, + makes a new one in the Shortcuts app."),
+            WhatsNewItem(symbol: "text.below.photo", title: "What ChatGPT finished",
+                         text: "Swipe down on “ChatGPT finished” for its task and answer, as with Claude; also beside the notch.")
+        ]),
         WhatsNewRelease(version: "1.10.11", items: [
             WhatsNewItem(symbol: "command", title: "Quick shortcuts",
                          text: "Settings › Modules › Quick shortcuts: tick modules and drag them into order; ⌃Space steps through them.")

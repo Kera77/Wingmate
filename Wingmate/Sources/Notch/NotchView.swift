@@ -52,6 +52,8 @@ struct NotchView: View {
     let toggleSettings: () -> Void
     /// Closes the notification card (spec E-12).
     var closeNotifications: () -> Void = {}
+    /// Closes the panel, e.g. when a module opens another app (spec AK-3).
+    var collapsePanel: () -> Void = {}
     /// A row of the Sessions tab: its app comes forward (spec CS-2).
     var openClaudeSession: (ClaudeSession) -> Void = { _ in }
     /// Clears every notification and closes the card (spec E-12).
@@ -86,8 +88,7 @@ struct NotchView: View {
 
     /// Content fades in and slides down a little with the background. Not scaled: text drawn
     /// while scaled stayed blurry until the next redraw (spec N-17).
-    private static let contentTransition: AnyTransition =
-        .opacity.combined(with: .offset(y: -10))
+    private static let contentTransition: AnyTransition = .opacity.combined(with: .offset(y: -10))
 
     var geometry: NotchGeometry { model.geometry }
 
@@ -346,7 +347,7 @@ extension NotchView {
         }
         if calls.call != nil { return geometry.callSize(composing: calls.isComposing) }
         // Beside the notch in Wings mode (spec PV-37, PV-38).
-        if wingsPeek != nil { return geometry.wingsSize(model.peekSides) }
+        if wingsPeek != nil { return wingsPeekSize }
         if notifications.peek != nil {
             // As wide as the row above it, when that is wider (spec E-24).
             let peek = notifications.peekSize(in: geometry)

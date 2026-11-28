@@ -49,12 +49,33 @@ extension NotchView {
 
     /// Each side as wide as its own content: the notch stays in place (spec PV-38).
     func wingsPeekView(_ peek: WingsPeek) -> some View {
-        WingsView(
-            notchWidth: geometry.notchSize.width, sides: model.peekSides, openFully: {}, measured: peekMeasured,
-            left: { wingsPeekLeft(peek) },
-            right: { wingsPeekRight(peek) }
-        )
-        .frame(width: geometry.wingsSize(model.peekSides).width, height: geometry.notchSize.height)
+        VStack(spacing: 0) {
+            WingsView(
+                notchWidth: geometry.notchSize.width, sides: model.peekSides, openFully: {}, measured: peekMeasured,
+                left: { wingsPeekLeft(peek) },
+                right: { wingsPeekRight(peek) }
+            )
+            .frame(width: geometry.wingsSize(model.peekSides).width, height: geometry.notchSize.height)
+            // The swiped-down task under the notch (spec CN-13).
+            if case .notice(let notice) = peek, notices.revealsTask, let task = notice.task {
+                NoticeTaskRows(task: task, answer: notice.answer)
+                    .frame(width: geometry.wingsSize(model.peekSides).width, height: wingsTaskHeight, alignment: .top)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .frame(width: geometry.wingsSize(model.peekSides).width, alignment: .top)
+    }
+
+    /// The Wings' notice, taller by the swiped-down task (spec CN-13).
+    var wingsPeekSize: CGSize {
+        let size = geometry.wingsSize(model.peekSides)
+        return CGSize(width: size.width, height: size.height + wingsTaskHeight)
+    }
+
+    /// The task rows' height under a finished notice beside the notch (spec CN-13, CN-14).
+    var wingsTaskHeight: CGFloat {
+        if case .notice = wingsPeek { return notices.taskRowsHeight }
+        return 0
     }
 
     private func peekMeasured(_ needs: WingsSides) {
@@ -264,7 +285,10 @@ extension NotchController {
     var wingsPeekZone: CGRect {
         let geometry = model.geometry
         let sides = model.peekSides
-        return reachingDown(geometry.keepOpenZone(for: geometry.wingsSize(sides)).offsetBy(dx: sides.offset, dy: 0))
+        var size = geometry.wingsSize(sides)
+        // The swiped-down task under the Wings (spec CN-13).
+        if notifications.peek == nil, devices.current == nil, notices.notice != nil { size.height += notices.taskRowsHeight }
+        return reachingDown(geometry.keepOpenZone(for: size).offsetBy(dx: sides.offset, dy: 0))
     }
 
     /// Where a device notice stands: beside the notch in Wings mode, else under it.

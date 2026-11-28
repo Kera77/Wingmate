@@ -20,6 +20,7 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
     case terminal
     case tools
     case weather
+    case appleShortcuts
 
     var id: String { rawValue }
 
@@ -43,6 +44,7 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
         case .terminal: "Terminal"
         case .tools: "Tools"
         case .weather: "Weather"
+        case .appleShortcuts: "Shortcuts"
         }
     }
 
@@ -66,6 +68,7 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
         case .terminal: "apple.terminal"
         case .tools: "timer"
         case .weather: "cloud.sun.fill"
+        case .appleShortcuts: "square.stack.3d.up.fill"
         }
     }
 }

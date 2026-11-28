@@ -142,6 +142,8 @@ extension NotchView {
                 ?? "No weather loaded"
         case .claudeSessions:
             detail = ClaudeSessionsWing.right(notices.sessions.sessions)
+        case .appleShortcuts:
+            detail = AppleShortcutsWing.right(.shared)
         case .home, .info:
             detail = "Click or swipe down to open"
         }

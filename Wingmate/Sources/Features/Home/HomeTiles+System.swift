@@ -113,6 +113,7 @@ struct ToolTileContent: View {
         case .quickToggles: TogglesTileContent(toggles: .shared, settings: .shared, onlyKeepAwake: false)
         case .keepAwake: TogglesTileContent(toggles: .shared, settings: .shared, onlyKeepAwake: true)
         case .cleaner: CleanerTileContent(service: .shared)
+        case .shortcuts: ShortcutsTileContent(store: .shared)
         default: TileValueView(title: "Wingmate", value: AppInfo.version, detail: "Version")
         }
     }

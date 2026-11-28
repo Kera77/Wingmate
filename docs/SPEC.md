@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.10.11 elfogadva** · Utolsó módosítás: 2026-11-28 (SC-5, SC-8, SC-9, SC-10…SC-14)
+> Állapot: **v1.10.12 elfogadva** · Utolsó módosítás: 2026-11-29 (CN-11…CN-14, AK-1…AK-12)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -564,6 +564,10 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | CN-8 | (v0.69) **ChatGPT / Codex kész:** ha a Codex (a ChatGPT / Codex appban vagy terminálban) befejez egy kört, ugyanilyen sor jelenik meg a ChatGPT ikonjával: „ChatGPT finished”, a projekt neve, az időpont; X-szel és kétujjas felfelé swipe-pal eltűnik, kattintásra CN-6 szerint az appra visz. Bekapcsolás: *Settings › General › Tell me when Codex (ChatGPT) finishes*, amely a `~/.codex/hooks.json`-ba egy `Stop` hookot ír (biztonsági másolattal, más appok hookjai megmaradnak), amely a `wingmate://codex-finished?project=…&app=…` linket nyitja meg; a `~/.codex/config.toml`-ban bekapcsolja a `codex_hooks` funkciót, ha még nincs. A Codex `notify` beállításához nem nyúl. A Wingmate saját Codex-futásai (AI-3) nem váltják ki. |
 | CN-9 | (v0.69) A Wingmate saját chatjének „Claude answered” / „ChatGPT answered” sora (CC-5, AI-11) nem változik: hoverre a notch chatje nyílik, nem vált appot. |
 | CN-10 | (v1.10.4) **Mit fejezett be:** a „Claude finished” sor fölött **két ujjas lefelé swipe** (Magic Mouse pöccintés) lenyitja a sort: alatta *Task* (a munkamenet utolsó promptja, legfeljebb 2 sor) és *Answer* (a válasz első sora), ha van. A Stop hook átiratából olvassa (a szöveg nem kerül a logba). Felfelé swipe először visszacsukja, még egy felfelé swipe eltünteti; a kattintás és az X a régi (CN-6). |
+| CN-11 | (v1.10.12) **Lenyitás a ChatGPT / Codex kész sornál is (CN-10 kiterjesztése):** a „ChatGPT finished” sor (CN-8) fölött a két ujjas lefelé swipe ugyanúgy lenyitja a sort: *Task* (a kör utolsó promptja, legfeljebb 2 sor) és *Answer* (a válasz első sora). Felfelé swipe először visszacsukja, még egy eltünteti; a kattintás és az X a régi (CN-6). |
+| CN-12 | (v1.10.12) Működés: a Codex Stop hook a bemenetét (JSON) a Claude-éhoz hasonlóan (CN-2b) ideiglenes fájlba írja, a fájl nevét a linkben adja át (`info=`). A válasz a bemenet `last_assistant_message` mezőjéből, ha nincs, a munkamenet átiratából (`transcript_path`, különben a `~/.codex/sessions` alatti, a `session_id`-t viselő fájlból) jön, a prompt az átirat utolsó `user_message`-éből. A régi hook induláskor magától frissül. A szöveg nem kerül a logba. |
+| CN-13 | (v1.10.12) **Wings módban is:** ha a kész sor a notch két oldalán áll (PV-37), a lefelé swipe a notch alá egy keskeny lenyílót nyit a *Task* / *Answer* sorokkal (a szárnyak szélességében); felfelé swipe ugyanígy két lépésben csuk, majd eltüntet. |
+| CN-14 | (v1.10.12) **Ha nincs mit mutatni** (régi hook, üres átirat), a lefelé swipe nem nyit üres sort: a jelzés egy kis rugózással jelzi, hogy nincs részlet. |
 
 ## 4n. Claude a notchban (v0.24)
 
@@ -1700,6 +1704,21 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | ES-4 | **HUD:** a csúszka a notch melletti HUD-ot mutatja (H-1): bal oldalt az ikon (hangszóró, `sun.max.fill`, a billentyűzet-világításnál az Apple ikonja, `light.max`), jobb oldalt a százalék és a kerek szintjelző, minden lépésnél azonnal frissülve. |
 | ES-5 | Ha a privát keretrendszer (MultitouchSupport, CoreBrightness) hiányzik, vagy a gépnek nincs billentyűzet-világítása, az adott zóna nem működik, a beállítás jelzi; a többi funkció érintetlen. |
 
+## 4ő-T. Apple Shortcuts modul (v1.10.12)
+
+| # | Követelmény |
+|---|-------------|
+| AK-1 | **Új modul: Shortcuts** (`appleShortcuts`, ikon `square.stack.3d.up.fill`, alapból be): a Shortcuts app parancsai színes csempék rácsában, név szerint rendezve. A lista a `shortcuts list --show-identifiers` paranccsal készül; frissül a modul nyitásakor és amíg látszik, 60 mp-enként. Ha nincs egy parancs sem, üres állapot a **+** gombbal. |
+| AK-2 | **Egy kattintásra fut** (`shortcuts run <azonosító>`, a háttérben, legfeljebb 5 percig): futás közben a csempén pörgő jel, utána zöld pipa (3 mp), hibánál piros jel, rámutatva a hiba első sorával. Több parancs futhat egyszerre; a futó csempére kattintás nem indítja újra. |
+| AK-3 | **+ gomb** a modul fejlécének jobb szélén: megnyitja a Shortcuts appot egy új paranccsal (`shortcuts://create-shortcut`), a panel becsukódik. |
+| AK-4 | Átméretezhető (RS-1…RS-6): a rács oszlopszáma a szélességgel nő. Első használati tipp, leírás az onboardingban (Work csoport), What's new sor. |
+| AK-5 | **Mappák:** ha a Shortcuts appban vannak mappák (`shortcuts list --folders`), a fejlécben kapszulás választó: *All* és a mappák; swipe-olható (S-6). A választás megmarad. |
+| AK-6 | **Keresés:** a fejléc keresőmezője a modul nyitásakor fókuszt kap; gépelésre a csempék név szerint szűkülnek (kis- és nagybetű, ékezet nem számít), Return az első találatot futtatja, Esc törli a keresést. |
+| AK-8 | **Jobb klikk menü** a csempén: *Run*, *Edit in Shortcuts* (`shortcuts://open-shortcut?name=…`, a panel becsukódik), *Pin to top* / *Unpin*, *Hide*. A kitűzöttek a rács elején, kis tűvel. Az elrejtettek a fejléc szem-gombjával mutathatók újra (áthúzott szem jelzi, hogy van rejtett), ott *Show* hozza vissza. |
+| AK-9 | **Kimenet:** a futás kimenete (`-o` ideiglenes fájlba) ha szöveg, a modul alján egy sávban látszik (legfeljebb 3 sor) **Copy** gombbal és X-szel; ha kép, PDF vagy más fájl, a **Tray**-be kerül (TR), a sáv ezt írja ki. |
+| AK-11 | **Home csempe:** *Shortcuts* (1×2) a kitűzött, ennek híján a legutóbb futtatott parancsokból legfeljebb négyet mutat; kattintásra fut, a csempe többi része a modult nyitja. |
+| AK-12 | **Legutóbb futtatott:** keresés nélkül, az *All* nézetben a rács fölött *Recent* sor a legutóbbi (legfeljebb 4) parancsból; minden csempén a legutóbbi futás ideje („2 min ago”). A futások ideje megmarad. |
+
 ## 5. Nyitott kérdések
 
 Jelenleg nincs.
@@ -1746,6 +1765,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.10.12** | Teszt build: Shortcuts modul (csempék, egy kattintásos futtatás, keresés, mappák, kitűzés, kimenet, + új parancs, Home csempe); a „ChatGPT finished” is lenyitható a feladattal, Wings módban is, üres részletnél rugózás (CN-11…CN-14, AK-1…AK-12) |
 | **v1.10.11** | Teszt build: Quick shortcuts – külön kapcsoló, kombináció (⌃Space) és húzással rendezhető modullista a láncnak; a modulonkénti gyorsbillentyűk újra kizárólagosak (SC-8, SC-10…SC-14) |
 | **v1.10.10** | Teszt build: modul-lánc, egy gyorsbillentyű több modulhoz, léptetés a módosítók nyomva tartásával, modulsáv a notch alatt (SC-5…SC-9) |
 | **v1.10.9** | Teszt build: megbeszélés-megosztás alatt én mindent látok, a nézők semmit a notchból; nincs tooltip a Home csempéken; egyszerűbb Welcome lépés, nagyobb szürke leírások a bemutatóban (N-31, HT-57, OB-38) |

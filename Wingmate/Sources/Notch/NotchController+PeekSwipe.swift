@@ -67,8 +67,8 @@ extension NotchController {
     /// The notice is what is written under the notch: a swipe up puts it away (spec CN-1).
     func handleNoticeScroll(_ event: NSEvent, layout: IndicatorLayout) -> Bool {
         guard let notice = notices.notice, noticeArea(for: layout).contains(NSEvent.mouseLocation) else { return false }
-        // "Claude finished" opens downwards to tell its task (spec CN-10).
-        if notice.task != nil, !settings.noticesBeside { return handleNoticeTaskSwipe(event) }
+        // "Claude / ChatGPT finished" opens downwards to tell its task, also in Wings mode (spec CN-10, CN-11, CN-13).
+        if notice.isAIFinished { return handleNoticeTaskSwipe(event, hasTask: notice.task != nil) }
         if isSwipeUp(event), notice.whatsNew == nil { // What's new stays (spec WN-7).
             foldPeekAway { notices.dismiss() }
         }
@@ -77,9 +77,11 @@ extension NotchController {
 
     /// Over "Claude finished": a swipe down shows its task, a swipe up folds it first, then
     /// puts the notice away (spec CN-10, CN-1).
-    func handleNoticeTaskSwipe(_ event: NSEvent) -> Bool {
+    func handleNoticeTaskSwipe(_ event: NSEvent, hasTask: Bool) -> Bool {
         guard let direction = revealDirection(of: event) else { return true }
         switch direction {
+        case .open where !hasTask:
+            nudgeNoticeTask()
         case .open:
             guard !notices.revealsTask else { return true }
             Haptics.perform(.open, settings: settings)
@@ -90,5 +92,15 @@ extension NotchController {
             foldPeekAway { notices.dismiss() }
         }
         return true
+    }
+
+    /// Nothing to tell: the notice gives a little and springs back (spec CN-14).
+    private func nudgeNoticeTask() {
+        guard !notices.nudgesTask else { return }
+        withAnimation(.easeOut(duration: 0.12)) { notices.nudgesTask = true }
+        Task { @MainActor [notices] in
+            try? await Task.sleep(for: .milliseconds(140))
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.45)) { notices.nudgesTask = false }
+        }
     }
 }
