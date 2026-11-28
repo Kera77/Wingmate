@@ -4,10 +4,14 @@ import SwiftUI
 /// held, then the shot that was just made.
 extension NotchView {
     var showsScreenshotPeek: Bool {
-        screenshots.choosing != nil || screenshots.peek != nil
+        model.moduleChoice != nil || screenshots.choosing != nil || screenshots.peek != nil
     }
 
     var screenshotPeekSize: CGSize {
+        if let choice = model.moduleChoice {
+            let count = CGFloat(max(choice.modules.count, 1))
+            return CGSize(width: max(geometry.notchSize.width + 40, count * 84 + 24), height: geometry.notchSize.height + 74)
+        }
         if screenshots.choosing != nil {
             let count = CGFloat(max(screenshots.settings.modes.count, 1))
             return CGSize(width: max(geometry.notchSize.width + 40, count * 84 + 24), height: geometry.notchSize.height + 74)
@@ -16,33 +20,48 @@ extension NotchView {
     }
 
     @ViewBuilder var screenshotPeek: some View {
-        if let choosing = screenshots.choosing {
-            ScreenshotModeChooser(modes: screenshots.settings.modes, chosen: choosing, notchHeight: geometry.notchSize.height)
+        if let choice = model.moduleChoice {
+            NotchChooserBar(
+                items: choice.modules.map { .init(id: $0.rawValue, symbol: $0.symbolName, title: $0.title) },
+                chosen: choice.chosen.rawValue, notchHeight: geometry.notchSize.height
+            )
+        } else if let choosing = screenshots.choosing {
+            NotchChooserBar(
+                items: screenshots.settings.modes.map { .init(id: $0.id, symbol: $0.symbol, title: $0.title) },
+                chosen: choosing.id, notchHeight: geometry.notchSize.height
+            )
         } else if let shot = screenshots.peek {
             ScreenshotPeekView(shot: shot, notchHeight: geometry.notchSize.height)
         }
     }
 }
 
-/// The modes side by side; the chosen one is lit (spec SH-1).
-struct ScreenshotModeChooser: View {
-    let modes: [CaptureMode]
-    let chosen: CaptureMode
+/// The screenshot modes or a shortcut chain's modules side by side; the chosen one is lit
+/// (spec SH-1, SC-5).
+struct NotchChooserBar: View {
+    struct Item: Identifiable {
+        let id: String
+        let symbol: String
+        let title: String
+    }
+
+    let items: [Item]
+    let chosen: String
     let notchHeight: CGFloat
 
     var body: some View {
         VStack(spacing: 0) {
             Color.clear.frame(height: notchHeight)
             HStack(spacing: 6) {
-                ForEach(modes) { mode in
+                ForEach(items) { item in
                     VStack(spacing: 5) {
-                        Image(systemName: mode.symbol).font(.notch(size: 18, weight: .medium))
-                        Text(mode.title).font(.notch(size: 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Image(systemName: item.symbol).font(.notch(size: 18, weight: .medium))
+                        Text(item.title).font(.notch(size: 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    .foregroundStyle(mode == chosen ? Color.black : Color.white.level(0.75))
+                    .foregroundStyle(item.id == chosen ? Color.black : Color.white.level(0.75))
                     .frame(width: 78, height: 56)
                     .background(RoundedRectangle(cornerRadius: AppleStyle.corner(10), style: .continuous)
-                        .fill(mode == chosen ? Color.white : Theme.fill))
+                        .fill(item.id == chosen ? Color.white : Theme.fill))
                 }
             }
             .frame(maxHeight: .infinity)

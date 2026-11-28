@@ -111,14 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         services.devices.start()
         startToolsAndWeather()
 
-        let shortcuts = services.shortcuts
-        let center = HotkeyCenter(
-            store: shortcuts,
-            onFire: { [weak manager] in manager?.open($0, pinned: shortcuts.pinsWhenOpened($0)) },
-            onPin: { [weak manager] in manager?.togglePin() }
-        )
-        center.start()
-        hotkeys = center
+        hotkeys = HotkeyCenter.startModules(store: services.shortcuts, manager: manager)
 
         menuBarPanels = makeMenuBarPanels()
         menuBarPanels.forEach { $0.start() }

@@ -1,20 +1,26 @@
 import AppKit
 import Carbon.HIToolbox
 
-/// Registers the features' shortcuts system-wide (spec SC-1). Carbon hot keys need no permission.
+/// Registers the features' shortcuts system-wide (spec SC-1), one hot key per combination with
+/// the features sharing it in press order (spec SC-5). Carbon hot keys need no permission.
 @MainActor
 final class HotkeyCenter {
     static let signature: OSType = 0x4459_4E43 // "DYNC"
 
     private let store: ShortcutStore
-    private let onFire: (FeatureID) -> Void
+    private let onFire: ([FeatureID], KeyShortcut) -> Void
     private let onPin: () -> Void
+    /// Esc while a chain is being stepped through (spec SC-5).
+    var onEscape: () -> Void = {}
     private static let pinNumber = 100
+    private static let escapeNumbers: Set<Int> = [200, 201]
     private var references: [EventHotKeyRef] = []
+    private var escapeReferences: [EventHotKeyRef] = []
+    private var chainsByNumber: [Int: (shortcut: KeyShortcut, features: [FeatureID])] = [:]
     private var handler: EventHandlerRef?
     private var observer: ChangeObservation?
 
-    init(store: ShortcutStore, onFire: @escaping (FeatureID) -> Void, onPin: @escaping () -> Void) {
+    init(store: ShortcutStore, onFire: @escaping ([FeatureID], KeyShortcut) -> Void, onPin: @escaping () -> Void) {
         self.store = store
         self.onFire = onFire
         self.onPin = onPin
@@ -25,6 +31,7 @@ final class HotkeyCenter {
         // Registers from the new state on the next run loop turn.
         observer = observeChanges { [store] in
             _ = store.shortcuts
+            _ = store.pressOrder
             _ = store.pinShortcut
         } onChange: { [weak self] in
             self?.register()
@@ -59,9 +66,12 @@ final class HotkeyCenter {
 
     private func register() {
         var wanted: [Int: KeyShortcut] = [:]
-        for (index, feature) in FeatureID.allCases.enumerated() {
-            if let shortcut = store.shortcuts[feature] { wanted[index + 1] = shortcut }
+        var chains: [Int: (shortcut: KeyShortcut, features: [FeatureID])] = [:]
+        for (index, chain) in store.chains.enumerated() {
+            wanted[index + 1] = chain.shortcut
+            chains[index + 1] = chain
         }
+        chainsByNumber = chains
         if let pin = store.pinShortcut { wanted[Self.pinNumber] = pin }
         guard wanted != registered else { return }
         registered = wanted
@@ -85,8 +95,26 @@ final class HotkeyCenter {
             onPin()
             return
         }
-        let features = FeatureID.allCases
-        guard features.indices.contains(number - 1) else { return }
-        onFire(features[number - 1])
+        if Self.escapeNumbers.contains(number) {
+            onEscape()
+            return
+        }
+        guard let chain = chainsByNumber[number] else { return }
+        onFire(chain.features, chain.shortcut)
+    }
+
+    /// Esc, with and without the chain's modifiers, belongs to Wingmate while choosing (spec SC-5).
+    func setEscape(_ isOn: Bool, modifiers: UInt32) {
+        escapeReferences.forEach { UnregisterEventHotKey($0) }
+        escapeReferences = []
+        guard isOn else { return }
+        for (number, mods) in [(200, modifiers), (201, UInt32(0))] {
+            var reference: EventHotKeyRef?
+            let id = EventHotKeyID(signature: Self.signature, id: UInt32(number))
+            if RegisterEventHotKey(UInt32(kVK_Escape), mods, id, GetApplicationEventTarget(), 0, &reference) == noErr,
+               let reference {
+                escapeReferences.append(reference)
+            }
+        }
     }
 }

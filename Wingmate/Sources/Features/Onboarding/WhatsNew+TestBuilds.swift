@@ -3,6 +3,10 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.10.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds110: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.10.10", items: [
+            WhatsNewItem(symbol: "command", title: "One shortcut, several modules",
+                         text: "Give modules one shortcut in Settings › Modules; press it again while holding the keys to step.")
+        ]),
         WhatsNewRelease(version: "1.10.9", items: [
             WhatsNewItem(symbol: "rectangle.on.rectangle.slash", title: "Private while sharing",
                          text: "In a meeting share you still see badges, tasks and notifications; the viewers see none of it."),

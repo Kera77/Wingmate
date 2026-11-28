@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [1.10.10] - 2026-11-28
+
+Test build.
+
+### Added
+- Module chains (SC-5…SC-9): several modules can share one global shortcut, in press order. While
+  the modifiers are held each press steps to the next module (round and round); on the closed
+  notch a bar of the modules shows the chosen one and letting go opens it (Esc cancels), on a
+  panel showing another module the panel switches at once. Settings › Modules asks *Replace* or
+  *Add as 2nd press* when a combination is taken and has a *Press* menu (1st, 2nd…) for chain
+  members. The tour (OB-19) and What's new mention it. The screenshot chooser and the chain bar
+  share one view (`NotchChooserBar`).
+
 ## [1.10.9] - 2026-11-28
 
 Test build.

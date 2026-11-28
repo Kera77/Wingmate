@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.10.9 elfogadva** · Utolsó módosítás: 2026-11-28 (N-31, OB-38, HT-57)
+> Állapot: **v1.10.10 elfogadva** · Utolsó módosítás: 2026-11-28 (SC-5…SC-9)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -537,6 +537,11 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | SC-3 | Külön gyorsbillentyű a **notch rögzítésére**: nyitott panelnél ki-be kapcsolja a rögzítést, csukottnál rögzítve megnyitja. A lakat ikon rögzítéskor **kék**, mint a billentyűzetzár. |
 | SC-4 | (v0.50) A gyorsbillentyűvel megnyitott modul **nem írja felül** a notchban legutóbb használtat: ha a naptár volt nyitva, és gyorsbillentyűvel a számológépet nyitod meg, a következő hover újra a naptárat nyitja. |
 | SC-2 | **Modulonként** jelölőnégyzet („Pin”) a Features listában: ha be van jelölve, az adott modul gyorsbillentyűs megnyitásakor a notch rögzítése automatikusan bekapcsol (nem záródik be). (v0.26; korábban egy közös kapcsoló volt, annak bekapcsolt állapota minden modulra átöröklődik.) |
+| SC-5 | (v1.10.10) **Modul-lánc:** ugyanaz a gyorsbillentyű több modulhoz is rögzíthető, sorrendben (1st, 2nd, 3rd…). Amíg a módosítók nyomva maradnak, minden újabb lenyomás a lánc következő moduljára lép, az utolsó után körbe. **Csukott notchnál** a notch alatt a lánc moduljainak sávja látszik (ikon + név, a választott kivilágítva, mint SH-1), és a módosítók felengedésére a választott modul nyílik meg; **Esc** megszakítja. A sáv csak akkor ugrik fel, ha a módosítók 0,15 mp-nél tovább nyomva maradnak; gyors lenyomás-felengedésnél sáv nélkül az 1. modul nyílik (mint SH-14), az újabb lenyomás a sávot azonnal mutatja. **Nyitott panelnél**, amely más modult mutat, a panel minden lépésnél azonnal a választott modulra vált (maga a panel a jelzés). |
+| SC-6 | A kombináció megnyomása bezárja a panelt, ha az a lánc egyik modulját mutatja (SC-1), ilyenkor nincs léptetés. A kikapcsolt modulok kimaradnak a láncból; ha csak egy modul marad, a viselkedés pontosan SC-1. |
+| SC-7 | **Rögzítés (SC-2) láncban:** a megnyitott (választott) modul *Pin* beállítása érvényes; nyitott panelen lépkedve, ha egy rögzítő modul után nem rögzítő következik, a rögzítés visszaáll a léptetés előtti állapotra. A lánc azon a kijelzőn marad, ahol az első lenyomás történt. SC-4 érvényes. |
+| SC-8 | **Beállítás (Settings › Modules):** ha a rögzített kombinációt más modul is használja, a rögzítő alatt „⌃Space is used by Notes” és két gomb: **Replace** (átveszi, mint eddig) és **Add as 2nd press** (a lánc végére kerül). Láncban lévő modulnál a billentyű mellett egy *Press* menü (1st / 2nd / 3rd…) állítja a sorrendet, a sor összefoglalójában „⌃Space · 2nd” látszik. Ha egy modulról törlöd a billentyűt, a lánc többi tagja feljebb lép. A rögzítés gyorsbillentyűje (SC-3) nem lehet lánc tagja: kizárólagos, és átveszi a kombinációt. |
+| SC-9 | Bevezetés: OB-19 *Shortcuts and pinning* sora és a What's new megemlíti, hogy több modulnak is adható ugyanaz a billentyű. |
 
 ## 4m. „Claude befejezte” jelzés (v0.23)
 
@@ -1736,6 +1741,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.10.10** | Teszt build: modul-lánc, egy gyorsbillentyű több modulhoz, léptetés a módosítók nyomva tartásával, modulsáv a notch alatt (SC-5…SC-9) |
 | **v1.10.9** | Teszt build: megbeszélés-megosztás alatt én mindent látok, a nézők semmit a notchból; nincs tooltip a Home csempéken; egyszerűbb Welcome lépés, nagyobb szürke leírások a bemutatóban (N-31, HT-57, OB-38) |
 | **v1.10.8** | Teszt build: csak a csatlakoztatott kijelzőkhöz illő Spencer-elrendezések választhatók, a jövőbeliek is (SL-13) |
 | **v1.10.7** | Teszt build: a jelzők újra hoverre nyílnak, a kis értesítések felpöccintve eltűnnek, görgethető modul-ikonsor, működő Empty Trash, nem szürkülő Spencer elrendezések, usage lenyíló nem csúszik ki az egér alól, szürke Cleaner gomb, ‹ Stats csak a Statsból, színes aktív Fókusz-ikon, gyorsabb Focus-kiemelés, nincs súgócímke a jobb oldali gombokon (DS-5, DS-6, M-24, QT-12, SL-12, CS-14, TT-32, TT-33, FC-11, FC-12, TS-2) |

@@ -91,7 +91,8 @@ struct OnboardingPowerStep: View {
             OnboardingRow(symbol: "wand.and.stars", title: "Smart opening",
                           text: "The notch opens on what matters now: a meeting, a copied code, a download.")
             OnboardingRow(symbol: "command", title: "Shortcuts and pinning",
-                          text: "⌘1–⌘9 in the open notch; global shortcuts per module in Settings › Modules.")
+                          text: "⌘1–⌘9 in the open notch; global shortcuts per module in Settings › Modules. "
+                              + "Give several modules one shortcut and press it again to step through them.")
             OnboardingRow(symbol: "arrow.up.left.and.arrow.down.right", title: "Resize",
                           text: "Drag a module's bottom-right corner; it remembers the size.")
         }

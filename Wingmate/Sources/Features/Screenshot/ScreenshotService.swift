@@ -112,14 +112,7 @@ final class ScreenshotService {
     }
 
     private func checkRelease() {
-        let flags = CGEventSource.flagsState(.combinedSessionState)
-        let modifiers = settings.shortcut?.modifiers ?? 0
-        var held = true
-        if modifiers & UInt32(controlKey) != 0, !flags.contains(.maskControl) { held = false }
-        if modifiers & UInt32(shiftKey) != 0, !flags.contains(.maskShift) { held = false }
-        if modifiers & UInt32(optionKey) != 0, !flags.contains(.maskAlternate) { held = false }
-        if modifiers & UInt32(cmdKey) != 0, !flags.contains(.maskCommand) { held = false }
-        guard !held else { return }
+        guard !KeyShortcut.modifiersHeld(settings.shortcut?.modifiers ?? 0) else { return }
         let mode = chosen
         endChoosing()
         if let mode { run(mode) }
