@@ -259,6 +259,7 @@ struct NotchView: View {
         .animation(NotchController.animation, value: devices.current?.id)
         .animation(NotchController.animation, value: screenshots.peek?.id)
         .animation(Self.quickAnimation, value: screenshots.choosing)
+        .animation(Self.quickAnimation, value: model.moduleChoice)
         .animation(Self.quickAnimation, value: hud.display != nil)
         .animation(NotchController.animation, value: calls.call != nil)
         .animation(NotchController.animation, value: notices.notice)

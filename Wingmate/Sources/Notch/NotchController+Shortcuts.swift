@@ -8,9 +8,7 @@ extension NotchController {
     /// Opens the feature, or closes the panel if it already shows it.
     func toggle(_ feature: FeatureID, pinned: Bool) {
         guard settings.isEnabled(feature), !callIsShown else { return }
-        let showsIt = model.isExpanded && model.currentFeature == feature && !model.isPreview
-            && !model.isShowingSettings && !model.isShowingNotifications
-        if showsIt {
+        if isShowing(feature) {
             // Already open by hover: the shortcut pins it instead of closing it (spec SC-2).
             if pinned, !model.isPinned {
                 model.isPinned = true
@@ -20,6 +18,12 @@ extension NotchController {
             return
         }
         open(feature, pinned: pinned)
+    }
+
+    /// Whether the open panel shows the feature (spec SC-1, SC-6).
+    func isShowing(_ feature: FeatureID) -> Bool {
+        model.isExpanded && model.currentFeature == feature && !model.isPreview
+            && !model.isShowingSettings && !model.isShowingNotifications
     }
 
     /// Opens the feature as its shortcut does (spec SC-1, SC-2, SC-4), also from the module switcher (spec QS-6).

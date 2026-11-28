@@ -103,9 +103,13 @@ final class NotchManager {
 
     /// A shortcut opens the feature on the display the pointer is on (spec SC-1).
     func open(_ feature: FeatureID, pinned: Bool) {
+        controllerUnderPointer()?.toggle(feature, pinned: pinned)
+    }
+
+    /// The notch of the display the pointer is on (spec SC-1, SC-7).
+    func controllerUnderPointer() -> NotchController? {
         let pointer = NSEvent.mouseLocation
-        let controller = controllers.first { $0.model.geometry.screenFrame.contains(pointer) } ?? controllers.first
-        controller?.toggle(feature, pinned: pinned)
+        return controllers.first { $0.model.geometry.screenFrame.contains(pointer) } ?? controllers.first
     }
 
     /// The pin shortcut (spec SC-3).

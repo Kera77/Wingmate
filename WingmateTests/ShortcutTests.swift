@@ -100,3 +100,58 @@ struct ShortcutTests {
         #expect(!store.pinsWhenOpened(.notes))
     }
 }
+
+@MainActor
+struct ShortcutChainTests {
+    private func makeStore() -> ShortcutStore {
+        let name = "ShortcutChainTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name) ?? .standard
+        defaults.removePersistentDomain(forName: name)
+        let store = ShortcutStore(defaults: defaults)
+        store.set(nil, for: .claudeChat)
+        return store
+    }
+
+    private let controlSpace = KeyShortcut(keyCode: UInt32(kVK_Space), modifiers: UInt32(controlKey), display: "⌃Space")
+
+    @Test func addingBuildsAChainInPressOrder() {
+        let store = makeStore()
+        store.set(controlSpace, for: .notes)
+        store.set(controlSpace, for: .calculator, adding: true)
+        store.set(controlSpace, for: .calendar, adding: true)
+        #expect(store.chain(for: controlSpace) == [.notes, .calculator, .calendar])
+        #expect(store.chains.count == 1)
+        store.move(.calendar, toPress: 0)
+        #expect(store.chain(for: controlSpace) == [.calendar, .notes, .calculator])
+        // Removing one moves the rest up (spec SC-8).
+        store.set(nil, for: .notes)
+        #expect(store.chain(for: controlSpace) == [.calendar, .calculator])
+        #expect(store.pressOrder == [.calendar: 0, .calculator: 1])
+    }
+
+    @Test func replacingTakesTheCombination() {
+        let store = makeStore()
+        store.set(controlSpace, for: .notes)
+        store.set(controlSpace, for: .calculator, adding: true)
+        store.set(controlSpace, for: .calendar)
+        #expect(store.shortcuts == [.calendar: controlSpace])
+        #expect(store.pressOrder.isEmpty)
+    }
+
+    @Test func thePinShortcutStaysAlone() {
+        let store = makeStore()
+        store.set(controlSpace, for: .notes)
+        store.set(controlSpace, for: .calculator, adding: true)
+        store.setPinShortcut(controlSpace)
+        #expect(store.shortcuts.isEmpty)
+        #expect(store.pressOrder.isEmpty)
+    }
+
+    @Test func stepsGoRound() {
+        #expect(ModuleChainCycler.next(after: 0, count: 3) == 1)
+        #expect(ModuleChainCycler.next(after: 2, count: 3) == 0)
+        #expect(KeyShortcut.ordinal(1) == "1st")
+        #expect(KeyShortcut.ordinal(2) == "2nd")
+        #expect(KeyShortcut.ordinal(11) == "11th")
+    }
+}

@@ -44,6 +44,8 @@ final class NotchViewModel {
     var showsTour = false
     /// Lock in the top row: the panel stays open even when the pointer leaves it (spec SZ-8).
     var isPinned = false
+    /// The modules of a shortcut chain under the closed notch while it is held (spec SC-5).
+    var moduleChoice: ModuleChoice?
     /// The settings keep the panel open until the next click outside it (spec C-6).
     @ObservationIgnored var holdsForSettings = false
     /// A click into a reply or text field keeps the panel open when the pointer leaves, until
