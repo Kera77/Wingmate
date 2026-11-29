@@ -61,6 +61,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menuBarPanels: [MenuBarPopoverController] = []
     private lazy var focusFollowsMouse = FocusFollowsMouse(settings: settings)
 
+    /// Keep Awake lets go on quit (spec KA-10).
+    func applicationWillTerminate(_ notification: Notification) {
+        KeepAwake.shared.stop(.quit)
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Unit tests run inside the app host; don't put a panel on screen there.
         guard !AppInfo.isRunningTests else { return }

@@ -142,6 +142,9 @@ struct TrailingControls: View {
         case .toggles:
             // Only the quick toggles in the notch (spec QT-6).
             pageButton(control, isShowing: isShowingToggles, action: toggleToggles)
+        case .keepAwake:
+            // Click on and off, right-click or hold for how long (spec KA-1…KA-3).
+            KeepAwakeButton()
         case .focus:
             // Every Focus, then its length (spec FC-1, FC-2).
             FocusMenu(service: .shared)

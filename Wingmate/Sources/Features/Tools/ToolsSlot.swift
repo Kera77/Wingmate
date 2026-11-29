@@ -36,6 +36,16 @@ struct ToolsSlot: View {
                     .font(.notch(size: 10, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.85))
                     .frame(width: 12)
+                if let until = glance.awakeUntil {
+                    // What is left, at least every 15 seconds (spec KA-5).
+                    TimelineView(.periodic(from: .now, by: 15)) { context in
+                        Text(KeepAwakeLength.remaining(until.timeIntervalSince(context.date)))
+                            .font(.notch(size: 10, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.85))
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                }
             }
         }
         .frame(width: IndicatorLayout.toolsWidth(glance), height: IndicatorLayout.capsuleHeight, alignment: .leading)

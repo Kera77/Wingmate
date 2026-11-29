@@ -17,6 +17,7 @@ struct ToolsSettingsView: View {
             }
             pomodoroSection
             QuickToggleSettingsSection(settings: settings, shortcutNames: shortcutNames)
+            KeepAwakeSettingsSection(settings: settings)
             Section {
                 ForEach(AnnouncementKind.allCases) { kind in
                     Toggle(kind.title, isOn: Binding(
@@ -138,7 +139,6 @@ private struct QuickToggleSettingsSection: View {
             ShortcutChoice(title: "Do Not Disturb on", names: shortcutNames, selection: $settings.dndOnShortcut)
             ShortcutChoice(title: "Do Not Disturb off", names: shortcutNames, selection: $settings.dndOffShortcut)
             Toggle("Muted microphone beside the notch", isOn: $settings.micBesideNotch)
-            Toggle("Keep Awake beside the notch", isOn: $settings.awakeBesideNotch)
         } header: {
             sectionHeader("Quick toggles", isOn: Binding(
                 get: { TopRowLayout.shared.isShown(.toggles) }, set: { TopRowLayout.shared.setShown(.toggles, $0) }
@@ -149,5 +149,32 @@ private struct QuickToggleSettingsSection: View {
                 .font(.caption).foregroundStyle(.secondary)
         }
         .disabled(!settings.togglesOn)
+    }
+}
+
+/// Settings › Tools › Keep Awake (spec KA-1, KA-6, KA-8, KA-11).
+private struct KeepAwakeSettingsSection: View {
+    @Bindable var settings: ToolsSettings
+
+    var body: some View {
+        Section {
+            Toggle("Keep the display awake too", isOn: $settings.keepAwakeDisplay)
+                .onChange(of: settings.keepAwakeDisplay) { KeepAwake.shared.displaySettingChanged() }
+            Toggle("Keep Awake beside the notch", isOn: $settings.awakeBesideNotch)
+            Toggle("Turn off on battery", isOn: $settings.keepAwakeBatteryStop)
+            Stepper(value: $settings.keepAwakeBatteryLimit, in: 5...50, step: 5) {
+                Text("Below \(settings.keepAwakeBatteryLimit)%")
+            }
+            .disabled(!settings.keepAwakeBatteryStop)
+        } header: {
+            sectionHeader("Keep Awake", isOn: Binding(
+                get: { TopRowLayout.shared.isShown(.keepAwake) }, set: { TopRowLayout.shared.setShown(.keepAwake, $0) }
+            ))
+        } footer: {
+            Text("The cup right of the notch: a click keeps the Mac awake for the last length (1 hour the first time), "
+                + "right-click or hold it for 30 min, 1 or 2 hours, Custom… or Indefinitely. With the lid closed the Mac "
+                + "still sleeps unless a display and the charger are connected.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
     }
 }

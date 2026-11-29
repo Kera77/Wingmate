@@ -10,6 +10,7 @@ enum TopRowControl: String, CaseIterable, Identifiable, Sendable {
     case keyboardLock
     case pin
     case toggles
+    case keepAwake
     case focus
     case settings
 
@@ -24,6 +25,7 @@ enum TopRowControl: String, CaseIterable, Identifiable, Sendable {
         case .keyboardLock: "Keyboard lock"
         case .pin: "Pin the notch open"
         case .toggles: "Quick toggles"
+        case .keepAwake: "Keep Awake"
         case .focus: "Focus"
         case .settings: "Settings"
         }
@@ -38,6 +40,7 @@ enum TopRowControl: String, CaseIterable, Identifiable, Sendable {
         case .keyboardLock: "keyboard.fill"
         case .pin: "lock.fill"
         case .toggles: "switch.2"
+        case .keepAwake: "cup.and.saucer.fill"
         case .focus: "moon.fill"
         case .settings: "gearshape.fill"
         }

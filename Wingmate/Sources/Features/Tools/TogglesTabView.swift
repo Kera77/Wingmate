@@ -62,12 +62,7 @@ struct TogglesTabView: View {
         .accessibilityAction { if !needsSetup { toggles.toggle(toggle) } }
         .help(needsSetup ? "Choose its two Shortcuts in Settings › Tools › Quick toggles" : "\(toggle.title) (drag to reorder)")
         .contextMenu {
-            if toggle == .keepAwake {
-                ForEach(KeepAwakeLength.allCases) { length in
-                    Button(length.title) { toggles.keepAwake(length) }
-                }
-                if isOn { Button("Turn Off") { toggles.stopKeepingAwake() } }
-            }
+            if toggle == .keepAwake { KeepAwakeMenuItems(keepAwake: .shared) }
         }
     }
 

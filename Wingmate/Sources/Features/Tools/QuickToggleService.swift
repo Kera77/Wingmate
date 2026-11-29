@@ -1,5 +1,4 @@
 import AppKit
-import IOKit.pwr_mgt
 import Observation
 
 /// The quick toggles' state and actions (spec QT-1…QT-10).
@@ -9,19 +8,19 @@ final class QuickToggleService {
     static let shared = QuickToggleService()
 
     private(set) var states: [QuickToggle: Bool] = [:]
-    /// Keep Awake's end; nil while it runs without one (spec QT-3).
-    private(set) var keepAwakeUntil: Date?
-    private(set) var keepAwakeUntilTimerEnds = false
+    /// Keep Awake's end; nil while it runs without one (spec QT-3, KA-5).
+    var keepAwakeUntil: Date? { KeepAwake.shared.until }
+    var keepAwakeUntilTimerEnds: Bool { KeepAwake.shared.untilTimerEnds }
     /// A short line under a tile for a moment: "Click again to empty", "No disks" (spec QT-7, QT-11).
     private(set) var notes: [QuickToggle: String] = [:]
 
-    @ObservationIgnored private var assertion: IOPMAssertionID?
-    @ObservationIgnored private var expiry: Task<Void, Never>?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
 
     var settings: ToolsSettings { .shared }
 
-    func isOn(_ toggle: QuickToggle) -> Bool { states[toggle] ?? false }
+    func isOn(_ toggle: QuickToggle) -> Bool {
+        toggle == .keepAwake ? KeepAwake.shared.isOn : states[toggle] ?? false
+    }
 
     func start() {
         guard observers.isEmpty else { return }
@@ -35,7 +34,6 @@ final class QuickToggleService {
 
     /// Reads every tile's state again; the Focus and the Finder off the main thread.
     func refresh() {
-        states[.keepAwake] = assertion != nil
         states[.darkMode] = UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
         states[.nightShift] = NightShift.isOn
         Task {
@@ -57,7 +55,8 @@ final class QuickToggleService {
         let wanted = !isOn(toggle)
         switch toggle {
         case .keepAwake:
-            if wanted { keepAwake(.indefinitely) } else { stopKeepingAwake() }
+            // The last length used, the first time 1 hour (spec KA-2).
+            KeepAwake.shared.toggle()
         case .doNotDisturb:
             ShortcutsApp.run(wanted ? settings.dndOnShortcut : settings.dndOffShortcut)
             states[.doNotDisturb] = wanted
@@ -142,44 +141,14 @@ final class QuickToggleService {
         { [settings] toggle in toggle == .doNotDisturb && (settings.dndOnShortcut.isEmpty || settings.dndOffShortcut.isEmpty) }
     }
 
-    // MARK: - Keep Awake (spec QT-3)
+    // MARK: - Keep Awake (spec QT-3, KA-1…KA-12)
 
-    func keepAwake(_ length: KeepAwakeLength) {
-        if assertion == nil {
-            var created = IOPMAssertionID(0)
-            let result = IOPMAssertionCreateWithName(
-                kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                "Wingmate Keep Awake" as CFString, &created
-            )
-            guard result == kIOReturnSuccess else { return }
-            assertion = created
-        }
-        states[.keepAwake] = true
-        keepAwakeUntilTimerEnds = length == .untilTimerEnds
-        keepAwakeUntil = length.seconds.map { Date().addingTimeInterval($0) }
-        expiry?.cancel()
-        if let seconds = length.seconds {
-            expiry = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(seconds))
-                guard !Task.isCancelled else { return }
-                self?.stopKeepingAwake()
-            }
-        }
-    }
+    func keepAwake(_ length: KeepAwakeLength) { KeepAwake.shared.start(length) }
 
-    func stopKeepingAwake() {
-        expiry?.cancel()
-        if let assertion { IOPMAssertionRelease(assertion) }
-        assertion = nil
-        keepAwakeUntil = nil
-        keepAwakeUntilTimerEnds = false
-        states[.keepAwake] = false
-    }
+    func stopKeepingAwake() { KeepAwake.shared.stop(.hand) }
 
     /// A timer ended: "Until a timer ends" stops (spec QT-3).
-    func timerEnded() {
-        if keepAwakeUntilTimerEnds { stopKeepingAwake() }
-    }
+    func timerEnded() { KeepAwake.shared.timerEnded() }
 
     // MARK: - Others
 

@@ -69,32 +69,6 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 }
 
-/// Keep Awake's lengths (spec QT-3).
-enum KeepAwakeLength: String, CaseIterable, Identifiable, Sendable {
-    case quarterHour, hour, twoHours, untilTimerEnds, indefinitely
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .quarterHour: "15 min"
-        case .hour: "1 hour"
-        case .twoHours: "2 hours"
-        case .untilTimerEnds: "Until a timer ends"
-        case .indefinitely: "Indefinitely"
-        }
-    }
-
-    var seconds: TimeInterval? {
-        switch self {
-        case .quarterHour: 15 * 60
-        case .hour: 3600
-        case .twoHours: 7200
-        case .untilTimerEnds, .indefinitely: nil
-        }
-    }
-}
-
 /// Night Shift through the private CoreBrightness framework, loaded at run time (spec QT-2).
 @MainActor
 enum NightShift {
