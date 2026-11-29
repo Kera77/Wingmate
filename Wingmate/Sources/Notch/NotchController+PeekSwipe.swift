@@ -75,8 +75,8 @@ extension NotchController {
         return true
     }
 
-    /// Over "Claude finished": a swipe down shows its task, a swipe up folds it first, then
-    /// puts the notice away (spec CN-10, CN-1).
+    /// Over "Claude finished": a swipe down shows its task, a swipe up puts the notice away,
+    /// also while its task shows (spec CN-10, CN-16).
     func handleNoticeTaskSwipe(_ event: NSEvent, hasTask: Bool) -> Bool {
         guard let direction = revealDirection(of: event) else { return true }
         switch direction {
@@ -86,9 +86,8 @@ extension NotchController {
             guard !notices.revealsTask else { return true }
             Haptics.perform(.open, settings: settings)
             withAnimation(Self.animation) { notices.revealsTask = true }
-        case .close where notices.revealsTask:
-            withAnimation(Self.animation) { notices.revealsTask = false }
         case .close:
+            // Opened or not, one swipe up puts the whole notice away (spec CN-16).
             foldPeekAway { notices.dismiss() }
         }
         return true

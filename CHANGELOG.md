@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-11-29
+
+Public release, straight from these changes (approved by the owner without a test build).
+
+### Added
+- Quick toggles: every control right of the notch is a tile too (QT-13): Focus Follows Mouse,
+  Keyboard Lock, Pin the Notch, iPad Display, Spencer Layouts (when installed), Cleaner, Focus and
+  Settings. iPad, Spencer and Focus drop down their own menu under the tile (QT-14). They have no
+  global shortcut. Onboarding: the Tools text and the settings footer mention them.
+- Module icons left of the notch get the same grey hover highlight as the buttons on the right (M-25).
+
+### Changed
+- An opened "Claude / ChatGPT finished" notice goes away with one swipe up instead of folding first (CN-16).
+- AI input: "Here comes the prompt" stays until something is typed, no blue focus ring (AI-19).
+
+### Fixed
+- AI opened again right after its shortcut closed it: the whole module was grey, the glass window
+  ended up above the panel (AI-20).
+
 ## [1.12.0] - 2026-11-29
 
 Public release: everything from the 1.11.1 test build, plus the Keep Awake changes below.

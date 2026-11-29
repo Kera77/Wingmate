@@ -17,6 +17,8 @@ struct FeatureSwitcher: View {
 
     @State private var dragged: FeatureID?
     @State private var dragOffset: CGFloat = 0
+    /// The icon under the pointer: the same grey highlight as the buttons right of the notch (spec M-25).
+    @State private var hovered: FeatureID?
 
     /// The features shown, with their index in `features`.
     private var shown: [(index: Int, feature: FeatureID)] {
@@ -101,8 +103,15 @@ struct FeatureSwitcher: View {
                 Capsule(style: .continuous)
                     .fill(isDragged ? Color.white.level(0.32) : (isSelected ? Color.white.level(0.22) : .clear))
             )
+            .background {
+                if !isSelected, !isDragged { HoverHighlight(opacity: hovered == feature && dragged == nil ? 0.08 : 0) }
+            }
             .scaleEffect(isDragged ? 1.12 : 1)
             .contentShape(Rectangle())
+            .onHover { inside in
+                if inside { hovered = feature } else if hovered == feature { hovered = nil }
+            }
+            .animation(Motion.hover, value: hovered)
             .animation(Motion.quick, value: target)
     }
 

@@ -112,6 +112,9 @@ extension NotchController {
         // Wingmate thinks itself active too; Wingmate stepping back hands the keys over for real.
         if !NSApp.isActive { NSApp.activate() }
         DispatchQueue.main.async { [weak self] in
+            // Opened again on a typing module meanwhile (a shortcut pressed quickly twice): it
+            // keeps the keys, and the panel is not taken off the screen under it (spec AI-20).
+            if let self, self.model.isExpanded, self.model.wantsKeyboard { return }
             NSApp.deactivate()
             front.activate()
             // A non-activating panel may stay key after all: taking it off the screen for a
@@ -120,6 +123,7 @@ extension NotchController {
                 self.panel.orderOut(nil)
                 self.glassPanel.orderFrontRegardless()
                 self.panel.orderFrontRegardless()
+                self.restackGlass()
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                 MainActor.assumeIsolated {
@@ -307,4 +311,15 @@ extension NotchController {
 @MainActor
 private final class ZoneBeforeChange {
     var zone: CGRect?
+}
+
+extension NotchController {
+    /// The glass always stays under the panel: ordering the windows out and in may leave it on
+    /// top, where it greys the whole module out (spec AI-20).
+    func restackGlass() {
+        panel.removeChildWindow(glassPanel)
+        glassPanel.orderFrontRegardless()
+        panel.orderFrontRegardless()
+        panel.addChildWindow(glassPanel, ordered: .below)
+    }
 }
