@@ -3,6 +3,10 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.13.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.13.4", items: [
+            WhatsNewItem(symbol: "book", title: "Help without AI",
+                         text: "Browse the guide in Wingmate Help searches the user guide on your Mac, no Claude or ChatGPT needed.")
+        ]),
         WhatsNewRelease(version: "1.13.3", items: [
             WhatsNewItem(symbol: "info.circle", title: "Help from the top row",
                          text: "The i before the gear opens Wingmate Help; in the AI header the lifebuoy is now an i too."),

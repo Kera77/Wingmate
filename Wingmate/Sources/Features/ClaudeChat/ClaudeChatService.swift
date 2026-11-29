@@ -54,6 +54,9 @@ final class ClaudeChatService {
     var thinksHarder = false
     /// The next new chat is a Wingmate Help chat (spec AI-21).
     var startsHelp = false
+    /// The user guide shows in place of the help chat, without any AI (spec AI-29, AI-30).
+    var showsGuide = false
+    var guideQuery = ""
     /// Files and images going with the next question (spec AI-5).
     var attachments: [URL] = []
     /// The session Codex announced before its answer ended.
@@ -104,12 +107,16 @@ final class ClaudeChatService {
         selectedID = nil
         draft = ""
         startsHelp = false
+        showsGuide = false
     }
 
     /// The next question opens a Wingmate Help chat (spec AI-21).
     func startHelp() {
         selectedID = nil
         startsHelp = true
+        // No AI on this Mac to ask: the guide opens at once (spec AI-29).
+        showsGuide = !WingmateGuide.hasAnyAI
+        if showsGuide { guideQuery = "" }
     }
 
     /// The open (or about to open) chat is a Wingmate Help chat.
@@ -119,6 +126,7 @@ final class ClaudeChatService {
         guard chats.contains(where: { $0.id == id }) else { return }
         selectedID = id
         startsHelp = false
+        showsGuide = false
     }
 
     func delete(_ id: UUID) {

@@ -88,6 +88,37 @@ struct BackupHelpTests {
         #expect(guide.range(of: #"\b[A-Z]{1,3}-\d+\b"#, options: .regularExpression) == nil)
     }
 
+    // MARK: - AI-29…AI-31
+
+    @Test func theGuideSplitsIntoSections() {
+        let sections = WingmateGuide.sections(of: WingmateHelp.guide())
+        #expect(sections.first?.title == "The notch")
+        #expect(sections.contains { $0.title == "Backup: export and import settings" })
+        #expect(sections.allSatisfy { !$0.text.isEmpty && !$0.text.contains("## ") })
+    }
+
+    @Test func theGuideSearchRanksTitlesFirstAndIgnoresCaseAndAccents() {
+        let sections = [
+            GuideSection(id: 0, title: "Calendar", text: "Events and days."),
+            GuideSection(id: 1, title: "Backup", text: "Export the settings, also the calendar colours."),
+            GuideSection(id: 2, title: "Notes", text: "Write.")
+        ]
+        #expect(WingmateGuide.search("", in: sections) == sections)
+        #expect(WingmateGuide.search("CALENDÁR?", in: sections).map(\.id) == [0, 1])
+        #expect(WingmateGuide.search("hol van a backup", in: sections).map(\.id) == [1])
+        #expect(WingmateGuide.search("xyz", in: sections).isEmpty)
+    }
+
+    @MainActor @Test func theGuideOpensWithAQuestionAndCloses() {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("guide-\(UUID().uuidString).json")
+        let service = ClaudeChatService(file: file)
+        service.startHelp()
+        service.openGuide(query: "Where is the backup?")
+        #expect(service.showsGuide && service.guideQuery == "Where is the backup?")
+        service.newChat()
+        #expect(!service.showsGuide)
+    }
+
     @Test func everyModuleIsInTheGuide() {
         let guide = WingmateHelp.guide()
         for feature in FeatureID.allCases {
