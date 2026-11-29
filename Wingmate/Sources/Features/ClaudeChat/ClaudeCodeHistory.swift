@@ -109,7 +109,10 @@ enum ClaudeCodeHistory {
         if let content = message["content"] as? String {
             text = content
         } else if let blocks = message["content"] as? [[String: Any]] {
-            text = blocks.filter { $0["type"] as? String == "text" }.compactMap { $0["text"] as? String }.joined(separator: "\n")
+            // The editor's selection and opened file come as tagged blocks of their own (spec CN-15).
+            text = blocks.filter { $0["type"] as? String == "text" }.compactMap { $0["text"] as? String }
+                .filter { role != .user || !$0.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("<") }
+                .joined(separator: "\n")
         }
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         // Commands, reminders and notifications are wrapped in tags; they are not conversation.

@@ -118,9 +118,10 @@ extension PrimitiveButtonStyle where Self == NotchButtonStyle {
     static var notch: NotchButtonStyle { NotchButtonStyle() }
 }
 
-/// How a notch button answers hover: the grey highlight, or growing a little (the Cleaner, spec TT-30).
+/// How a notch button answers hover: the grey highlight, the same on a round button's own circle
+/// (spec RS-8), or growing a little (the Cleaner, spec TT-30).
 enum NotchHover {
-    case highlight, grow
+    case highlight, circle, grow
 }
 
 extension EnvironmentValues {
@@ -140,9 +141,14 @@ private struct AppleHoverButtonStyle: ButtonStyle {
 
         var body: some View {
             let grows = hover == .grow
+            let opacity = configuration.isPressed ? 0.14 : (isHovered ? 0.08 : 0)
             configuration.label
                 .background {
-                    if !grows { HoverHighlight(opacity: configuration.isPressed ? 0.14 : (isHovered ? 0.08 : 0)) }
+                    switch hover {
+                    case .highlight: HoverHighlight(opacity: opacity)
+                    case .circle: Circle().fill(Color.white.opacity(opacity))
+                    case .grow: EmptyView()
+                    }
                 }
                 .scaleEffect(grows && isHovered ? 1.08 : 1)
                 .opacity(configuration.isPressed ? 0.7 : 1)

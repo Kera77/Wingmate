@@ -16,15 +16,23 @@ struct ResizeCorner: View {
     /// The corner that shows the handle; small, so it stays clear of the module's own buttons.
     static let hotCorner: CGFloat = 16
     static let showDelay: Duration = .milliseconds(400)
+    /// The arc's distance from the panel's edge and its width.
+    static let arcInset: CGFloat = 5
+    static let arcWidth: CGFloat = 5
+    static let buttonSize: CGFloat = 22
+    /// The gap between the reset button and the arc (spec RS-8).
+    static let buttonGap: CGFloat = 3
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 4) {
+        ZStack(alignment: .bottomTrailing) {
+            handle
             if isShown, model.hasResizedModule {
+                let inset = Self.buttonInset(radius: radius)
                 resetButton
-                    .padding(.bottom, 8)
+                    .padding(.trailing, inset)
+                    .padding(.bottom, inset)
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
             }
-            handle
         }
         .onHover(perform: hover)
         .animation(Motion.hover, value: isShown)
@@ -37,8 +45,11 @@ struct ResizeCorner: View {
         return ZStack(alignment: .bottomTrailing) {
             Color.clear
             if isShown {
-                CornerArc(radius: radius, inset: 5)
-                    .stroke(Color.white.level(startSize == nil ? 0.75 : 0.95), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                CornerArc(radius: radius, inset: Self.arcInset)
+                    .stroke(
+                        Color.white.level(startSize == nil ? 0.75 : 0.95),
+                        style: StrokeStyle(lineWidth: Self.arcWidth, lineCap: .round)
+                    )
                     .frame(width: radius, height: radius)
                     .transition(.opacity)
             }
@@ -57,13 +68,22 @@ struct ResizeCorner: View {
             Image(systemName: "arrow.counterclockwise")
                 .font(.notch(size: 10, weight: .bold))
                 .foregroundStyle(.white)
-                .frame(width: 22, height: 22)
+                .frame(width: Self.buttonSize, height: Self.buttonSize)
                 .background(Circle().fill(Color.white.level(0.18)))
                 .contentShape(Circle())
         }
         .buttonStyle(.notch)
+        .environment(\.notchHover, .circle)
         .help("Back to the normal size")
         .accessibilityLabel("Back to the normal size")
+    }
+
+    /// The reset button's distance from the right and bottom edges: inside the arc's quarter
+    /// circle, on its diagonal, a small gap from the arc (spec RS-8).
+    nonisolated static func buttonInset(radius: CGFloat) -> CGFloat {
+        let arcInner = radius - arcInset - arcWidth / 2
+        let fromCenter = max(0, arcInner - buttonGap - buttonSize / 2)
+        return max(0, radius - fromCenter / 2.0.squareRoot() - buttonSize / 2)
     }
 
     private var drag: some Gesture {

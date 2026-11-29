@@ -96,11 +96,22 @@ extension NotchController {
         context.notice = RecentNotice.shared.live(now: now, listed: notifications.recent)
         guard let choice = SmartOpening.choose(context, isOn: isOn, used: model.smartUsed),
               settings.isEnabled(choice.feature)
-        else { return }
+        else { return returnFromSmartOpening() }
         model.smartUsed.insert(choice.key)
         prepare(choice, context: context)
         // A device notice opens the System module on its picked tab, not on Batteries (spec MG-10).
-        model.select(choice.key.hasPrefix("notice:") ? settings.hostFeature(of: choice.feature) : choice.feature)
+        // It is not remembered: afterwards the module you picked last comes back (spec SO-11).
+        model.select(choice.key.hasPrefix("notice:") ? settings.hostFeature(of: choice.feature) : choice.feature, remember: false)
+        model.smartOpened = model.currentFeature
+    }
+
+    /// No rule now: the module the smart opening brought gives way to the one you picked last (spec SO-11).
+    private func returnFromSmartOpening() {
+        defer { model.smartOpened = nil }
+        guard let opened = model.smartOpened, model.currentFeature == opened,
+              let last = settings.lastFeature, last != opened, settings.isEnabled(last)
+        else { return }
+        model.select(last, remember: false)
     }
 
     /// What the chosen module gets ready with: the calculation, the code, the file or today.

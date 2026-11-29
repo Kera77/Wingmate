@@ -90,7 +90,13 @@ enum SmartOpening {
             candidates.append((.usage, Choice(feature: .claudeUsage, key: "usage:\(Int(usage / 10))")))
         }
         if let morning = context.morning { candidates.append((.morning, Choice(feature: .calendar, key: "morning:" + morning))) }
-        return candidates.first { isOn($0.0) && ($0.0 == .notice || !used.contains($0.1.key)) }?.1
+        return candidates.first { isOn($0.0) && (opensEveryTime($0.1) || !used.contains($0.1.key)) }?.1
+    }
+
+    /// A notification opens its module on every opening while it lasts (spec SO-9); a device
+    /// notice opens the System module only once, then the usual module comes (spec SO-11).
+    static func opensEveryTime(_ choice: Choice) -> Bool {
+        choice.key.hasPrefix("notice:") && !choice.key.hasPrefix("notice:device:")
     }
 
     /// A reminder that is due soon or overdue.

@@ -131,4 +131,38 @@ extension WhatsNew {
                          text: "The logs leave out your user name and account names.")
         ])
     ]
+
+    /// 1.11.0: what 1.10.1…1.10.12 brought.
+    static let publicSections1110: [WhatsNewSection] = [
+        WhatsNewSection(title: "New", symbol: "sparkles", items: [
+            WhatsNewItem(symbol: "square.stack.3d.up.fill", title: "Shortcuts module",
+                         text: "Your Shortcuts as tiles: click to run, type to search, + makes a new one in the Shortcuts app."),
+            WhatsNewItem(symbol: "command", title: "Quick shortcuts",
+                         text: "Settings › Modules › Quick shortcuts: tick modules and drag them into order; ⌃Space steps through them."),
+            WhatsNewItem(symbol: "moon.fill", title: "Focus in the top row",
+                         text: "Pick one of your Mac's Focuses and how long; its icon waits beside the notch, a click turns it off."),
+            WhatsNewItem(symbol: "rectangle.and.hand.point.up.left", title: "Trackpad edge sliders",
+                         text: "Slide along the edges for volume, brightness and keyboard light, in macOS or 1% steps.")
+        ]),
+        WhatsNewSection(title: "Under the notch", symbol: "text.below.photo", items: [
+            WhatsNewItem(symbol: "text.below.photo", title: "What Claude and ChatGPT finished",
+                         text: "Swipe down on a finished notice for its task and the start of its answer, also beside the notch."),
+            WhatsNewItem(symbol: "hand.draw", title: "Swipes for pop-ups",
+                         text: "Flick small notifications away with a swipe up; optionally open drop-downs with a swipe down."),
+            WhatsNewItem(symbol: "cursorarrow.rays", title: "Pop-ups wait for you",
+                         text: "A notification stays while the pointer is on it and goes 3 seconds after you move away."),
+            WhatsNewItem(symbol: "rectangle.on.rectangle.slash", title: "Private while sharing",
+                         text: "In a meeting share you still see the notch; the viewers see none of it.")
+        ]),
+        WhatsNewSection(title: "Smoother", symbol: "slider.horizontal.3", items: [
+            WhatsNewItem(symbol: "arrow.counterclockwise", title: "Reset in the corner",
+                         text: "The resize corner's reset button now sits inside the arc."),
+            WhatsNewItem(symbol: "hand.point.up.left", title: "The module you left",
+                         text: "A device notice opens the System module once; after that hover opens your last module again."),
+            WhatsNewItem(symbol: "square.grid.2x2", title: "Scrolling rows",
+                         text: "Swipe over the module icons and the buttons right of the notch when they don't all fit."),
+            WhatsNewItem(symbol: "trash.fill", title: "Fixes",
+                         text: "Empty Trash works, Spencer layouts for the connected displays, calmer Home tiles and tour.")
+        ])
+    ]
 }
