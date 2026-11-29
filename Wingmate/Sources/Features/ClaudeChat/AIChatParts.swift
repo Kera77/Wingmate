@@ -35,8 +35,10 @@ struct AIChatHeader: View {
             .buttonStyle(.notch)
             .help(service.thinksHarder ? "Thinking harder: on" : "Think harder")
             Spacer(minLength: 4)
+            WingmateHelpButton(service: service)
             templatesMenu
-            if let chat = service.selected, chat.sessionID != nil {
+            // A help chat never goes to Terminal, where it would have tools (spec AI-23).
+            if let chat = service.selected, chat.sessionID != nil, chat.isHelp != true {
                 Button {
                     service.continueInTerminal(chat)
                 } label: {
@@ -109,6 +111,8 @@ struct AIChatHeader: View {
 
     private var templatesMenu: some View {
         Menu {
+            Button("Ask about Wingmate") { service.startHelp() }
+            Divider()
             ForEach(ClaudeChatService.builtInTemplates, id: \.self) { template in
                 Button(template) { service.useTemplate(template) }
             }

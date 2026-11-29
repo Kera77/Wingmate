@@ -1,0 +1,224 @@
+# Wingmate user guide
+
+This guide is what the Wingmate Help chat in the AI module answers from (spec AI-21…AI-26). It
+describes only what a user sees and can do. Keep it in English, free of anything technical: no
+source code, file paths, frameworks, programming interfaces, logs, internal names or spec row
+numbers. A test checks this.
+
+## The notch
+
+- Move the pointer up to the notch to open it; no click is needed. Move away and it closes after
+  a short delay (Settings › General › Close delay).
+- The lock in the top row keeps the notch open until you click it again.
+- Settings open from the gear at the right of the top row. Settings › Appearance › Open settings
+  chooses between the notch and a separate window.
+- Every module has its own page in the open notch. The top row has an icon for every module: click
+  one to open it, swipe over the row to scroll it.
+- Two fingers left or right on the trackpad move to the next or previous module; over a row of tabs
+  they move to the next tab.
+- ⌘1–9 picks a module, ← and → step through them.
+- Spread two fingers over a tile, badge or drop-down to open it; pinch to go back.
+- Drag the bottom-right corner of a module to resize it. The size is kept for next time
+  (Settings › Appearance › Resize modules from the bottom right corner).
+- Module switcher: swipe up with three or four fingers to pick a module from a strip
+  (Settings › Modules › Module switcher). Resting the pointer at the notch's bottom edge can show the
+  modules too, and resting on an icon can open its module.
+- The closed notch shows what matters beside it: meeting countdowns, timers, the AI usage ring, the
+  tasks counter, app badges, the current song, low batteries and small notices.
+- Design: Settings › Appearance › Design picks the look of the open notch (for example Liquid glass).
+  Rounded notch, Round only the sides with something shown, Hide the notch over full-screen apps,
+  Crisp look and the accent colour in the glass are there too.
+- Displays without a notch get a notch-like panel at the top too (Settings › Appearance).
+- Haptic feedback on the trackpad can be turned off in Settings › General.
+
+## Top row buttons and quick toggles
+
+- The moon in the top row turns a Focus on: its lengths open under it. Closing the list keeps it on
+  until you turn it off; a click on its icon beside the notch turns it off. ⌘-drag moves a button.
+- The cup is Keep Awake: it keeps the Mac awake for as long as you pick (also a custom length).
+  Settings › Tools has Keep the display awake too, Turn off on battery and Keep Awake beside the notch.
+- The switch button holds more quick toggles as tiles. Quick shortcuts can be given to them in
+  Settings › Modules › Quick shortcuts.
+- The keyboard button locks the keyboard (for cleaning it); click it again to unlock.
+- With Spencer installed, its button switches your window layouts, restores or updates the workspace,
+  and can switch by itself when your displays change.
+
+## Modules
+
+Turn modules on or off and set their order in Settings › Modules. Some modules live as tabs of
+another one (for example Weather in Calendar, Usage in AI, Batteries in System). Each module can
+also get a menu bar icon and its own keyboard shortcut there.
+
+### Home
+Tiles with what matters from your modules: the next event, the clock, CPU and more. Click a tile to
+open its module, drag it to move it. Choose and arrange the tiles in Settings › Modules › Home,
+where Back to Home and Reset to default are too. Some tiles work on their own, like the Notepad
+calculator, the world clock, or a tile that runs a command.
+
+### Calendar
+- Reads all calendars of the macOS Calendar app (iCloud, and Google if the account is added in
+  System Settings › Internet Accounts). It only reads; it never creates events.
+- The day strip at the top: click a day or swipe over the strip with two fingers to step through the
+  days. The picked day is the largest, the days beside it slightly smaller, the rest smaller still.
+  Today is blue. Opening the notch always shows today.
+- Below it a timeline of the day and the day's events; finished ones are dimmed. Meetings with a
+  Zoom, Google Meet, Teams or Webex link get a green Join button, which opens the meeting in your
+  current browser.
+- The icon at the strip's end opens the month view with an agenda for the next two weeks.
+- Before a meeting a countdown waits beside the closed notch; hover it for the name and Join.
+  Settings › Calendar sets the countdown and how many minutes before it starts.
+- Calendar access is granted in Settings › Calendar.
+
+### Weather
+Now, the next 24 hours and 7 days, as a tab of the Calendar. Choose the current location or a saved
+place, and the morning forecast at the first unlock, in Settings › Calendar › Weather.
+
+### Notifications
+- Everything that arrived, grouped by app and sender; click one to open its app. Swipe a
+  notification up or click × to dismiss it, right-click to snooze it.
+- New ones drop down under the notch; you can reply or dismiss them right there. A swipe down on the
+  closed notch can open the notifications (Settings › General).
+- Settings › Notifications: which apps show, pop-up or not, name only or with the message, Allow
+  during Focus, Hide native macOS banners, how long they stay. Reading notifications needs Full Disk
+  Access, shown there with a button.
+- Black notifications under the notch and small notices beside the notch are in Settings › Appearance.
+
+### Chats: Beeper, Google Chat, Teams, Mail
+- Unread Beeper and Google Chat conversations as cards; click one to read it and reply here.
+- Beeper: chats on the left, the conversation on the right; hover a message to react or reply, drop a
+  file to send it. Highlighted networks get their own tab and badge (Settings › Chats).
+- Google Chat: unread messages, read from their notifications or from the Google Chat web app
+  (Settings › Chats › Google Chat).
+- Teams: unread chats from Teams open in a browser window of its own, @mentions first. During a
+  meeting the mic and the controls sit beside the notch; Warn when I talk while muted is in
+  Settings › Chats › Teams, also Move Teams to its own window.
+- Mail: unread mail of your Apple Mail accounts, grouped by account. Pick the accounts in
+  Settings › Chats.
+
+### Calculator
+Type a calculation on each line; the result shows on the right, click it to copy. Variables
+(price = 1200), units (5 km in mi), percentages and total work too. Copy a number anywhere and the
+notch can open here with it.
+
+### Notes
+Your Apple Notes in the notch: pick a folder and a note on the left, or write a draft and save it to
+Notes. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.
+
+### Reminders
+Your Apple Reminders as a to-do list. Click New task at the end of a list and type; “tomorrow 9” sets
+the date. Click the circle to complete a task, the i for its details. An overdue task waits under the
+closed notch until you complete it, dismiss it or click Later; swipe it up to hide it for 30 minutes.
+The tasks counter beside the notch turns orange an hour before a task is due (Settings › General ›
+Tasks).
+
+### AI
+- Ask Claude or ChatGPT without leaving the app you are in. The header picks the service, the model,
+  Think harder (the brain) and a template. Both use the account already signed in on the Mac; no key
+  is needed. Claude needs Claude Code installed; ChatGPT needs the ChatGPT app.
+- ChatGPT can answer in the notch (Codex mode) or open the question on chatgpt.com.
+- Above the field: add the clipboard, the selected text of the front app, or a file (drop it on the
+  field too). The microphone starts dictation.
+- Under each answer: Copy, Insert (pastes it into the front app) and a star for Favorites.
+- ⌃⌥A opens the AI from anywhere, ready to type.
+- The list on the left: search, pin (right-click), favorites. The terminal button continues a chat
+  in Claude Code or Codex in Terminal.
+- Wingmate Help (the lifebuoy in the header, or Ask about Wingmate in the templates) answers
+  questions about how Wingmate works, with the service and model chosen in the header. It is not
+  available when ChatGPT is set to chatgpt.com.
+- Settings › General › AI: the default service and the default model of each.
+
+### AI Usage
+The Usage tab of the AI module shows how much of your Claude or ChatGPT limits is used and when they
+reset. Show at notch keeps the ring beside the closed notch; above 70% it shows there by itself.
+Hover the ring to see your running Claude Code sessions. A second Claude account can be added in
+Settings › General › AI usage accounts.
+
+### Claude Code sessions
+A tab of the AI module: every Claude Code session, newest on top, with what it is doing now. Click
+one to bring its window forward. Settings › General has Tell me when Claude Code finishes a task,
+Tell me when Claude Code asks a question and Tell me when Codex (ChatGPT) finishes.
+
+### System and Batteries
+CPU, memory, network, disk and battery, with the busiest processes; click × twice to quit one.
+Clean on the Disk card opens the Cleaner: leftovers of removed apps, caches, removing an app with its
+files, and files over 500 MB, all to the Trash. Options picks what shows beside the closed notch and
+which warnings you get. The Batteries tab lists your Mac and connected devices with their charge;
+the low battery limit per device is in Settings › Notifications.
+
+### Clipboard
+Everything you copy, text and images, kept across restarts. Click an item to paste it, the star
+saves it. ⌥V pastes the last copy, hold it to choose one; ⌥⇧V opens the starred list from any app.
+Apps to skip and the number of items are in Settings › Clipboard.
+
+### Tray
+Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into any
+app (⌥ moves), press Space for Quick Look. The + adds a folder as its own tab; right-click a tab to
+change its colour. Downloads can land here too; how long files stay is in Settings › Tray.
+
+### Screenshots
+Your latest screenshots in the Tray; open one to mark it up in the editor, or drag it into any app.
+Modes, screen recording with the Mac's sound or the microphone, and the editor tools are in
+Settings › Screenshots.
+
+### Tools
+Timers (type 12, 1:30 or 1h 15m; up to five at once beside the closed notch, hover for Pause, +1 min
+and ×), a stopwatch with laps, and a pomodoro. Lengths, sounds and Shortcuts to run are in
+Settings › Tools.
+
+### Music
+Controls Spotify: play, skip, shuffle, repeat, the progress bar, Spotify's volume and the Mac's sound
+output. The current track also shows beside the closed notch; the eye menu hides the cover while
+paused.
+
+### Shortcuts
+Your shortcuts from the Shortcuts app as tiles: click one to run it, type to search and Return runs
+the first. Right-click to edit, pin or hide one; + makes a new one.
+
+### Terminal
+A real shell that keeps running when the notch closes. ⌘T opens a tab, ⌘W closes it, a dropped file
+pastes its path. The header button opens the folder in Terminal.
+
+### Info
+Version, display and notch details.
+
+## More features
+
+- Volume and brightness: Wingmate shows them beside the notch instead of the macOS overlay
+  (Settings › General; needs Accessibility). Option-Shift gives finer steps.
+- Trackpad edge sliders: slide along the trackpad's edges for volume, display brightness or the
+  keyboard backlight (Settings › General › Trackpad).
+- Incoming calls show in the notch (Settings › General › Incoming calls in the notch).
+- App badges: unread counts of chosen apps beside the notch (Settings › App badges).
+- Focus follows mouse: the window under the pointer gets the keyboard, without raising it
+  (Settings › Focus).
+- Window switcher: switch windows with the keyboard or a swipe, with previews (Settings › Switcher).
+- Menu bar: spaces between the menu bar icons and a menu bar colour (Settings › Menu bar).
+- An iPad can be used as a display from the notch.
+- Updates: Settings › About › Install updates automatically, Check Now; Beta updates gets test
+  builds early.
+- Wingmate Wings and smart opening (previews when hovering beside the notch) are in
+  Settings › Appearance.
+- Permissions: Settings › Permissions lists what each module needs; nothing is required, and
+  Wingmate only asks for what your modules need.
+
+## Backup: export and import settings
+
+- Settings › General › Backup › Export Settings… saves all settings to a file: modules and their
+  order, Home tiles, design and appearance, shortcuts, quick toggles, module settings, AI defaults and
+  your own templates, layouts and module sizes.
+- Include notes adds the Notes draft that is not saved to Apple Notes yet. Notes saved in Apple
+  Notes sync through iCloud and are not in the file.
+- Never in the file: passwords, keys and sign-ins, AI chats, clipboard history, tray files.
+- Import Settings… replaces your current settings with the file's, after you confirm. The current
+  settings are backed up first, and Restore previous settings brings them back. Wingmate restarts to
+  apply them.
+- Permissions cannot be imported: after an import on another Mac, grant them again in
+  Settings › Permissions.
+
+## Getting started and help
+
+- The first-launch tour can be replayed in Settings › General › Onboarding › Replay tour. Each
+  module shows a short tip the first time you open it.
+- After an update Wingmate shows what is new once.
+- To report a problem, Settings › About › Copy Diagnostics collects what is needed, without any
+  content.

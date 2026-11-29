@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [1.13.2] - 2026-11-29
+
+### Added
+- Settings › General › Backup: Export Settings… saves the settings to a JSON file (sign-ins, keys,
+  chats, clipboard and tray never; the Notes draft with Include notes), Import Settings… replaces
+  them after a backup and restarts Wingmate, Restore previous settings brings the backup back (BI-1…BI-8).
+- AI: Wingmate Help (lifebuoy in the header, Ask about Wingmate template) answers how Wingmate works
+  from a bundled user guide (`docs/HELP.md`), with the chosen service and model; no tools, no user
+  settings, an empty folder, no Terminal hand-over (AI-21…AI-26). The AI first-use tip mentions it.
+
+### Changed
+- Calendar day strip: picked day 21 pt, its neighbours 20 pt, the rest 19 pt (K-22).
+
 ## [1.13.1] - 2026-11-29
 
 ### Added

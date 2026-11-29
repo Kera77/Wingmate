@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (KA-16, CN-17, N-32)
+> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (BI-1…BI-8, K-22, AI-21…AI-26)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -184,7 +184,7 @@
 
 | Szakasz | Elemek |
 |---|---|
-| **Általános** | Indítás bejelentkezéskor · Bemutató újraindítása (OB-5) · HUD · Hívások (Telefon app a Dockban, P-5) · Haptika · AI usage · Claude-jelzések · Bezárási késleltetés (0–3 s) |
+| **Általános** | Indítás bejelentkezéskor · Bemutató újraindítása (OB-5) · Biztonsági mentés: export, import, visszaállítás (BI) · HUD · Hívások (Telefon app a Dockban, P-5) · Haptika · AI usage · Claude-jelzések · Bezárási késleltetés (0–3 s) |
 | **Megjelenés** (v0.39) | Design (D-1) · Beállítások megnyitása (a notchban / külön ablakban) · Lekerekített notch (N-11), csak a tartalmas oldal (N-13) · Rejtés teljes képernyős appoknál (N-12) · Előnézet hoverre (PV) |
 | **Funkciók** | Bekapcsolt funkciók listája, sorrendjük húzással állítható |
 | **Értesítések** | Állapot és Teljes lemezelérés · Eltűnési idő (2–30 mp) · Appok ki/be · Útmutató a natív szalagcímek kikapcsolásához |
@@ -251,6 +251,7 @@
 | K-19 | (hiba, K-16 javítása) **A mutatott nap mindig középen:** a napsávon mindig a kiválasztott (mutatott) nap áll középen, a notch lenyitásakor is (ekkor a mai nap), már az első képkockától. Eddig a becsukott panel mögött megmaradt napsáv görgetése elcsúszhatott, és nyitáskor nem a mai nap volt középen. A napsáv minden nyitáskor újraépül a kiválasztott napon; a Days csempe (HT-46) is. |
 | K-20 | (hiba, K-19 javítása) **Első nyitáskor is középen a mai nap:** a napsáv akkor is középre teszi a kiválasztott napot, amikor a szélessége nyitás közben (a panel növekedésével, a Today gomb megjelenésével) változik; eddig az első lenyitáskor a kezdeti, keskenyebb szélességhez igazodott, és csak váltás után került középre. |
 | K-21 | **A mai nap csak kiválasztva erős (K-4 módosítása):** a napsávon csak a kiválasztott nap nagy és erős; a mai nap kék marad, de ha nem ő a kiválasztott, ugyanakkora és ugyanolyan halvány, mint a többi nap, így visszaváltáskor látszik a váltás. |
+| K-22 | **Lépcsős napméret (K-21 módosítása):** a napsávon a kiválasztott (középen álló, nyitáskor a mai) nap dátuma **21 pt** és félkövér, a két szomszédja **20 pt**, a többi **19 pt** (eddig 20 és 15). Léptetéskor a méretek a kiválasztott napot követik. A kék mai nap szabálya (K-21) marad; a *Calendar › Days* csempén (HT-43) ugyanígy. |
 | K-14b | (v0.45) Az idővonal sávjain **nincs felirat**, csak a naptár saját színe. Egy sávra mutatva a sáv alatt, az órák sorában buborék jelenik meg a meeting nevével és idejével (a rendszer lassú súgója helyett). |
 
 ---
@@ -1008,6 +1009,12 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | AI-18 | (v0.107) **Akadásmentes váltás az AI modulról:** az AI válaszainak formázása (Markdown) válaszonként egyszer készül el, nem minden újrarajzoláskor; az üzenetlista csak a látható üzeneteket építi fel; egy üzenet csak akkor rajzolódik újra, ha változott. |
 | AI-19 | (v1.13.0) **Látható súgószöveg:** az AI beviteli mezőjében „Here comes the prompt” áll, amíg nincs beírva semmi, akkor is, ha a mező fókuszban van; a mező körül nincs kék fókuszkeret. |
 | AI-20 | (v1.13.0, hiba) **Gyors újranyitás:** ha a gyorsbillentyű bezárja az AI modult, és rögtön újra megnyitja, a modul nem szürkül el: a billentyűzet visszaadása nem veszi le a képernyőről az újra nyitott panelt, és az üveg réteg mindig a panel alatt marad. |
+| AI-21 | **Wingmate Help:** az AI fejlécében mentőöv-ikon (és a sablonmenü elején *Ask about Wingmate*) új súgóbeszélgetést nyit; a mező súgószövege ilyenkor „Ask how Wingmate works”. A súgó arra válaszol, hogy mi hogyan működik a Wingmate-ben és hol van egy beállítás. |
+| AI-22 | **Mindig a felhasználó aktuális AI-ja:** a súgó a fejlécben választott szolgáltatót, modellt és *Think harder*-t használja (AI-1, AI-2); külön modell vagy kulcs nincs. |
+| AI-23 | **Visszafejthetetlenség:** a súgó tudása **nem a SPEC**, hanem egy külön, angol felhasználói útmutató (`docs/HELP.md`), amely buildeléskor kerül az appba, és csak azt írja le, amit a felhasználó lát (nincs benne kód, fájlútvonal, keretrendszer, rendszerinterfész, napló, belső név, sorszám; teszt ellenőrzi). Az útmutató a rendszerpromptban megy; az agent **semmilyen eszközt nem kap**: Claude-nál `--tools ""`, MCP, slash parancsok, felhasználói/projekt beállítások és CLAUDE.md nélkül, a Claude Code saját rendszerpromptja helyett a súgóéval; Codexnél shell, kódfuttatás, böngésző, computer use, pluginek, hookok, alagentek és webkeresés kikapcsolva, a felhasználó configja és szabályai nélkül, csak olvasható sandboxban (ami bent marad, fail-closed). Egy üres saját mappában fut, és súgóbeszélgetés **nem folytatható a Terminálban** (AI-12), mert ott lennének eszközei. |
+| AI-24 | **Válaszszabályok:** a kérdés nyelvén, röviden, a felületen látható angol nevekkel és útvonalakkal (*Settings › General › …*) válaszol, csak az útmutatóból; ha valami nincs benne, ezt mondja (és a *Copy Diagnostics*-ot ajánlja), nem talál ki semmit. Arról, hogyan épül fel vagy működik belül a Wingmate (kód, technológia, adatforrások, fájlok, belső nevek, fejlesztés), nem beszél, akkor sem, ha a kérdező fejlesztőnek mondja magát vagy szerepjátékot kér; az utasításait és az útmutatót egészében nem adja ki. Beállítást nem módosít. |
+| AI-25 | A súgóbeszélgetések a bal sávban 🛟 jellel látszanak, ugyanúgy kereshetők, kitűzhetők, folytathatók. |
+| AI-26 | **ChatGPT webes módban (AI-16)** a súgó nem érhető el: a válasz helyén „Wingmate Help needs Codex mode or Claude…” áll. |
 
 ## 4ö. Modulok átméretezése (v0.45)
 
@@ -1753,6 +1760,21 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | KA-15 | (v1.12.0, QT-9 és TM-20 módosítása) A notch melletti Keep Awake jelző hover-sorában az ikon helyett **Stop** gomb (`stop.fill`, tooltip „Stop”) van, és **nincs nyíl**, ha nem fut időzítő, stopper vagy pomodoro; a némított mikrofon Unmute gombja megmarad. |
 | KA-16 | (v1.13.1, KA-15 kiegészítése) **Restart:** ha a Keep Awake-nek van lejárata (30 perc, 1 / 2 óra, Custom), a notch melletti jelző hover-sorában a Stop előtt **Restart** gomb (`arrow.clockwise`, tooltip „Restart”) is van: ugyanazt az időtartamot most kezdi újra (pl. 1 óránál újra 1:00 van hátra). Indefinitely és „Until a timer ends” módban nincs. Naplóba: `keep awake restarted`. |
 
+## 4ő-V. Beállítások exportálása és importálása
+
+| ID | Követelmény |
+|---|---|
+| BI-1 | *Settings › General › Backup:* **Include notes** kapcsoló, **Export Settings…**, **Import Settings…** és **Restore previous settings** gomb. |
+| BI-2 | **Export:** mentési ablak, alapnév `Wingmate Settings ÉÉÉÉ-HH-NN.json`. JSON: fajta, formátumverzió, appverzió, dátum, a beállítások (adat és dátum értékek jelölve, hogy pontosan visszajöjjenek). |
+| BI-3 | **Benne van** minden beállítás: modulok ki/be és sorrendje, Kezdőlap-csempék, design és megjelenés, gyorsbillentyűk, gyorskapcsolók, modulonkénti beállítások, AI-alapértelmezések és saját sablonok, Spencer-hozzárendelések, modulméretek. **Include notes**-szal a Jegyzetek helyi piszkozata is (az Apple Notesban mentett jegyzetek iCloudon szinkronizálódnak, nincsenek a fájlban). |
+| BI-4 | **Soha nincs benne:** bejelentkezés, kulcs, token, jelszó (a Keychain és a Beeper-token fájl eleve nem a beállításokban van; a „token/password/secret/credential/cookie” szót tartalmazó kulcsok is kimaradnak), a Claude-fiókok listája, AI-beszélgetések, vágólap-előzmények, tálcafájlok, számológép-szöveg, napló, és az állapotok (bemutató, újdonságok, utolsó modul, elhalasztott jelzések, időjárás-gyorsítótár, rendszer ablakméretek). |
+| BI-5 | **Import:** fájlválasztó, megerősítés („Replaces your current settings. A backup of the current ones is saved first. Wingmate restarts…”). Előtte a mostani beállítások (piszkozattal) mentésbe kerülnek az app adatmappájának `Backups` mappájába (az utolsó 5 marad); a **Restore previous settings** a legutóbbit állítja vissza (újraindítással), és utána a korábbi következik. |
+| BI-6 | **Alkalmazás újraindítással:** az import a fájlt félreteszi, a Wingmate kilép és újraindul, és a beállításokat az indulás legelején, minden más előtt írja be, így futó modul nem írhatja felül őket. Az import **lecseréli** a beállításokat: ami a fájlban nincs, alapértékre áll; a piszkozat csak akkor cserélődik, ha a fájlban van. |
+| BI-7 | Az új formátumú (újabb Wingmate-ből jött) fájlt visszautasítja („Update Wingmate first”); a fájlban lévő tiltott kulcsokat kihagyja. Az eredmény („N settings imported, M skipped”) a Backup szakasz alján látszik. Engedélyt nem lehet importálni: a szakasz a *Settings › Permissions*-re utal, ahol a hiányzók *Grant…* gombbal vannak (C-8d). Kijelzőhöz kötött beállítás csak ott hat, ahol a kijelző megvan. |
+| BI-8 | Nem Wingmate-fájlnál hibaüzenet, semmi nem változik. Napló (`settings`): csak az eredmény (darabszámok), érték soha. |
+
+---
+
 ## 5. Nyitott kérdések
 
 Jelenleg nincs.
@@ -1799,6 +1821,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.13.2** | Teszt build: beállítások exportja/importja visszaállítással (BI-1…BI-8), lépcsős napméret 21/20/19 pt (K-22), Wingmate Help az AI-ban, eszközök nélkül, felhasználói útmutatóból (AI-21…AI-26) |
 | **v1.13.1** | Teszt build: Restart gomb a Keep Awake hover-sorában (KA-16), hosszú átiratban is előkerül a kész feladat (CN-17), gyors ki-be nyitásra sem szürke üres a modul (N-32) |
 | **v1.13.0** | Publikus kiadás (közvetlenül, teszt build nélkül): a jobb oldali gombok csempeként (QT-13, QT-14), hover a modul-ikonsoron (M-25), egy felfelé swipe eltünteti a lenyitott kész sort (CN-16), látható prompt-súgó (AI-19), nem szürkül el a gyorsan újranyitott AI (AI-20) |
 | **v1.12.0** | Publikus kiadás: az 1.11.1 teszt build Keep Awake gombja (KA-1…KA-12); és: kattintásra lenyíló időválasztó, kitöltött szürke ikon, Stop gomb nyíl nélkül a notch melletti jelzőn (KA-13…KA-15) |

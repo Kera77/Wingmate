@@ -52,6 +52,8 @@ final class ClaudeChatService {
     }
     /// Answers with more thinking (spec AI-2).
     var thinksHarder = false
+    /// The next new chat is a Wingmate Help chat (spec AI-21).
+    var startsHelp = false
     /// Files and images going with the next question (spec AI-5).
     var attachments: [URL] = []
     /// The session Codex announced before its answer ended.
@@ -101,11 +103,22 @@ final class ClaudeChatService {
     func newChat() {
         selectedID = nil
         draft = ""
+        startsHelp = false
     }
+
+    /// The next question opens a Wingmate Help chat (spec AI-21).
+    func startHelp() {
+        selectedID = nil
+        startsHelp = true
+    }
+
+    /// The open (or about to open) chat is a Wingmate Help chat.
+    var isHelpShown: Bool { selected.map { $0.isHelp == true } ?? startsHelp }
 
     func select(_ id: UUID) {
         guard chats.contains(where: { $0.id == id }) else { return }
         selectedID = id
+        startsHelp = false
     }
 
     func delete(_ id: UUID) {
@@ -178,7 +191,12 @@ final class ClaudeChatService {
         let files = attachments
         attachments = []
         let id = begin(prompt)
-        let service = chats.first { $0.id == id }?.service ?? provider
+        let chat = chats.first { $0.id == id }
+        let service = chat?.service ?? provider
+        if chat?.isHelp == true {
+            askHelp(prompt: prompt, chatID: id, service: service)
+            return
+        }
         switch service {
         case .claude:
             guard let program = ClaudeCLI.locate() else {
@@ -203,6 +221,7 @@ final class ClaudeChatService {
             var chat = ClaudeChat(title: ClaudeChat.title(for: prompt))
             chat.provider = provider
             chat.model = model(for: provider)
+            if startsHelp { chat.isHelp = true }
             chats.insert(chat, at: 0)
             id = chat.id
             selectedID = id

@@ -108,7 +108,7 @@ struct ClaudeChatView: View {
                 VStack(spacing: 2) {
                     ForEach(service.listedChats(matching: search).filter { $0.service == service.shownProvider }) { chat in
                         ChatRow(
-                            title: (chat.isPinned == true ? "📌 " : "") + chat.title, isSelected: chat.id == service.selectedID,
+                            title: chat.listTitle, isSelected: chat.id == service.selectedID,
                             isWorking: chat.id == service.workingID,
                             select: { service.select(chat.id) },
                             delete: { service.delete(chat.id) }
@@ -203,7 +203,7 @@ struct ClaudeChatView: View {
                 .focusEffectDisabled()
                 .background(alignment: .leading) {
                     if service.draft.isEmpty {
-                        Text(Self.placeholder)
+                        Text(service.isHelpShown ? WingmateHelp.placeholder : Self.placeholder)
                             .font(.notch(size: 13))
                             .foregroundStyle(Color.white.level(0.4))
                             .lineLimit(1)

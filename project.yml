@@ -15,7 +15,7 @@ packages:
 
 settings:
   base:
-    MARKETING_VERSION: "1.13.1"
+    MARKETING_VERSION: "1.13.2"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "6.0"
     ENABLE_HARDENED_RUNTIME: YES
@@ -27,6 +27,9 @@ targets:
     platform: macOS
     sources:
       - path: Wingmate
+      # What the Wingmate Help chat answers from (spec AI-23); never the spec itself.
+      - path: docs/HELP.md
+        buildPhase: resources
     dependencies:
       - package: SwiftTerm
     info:

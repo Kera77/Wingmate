@@ -71,7 +71,8 @@ enum OnboardingTips {
             + "An overdue task stays in a thin row under the closed notch until you complete it, dismiss it or click Later; "
             + "swipe it up to hide it for 30 minutes.",
         "claudeChat": "Ask Claude or ChatGPT; the header picks the provider, the model and a template. Add the "
-            + "clipboard, selected text or a file above the field. ⌃⌥A opens it from anywhere, Insert pastes an answer.",
+            + "clipboard, selected text or a file above the field. ⌃⌥A opens it from anywhere, Insert pastes an answer. "
+            + "The lifebuoy asks Wingmate Help how anything in Wingmate works.",
         "claudeUsage": "How much of your Claude or ChatGPT limits is used and when they reset. Show at notch keeps "
             + "the session ring beside the closed notch; above 70% it shows there by itself. With a second account "
             + "(Settings › General › AI usage accounts) Auto shows the one in use, or pick one. Hover the ring to see your "
