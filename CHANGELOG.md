@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.13.5] - 2026-11-29
+
 ### Changed
 - Wingmate Help in the AI header: a larger grey "i" after Think harder that unfolds to the right
   on hover with "Ask how Wingmate works"; blue while the help shows, a second click goes back to

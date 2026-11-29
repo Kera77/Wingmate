@@ -1830,6 +1830,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.13.5** | Teszt build: kinyíló „i” az AI fejlécében, második kattintásra vissza az alapállapotba (AI-32), kitöltött „i” a felső sorban (AI-33), nincs üres hely a jobb oldali gombsorban modulváltáskor (TS-3) |
 | **v1.13.4** | Teszt build: a súgó AI nélkül is segít: kereshető beépített útmutató, magától nyílik, ha nincs AI, és a hibás válasz alól is elérhető (AI-29…AI-31) |
 | **v1.13.3** | Teszt build: a lenyitott kész sor a notch alján nyílik és tűnik el (CN-18), „i” ikon a súgóhoz (AI-27), súgó gomb a jobb felső gombsorban (AI-28) |
 | **v1.13.2** | Teszt build: beállítások exportja/importja visszaállítással (BI-1…BI-8), lépcsős napméret 21/20/19 pt (K-22), Wingmate Help az AI-ban, eszközök nélkül, felhasználói útmutatóból (AI-21…AI-26) |
