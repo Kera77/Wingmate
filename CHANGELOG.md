@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [1.13.1] - 2026-11-29
+
+### Added
+- Keep Awake: beside the notch its hover row has a Restart button before Stop when it has an end;
+  it starts the same length over from now (KA-16).
+
+### Fixed
+- "Claude finished" did not open on a swipe down after one long task (only sprang back): the
+  prompt was further back than the last 3 MB of the transcript; it is now looked for further back (CN-17).
+- Opening and closing the notch quickly (hover in and out, or a shortcut) sometimes opened only an
+  empty grey module: the keyboard hand-over of the previous close took the panel off the screen
+  while it opened again. It is now dropped when the notch reopened, runs once at a time, and each
+  opening checks that the content is on top of the glass (N-32).
+
 ## [1.13.0] - 2026-11-29
 
 Public release, straight from these changes (approved by the owner without a test build).

@@ -313,14 +313,16 @@ enum ClaudeTranscript {
         guard let handle = FileHandle(forReadingAtPath: path) else { return Summary(pending: [], project: nil) }
         defer { try? handle.close() }
         let size = (try? handle.seekToEnd()) ?? 0
-        try? handle.seek(toOffset: size > UInt64(tailLength) ? size - UInt64(tailLength) : 0)
+        let tailStart = size > UInt64(tailLength) ? size - UInt64(tailLength) : 0
+        try? handle.seek(toOffset: tailStart)
         let data = (try? handle.readToEnd()) ?? Data()
         let text = wholeLines(in: data, cutAtStart: size > UInt64(tailLength), cutAtEnd: false)
         let project = project(amongPaths: workedPaths(in: String(text.suffix(400_000)))) { path in
             FileManager.default.fileExists(atPath: path + "/.git")
         }
         let answer = ClaudeSessionActivity.parse(String(text.suffix(400_000))).answer
-        return Summary(pending: pendingTasks(in: text), project: project, task: lastPrompt(in: text), answer: answer)
+        let task = lastPrompt(in: text) ?? earlierPrompt(in: handle, tailStart: tailStart, tail: data)
+        return Summary(pending: pendingTasks(in: text), project: project, task: task, answer: answer)
     }
 
     /// The folders the session touched: files it edited or read, and folders it changed into.

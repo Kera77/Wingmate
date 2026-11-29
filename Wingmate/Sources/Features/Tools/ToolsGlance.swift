@@ -62,7 +62,9 @@ struct ToolsGlance: Equatable, Sendable {
     /// The buttons its hover shows (spec TM-20).
     var controls: [ToolsControl] {
         guard let clock else {
-            return (micMuted ? [ToolsControl.unmute] : []) + (awake ? [ToolsControl.endAwake] : [])
+            // A Keep Awake with an end can also start its length over (spec KA-16).
+            let awakeControls: [ToolsControl] = awakeUntil == nil ? [.endAwake] : [.restartAwake, .endAwake]
+            return (micMuted ? [ToolsControl.unmute] : []) + (awake ? awakeControls : [])
         }
         switch clock.tab {
         case .timer: return [clock.isPaused ? .resume : .pause, .addMinute, .cancel]
@@ -89,7 +91,7 @@ struct ToolsGlance: Equatable, Sendable {
 
 /// A button of the hover controls on the Tools indicator (spec TM-20).
 enum ToolsControl: String, Identifiable, Sendable {
-    case pause, resume, start, addMinute, cancel, lap, reset, next, unmute, endAwake
+    case pause, resume, start, addMinute, cancel, lap, reset, next, unmute, restartAwake, endAwake
 
     var id: String { rawValue }
 
@@ -103,6 +105,7 @@ enum ToolsControl: String, Identifiable, Sendable {
         case .reset: "arrow.counterclockwise"
         case .next: "forward.end.fill"
         case .unmute: "mic.fill"
+        case .restartAwake: "arrow.clockwise"
         case .endAwake: "stop.fill"
         }
     }
@@ -118,6 +121,7 @@ enum ToolsControl: String, Identifiable, Sendable {
         case .reset: "Reset"
         case .next: "Next phase"
         case .unmute: "Unmute the microphone"
+        case .restartAwake: "Restart"
         case .endAwake: "Stop"
         }
     }
