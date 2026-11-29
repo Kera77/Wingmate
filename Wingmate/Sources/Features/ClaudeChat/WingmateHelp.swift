@@ -164,6 +164,8 @@ extension ClaudeChat {
 struct WingmateHelpButton: View {
     var service: ClaudeChatService
     @State private var isHovering = false
+    /// Set by a click: the text stays folded until the pointer has left the "i" once (spec AI-35).
+    @State private var isSuppressed = false
     /// The text's own width, so the reveal can open exactly that far.
     @State private var textWidth: CGFloat = 0
 
@@ -172,8 +174,9 @@ struct WingmateHelpButton: View {
 
     var body: some View {
         let isOn = service.isHelpShown
-        let unfolds = isHovering && !isOn
+        let unfolds = isHovering && !isOn && !isSuppressed
         Button {
+            isSuppressed = true
             withAnimation(Motion.spring) {
                 if isOn { service.newChat() } else { service.startHelp() }
             }
@@ -198,10 +201,15 @@ struct WingmateHelpButton: View {
             .frame(height: 22)
             .background(Capsule(style: .continuous).fill(Color.white.level(unfolds ? 0.12 : 0)))
             .contentShape(Capsule(style: .continuous))
+            // Folding back on a click moves like the unfolding, not with the click's spring (spec AI-35).
+            .animation(Motion.hover, value: unfolds)
         }
         .buttonStyle(.notch)
         .notchHover(.custom)
-        .onHover { inside in withAnimation(Motion.hover) { isHovering = inside } }
+        .onHover { inside in
+            withAnimation(Motion.hover) { isHovering = inside }
+            if !inside { isSuppressed = false }
+        }
         .help(isOn ? "Back to a new chat" : "")
         .accessibilityLabel(isOn ? "Close Wingmate Help" : WingmateHelp.placeholder)
     }

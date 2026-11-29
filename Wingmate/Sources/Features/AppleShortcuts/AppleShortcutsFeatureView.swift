@@ -20,6 +20,7 @@ struct AppleShortcutsFeatureView: View {
                 CapsulePicker(items: [""] + store.folders, selection: $store.folder) { $0.isEmpty ? "All" : $0 }
             }
             content
+                .tabContent(store.folder)
             if let output = store.output { outputStrip(output) }
         }
         .padding(.top, 4)

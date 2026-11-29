@@ -3,6 +3,14 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.13.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.13.7", items: [
+            WhatsNewItem(symbol: "rectangle.2.swap", title: "Calmer module jumps",
+                         text: "Jumping to a module further away fades straight to it, without the old one sliding past."),
+            WhatsNewItem(symbol: "capsule", title: "Tabs that move alike",
+                         text: "Every row of tabs now changes its content like the Notifications' tabs."),
+            WhatsNewItem(symbol: "calendar", title: "Today, every time",
+                         text: "Coming back to the Calendar puts today in the middle, and Join is a calmer green.")
+        ]),
         WhatsNewRelease(version: "1.13.6", items: [
             WhatsNewItem(symbol: "capsule", title: "Hover in the button's shape",
                          text: "Pointing at a button highlights its own shape, and the module icons no longer touch the selected one."),

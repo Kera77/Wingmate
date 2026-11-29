@@ -6,7 +6,8 @@ enum CalendarStyle {
     static let weekend = Color(red: 0.86, green: 0.42, blue: 0.4)
     /// Date and time under a meeting's name (spec K-5).
     static let eventTime = Color(red: 0.3, green: 0.62, blue: 1)
-    static var joinGreen: Color { Color.green }
+    /// A calm green under white text, not the system's bright green (spec K-26).
+    static let joinGreen = Color(red: 0.18, green: 0.56, blue: 0.29)
 
     /// "Today", "Tomorrow", otherwise the weekday name.
     static func dayTitle(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
@@ -59,7 +60,7 @@ struct JoinButton: View {
 
     private var foreground: Color {
         switch style {
-        case .filled: Color.black.opacity(0.85)
+        case .filled: Color.white.level(0.95)
         case .subtle: CalendarStyle.accent
         case .muted: Color.white.level(0.9)
         }

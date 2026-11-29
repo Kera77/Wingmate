@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (D-15k, M-26, H-9, K-23, K-24, AI-34)
+> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-30 (S-8, K-25, K-26, B-16, D-29, AI-35)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -107,6 +107,7 @@
 | S-5 | **Váltási animáció:** a következő funkcióra váltva az aktuális balra csúszik ki, az új jobbról úszik be; az előzőre váltva fordítva. A kettő együtt mozog, mint egy lapozó. Ugyanez érvényes a menüsor ikonjaira kattintva. |
 | S-6 | (v1.5.0, általánosítja UM-8d-t és FT-4d-t) **Minden modul fülválasztója swipe-olható:** ha egy modulban (vagy összevont modul fejlécében, MG-2) kapszulás fülválasztó van, és az egér rajta áll, a vízszintes swipe a füleket lépteti (a választóval egyező sorrendben, körbefordulás nélkül); a választó szélén, illetve máshol a modulban a swipe modult vált (S-1). Új modul vagy új fülsor esetén ez külön kód nélkül érvényes: a közös `CapsulePicker` jelenti a hovert. |
 | S-7 | (v1.6.1, S-6 javítása) **Minden fülválasztó úgy lép, mint a Notificationsé:** egy swipe egy fület lép a választó *aktuális* fülétől, így a Tools három-négy fülén is végig lehet menni (eddig csak az első kettő között váltott). A Naptárban a *Calendar \| Weather* választó fölött a swipe a füleket lépteti, nem a napokat (K-4); a napsáv máshol változatlan. |
+| S-8 | (v1.13.7, S-5 módosítása) **Ugrás áttűnéssel:** ha nem a szomszédos modulra váltok (ikonra kattintva, gyorsbillentyűvel), a lapok nem csúsznak el: a régi modul egy rövid áttűnéssel adja át a helyét az újnak, így nem látszik egy pillanatra sem, ahogy kicsúszik. A szomszédos modulra váltás és a swipe továbbra is lapozva csúszik (S-5). |
 
 ### 1.4 Utolsó funkció megjegyzése
 
@@ -256,6 +257,8 @@
 | K-22 | **Lépcsős napméret (K-21 módosítása):** a napsávon a kiválasztott (középen álló, nyitáskor a mai) nap dátuma **21 pt** és félkövér, a két szomszédja **20 pt**, a többi **19 pt** (eddig 20 és 15). Léptetéskor a méretek a kiválasztott napot követik. A kék mai nap szabálya (K-21) marad; a *Calendar › Days* csempén (HT-43) ugyanígy. |
 | K-23 | (hiba, K-20 javítása) **Lenyitáskor mindig a mai nap áll középen:** a Naptár modul napsávja minden lenyitáskor, az elsőnél is, a mai napon áll (kiválasztva, középen). A napsáv alapból a közepére igazít (a nap köré épül), és a nyitás végén még egyszer a kiválasztott napra áll; a „mai nap” nyitáskor az aktuális órából számít, nem egy alvás előtti időpontból. |
 | K-24 | (K-22 módosítása) **Erősebb lépcső a napméretben:** a kiválasztott (nyitáskor a mai) nap **21 pt**, a két szomszédja 2 ponttal kisebb (**19 pt**), a többi 4 ponttal kisebb (**17 pt**). A *Calendar › Days* csempén ugyanígy. |
+| K-25 | (v1.13.7, K-19/K-23 javítása) **Mindig középen a mai nap:** a naptár modulra visszaváltva (bármelyik másik modulról, bármilyen módon) a kiválasztás visszaáll a mai napra, és a napsáv újraépül úgy, hogy a mai nap pontosan középen álljon. |
+| K-26 | (v1.13.7) **Visszafogott Join gomb:** a naptár modul meetingjeinél a Join kapszula tompább, sötétebb zöld, fehér felirattal, nem a rendszer élénk zöldje. |
 | K-14b | (v0.45) Az idővonal sávjain **nincs felirat**, csak a naptár saját színe. Egy sávra mutatva a sáv alatt, az órák sorában buborék jelenik meg a meeting nevével és idejével (a rendszer lassú súgója helyett). |
 
 ---
@@ -506,6 +509,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | B-13 | (v0.97) **Hozzáadás beállítással:** az *Add an app* listában minden app sorában ikonválasztó (SD-11) van a javasolt kezdő ikonnal; az *Add* a kiválasztott ikonnal veszi fel az appot. A *Choose image…* azonnal fel is veszi az appot a feltöltött képpel. |
 | B-14 | (v1.7.2) **A jelvénylista designja (R-17 mintájára):** a notch melletti jelvény lenyíló listája a notch választott designját kapja (*Liquid glass*, *Black to glass*, D-1), mint a feladatszámláló lenyílója. |
 | B-15 | (v1.7.6) **Teams (web) jelvény:** a *Settings › Badges › Add an app* lista elején **Microsoft Teams (web)**, saját azonosítóval (mint BP-14), mert a böngészőben futó Teamsnek nincs Dock-ikonja. A szám a Teams-fül címében álló „(N)” az alapértelmezett böngésző füleiből (B-2c); ha a címben nincs szám, a Teams olvasatlan csevegéseinek száma (MT-3), amíg a Teams olvasható; 0-nál nincs jelvény. Bal kattintás a Teams-fület hozza előre a böngészőben (ha nincs, megnyitja a webes Teamst), jobb kattintás a Notifications Teams fülét nyitja. |
+| B-16 | (v1.13.7) **Árnyék azonnal:** egy badge (vagy számláló) rámutatásra lenyíló listája alatti árnyék a lenyílással együtt jelenik meg, nem késve; a nyitott panel árnyéka továbbra is a panel kinyílása után úszik be (PV-49). |
 
 ## 4i. Billentyűzetzár (v0.21)
 
@@ -786,6 +790,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-26 | **A fekete pont a menüsor magasságáig (D-24 javítása):** *Black over glass*-nál a fekete rész pontosan olyan magas, mint a kijelző menüsora (a képernyő teteje és a látható terület teteje közti különbség, `visibleFrame`), és a vonal közvetlenül alatta fut; eddig a notch magasságánál volt, így a menüsor utolsó pár pixelébe esett. Ha a menüsor rejtett (0 magas), marad a notch magassága. |
 | D-27 | **A fülválasztó nem ér a vonalba (D-24 javítása):** *Black over glass*-nál a nyitott panel tartalma (a modulok fülválasztói, a beállítások, a gyorskapcsolók) a fekete–üveg vonal alatt ~4 pt-tal kezdődik; ha a menüsor magasabb a notch soránál, a különbséggel lejjebb. Eddig a fülválasztók pár helyen beleértek a vonalba. |
 | D-28 | **Fekete értesítések (D-25 kiegészítése):** *Settings › Appearance* a Design választó alatt *Black notifications under the notch* kapcsoló (alap: ki). Bekapcsolva a notch alatt lelógó értesítések és az eszköz-értesítés a régi, tiszta fekete designt kapják, a választott designtól függetlenül; a nyitott panel a választott designban marad. |
+| D-29 | (v1.13.7, UM-8 általánosítása) **Egyforma fülváltás mindenhol:** minden kapszulás fülválasztó alatt a tartalom úgy vált, mint a Notifications fülein: az új tartalom jobbról, áttűnve úszik be, a régi elhalványul. Érvényes a Tools, Clipboard, Cleaner (fülek és rendezés), AI Usage (Claude/ChatGPT, fiókok), Tray (mappák, Tiles/List), Shortcuts mappái, a feladatlista lenyíló listái és az összevont modulok fülei (MG-2) esetén. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -1029,6 +1034,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | AI-32 | (v1.13.5, AI-27 módosítása) **Kinyíló „i” az AI fejlécében:** a súgó „i” gombja a fejléc szövegeihez illő méretű, szürke, és a *Think harder* gomb után áll. Rámutatva jobbra kinyílik, és kiírja: „Ask how Wingmate works”. Kattintásra a súgóbeszélgetés (vagy AI nélkül az útmutató, AI-29) jön be, ilyenkor kék; újra rákattintva az AI modul visszaáll alapállapotába (új, üres beszélgetés). |
 | AI-33 | (v1.13.5, AI-28 módosítása) **Illeszkedő „i” a jobb felső gombsorban:** a felső sor súgó gombja kitöltött „i” (`info.circle.fill`), ugyanolyan súlyú, mint a mellette lévő kitöltött ikonok. |
 | AI-34 | (v1.13.6, AI-32 módosítása) **Jobb oldali, balra nyíló „i”:** a súgó „i” a fejléc jobb oldalán, a térköz után (a sablonok előtt) áll, és rámutatva **balra** nyílik ki. A kapszula az „i”-ből nő ki és oda húzódik vissza: a szöveg az „i” felől tárul fel, nem csúszik ki mögüle, és bezáráskor sem lóg túl az „i”-n. A többi fejlécgomb nem mozdul. |
+| AI-35 | (v1.13.7, AI-34 javítása) **Egyforma becsukás, nincs újranyílás:** az „i” kattintásra ugyanazzal a mozgással csukódik vissza, amivel rámutatva kinyílik. Kattintás után a szöveg addig nem nyílik ki újra, amíg az egér rajta marad; csak miután egyszer lement róla és visszatért. |
 
 ## 4ö. Modulok átméretezése (v0.45)
 
@@ -1836,6 +1842,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.13.7** | Teszt build: nem szomszédos modulra ugrás áttűnéssel (S-8), mindig középen a mai nap (K-25), visszafogott Join gomb (K-26), azonnali árnyék a badge-listák alatt (B-16), egyforma fülváltás minden modulban (D-29), egyforma „i” becsukás, nincs újranyílás kattintás után (AI-35) |
 | **v1.13.6** | Teszt build: a hover a gomb saját alakját követi (D-15k), összeérés nélküli hover a modul-ikonsoron (M-26), csak trackpadről kiváltott rezgés (H-9), lenyitáskor a mai nap középen és erősebb méretlépcső (K-23, K-24), jobb oldali, balra nyíló súgó „i” (AI-34) |
 | **v1.13.5** | Teszt build: kinyíló „i” az AI fejlécében, második kattintásra vissza az alapállapotba (AI-32), kitöltött „i” a felső sorban (AI-33), nincs üres hely a jobb oldali gombsorban modulváltáskor (TS-3) |
 | **v1.13.4** | Teszt build: a súgó AI nélkül is segít: kereshető beépített útmutató, magától nyílik, ha nincs AI, és a hibás válasz alól is elérhető (AI-29…AI-31) |

@@ -52,6 +52,7 @@ struct CleanerAppsList: View {
                     CleanerAppRow(service: service, app: app, compact: compact)
                 }
             }
+            .tabContent(service.appSort)
         }
     }
 }

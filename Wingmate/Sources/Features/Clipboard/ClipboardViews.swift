@@ -46,6 +46,7 @@ struct ClipboardFeatureView: View {
                         .foregroundStyle(Color.white.level(0.6))
                 }
             }
+            VStack(spacing: 8) {
             if tab == .saved {
                 TextField("Add a saved text, then Enter", text: $newSaved)
                     .textFieldStyle(.plain)
@@ -83,6 +84,8 @@ struct ClipboardFeatureView: View {
                     )
                 }
             }
+            }
+            .tabContent(tab)
         }
         .padding(.horizontal, 16)
         .padding(.top, 6)
