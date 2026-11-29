@@ -294,13 +294,19 @@ enum ClaudeTranscript {
     /// The last prompt typed (tags, commands and tool results left out), on one line, and the
     /// first line of the answer (spec CN-10).
     static func finishedWork(in text: String) -> (task: String?, answer: String?) {
+        (lastPrompt(in: text), ClaudeSessionActivity.parse(text).answer)
+    }
+
+    /// The last prompt typed, on one line, at most 220 characters. A long task's tool output can
+    /// put it far before the end, so it is looked for in the whole tail (spec CN-15).
+    static func lastPrompt(in text: String) -> String? {
         let prompt = text.split(separator: "\n").reversed().lazy
+            .filter { $0.contains("\"type\":\"user\"") }
             .compactMap { ClaudeCodeHistory.message(fromLine: String($0)) }
             .first { $0.role == .user }
-        let task = prompt.map { message in
+        return prompt.map { message in
             String(message.text.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(220))
         }
-        return (task, ClaudeSessionActivity.parse(text).answer)
     }
 
     static func summary(ofFileAt path: String) -> Summary {
@@ -313,8 +319,8 @@ enum ClaudeTranscript {
         let project = project(amongPaths: workedPaths(in: String(text.suffix(400_000)))) { path in
             FileManager.default.fileExists(atPath: path + "/.git")
         }
-        let work = finishedWork(in: String(text.suffix(400_000)))
-        return Summary(pending: pendingTasks(in: text), project: project, task: work.task, answer: work.answer)
+        let answer = ClaudeSessionActivity.parse(String(text.suffix(400_000))).answer
+        return Summary(pending: pendingTasks(in: text), project: project, task: lastPrompt(in: text), answer: answer)
     }
 
     /// The folders the session touched: files it edited or read, and folders it changed into.

@@ -88,6 +88,9 @@ final class NotchViewModel {
 
     /// Events that already opened their module by the smart opening (spec SO-3).
     @ObservationIgnored var smartUsed: Set<String> = []
+    /// The module the smart opening last opened; the next opening without a rule goes back to the
+    /// last module you picked (spec SO-11).
+    @ObservationIgnored var smartOpened: FeatureID?
 
     /// A full-screen app is in front on this display: the closed notch is hidden (spec N-12).
     private(set) var isHiddenForFullScreen = false

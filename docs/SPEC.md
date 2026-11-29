@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.10.12 elfogadva** · Utolsó módosítás: 2026-11-29 (CN-11…CN-14, AK-1…AK-12)
+> Állapot: **v1.11 elfogadva** · Utolsó módosítás: 2026-11-29 (CN-15, RS-8, SO-11)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -568,6 +568,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | CN-12 | (v1.10.12) Működés: a Codex Stop hook a bemenetét (JSON) a Claude-éhoz hasonlóan (CN-2b) ideiglenes fájlba írja, a fájl nevét a linkben adja át (`info=`). A válasz a bemenet `last_assistant_message` mezőjéből, ha nincs, a munkamenet átiratából (`transcript_path`, különben a `~/.codex/sessions` alatti, a `session_id`-t viselő fájlból) jön, a prompt az átirat utolsó `user_message`-éből. A régi hook induláskor magától frissül. A szöveg nem kerül a logba. |
 | CN-13 | (v1.10.12) **Wings módban is:** ha a kész sor a notch két oldalán áll (PV-37), a lefelé swipe a notch alá egy keskeny lenyílót nyit a *Task* / *Answer* sorokkal (a szárnyak szélességében); felfelé swipe ugyanígy két lépésben csuk, majd eltüntet. |
 | CN-14 | (v1.10.12) **Ha nincs mit mutatni** (régi hook, üres átirat), a lefelé swipe nem nyit üres sort: a jelzés egy kis rugózással jelzi, hogy nincs részlet. |
+| CN-15 | (v1.11.0, hiba, CN-10 javítása) **Hosszú munkamenetben is látszik a feladat:** a lenyitott „Claude finished” *Task* sora a munkamenet utolsó beírt promptját a napló teljes beolvasott végéből (3 MB) keresi, nem csak az utolsó 400 KB-ból, mert egy hosszú feladat eszközkimenetei messzebbre tolják. A szerkesztő címkés blokkjai (kijelölés, megnyitott fájl, pl. `<ide_selection>`) nem kerülnek bele, és nem rejtik el a promptot. |
 
 ## 4n. Claude a notchban (v0.24)
 
@@ -800,6 +801,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | SO-8 | (v0.71) Az új szabályokkal a teljes sorrend: 1. meeting, 2. emlékeztető, 3. kimásolt kód (SO-5), 4. kimásolt számítás, 5. kész letöltés (SO-6), 6. alacsony akku, 7. AI-fogyasztás, 8. reggeli áttekintés (SO-7). Mindegyik külön kapcsolható (SO-4), alapból be. |
 | SO-9 | (v0.94) **Legutóbbi értesítés → a modulja:** ha az elmúlt **5 percben** értesítés jött, minden hover-nyitás (SO-1) **annak a modulnak** a nézetét nyitja, ahonnan a **legutóbbi** értesítés jött: a kiválasztott appok értesítései (E-2) az Értesítések modult a forrás **fülén** (Beeper → Beeper, Google Chat → Google Chat, Gmail és más app → All, UM-8). (v0.94) A kis jelzések is számítanak, az AI-éi (Claude/ChatGPT finished, Claude kérdez) kivételével: eszköz csatlakozott/levált → Batteries, kész letöltés → Tray (a fájl felül, SO-6), meeting-bejelentés → Calendar. Az SO-3-mal szemben nem csak egyszer: az 5 perc alatt minden hover-nyitás ide visz, akkor is, ha közben elváltottál; egy újabb értesítés újraindítja az 5 percet és átveszi a célt. Ha az értesítést a notchban törlöd (X vagy felfelé swipe, PV-55), az ablak véget ér. Ha a cél modul ki van kapcsolva, a szabály nem tesz semmit. |
 | SO-10 | (v0.94) Az SO-9 a sorrendben a **második**: a meeting (SO-8/1.) előtte marad, a többi szabály utána jön, külön kapcsolható a *Smart opening* alatt (alapból be), az időablak **1–15 perc** (alapból 5). Gyorsbillentyűs, ikonsoros és QS-gesztusos nyitásra nem vonatkozik. |
+| SO-11 | (v1.11.0, SO-9 módosítása) **Eszközjelzés csak egyszer:** egy eszköz csatlakozása/leválása (SO-9) a System modult **eseményenként egyszer** nyitja meg hoverre (mint SO-3), nem minden nyitáskor az időablakban; az alkalmazások értesítései SO-9 szerint maradnak. A smart opening által választott modul **nem lesz az utoljára használt**: a következő, szabály nélküli hover-nyitás az általad utoljára választott modult nyitja, nem a smart opening modulját. |
 
 ## 4v. Csatlakozó eszközök (v0.42)
 
@@ -1012,6 +1014,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | RS-5 | (v0.45: csak az AI; **v0.46: minden modul**) A modulok kitöltik a kapott méretet; az oldalsó listák arányosan nőnek: AI csevegéslista (24%, 160–260 pt), Notes jegyzetlista (26%, 210–320 pt), Beeper/Google Chat lista (30%, 240–360 pt), teljes naptár havi rácsa (30%, 256–380 pt). A naptár napsávján a swipe a megnövelt szélességben is működik. A beállítások, az értesítéslista, az előnézet és az ejtési zóna nem méretezhető. |
 | RS-6 | (v0.46) **Minden modul méretezhető, az újak is** (az új modul automatikusan méretezhető, a nézetének ezt követnie kell; fejlesztői szabály a `CLAUDE.md`-ben). A nagy nézetek (teljes naptár, nagy Notes / Reminders) és a széles csevegőfülek **külön méretet** jegyeznek meg, hogy a kis nézet ne nőjön meg velük. |
 | RS-7 | (v0.113) **Egy méret a teljes modulra, füleitől függetlenül:** ha egy modulnak több füle van (összevont modulok: *System \| Batteries*, *Chat \| Usage*, *Calendar \| Weather*; belső fülek: Notifications, Tools), a fülek közti váltáskor a modul mérete **nem változik**. Az alapméret a fülek közül annak a mérete, amelyiknek a legnagyobb hely kell (szélességben és magasságban külön a legnagyobb), így minden fül adatai kiférnek; a Notificationsben a Beeper széles nézete (BP-1) miatt minden fül ebben a méretben nyílik. Az átméretezett méretet (RS-3) a modul egyszer jegyzi meg, nem fülenként; a korábban fülenként mentett méretek közül a nagyobbik marad meg. Minden modulra érvényes. |
+| RS-8 | (v1.11.0, RS-1 módosítása) **A ↺ gomb a sarokív belsejében:** a visszaállító gomb nem a fehér ív mellett balra áll, hanem a sarok negyedkörén **belül**, az átlón, az ív belső szélétől kis (3 pt) réssel. A gomb hover- és lenyomott kiemelése **kör alakú**, a gomb saját körén (nem lekerekített négyzet). |
 
 ## 4ö. Alkalmazásváltó (v0.54)
 
@@ -1765,6 +1768,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.11.0** | Publikus kiadás: az 1.10.1…1.10.12 tesztverziók összes újdonsága: Shortcuts modul (AK-1…AK-12), gyors modulváltó billentyű (SC-5…SC-14), Fókusz a felső sorban (FC-1…FC-12), trackpad szélcsúszkák (ES-1…ES-5), swipe-os lenyílók és eltüntetés (DS-1…DS-6), „Claude / ChatGPT finished” lenyitva a feladattal (CN-10…CN-14), privát notch képernyőmegosztáskor (N-31), görgethető sorok, javítások; és: a feladat hosszú munkamenetben is (CN-15), ↺ gomb a sarokívben (RS-8), eszközjelzés csak egyszer nyitja a System modult (SO-11) |
 | **v1.10.12** | Teszt build: Shortcuts modul (csempék, egy kattintásos futtatás, keresés, mappák, kitűzés, kimenet, + új parancs, Home csempe); a „ChatGPT finished” is lenyitható a feladattal, Wings módban is, üres részletnél rugózás (CN-11…CN-14, AK-1…AK-12) |
 | **v1.10.11** | Teszt build: Quick shortcuts – külön kapcsoló, kombináció (⌃Space) és húzással rendezhető modullista a láncnak; a modulonkénti gyorsbillentyűk újra kizárólagosak (SC-8, SC-10…SC-14) |
 | **v1.10.10** | Teszt build: modul-lánc, egy gyorsbillentyű több modulhoz, léptetés a módosítók nyomva tartásával, modulsáv a notch alatt (SC-5…SC-9) |

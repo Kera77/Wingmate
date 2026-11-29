@@ -2,9 +2,9 @@
 
 ## [Unreleased]
 
-## [1.10.12] - 2026-11-29
+## [1.11.0] - 2026-11-29
 
-Test build.
+Public release: everything from the 1.10.1…1.10.12 test builds, plus the fixes below.
 
 ### Added
 - Shortcuts module (AK-1…AK-12): the Shortcuts app's shortcuts as coloured tiles, run with a
@@ -17,24 +17,6 @@ Test build.
   Codex Stop hook now hands Wingmate its input file; the old hook updates itself at launch.
 - The task drop-down also works in Wings mode, under the notch (CN-13); a finished notice with
   nothing to tell gives a small bounce instead (CN-14).
-
-## [1.10.11] - 2026-11-28
-
-Test build.
-
-### Changed
-- Quick shortcuts (SC-10…SC-14): the module chain now has its own section in Settings › Modules,
-  beside the modules' own shortcuts: an on/off switch, the combination (⌃Space by default) and the
-  modules that are on, ticked and dragged into press order (1st, 2nd…). A module's Pin also works
-  when opened this way. Module shortcuts are exclusive again (*Replace* / *Cancel*, SC-8); a
-  v1.10.10 chain moves into Quick shortcuts on first launch. The tour (OB-19) and What's new
-  mention it.
-
-## [1.10.10] - 2026-11-28
-
-Test build.
-
-### Added
 - Module chains (SC-5…SC-9): several modules can share one global shortcut, in press order. While
   the modifiers are held each press steps to the next module (round and round); on the closed
   notch a bar of the modules shows the chosen one and letting go opens it (Esc cancels), on a
@@ -42,147 +24,10 @@ Test build.
   *Add as 2nd press* when a combination is taken and has a *Press* menu (1st, 2nd…) for chain
   members. The tour (OB-19) and What's new mention it. The screenshot chooser and the chain bar
   share one view (`NotchChooserBar`).
-
-## [1.10.9] - 2026-11-28
-
-Test build.
-
-### Changed
-- Screen sharing (N-31): while a meeting (browser, Zoom, Teams) shares the screen, the notch keeps
-  showing badges, the task counter, overdue tasks, indicators and notifications to you; all of
-  Wingmate's windows stay left out of the shared picture (N-21c). `spaces.log` notes how many
-  Wingmate windows the share can still see (0 is right). The tour and What's new still wait.
-- Home tiles (HT-57): no tooltip on hover over the tiles and their buttons.
-- Onboarding (OB-38): the Welcome step no longer lists the three gestures (later steps show them);
-  the grey descriptions under the row titles are as large as the titles.
-
-## [1.10.8] - 2026-11-28
-
-Test build.
-
-### Changed
-- Spencer (SL-13): only the layouts made for the displays connected now can be chosen, the others
-  are greyed: the one made for exactly these displays (the built-in may be extra for a layout saved
-  with the lid closed) or the one remembered for this display setup. A layout remembered for another
-  setup stays greyed elsewhere, so *MacBook* (saved by Spencer with the iPad) is greyed beside the
-  iPad. When nothing fits, the SL-12 rule applies. Automatic switching picks only a fitting layout.
-  What's new entry added.
-
-## [1.10.7] - 2026-11-28
-
-Test build.
-
-### Changed
-- Swipe drop-downs (DS-5): the setting is now *Open notifications with a swipe down* and only the
-  small notifications under the notch wait for a swipe; the tasks, badges, AI ring and the other
-  items beside the notch open on hover again.
-- Module icons in the top row (M-24): when they do not fit, a two-finger swipe scrolls the row like
-  the buttons on the right; the swipe no longer switches modules. The current module's icon scrolls
-  into view by itself. Onboarding's "Click an icon" step says so.
-- Focus list (FC-12): every Focus's icon sits in a round badge; the Focus that is on has it in its
-  colour with a white symbol, the others grey, as in Control Center.
-- Buttons right of the notch (TS-2): no tooltip naming the function on hover.
-- Cleaner (TT-32, TT-33): its top-row button rests as grey as the others; *‹ Stats* only shows when
-  the Cleaner was opened from the Stats' Disk card. The Stats tip says so.
-
-### Added
 - Small notifications (DS-6): a two-finger swipe up (flick up on a Magic Mouse) over a new
   notification, Beeper message or screenshot under the notch puts it away.
-
-### Fixed
-- Quick toggles (QT-12): Empty Trash did not empty (Finder's own confirmation cancelled it, -128);
-  Finder's warning is off while it empties and restored afterwards.
-- Spencer (SL-12): layouts are greyed only when none of their displays is connected, so the current
-  one and the ones you can restore are no longer greyed out.
-- AI usage drop-down (CS-14): moving from an opened session row to a shorter one no longer shrinks
-  the drop-down away from the pointer and closes it; it keeps its height until it closes.
-- Focus list (FC-11): the highlight also follows a quick pointer, checked every frame.
-
-## [1.10.6] - 2026-11-28
-
-Test build.
-
-### Fixed
-- Focus list (FC-10): the row under the pointer highlights the moment the pointer reaches it. Each
-  row follows the pointer itself and switches a highlight layer on screen at once, instead of waiting
-  for the menu's late highlight and a redraw; only one row is highlighted at a time.
-
-### Changed
-- Focus list (FC-10): a Focus's lengths drop down under it with an animation and fold back up the
-  same way when the Focus is clicked again (no animation with Reduce motion).
-
-## [1.10.5] - 2026-11-28
-
-Test build.
-
-### Fixed
-- Focus list (FC-9): a highlighted Focus row showed a filled rectangle where its chevron should be;
-  the chevron and the tick are now tinted through their own symbol palette.
-- Focus list (FC-9): the highlight follows the pointer at once (it follows the menu's own highlight
-  instead of a slow tracking area).
-
-### Changed
-- Focus list (FC-9): every row (Focuses, lengths, Turn off, Focus Settings…) highlights with a faint
-  grey instead of the strong blue.
-
-## [1.10.4] - 2026-11-28
-
-Test build.
-
-### Fixed
-- Focus (FC-7): picking a Focus really switches it again. Wingmate handed the keyboard back to the
-  app in front while Control Center was open, and that app switch closed Control Center halfway
-  ("Control Center switch failed" in `focus.log`). The keyboard now goes back first, and no app
-  switch happens (focus follows the mouse included) while the switch runs.
-- Focus list icons (FC-6): the Focus rows are drawn by Wingmate, so every Focus shows its coloured
-  icon (the menu dropped the images before).
-
-### Changed
-- Focus lengths (FC-5): clicking a Focus drops its lengths down under it in the same list, as in
-  Control Center, instead of a new menu. Closing the list without a length turns the opened Focus on
-  until it is turned off.
-- Focus button (FC-8): it moves like the other buttons beside the notch (⌘-drag, or the list in the
-  settings); only Settings stays at the end of a scrolling row. Tour text updated.
-- Timed pop-ups (E-36): notifications, device and screenshot pop-ups and timed notices stay while the
-  pointer is on them, and go at the earliest 3 s after it left.
-
-### Added
 - "Claude finished" (CN-10): a two-finger swipe down shows the task (the session's last prompt) and
   the first line of the answer under it; a swipe up folds it, another one puts the notice away.
-
-## [1.10.3] - 2026-11-28
-
-Test build.
-
-### Fixed
-- Focus (FC-3): Control Center no longer flashes open when a Focus is picked, turned on or off, or
-  when the list is read: Wingmate moves its window off the screen the moment it opens, and closes it
-  with its menu bar item if Escape does not.
-- Focus icon beside the notch (FC-4): with *Open drop-downs with a swipe down* on, hovering it still
-  drops down the name, time left and *Turn off*; a click on the icon turns the Focus off. Tour text
-  updated.
-- Focus icons (FC-1): a symbol named by the Focus files that other apps cannot draw is replaced by
-  one matching the Focus, so every Focus has an icon in the list, on the button and beside the notch.
-  The file's symbol names go to `focus.log`.
-
-## [1.10.2] - 2026-11-28
-
-### Changed
-- Focus picker (FC-1…FC-3): switches through macOS's Control Center instead of Shortcuts, so no setup
-  is needed and the "set a Shortcut" rows are gone. The list is exactly Control Center's Focuses, in
-  its order, with their coloured icons; a click drops down Control Center's lengths (For 1 hour,
-  Until this evening / tomorrow morning, Until the end of this event, Until I turn it off). macOS
-  ends the length itself; the time left comes from Control Center. The Focus Shortcuts settings are
-  removed; the tour text is updated.
-- Swipe drop-downs (DS-4): with the setting on, the small notifications under the notch (new
-  notification, Beeper message, the screenshot pop-up) no longer open on hover; a swipe down opens the
-  card or the screenshot editor. Also in Wings mode. Badges and indicators are unchanged.
-
-## [1.10.1] - 2026-11-28
-
-Test build.
-
-### Added
 - Focus picker in the top row, next to Settings: every macOS Focus; clicking one drops down
   *For 1 hour*, *For 2 hours*, *Until tomorrow morning* (7:00). The active Focus's icon stands
   beside the closed notch; hovering it shows the time left and *Turn off*. Switching runs the
@@ -196,9 +41,98 @@ Test build.
   light icon. *macOS steps* (16, a haptic tap each) or *1% steps* (precise, no haptics) (ES-1…ES-5).
 
 ### Changed
+- Resize corner: the ↺ button sits inside the corner arc's quarter circle, a small gap from the
+  arc, and its hover highlight is round like the button (RS-8). The tour's Resize row is unchanged.
+- Smart opening: a device notice (e.g. a Bluetooth device reconnecting) opens the System module
+  only once; a module the smart opening chose is not remembered, so the next opening without a rule
+  shows the module you picked last (SO-11).
+- Quick shortcuts (SC-10…SC-14): the module chain now has its own section in Settings › Modules,
+  beside the modules' own shortcuts: an on/off switch, the combination (⌃Space by default) and the
+  modules that are on, ticked and dragged into press order (1st, 2nd…). A module's Pin also works
+  when opened this way. Module shortcuts are exclusive again (*Replace* / *Cancel*, SC-8); a
+  v1.10.10 chain moves into Quick shortcuts on first launch. The tour (OB-19) and What's new
+  mention it.
+- Screen sharing (N-31): while a meeting (browser, Zoom, Teams) shares the screen, the notch keeps
+  showing badges, the task counter, overdue tasks, indicators and notifications to you; all of
+  Wingmate's windows stay left out of the shared picture (N-21c). `spaces.log` notes how many
+  Wingmate windows the share can still see (0 is right). The tour and What's new still wait.
+- Home tiles (HT-57): no tooltip on hover over the tiles and their buttons.
+- Onboarding (OB-38): the Welcome step no longer lists the three gestures (later steps show them);
+  the grey descriptions under the row titles are as large as the titles.
+- Spencer (SL-13): only the layouts made for the displays connected now can be chosen, the others
+  are greyed: the one made for exactly these displays (the built-in may be extra for a layout saved
+  with the lid closed) or the one remembered for this display setup. A layout remembered for another
+  setup stays greyed elsewhere, so *MacBook* (saved by Spencer with the iPad) is greyed beside the
+  iPad. When nothing fits, the SL-12 rule applies. Automatic switching picks only a fitting layout.
+  What's new entry added.
+- Swipe drop-downs (DS-5): the setting is now *Open notifications with a swipe down* and only the
+  small notifications under the notch wait for a swipe; the tasks, badges, AI ring and the other
+  items beside the notch open on hover again.
+- Module icons in the top row (M-24): when they do not fit, a two-finger swipe scrolls the row like
+  the buttons on the right; the swipe no longer switches modules. The current module's icon scrolls
+  into view by itself. Onboarding's "Click an icon" step says so.
+- Focus list (FC-12): every Focus's icon sits in a round badge; the Focus that is on has it in its
+  colour with a white symbol, the others grey, as in Control Center.
+- Buttons right of the notch (TS-2): no tooltip naming the function on hover.
+- Cleaner (TT-32, TT-33): its top-row button rests as grey as the others; *‹ Stats* only shows when
+  the Cleaner was opened from the Stats' Disk card. The Stats tip says so.
+- Focus list (FC-10): a Focus's lengths drop down under it with an animation and fold back up the
+  same way when the Focus is clicked again (no animation with Reduce motion).
+- Focus list (FC-9): every row (Focuses, lengths, Turn off, Focus Settings…) highlights with a faint
+  grey instead of the strong blue.
+- Focus lengths (FC-5): clicking a Focus drops its lengths down under it in the same list, as in
+  Control Center, instead of a new menu. Closing the list without a length turns the opened Focus on
+  until it is turned off.
+- Focus button (FC-8): it moves like the other buttons beside the notch (⌘-drag, or the list in the
+  settings); only Settings stays at the end of a scrolling row. Tour text updated.
+- Timed pop-ups (E-36): notifications, device and screenshot pop-ups and timed notices stay while the
+  pointer is on them, and go at the earliest 3 s after it left.
+- Focus picker (FC-1…FC-3): switches through macOS's Control Center instead of Shortcuts, so no setup
+  is needed and the "set a Shortcut" rows are gone. The list is exactly Control Center's Focuses, in
+  its order, with their coloured icons; a click drops down Control Center's lengths (For 1 hour,
+  Until this evening / tomorrow morning, Until the end of this event, Until I turn it off). macOS
+  ends the length itself; the time left comes from Control Center. The Focus Shortcuts settings are
+  removed; the tour text is updated.
+- Swipe drop-downs (DS-4): with the setting on, the small notifications under the notch (new
+  notification, Beeper message, the screenshot pop-up) no longer open on hover; a swipe down opens the
+  card or the screenshot editor. Also in Wings mode. Badges and indicators are unchanged.
 - The buttons right of the notch scroll sideways when they don't fit; Focus and Settings stay at
   the right end (TS-1).
 - Onboarding: the last tour step mentions the Focus button.
+
+### Fixed
+- "Claude finished" now shows its task on a swipe down in long sessions too: the last prompt was
+  looked for only in the transcript's last 400 KB, and a long task's tool output pushes it further
+  back; the editor's tagged blocks (selection, opened file) are left out of it (CN-15).
+- Quick toggles (QT-12): Empty Trash did not empty (Finder's own confirmation cancelled it, -128);
+  Finder's warning is off while it empties and restored afterwards.
+- Spencer (SL-12): layouts are greyed only when none of their displays is connected, so the current
+  one and the ones you can restore are no longer greyed out.
+- AI usage drop-down (CS-14): moving from an opened session row to a shorter one no longer shrinks
+  the drop-down away from the pointer and closes it; it keeps its height until it closes.
+- Focus list (FC-11): the highlight also follows a quick pointer, checked every frame.
+- Focus list (FC-10): the row under the pointer highlights the moment the pointer reaches it. Each
+  row follows the pointer itself and switches a highlight layer on screen at once, instead of waiting
+  for the menu's late highlight and a redraw; only one row is highlighted at a time.
+- Focus list (FC-9): a highlighted Focus row showed a filled rectangle where its chevron should be;
+  the chevron and the tick are now tinted through their own symbol palette.
+- Focus list (FC-9): the highlight follows the pointer at once (it follows the menu's own highlight
+  instead of a slow tracking area).
+- Focus (FC-7): picking a Focus really switches it again. Wingmate handed the keyboard back to the
+  app in front while Control Center was open, and that app switch closed Control Center halfway
+  ("Control Center switch failed" in `focus.log`). The keyboard now goes back first, and no app
+  switch happens (focus follows the mouse included) while the switch runs.
+- Focus list icons (FC-6): the Focus rows are drawn by Wingmate, so every Focus shows its coloured
+  icon (the menu dropped the images before).
+- Focus (FC-3): Control Center no longer flashes open when a Focus is picked, turned on or off, or
+  when the list is read: Wingmate moves its window off the screen the moment it opens, and closes it
+  with its menu bar item if Escape does not.
+- Focus icon beside the notch (FC-4): with *Open drop-downs with a swipe down* on, hovering it still
+  drops down the name, time left and *Turn off*; a click on the icon turns the Focus off. Tour text
+  updated.
+- Focus icons (FC-1): a symbol named by the Focus files that other apps cannot draw is replaced by
+  one matching the Focus, so every Focus has an icon in the list, on the button and beside the notch.
+  The file's symbol names go to `focus.log`.
 
 ## [1.10.0] - 2026-11-28
 
