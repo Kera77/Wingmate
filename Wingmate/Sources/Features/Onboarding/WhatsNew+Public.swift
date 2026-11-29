@@ -165,4 +165,17 @@ extension WhatsNew {
                          text: "Empty Trash works, Spencer layouts for the connected displays, calmer Home tiles and tour.")
         ])
     ]
+
+    /// 1.12.0: what 1.11.1 brought, and the Keep Awake changes after it.
+    static let publicSections1120: [WhatsNewSection] = [
+        WhatsNewSection(title: "Keep Awake", symbol: "cup.and.saucer.fill", items: [
+            WhatsNewItem(symbol: "cup.and.saucer.fill", title: "Keep Awake in the top row",
+                         text: "Click the cup and pick how long to keep the Mac awake: 30 min, 1 or 2 hours, "
+                             + "Custom… or Indefinitely."),
+            WhatsNewItem(symbol: "stop.fill", title: "Stop from beside the notch",
+                         text: "The time left shows beside the closed notch; hover the cup and press Stop."),
+            WhatsNewItem(symbol: "battery.25percent", title: "Keep Awake knows when to stop",
+                         text: "It turns itself off when its time is up or below 20% battery, and tells you.")
+        ])
+    ]
 }

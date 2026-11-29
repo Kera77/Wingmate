@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.11 elfogadva** · Utolsó módosítás: 2026-11-29 (KA-1…KA-12)
+> Állapot: **v1.12 elfogadva** · Utolsó módosítás: 2026-11-29 (KA-13…KA-15)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1722,7 +1722,7 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | AK-11 | **Home csempe:** *Shortcuts* (1×2) a kitűzött, ennek híján a legutóbb futtatott parancsokból legfeljebb négyet mutat; kattintásra fut, a csempe többi része a modult nyitja. |
 | AK-12 | **Legutóbb futtatott:** keresés nélkül, az *All* nézetben a rács fölött *Recent* sor a legutóbbi (legfeljebb 4) parancsból; minden csempén a legutóbbi futás ideje („2 min ago”). A futások ideje megmarad. |
 
-## 4ő-U. Keep Awake (caffeine) gomb a felső sorban (v1.11.1)
+## 4ő-U. Keep Awake (caffeine) gomb a felső sorban (v1.11.1, v1.12.0)
 
 A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és bővül. Egy állapot van: a gomb, a csempe, a Home csempe és a gyorsbillentyű ugyanazt kapcsolja.
 
@@ -1790,6 +1790,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.12.0** | Publikus kiadás: az 1.11.1 teszt build Keep Awake gombja (KA-1…KA-12); és: kattintásra lenyíló időválasztó, kitöltött szürke ikon, Stop gomb nyíl nélkül a notch melletti jelzőn (KA-13…KA-15) |
 | **v1.11.1** | Teszt build: Keep Awake gomb a felső sorban, 30 perc / 1 / 2 óra / Custom / Until a timer ends / Indefinitely, hátralévő idő a notch mellett, kijelző külön kapcsolóval, kikapcsolás 20% akku alatt és lejáratkor HUD-bejelentéssel (KA-1…KA-12) |
 | **v1.11.0** | Publikus kiadás: az 1.10.1…1.10.12 tesztverziók összes újdonsága: Shortcuts modul (AK-1…AK-12), gyors modulváltó billentyű (SC-5…SC-14), Fókusz a felső sorban (FC-1…FC-12), trackpad szélcsúszkák (ES-1…ES-5), swipe-os lenyílók és eltüntetés (DS-1…DS-6), „Claude / ChatGPT finished” lenyitva a feladattal (CN-10…CN-14), privát notch képernyőmegosztáskor (N-31), görgethető sorok, javítások; és: a feladat hosszú munkamenetben is (CN-15), ↺ gomb a sarokívben (RS-8), eszközjelzés csak egyszer nyitja a System modult (SO-11) |
 | **v1.10.12** | Teszt build: Shortcuts modul (csempék, egy kattintásos futtatás, keresés, mappák, kitűzés, kimenet, + új parancs, Home csempe); a „ChatGPT finished” is lenyitható a feladattal, Wings módban is, üres részletnél rugózás (CN-11…CN-14, AK-1…AK-12) |
