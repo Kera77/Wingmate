@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-11-29
+
+### Added
+- Keep Awake button in the top row (KA-1…KA-12): a cup before the Focus button; a click keeps the
+  Mac awake for the last length (1 hour the first time), right-click or a long press offers
+  30 min, 1 hour, 2 hours, Custom… (1 minute to 24 hours, the last one offered again), Until a
+  timer ends and Indefinitely, plus +30 min and Turn Off while on. The time left shows in the
+  tooltip, under the tile and beside the cup at the closed notch. New *Settings › Tools › Keep
+  Awake*: show the button, keep the display awake too (on), beside the notch, turn off on battery
+  below 20% (5–50%). It turns itself off by the clock (also checked after a wake) or the battery,
+  with a HUD announcement (new HA-3 switch). Quit releases it. Onboarding: the last tour step
+  mentions the cup.
+
+### Changed
+- Keep Awake always holds a system-sleep assertion, the display one only with its setting (KA-6);
+  the 15 min length is now 30 min, and a plain click on the tile or the shortcut uses the last
+  length instead of Indefinitely (QT-3, KA-2, KA-3).
+
 ## [1.11.0] - 2026-11-29
 
 Public release: everything from the 1.10.1…1.10.12 test builds, plus the fixes below.

@@ -147,7 +147,10 @@ final class ToolsService {
         glance.more = more
         glance.micMuted = settings.togglesOn && settings.micBesideNotch && toggles.isOn(.muteMicrophone)
             && !settings.hiddenToggles.contains(.muteMicrophone)
-        glance.awake = settings.togglesOn && settings.awakeBesideNotch && toggles.isOn(.keepAwake)
+        // The cup also shows with only the top-row button (spec KA-1, KA-5).
+        let awakeShown = settings.togglesOn || TopRowLayout.shared.isShown(.keepAwake)
+        glance.awake = awakeShown && settings.awakeBesideNotch && toggles.isOn(.keepAwake)
+        glance.awakeUntil = glance.awake ? toggles.keepAwakeUntil : nil
         return glance.isEmpty ? nil : glance
     }
 

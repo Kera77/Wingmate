@@ -8,6 +8,7 @@ enum AnnouncementKind: String, CaseIterable, Identifiable, Codable, Sendable {
     case capsLock
     case lowPower
     case toggleShortcut
+    case keepAwakeEnded
 
     var id: String { rawValue }
 
@@ -18,6 +19,7 @@ enum AnnouncementKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .capsLock: "Caps Lock"
         case .lowPower: "Low Power Mode"
         case .toggleShortcut: "Quick toggle changed by its shortcut"
+        case .keepAwakeEnded: "Keep Awake turned off by itself"
         }
     }
 
@@ -76,6 +78,11 @@ final class ToolsSettings {
     /// The muted microphone and Keep Awake beside the notch (spec QT-5).
     var micBesideNotch: Bool { didSet { defaults.set(micBesideNotch, forKey: "toggleMicBeside") } }
     var awakeBesideNotch: Bool { didSet { defaults.set(awakeBesideNotch, forKey: "toggleAwakeBeside") } }
+    /// Keep Awake also keeps the display on (spec KA-6).
+    var keepAwakeDisplay: Bool { didSet { defaults.set(keepAwakeDisplay, forKey: "keepAwakeDisplay") } }
+    /// Keep Awake stops on battery below the limit (spec KA-8).
+    var keepAwakeBatteryStop: Bool { didSet { defaults.set(keepAwakeBatteryStop, forKey: "keepAwakeBatteryStop") } }
+    var keepAwakeBatteryLimit: Int { didSet { defaults.set(keepAwakeBatteryLimit, forKey: "keepAwakeBatteryLimit") } }
 
     var announcements: [AnnouncementKind: Bool] {
         didSet {
@@ -123,6 +130,10 @@ final class ToolsSettings {
         })
         micBesideNotch = bool("toggleMicBeside", true)
         awakeBesideNotch = bool("toggleAwakeBeside", true)
+        keepAwakeDisplay = bool("keepAwakeDisplay", true)
+        keepAwakeBatteryStop = bool("keepAwakeBatteryStop", true)
+        let limit = defaults.integer(forKey: "keepAwakeBatteryLimit")
+        keepAwakeBatteryLimit = (5...50).contains(limit) ? limit : 20
         let storedAnnouncements = defaults.dictionary(forKey: "hudAnnouncements") as? [String: Bool] ?? [:]
         announcements = Dictionary(uniqueKeysWithValues: AnnouncementKind.allCases.map { kind in
             (kind, storedAnnouncements[kind.rawValue] ?? kind.isOnByDefault)

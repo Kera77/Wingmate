@@ -35,6 +35,10 @@ final class HUDAnnouncer {
             every: 3, isActive: { [settings] in settings.announces(.focus) }, action: { [weak self] in self?.checkFocus() }
         )
         HUDAnnouncerHolder.shared = self
+        // Keep Awake turned itself off: shown even in the quiet time (spec KA-9).
+        KeepAwake.shared.onEndedByItself = { [weak self] text in
+            self?.show(.keepAwakeEnded, symbol: "cup.and.saucer", text: text, quietToo: true)
+        }
     }
 
     /// A toggle changed by its shortcut (spec HA-2).

@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.11 elfogadva** · Utolsó módosítás: 2026-11-29 (CN-15, RS-8, SO-11)
+> Állapot: **v1.11 elfogadva** · Utolsó módosítás: 2026-11-29 (KA-1…KA-12)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1722,6 +1722,25 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | AK-11 | **Home csempe:** *Shortcuts* (1×2) a kitűzött, ennek híján a legutóbb futtatott parancsokból legfeljebb négyet mutat; kattintásra fut, a csempe többi része a modult nyitja. |
 | AK-12 | **Legutóbb futtatott:** keresés nélkül, az *All* nézetben a rács fölött *Recent* sor a legutóbbi (legfeljebb 4) parancsból; minden csempén a legutóbbi futás ideje („2 min ago”). A futások ideje megmarad. |
 
+## 4ő-U. Keep Awake (caffeine) gomb a felső sorban (v1.11.1)
+
+A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és bővül. Egy állapot van: a gomb, a csempe, a Home csempe és a gyorsbillentyű ugyanazt kapcsolja.
+
+| # | Követelmény |
+|---|---|
+| KA-1 | **Gomb a felső sorban** (M-11) a Focus gomb előtt: **Keep Awake** (`cup.and.saucer`; bekapcsolva kitöltött és kék). Alapból látszik, ⌘-húzással mozgatható, a *Settings › Tools › Keep Awake* fejléc-kapcsolójával és a felső sor listájában elrejthető. |
+| KA-2 | **Kattintás:** be- és kikapcsol. Bekapcsoláskor az **utoljára használt időtartamot** veszi, az első alkalommal **1 órát**. (QT-3 módosítása: a csempére és a gyorsbillentyűre is ez érvényes, nem az Indefinitely.) |
+| KA-3 | **Jobb klikk vagy hosszú nyomás** a gombon (és jobb klikk a csempén) menüt nyit: *30 min, 1 hour, 2 hours, Custom…* (ha volt már egyéni érték, *Custom: 45 min* is), *Until a timer ends, Indefinitely*; aktív állapotban felül „On · 1:24 left”, alul *+30 min* (ha van lejárat) és *Turn Off*. A 15 perc kikerül (QT-3 módosítása). |
+| KA-4 | **Custom…:** kis ablak egy mezővel (`45m`, `1h 30m`, `90` = perc, a TM-7 szabályai szerint). **1 perc – 24 óra**; hibás bevitelnél piros üzenet, a Start gomb inaktív. Az utolsó egyéni érték megmarad. |
+| KA-5 | **Hátralévő idő:** a gomb tooltipje („Keep Awake · 1:24 left”), a Toggles csempe alatti sor („Until 14:30”), és a **becsukott notch melletti kávéscsésze** mellett is (QT-5): „1:24”, egy óra alatt „24m”; Indefinitely és „Until a timer ends” módban csak az ikon. Legalább percenként frissül. |
+| KA-6 | **Mechanizmus:** mindig `PreventUserIdleSystemSleep` assertion; mellé a **„Keep the display awake too”** beállításnál (alap: **be**) `PreventUserIdleDisplaySleep` is. A beállítás bekapcsolt állapotban azonnal érvényes. |
+| KA-7 | **Lejárat falióra szerint:** a lejáratot egy legfeljebb 15 mp-es ellenőrzés és minden ébredés nézi; ha a lejárat alvás alatt elmúlt, ébredéskor azonnal kikapcsol. Lejáratkor az assertion 1 mp-en belül megszűnik. |
+| KA-8 | **Akku:** töltő nélkül, ha az akku a küszöb **alá** esik (alap: **20%**, *Settings › Tools › Keep Awake*: kapcsoló és 5–50% léptető), magától kikapcsol; Indefinitely módban is. Bekapcsolni a küszöb alatt is lehet, de akkor töltő nélkül a következő ellenőrzésnél kikapcsol, ezért ilyenkor a menü felül jelzi: „Battery below 20%”. |
+| KA-9 | **Bejelentés:** ha magától kapcsol ki (lejárat vagy akku), HUD-bejelentés (HA-1): „Keep Awake off” vagy „Keep Awake off · battery 19%”. Új HA-3 kapcsoló: *Keep Awake turned off by itself*, alap: be; a HA-4 szerinti csendes időben is látszik. |
+| KA-10 | **Kilépés, összeomlás, újraindítás:** kilépéskor az assertion felszabadul, összeomláskor a rendszer engedi el; az új indítás kikapcsolt állapotban kezd. |
+| KA-11 | **Lecsukott fedél:** a fedél lecsukásakor a Mac külső kijelző és töltő nélkül elalszik; ezt a *Settings › Tools › Keep Awake* lábléce elmondja. A kézi képernyőzárat nem tiltja. |
+| KA-12 | **Napló:** `tools` naplóba be/ki, az időtartam, a kikapcsolás oka (kéz, lejárat, akku, kilépés). |
+
 ## 5. Nyitott kérdések
 
 Jelenleg nincs.
@@ -1768,6 +1787,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.11.1** | Teszt build: Keep Awake gomb a felső sorban, 30 perc / 1 / 2 óra / Custom / Until a timer ends / Indefinitely, hátralévő idő a notch mellett, kijelző külön kapcsolóval, kikapcsolás 20% akku alatt és lejáratkor HUD-bejelentéssel (KA-1…KA-12) |
 | **v1.11.0** | Publikus kiadás: az 1.10.1…1.10.12 tesztverziók összes újdonsága: Shortcuts modul (AK-1…AK-12), gyors modulváltó billentyű (SC-5…SC-14), Fókusz a felső sorban (FC-1…FC-12), trackpad szélcsúszkák (ES-1…ES-5), swipe-os lenyílók és eltüntetés (DS-1…DS-6), „Claude / ChatGPT finished” lenyitva a feladattal (CN-10…CN-14), privát notch képernyőmegosztáskor (N-31), görgethető sorok, javítások; és: a feladat hosszú munkamenetben is (CN-15), ↺ gomb a sarokívben (RS-8), eszközjelzés csak egyszer nyitja a System modult (SO-11) |
 | **v1.10.12** | Teszt build: Shortcuts modul (csempék, egy kattintásos futtatás, keresés, mappák, kitűzés, kimenet, + új parancs, Home csempe); a „ChatGPT finished” is lenyitható a feladattal, Wings módban is, üres részletnél rugózás (CN-11…CN-14, AK-1…AK-12) |
 | **v1.10.11** | Teszt build: Quick shortcuts – külön kapcsoló, kombináció (⌃Space) és húzással rendezhető modullista a láncnak; a modulonkénti gyorsbillentyűk újra kizárólagosak (SC-8, SC-10…SC-14) |

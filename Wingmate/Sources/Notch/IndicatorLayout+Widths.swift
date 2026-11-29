@@ -54,6 +54,12 @@ extension IndicatorLayout {
         return "\(start)–\(end) · \(phase)"
     }
 
+    /// The widest "what is left" beside the Keep Awake cup (spec KA-5).
+    static var awakeLeftWidth: CGFloat {
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .semibold)
+        return ["00:00", "59m"].map { ceil(($0 as NSString).size(withAttributes: [.font: font]).width) }.max() ?? 0
+    }
+
     static func textWidth(_ text: String, size: CGFloat, weight: NSFont.Weight) -> CGFloat {
         ceil((text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: size, weight: weight)]).width)
     }
@@ -97,6 +103,7 @@ extension IndicatorLayout {
         }
         if glance.micMuted { width += 16 }
         if glance.awake { width += 16 }
+        if glance.awake, glance.awakeUntil != nil { width += awakeLeftWidth + 3 }
         return width + 2
     }
 
