@@ -92,6 +92,8 @@ struct TrailingControls: View {
     private let layout = TopRowLayout.shared
     @State private var dragged: TopRowControl?
     @State private var dragOffset: CGFloat = 0
+    @State private var contentWidth: CGFloat = 0
+    @State private var availableWidth: CGFloat = 0
     private static let space = "TrailingControls"
     private static var step: CGFloat { TrailingControlsMetrics.buttonWidth + TrailingControlsMetrics.spacing }
 
@@ -101,22 +103,36 @@ struct TrailingControls: View {
         let pinned = shown.filter(\.isPinnedRight)
         HStack(spacing: TrailingControlsMetrics.spacing) {
             // Too many buttons beside the notch: the others scroll, Settings stays (spec TS-1, FC-8).
-            ViewThatFits(in: .horizontal) {
-                row(scrolling, in: shown)
+            // One scroll view that is always there: swapping a plain row for it when the panel got
+            // narrower left an empty gap for a moment (spec TS-3).
+            let overflows = contentWidth > availableWidth + 0.5
+            ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    row(scrolling, in: shown)
+                    row(scrolling, in: shown).readWidth($contentWidth)
                 }
+                .scrollDisabled(!overflows)
                 .defaultScrollAnchor(.trailing)
+                .frame(maxWidth: contentWidth > 0 ? contentWidth : nil)
+                .readWidth($availableWidth)
                 .mask(
-                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12)],
+                    LinearGradient(stops: [.init(color: overflows ? .clear : .black, location: 0),
+                                           .init(color: .black, location: overflows ? 0.12 : 0)],
                                    startPoint: .leading, endPoint: .trailing)
                 )
+                .onChange(of: availableWidth) { keepTrailing(scrolling, proxy) }
+                .onChange(of: contentWidth) { keepTrailing(scrolling, proxy) }
             }
             row(pinned, in: shown)
         }
         .coordinateSpace(name: Self.space)
         .padding(3)
         .background(Capsule(style: .continuous).fill(Color.white.level(0.1)))
+    }
+
+    /// The row stays scrolled to its notch-side end as the panel's width changes.
+    private func keepTrailing(_ controls: [TopRowControl], _ proxy: ScrollViewProxy) {
+        guard dragged == nil, let last = controls.last else { return }
+        proxy.scrollTo(last, anchor: .trailing)
     }
 
     private func row(_ controls: [TopRowControl], in shown: [TopRowControl]) -> some View {

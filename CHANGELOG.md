@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Changed
+- Wingmate Help in the AI header: a larger grey "i" after Think harder that unfolds to the right
+  on hover with "Ask how Wingmate works"; blue while the help shows, a second click goes back to
+  a new chat (AI-32). The top row's "i" is the filled symbol like its neighbours (AI-33).
+  AI tip, What's new and `docs/HELP.md` updated.
+
+### Fixed
+- Switching from a larger module to a smaller one no longer leaves an empty gap in the buttons
+  right of the notch that an icon jumps into a moment later (TS-3).
+
 ## [1.13.4] - 2026-11-29
 
 ### Added

@@ -34,8 +34,9 @@ struct AIChatHeader: View {
             }
             .buttonStyle(.notch)
             .help(service.thinksHarder ? "Thinking harder: on" : "Think harder")
-            Spacer(minLength: 4)
+            // Left of the gap, so it unfolds to the right into it (spec AI-32).
             WingmateHelpButton(service: service)
+            Spacer(minLength: 4)
             templatesMenu
             // A help chat never goes to Terminal, where it would have tools (spec AI-23).
             if let chat = service.selected, chat.sessionID != nil, chat.isHelp != true {

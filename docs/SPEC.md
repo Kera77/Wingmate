@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (AI-29…AI-31)
+> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (AI-32, AI-33, TS-3)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1021,6 +1021,8 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | AI-29 | (v1.13.4) **Súgó AI nélkül:** ha a gépen sem Claude Code, sem Codex nincs, a súgó gomb (AI-21, AI-28) rögtön a beépített útmutatót nyitja meg (AI-30) a súgóbeszélgetés helyén. Ilyenkor semmi nem hagyja el a gépet. |
 | AI-30 | (v1.13.4) **Az útmutató kereshetően:** súgó módban az üres beszélgetés alatt mindig van *Browse the guide* gomb. Az útmutató (ugyanaz a felhasználói útmutató, AI-23) fejezetenként látszik, felül kereső mezővel; a keresés a beírt szavakat (legalább 3 betű, kis-nagybetű és ékezet nélkül) keresi, a legtöbb találatot adó fejezet áll elöl. Fölötte: „Nothing is sent anywhere.” Az X visszavisz a súgóbeszélgetéshez; a beviteli sor ilyenkor rejtve van. |
 | AI-31 | (v1.13.4) **Ha az AI nem válaszol:** egy súgóbeszélgetésben a hibás válasz (nincs telepítve, nincs bejelentkezve, előfizetés hiánya, webes ChatGPT mód) alatt *Search the guide* gomb van, amely az útmutatót a feltett kérdéssel keresve nyitja meg. |
+| AI-32 | (v1.13.5, AI-27 módosítása) **Kinyíló „i” az AI fejlécében:** a súgó „i” gombja a fejléc szövegeihez illő méretű, szürke, és a *Think harder* gomb után áll. Rámutatva jobbra kinyílik, és kiírja: „Ask how Wingmate works”. Kattintásra a súgóbeszélgetés (vagy AI nélkül az útmutató, AI-29) jön be, ilyenkor kék; újra rákattintva az AI modul visszaáll alapállapotába (új, üres beszélgetés). |
+| AI-33 | (v1.13.5, AI-28 módosítása) **Illeszkedő „i” a jobb felső gombsorban:** a felső sor súgó gombja kitöltött „i” (`info.circle.fill`), ugyanolyan súlyú, mint a mellette lévő kitöltött ikonok. |
 
 ## 4ö. Modulok átméretezése (v0.45)
 
@@ -1722,6 +1724,7 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | FC-12 | (v1.10.7, FC-6 módosítása) **Ikon, mint a macOS-en:** a Focus lista minden Fókuszának ikonja kerek jelvényben áll: a **bekapcsolt** Fókuszé a Fókusz **színével kitöltve, fehér** szimbólummal, a többié **halványszürke** körben szürke szimbólummal (mint a Vezérlőközpontban). |
 | TS-2 | (v1.10.7) **Nincs súgócímke a jobb oldali gombokon:** a felső sor jobb oldali gombjain (iPad, Spencer, Cleaner, egérkövetés, billentyűzetzár, rögzítés, Quick toggles, Focus, Settings) rámutatva nem jelenik meg a funkciót kiíró súgócímke (mint a bal oldali ikonoknál, M-22). |
 | TS-1 | **Görgethető jobb oldal:** ha a felső sor jobb oldali gombjai (iPad, Spencer, Cleaner, egérkövetés, billentyűzetzár, rögzítés, Quick toggles…) nem férnek el a notch mellett, a sor két ujjas vízszintes swipe-pal **görgethető**, a bal szélén áttűnéssel. A **Focus** és a **Settings** gomb a jobb szélen rögzítve mindig látszik. Ha minden elfér, nincs görgetés. |
+| TS-3 | (v1.13.5, hiba, TS-1 javítása) **Nincs üres hely modulváltáskor:** nagyobb modulról kisebbre váltva a jobb oldali gombsor nem mutat egy pillanatra üres helyet, ahova később beugrik egy ikon; a sor végig a helyén marad, és ha nem fér el, a notch felőli végére görgetve áll. |
 | ES-1 | **Trackpad edge sliders:** *Settings › General* alatt új kapcsoló (alapból ki): a beépített és a Magic Trackpad szélén **egy ujjal** húzva: **bal szél** – hangerő (lentről felfelé hangosabb), **jobb szél** – kijelző fényereje (lentről felfelé világosabb), **felső szél** – billentyűzet-világítás (balról jobbra erősebb). A zónák külön kapcsolhatók; a sarkok egyikhez sem tartoznak. |
 | ES-2 | Az érintésnek a zónában (a trackpad szélső ~8%-a) kell kezdődnie; a csúszka ~3%-nyi út után indul, ha a mozgás a zóna irányában legalább kétszer akkora, mint merőlegesen. Második ujjra azonnal leáll. Amíg aktív, a kurzor a helyén marad. Relatív: az elmozdulás számít, nem a hely. |
 | ES-3 | **Lépésköz (választható):** **macOS steps** – 16 lépcső, lépcsőnként érezhető haptikus koppintás; **1% steps** – egyesével, pontos beállításhoz, haptika nélkül. |
