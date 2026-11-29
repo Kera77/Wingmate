@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (CN-16, M-25, QT-13, QT-14, AI-19, AI-20)
+> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (KA-16, CN-17, N-32)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -61,6 +61,7 @@
 | N-29 | **Pinch vissza oda, ahonnan nyílt (N-27 módosítása):** ha a panel egy jelző lenyílójáról (feladatok, statisztika, zene, meeting, AI-kör, eszközök…) vagy app-jelvényről nyílt (kattintással, rámutatással vagy pinch outtal, N-28), a nyitott panel fölötti összehúzás nem csak becsukja a panelt, hanem **visszahozza ugyanazt a lenyílót** (pl. a kis feladatlistát), mintha a mutató rajta állna. A lenyíló addig marad, amíg az egér nem mozdul el (vagy legalább ~1,5 mp-ig), utána a szokásos hover dönt: ha a mutató a lenyílóra ér, nyitva marad, máshol becsukódik. Értesítés-peekről nyitott panelnél (az értesítés addigra eltűnt) marad a sima becsukás. Napló: `notch.log` „closed by pinch, back to <jelző>”. |
 | N-30 | (hiba) **Egy haptic pinch-nyitáskor is:** a pinch outtal nyitott panel (N-28) egyetlen haptic visszajelzést ad, mint a csukás; eddig a nyitás és a pinch is jelzett. A Home-on a csempe kinyitása (nem nyílik új panel) továbbra is egyet ad. |
 | N-31 | (v1.10.9, N-21 módosítása) **Én látom, a megosztás nem:** megbeszélés-megosztás alatt (böngésző, Zoom, Teams; N-21) a notch a tulajdonosnak ugyanúgy mutat mindent: jelvények, feladatszámláló, lejárt feladatok, jelzők, felugró értesítések, képernyőkép-előnézet. A megosztott képből a Wingmate összes ablaka kimarad (`sharingType = .none`, N-21c), így a nézők semmit nem látnak belőle. A napló (`spaces.log`) elrejtéskor kiírja, hány Wingmate-ablakot lát még a megosztás (0 a jó). A bemutató és a What's new továbbra is kivár (OB-12, WN-2).
+| N-32 | (v1.13.1, hiba, AI-20 általánosítása) **Gyors ki-be nyitás sem szürkül el:** ha a notch bezárul (hover vagy gyorsbillentyű), majd a billentyűzet visszaadása előtt újra kinyílik, a visszaadás elmarad (a következő bezárás adja vissza), és a panel nem kerül le a képernyőről a nyitás alatt. Egyszerre csak egy visszaadás fut, akkor is, ha a fókusz-követés (F-17) sorban kérné. Minden nyitáskor a tartalom ablaka látszik és az üveg réteg alatta marad; ha nem így van, a Wingmate visszarendezi és újrarajzolja (napló: `focus` → `content window restored`). |
 
 > Javaslat (nem kötelező): *Nyitási késleltetés* beállítás (alapból 0 s), ha a véletlen nyitások zavarnak, például amikor a menüsor közepére mész az egérrel.
 
@@ -571,6 +572,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | CN-14 | (v1.10.12) **Ha nincs mit mutatni** (régi hook, üres átirat), a lefelé swipe nem nyit üres sort: a jelzés egy kis rugózással jelzi, hogy nincs részlet. |
 | CN-15 | (v1.11.0, hiba, CN-10 javítása) **Hosszú munkamenetben is látszik a feladat:** a lenyitott „Claude finished” *Task* sora a munkamenet utolsó beírt promptját a napló teljes beolvasott végéből (3 MB) keresi, nem csak az utolsó 400 KB-ból, mert egy hosszú feladat eszközkimenetei messzebbre tolják. A szerkesztő címkés blokkjai (kijelölés, megnyitott fájl, pl. `<ide_selection>`) nem kerülnek bele, és nem rejtik el a promptot. |
 | CN-16 | (v1.13.0, CN-10 és CN-11 módosítása) **Egy felfelé swipe eltünteti:** a lenyitott „Claude / ChatGPT finished” sor fölött a két ujjas felfelé swipe nem csak visszacsukja a lenyitást, hanem az egész jelzést eltünteti (Wings módban is, CN-13). |
+| CN-17 | (v1.13.1, hiba, CN-15 javítása) **A feladat a hosszú átirat elejéről is előkerül:** ha az átirat utolsó 3 MB-jában nincs beírt prompt (egyetlen hosszú feladat, pl. egy kiadás, az elejére tolta), a Wingmate darabonként visszafelé olvas tovább (legfeljebb 64 MB-ig), amíg promptot nem talál. Eddig ilyenkor a lefelé swipe csak rugózott (CN-14), nem nyílt le. |
 
 ## 4n. Claude a notchban (v0.24)
 
@@ -1749,6 +1751,7 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | KA-13 | (v1.12.0, KA-2 módosítása a gombra) **Kattintás a felső sor gombján** nem kapcsol azonnal: lenyitja a KA-3 választóját (aktív állapotban felül a hátralévő idő, alul *+30 min* és *Turn Off*). Jobb klikkre ugyanez; a hosszú nyomás megszűnik. A Toggles csempe, a Home csempe és a gyorsbillentyű a KA-2 szerint kapcsol. |
 | KA-14 | (v1.12.0, KA-1 módosítása) A gomb ikonja mindig **kitöltött** `cup.and.saucer.fill`: kikapcsolva **szürke**, mint a felső sor többi ikonja, bekapcsolva kék. |
 | KA-15 | (v1.12.0, QT-9 és TM-20 módosítása) A notch melletti Keep Awake jelző hover-sorában az ikon helyett **Stop** gomb (`stop.fill`, tooltip „Stop”) van, és **nincs nyíl**, ha nem fut időzítő, stopper vagy pomodoro; a némított mikrofon Unmute gombja megmarad. |
+| KA-16 | (v1.13.1, KA-15 kiegészítése) **Restart:** ha a Keep Awake-nek van lejárata (30 perc, 1 / 2 óra, Custom), a notch melletti jelző hover-sorában a Stop előtt **Restart** gomb (`arrow.clockwise`, tooltip „Restart”) is van: ugyanazt az időtartamot most kezdi újra (pl. 1 óránál újra 1:00 van hátra). Indefinitely és „Until a timer ends” módban nincs. Naplóba: `keep awake restarted`. |
 
 ## 5. Nyitott kérdések
 
@@ -1796,6 +1799,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.13.1** | Teszt build: Restart gomb a Keep Awake hover-sorában (KA-16), hosszú átiratban is előkerül a kész feladat (CN-17), gyors ki-be nyitásra sem szürke üres a modul (N-32) |
 | **v1.13.0** | Publikus kiadás (közvetlenül, teszt build nélkül): a jobb oldali gombok csempeként (QT-13, QT-14), hover a modul-ikonsoron (M-25), egy felfelé swipe eltünteti a lenyitott kész sort (CN-16), látható prompt-súgó (AI-19), nem szürkül el a gyorsan újranyitott AI (AI-20) |
 | **v1.12.0** | Publikus kiadás: az 1.11.1 teszt build Keep Awake gombja (KA-1…KA-12); és: kattintásra lenyíló időválasztó, kitöltött szürke ikon, Stop gomb nyíl nélkül a notch melletti jelzőn (KA-13…KA-15) |
 | **v1.11.1** | Teszt build: Keep Awake gomb a felső sorban, 30 perc / 1 / 2 óra / Custom / Until a timer ends / Indefinitely, hátralévő idő a notch mellett, kijelző külön kapcsolóval, kikapcsolás 20% akku alatt és lejáratkor HUD-bejelentéssel (KA-1…KA-12) |

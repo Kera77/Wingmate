@@ -164,6 +164,13 @@ final class KeepAwake {
         DiagnosticsLog.append("tools", "keep awake extended by \(minutes) min")
     }
 
+    /// Restart beside the notch: the same length, counted from now (spec KA-16).
+    func restart(now: Date = Date()) {
+        guard isOn, let seconds = length?.seconds else { return }
+        until = now.addingTimeInterval(seconds)
+        DiagnosticsLog.append("tools", "keep awake restarted: \(length?.title ?? "-")")
+    }
+
     func stop(_ reason: KeepAwakeEnd) {
         guard isOn else { return }
         releaseAssertions()

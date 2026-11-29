@@ -123,6 +123,7 @@ final class ToolsService {
         case .reset: if clock?.tab == .stopwatch { resetStopwatch() } else { resetPomodoro() }
         case .next: skipPhase()
         case .unmute: _ = QuickToggleService.shared.toggle(.muteMicrophone)
+        case .restartAwake: QuickToggleService.shared.restartKeepAwake()
         case .endAwake: QuickToggleService.shared.stopKeepingAwake()
         }
     }

@@ -151,6 +151,9 @@ final class QuickToggleService {
 
     func stopKeepingAwake() { KeepAwake.shared.stop(.hand) }
 
+    /// Starts the running length over from now (spec KA-16).
+    func restartKeepAwake() { KeepAwake.shared.restart() }
+
     /// A timer ended: "Until a timer ends" stops (spec QT-3).
     func timerEnded() { KeepAwake.shared.timerEnded() }
 

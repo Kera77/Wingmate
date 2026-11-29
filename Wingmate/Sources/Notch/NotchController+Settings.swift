@@ -110,20 +110,31 @@ extension NotchController {
         DiagnosticsLog.append("focus", "keyboard back to \(front.bundleIdentifier ?? "?") (wingmate active: \(NSApp.isActive))")
         // Activating `front` does nothing when macOS already counts it in front, even while
         // Wingmate thinks itself active too; Wingmate stepping back hands the keys over for real.
+        // One hand-over at a time: focus following the mouse asks again on every move (spec N-32).
+        guard !keyboardBackInFlight else { return }
+        keyboardBackInFlight = true
+        let openingsBefore = openings
         if !NSApp.isActive { NSApp.activate() }
         DispatchQueue.main.async { [weak self] in
+            self?.keyboardBackInFlight = false
             // Opened again on a typing module meanwhile (a shortcut pressed quickly twice): it
             // keeps the keys, and the panel is not taken off the screen under it (spec AI-20).
             if let self, self.model.isExpanded, self.model.wantsKeyboard { return }
+            // Closed and opened again meanwhile (quick hover or shortcut): the panel is not taken
+            // off the screen while it opens, or it stayed an empty grey glass; the next close
+            // hands the keys over (spec N-32).
+            if let self, self.model.isExpanded, self.openings != openingsBefore {
+                DiagnosticsLog.append("focus", "keyboard back skipped: opened again")
+                return
+            }
             NSApp.deactivate()
             front.activate()
             // A non-activating panel may stay key after all: taking it off the screen for a
             // moment is what makes it let go.
             if let self, self.panel.isKeyWindow {
                 self.panel.orderOut(nil)
-                self.glassPanel.orderFrontRegardless()
-                self.panel.orderFrontRegardless()
                 self.restackGlass()
+                self.redrawContent()
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                 MainActor.assumeIsolated {
@@ -321,5 +332,25 @@ extension NotchController {
         glassPanel.orderFrontRegardless()
         panel.orderFrontRegardless()
         panel.addChildWindow(glassPanel, ordered: .below)
+    }
+
+    /// On opening, the content's window is on screen and the glass under it; otherwise the module
+    /// showed only an empty grey glass (spec N-32).
+    func keepContentOnTop() {
+        let order = NSWindow.windowNumbers(options: []) ?? []
+        let content = order.firstIndex(of: NSNumber(value: panel.windowNumber))
+        let glass = order.firstIndex(of: NSNumber(value: glassPanel.windowNumber))
+        let glassOnTop = if let content, let glass { glass < content } else { false }
+        guard !panel.isVisible || content == nil || glassOnTop else { return }
+        DiagnosticsLog.append("focus", "content window restored (visible: \(panel.isVisible), glass on top: \(glassOnTop))")
+        restackGlass()
+        redrawContent()
+    }
+
+    /// Back on the screen the content draws again at once, not only at its next change.
+    func redrawContent() {
+        panel.contentView?.needsDisplay = true
+        panel.contentView?.needsLayout = true
+        panel.displayIfNeeded()
     }
 }

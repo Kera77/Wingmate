@@ -78,6 +78,8 @@ final class NotchController {
     /// A notice beside the notch was just put away: the icons under it wait (spec PV-59).
     var indicatorHoverPausedUntil: Date?
     var wasExpanded = false, keyboardBackPending = false
+    /// Openings, and a keyboard hand-over on its way (dropped if the panel opened again, spec N-32).
+    var openings = 0, keyboardBackInFlight = false
     /// The pointer is on the notice under the notch: its X can be clicked (spec CN-5b).
     var isOverNotice = false
     /// The pointer is on a small notice beside the closed notch in Wings mode (spec PV-38).
@@ -216,6 +218,7 @@ final class NotchController {
     ///   - fromEdge: opened from the closed notch's edge; a pinch closes it again (spec N-27).
     func expand(preview: Bool = false, smart: Bool = false, fromEdge: Bool = false, animation: Animation = NotchController.animation) {
         let edge = noteEdgeOrigin(opening: true) || fromEdge || notifications.peek != nil
+        if !model.isExpanded { openings += 1; keepContentOnTop() }
         cancelClose()
         graceUntil = nil
         if model.hidesGlass { model.hidesGlass = false } // Hidden only around the switcher (spec AS-18).
