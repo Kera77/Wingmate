@@ -109,7 +109,7 @@ extension IndicatorLayout {
 
     /// The hover controls right of the time, and the arrow that opens the module (spec TM-19).
     static func toolsUnfoldWidth(_ glance: ToolsGlance) -> CGFloat {
-        CGFloat(glance.controls.count + 1) * (toolsControlSize + toolsControlSpacing) + 4
+        CGFloat(glance.controls.count + (glance.showsOpenArrow ? 1 : 0)) * (toolsControlSize + toolsControlSpacing) + 4
     }
 
     static let toolsControlSize: CGFloat = 20

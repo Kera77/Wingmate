@@ -1740,6 +1740,9 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | KA-10 | **Kilépés, összeomlás, újraindítás:** kilépéskor az assertion felszabadul, összeomláskor a rendszer engedi el; az új indítás kikapcsolt állapotban kezd. |
 | KA-11 | **Lecsukott fedél:** a fedél lecsukásakor a Mac külső kijelző és töltő nélkül elalszik; ezt a *Settings › Tools › Keep Awake* lábléce elmondja. A kézi képernyőzárat nem tiltja. |
 | KA-12 | **Napló:** `tools` naplóba be/ki, az időtartam, a kikapcsolás oka (kéz, lejárat, akku, kilépés). |
+| KA-13 | (v1.12.0, KA-2 módosítása a gombra) **Kattintás a felső sor gombján** nem kapcsol azonnal: lenyitja a KA-3 választóját (aktív állapotban felül a hátralévő idő, alul *+30 min* és *Turn Off*). Jobb klikkre ugyanez; a hosszú nyomás megszűnik. A Toggles csempe, a Home csempe és a gyorsbillentyű a KA-2 szerint kapcsol. |
+| KA-14 | (v1.12.0, KA-1 módosítása) A gomb ikonja mindig **kitöltött** `cup.and.saucer.fill`: kikapcsolva **szürke**, mint a felső sor többi ikonja, bekapcsolva kék. |
+| KA-15 | (v1.12.0, QT-9 és TM-20 módosítása) A notch melletti Keep Awake jelző hover-sorában az ikon helyett **Stop** gomb (`stop.fill`, tooltip „Stop”) van, és **nincs nyíl**, ha nem fut időzítő, stopper vagy pomodoro; a némított mikrofon Unmute gombja megmarad. |
 
 ## 5. Nyitott kérdések
 

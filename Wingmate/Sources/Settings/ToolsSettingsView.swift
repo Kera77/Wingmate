@@ -171,8 +171,8 @@ private struct KeepAwakeSettingsSection: View {
                 get: { TopRowLayout.shared.isShown(.keepAwake) }, set: { TopRowLayout.shared.setShown(.keepAwake, $0) }
             ))
         } footer: {
-            Text("The cup right of the notch: a click keeps the Mac awake for the last length (1 hour the first time), "
-                + "right-click or hold it for 30 min, 1 or 2 hours, Custom… or Indefinitely. With the lid closed the Mac "
+            Text("The cup right of the notch: a click asks how long to keep the Mac awake (30 min, 1 or 2 hours, "
+                + "Custom… or Indefinitely) and turns it off while on. With the lid closed the Mac "
                 + "still sleeps unless a display and the charger are connected.")
                 .font(.caption).foregroundStyle(.secondary)
         }
