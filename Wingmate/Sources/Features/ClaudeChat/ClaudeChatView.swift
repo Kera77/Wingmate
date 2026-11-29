@@ -151,7 +151,9 @@ struct ClaudeChatView: View {
     private var conversation: some View {
         VStack(spacing: 8) {
             AIChatHeader(service: service)
-            if let chat = service.selected, !chat.messages.isEmpty {
+            if service.showsGuide, service.isHelpShown {
+                WingmateGuideView(service: service)
+            } else if let chat = service.selected, !chat.messages.isEmpty {
                 ScrollViewReader { proxy in
                     ScrollView(.vertical) {
                         // Lazy: only the answers in view are built (spec AI-18).
@@ -159,7 +161,12 @@ struct ClaudeChatView: View {
                             ForEach(chat.messages) { message in
                                 let isLast = message.id == chat.messages.last?.id
                                 ChatBubble(
-                                    message: message, isWriting: service.workingID == chat.id && isLast, provider: chat.service
+                                    message: message, isWriting: service.workingID == chat.id && isLast, provider: chat.service,
+                                    searchGuide: chat.isHelp == true ? { [service] in
+                                        // No answer from the AI: the guide, searched for the question (spec AI-31).
+                                        let question = chat.messages.last { $0.role == .user }?.text ?? ""
+                                        service.openGuide(query: question)
+                                    } : nil
                                 ) { service.toggleFavorite(message.id, in: chat.id) }
                                     .equatable()
                                     .id(message.id)
@@ -179,14 +186,18 @@ struct ClaudeChatView: View {
             } else {
                 VStack(spacing: 8) {
                     AIGlyph(provider: service.provider, size: 26)
-                    Text("Ask \(service.provider.title) anything")
+                    Text(service.isHelpShown ? WingmateHelp.placeholder : "Ask \(service.provider.title) anything")
                         .font(.notch(size: 13, weight: .medium))
                         .foregroundStyle(Color.white.level(0.6))
+                    // Also without any AI, nothing sent (spec AI-30).
+                    if service.isHelpShown { GuideButton(service: service) }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            AIContextBar(service: service)
-            inputRow
+            if !(service.showsGuide && service.isHelpShown) {
+                AIContextBar(service: service)
+                inputRow
+            }
         }
     }
 
@@ -294,6 +305,7 @@ private struct ChatBubble: View, Equatable {
     let message: ChatMessage
     let isWriting: Bool
     var provider = AIProvider.claude
+    var searchGuide: (() -> Void)?
     var toggleFavorite: (() -> Void)?
 
     /// Redrawn only when its own message changed (spec AI-18); the action does not count.
@@ -322,6 +334,12 @@ private struct ChatBubble: View, Equatable {
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
                         AIMessageContent(text: message.text, isError: message.isError)
+                        if message.isError, !isWriting, let searchGuide {
+                            Button("Search the guide", systemImage: "book", action: searchGuide)
+                                .buttonStyle(.notch)
+                                .font(.notch(size: 12, weight: .medium))
+                                .foregroundStyle(Color.white.level(0.85))
+                        }
                         if !isWriting, !message.isError {
                             AIAnswerActions(text: message.text, isFavorite: message.isFavorite == true, toggleFavorite: toggleFavorite)
                         }

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+- Wingmate Help without any AI: Browse the guide shows the user guide by sections with a search
+  field, on the Mac only; it opens by itself when neither Claude Code nor Codex is installed, and
+  Search the guide under a failed help answer searches it for the question (AI-29…AI-31).
+  AI tip, What's new and `docs/HELP.md` updated.
+
 ## [1.13.3] - 2026-11-29
 
 ### Changed

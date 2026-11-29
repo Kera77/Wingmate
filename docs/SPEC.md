@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (CN-18, AI-27, AI-28)
+> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (AI-29…AI-31)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1018,6 +1018,9 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | AI-26 | **ChatGPT webes módban (AI-16)** a súgó nem érhető el: a válasz helyén „Wingmate Help needs Codex mode or Claude…” áll. |
 | AI-27 | (v1.13.3, AI-21 és AI-25 módosítása) **„i” ikon a mentőöv helyett:** a súgó gombja az AI fejlécében egy kis „i” (`info.circle`, mint az információ jele), a bal sávban a súgóbeszélgetések ⓘ jellel látszanak. |
 | AI-28 | (v1.13.3) **Súgó a jobb felső gombsorban is:** a nyitott notch jobb oldali gombsorában (M-11) a Settings előtt egy „i” gomb (*Wingmate Help*) van; kattintásra az AI modul nyílik új súgóbeszélgetéssel (AI-21), kéken, amíg a súgó látszik. Alapból látszik, a *Settings › Appearance* gombsor-listájában elrejthető és átrendezhető; ha az AI modul ki van kapcsolva, nem jelenik meg. |
+| AI-29 | (v1.13.4) **Súgó AI nélkül:** ha a gépen sem Claude Code, sem Codex nincs, a súgó gomb (AI-21, AI-28) rögtön a beépített útmutatót nyitja meg (AI-30) a súgóbeszélgetés helyén. Ilyenkor semmi nem hagyja el a gépet. |
+| AI-30 | (v1.13.4) **Az útmutató kereshetően:** súgó módban az üres beszélgetés alatt mindig van *Browse the guide* gomb. Az útmutató (ugyanaz a felhasználói útmutató, AI-23) fejezetenként látszik, felül kereső mezővel; a keresés a beírt szavakat (legalább 3 betű, kis-nagybetű és ékezet nélkül) keresi, a legtöbb találatot adó fejezet áll elöl. Fölötte: „Nothing is sent anywhere.” Az X visszavisz a súgóbeszélgetéshez; a beviteli sor ilyenkor rejtve van. |
+| AI-31 | (v1.13.4) **Ha az AI nem válaszol:** egy súgóbeszélgetésben a hibás válasz (nincs telepítve, nincs bejelentkezve, előfizetés hiánya, webes ChatGPT mód) alatt *Search the guide* gomb van, amely az útmutatót a feltett kérdéssel keresve nyitja meg. |
 
 ## 4ö. Modulok átméretezése (v0.45)
 
@@ -1824,6 +1827,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.13.4** | Teszt build: a súgó AI nélkül is segít: kereshető beépített útmutató, magától nyílik, ha nincs AI, és a hibás válasz alól is elérhető (AI-29…AI-31) |
 | **v1.13.3** | Teszt build: a lenyitott kész sor a notch alján nyílik és tűnik el (CN-18), „i” ikon a súgóhoz (AI-27), súgó gomb a jobb felső gombsorban (AI-28) |
 | **v1.13.2** | Teszt build: beállítások exportja/importja visszaállítással (BI-1…BI-8), lépcsős napméret 21/20/19 pt (K-22), Wingmate Help az AI-ban, eszközök nélkül, felhasználói útmutatóból (AI-21…AI-26) |
 | **v1.13.1** | Teszt build: Restart gomb a Keep Awake hover-sorában (KA-16), hosszú átiratban is előkerül a kész feladat (CN-17), gyors ki-be nyitásra sem szürke üres a modul (N-32) |

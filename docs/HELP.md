@@ -127,6 +127,9 @@ Tasks).
   Wingmate in the templates) answers
   questions about how Wingmate works, with the service and model chosen in the header. It is not
   available when ChatGPT is set to chatgpt.com.
+- Without Claude or ChatGPT, Wingmate Help still works: Browse the guide (also Search the guide
+  under an answer that failed) shows this guide with a search field. Nothing is sent anywhere. With
+  no AI on the Mac the guide opens by itself.
 - Settings › General › AI: the default service and the default model of each.
 
 ### AI Usage
