@@ -47,6 +47,8 @@ Whenever a module or feature is added, or a gesture, button or setting location 
 the affected tour step and the module's tip in the same change, without being asked (a new
 `FeatureID` needs a new tip and a 2–3 sentence description in `OnboardingModuleTexts`; tests check
 this). Mention it in the CHANGELOG entry.
+The user guide `docs/HELP.md` (what Wingmate Help answers from, spec AI-23) must match the app too:
+update it in the same change, in user terms only (no code, paths, frameworks or row numbers; a test checks).
 Every user-visible new feature or change also gets a short line (icon, title, one sentence) in
 `WhatsNew.releases` under the version being released (SPEC WN-4): after an update the app shows
 these once as "What's new". A test fails if the running version has no entry.

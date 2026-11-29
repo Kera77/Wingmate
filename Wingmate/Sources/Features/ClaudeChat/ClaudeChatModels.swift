@@ -36,6 +36,8 @@ struct ClaudeChat: Codable, Identifiable, Equatable, Sendable {
     var model: String?
     /// Kept at the top of the list (spec AI-11).
     var isPinned: Bool?
+    /// A Wingmate Help chat (spec AI-21): answers from the user guide, without any tools.
+    var isHelp: Bool?
 
     var service: AIProvider { provider ?? .claude }
 

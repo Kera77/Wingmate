@@ -67,6 +67,7 @@ struct DayStripView: View {
                         day: day,
                         isToday: day == today,
                         isSelected: day == selectedDay,
+                        distance: DayCell.distance(from: selectedDay, to: day),
                         hasEvents: (counts[day] ?? 0) > 0
                     )
                     .id(day)
@@ -113,6 +114,8 @@ struct DayCell: View {
     let day: Date
     let isToday: Bool
     let isSelected: Bool
+    /// Days from the picked day: the size steps down beside it (spec K-22).
+    var distance = 0
     let hasEvents: Bool
 
     /// Only the picked day is large and bright; today stays blue but dim when another day is
@@ -134,7 +137,7 @@ struct DayCell: View {
                 .font(.notch(size: 9, weight: isHighlighted ? .bold : .semibold))
                 .foregroundStyle(isHighlighted ? color : color.opacity(0.7))
             Text(day.formatted(.dateTime.day()))
-                .font(.notch(size: isHighlighted ? 20 : 15, weight: isHighlighted ? .bold : .medium))
+                .font(.notch(size: Self.dateSize(distance: isSelected ? 0 : max(distance, 1)), weight: isHighlighted ? .bold : .medium))
                 .monospacedDigit()
                 .foregroundStyle(color)
                 .frame(height: 24)
@@ -158,6 +161,19 @@ struct DayCell: View {
     }
 
     static let width: CGFloat = 36
+
+    /// 21 pt for the picked day, 20 beside it, 19 for the rest (spec K-22).
+    static func dateSize(distance: Int) -> CGFloat {
+        switch abs(distance) {
+        case 0: 21
+        case 1: 20
+        default: 19
+        }
+    }
+
+    static func distance(from selected: Date, to day: Date) -> Int {
+        abs(Calendar.current.dateComponents([.day], from: selected, to: day).day ?? 0)
+    }
 
     private var weekdayText: String {
         let style: Date.FormatStyle.Symbol.Weekday = isHighlighted ? .abbreviated : .narrow
