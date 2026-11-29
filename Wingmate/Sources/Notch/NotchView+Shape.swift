@@ -168,9 +168,12 @@ extension NotchView {
 
     /// The window switcher drops down from a notch that may stand off-centre: its shadow comes
     /// only once it is in place, so no dark ghost slides in from the side (spec AS-17).
+    /// A badge's or a counter's drop-down under the closed notch: its shadow comes with it at once,
+    /// not after the open panel's wait (spec B-16).
     private var shadowFadeIn: Animation {
-        model.isShowingSwitcher
-            ? .easeOut(duration: NotchController.glassFade).delay(NotchController.glassWait)
-            : .easeOut(duration: 0.2).delay(0.12)
+        if model.isShowingSwitcher {
+            return .easeOut(duration: NotchController.glassFade).delay(NotchController.glassWait)
+        }
+        return model.isExpanded ? .easeOut(duration: 0.2).delay(0.12) : .easeOut(duration: 0.12)
     }
 }

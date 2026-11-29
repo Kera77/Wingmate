@@ -24,4 +24,14 @@ extension NotchViewModel {
         settings.chooseTab(tab, of: settings.hostFeature(of: tab))
         select(tab, exact: true)
     }
+
+    /// More than one page away from the current module (spec S-8); a tab of the same module is not.
+    func isJump(to feature: FeatureID) -> Bool {
+        let host = settings.hostFeature(of: currentFeature)
+        let pages = NotchView.pages(listed: settings.listedFeatures, current: currentFeature, host: host)
+        guard let start = pages.firstIndex(of: currentFeature),
+              let target = pages.firstIndex(of: feature) ?? pages.firstIndex(of: settings.hostFeature(of: feature))
+        else { return true }
+        return abs(target - start) > 1
+    }
 }

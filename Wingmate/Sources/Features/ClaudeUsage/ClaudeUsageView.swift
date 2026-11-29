@@ -25,11 +25,14 @@ struct ClaudeUsageView: View {
                 headerControls
                 MergedTabsPicker()
             }
-            if provider == AIProvider.chatgpt.rawValue {
-                chatGPT
-            } else {
-                claude
+            Group {
+                if provider == AIProvider.chatgpt.rawValue {
+                    chatGPT
+                } else {
+                    claude
+                }
             }
+            .tabContent(provider)
         }
     }
 
@@ -89,6 +92,7 @@ struct ClaudeUsageView: View {
         VStack(alignment: .leading, spacing: 8) {
             if service.hasSeveralAccounts { accountRow }
             claudeContent
+                .tabContent(service.selection ?? Self.auto)
         }
     }
 

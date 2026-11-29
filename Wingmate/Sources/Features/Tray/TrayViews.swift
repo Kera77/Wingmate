@@ -180,6 +180,9 @@ struct TrayFeatureView: View {
         .notchHover(.capsule)
     }
 
+    /// What the grid shows: the folder and the layout; either changing slides the files in.
+    private var pageKey: [AnyHashable] { [AnyHashable(store.selectedFolder), AnyHashable(store.showsList)] }
+
     private var grid: some View {
         ScrollView(.vertical) {
             Group {
@@ -196,11 +199,12 @@ struct TrayFeatureView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .coordinateSpace(.named(TrayFileCell.gridSpace))
             .readWidth($gridWidth)
-            // Switching between the tray and the folders slides, like the notification tabs (spec FT-10).
-            .id(store.selectedFolder)
-            .transition(.opacity.combined(with: .move(edge: .trailing)))
+            // Switching between the tray and the folders, and Tiles | List, slides like the
+            // notification tabs (spec FT-10, D-29).
+            .id(pageKey)
+            .transition(Motion.tab)
         }
-        .animation(Motion.quick, value: store.selectedFolder)
+        .animation(Motion.quick, value: pageKey)
         .scrollIndicators(.never)
         .focusable()
         .focusEffectDisabled()

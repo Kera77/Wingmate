@@ -22,6 +22,7 @@ extension NotchView {
             // The AI module's header has room for the tabs, beside its buttons on the right.
             modulePage(for: feature)
                 .environment(\.mergedTabs, MergedTabs(tabs: tabs, selected: feature) { tab in model.pickTab(tab) })
+                .tabContent(feature)
         } else if let tabs = settings.mergedTabs(for: feature) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
@@ -36,6 +37,8 @@ extension NotchView {
                 }
                 modulePage(for: feature)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // A merged module's tabs slide like the Notifications' (spec D-29).
+                    .tabContent(feature)
             }
         } else {
             modulePage(for: feature)
@@ -204,7 +207,9 @@ extension NotchView {
         let center = model.liveCenter.flatMap { features.firstIndex(of: $0) } ?? index
         let pageWidth = model.openSize.width
         return HStack(spacing: 0) {
-            ForEach(Array(features.enumerated()), id: \.element) { position, feature in
+            // Keyed by the host: a merged module's tab is replaced in place, sliding (spec D-29).
+            ForEach(Array(features.map { (settings.hostFeature(of: $0), $0) }.enumerated()), id: \.element.0) { position, entry in
+                let feature = entry.1
                 // Only the module shown and its neighbours (for the swipe) are built (spec N-16).
                 if abs(position - center) <= 1 {
                     page(for: feature)
@@ -261,6 +266,8 @@ extension NotchView {
             .transition(.scale(scale: 0.2, anchor: opening.anchor).combined(with: .opacity))
         } else {
             featureContent
+                // A jump past the neighbours cross-fades: no glimpse of the old module sliding away (spec S-8).
+                .id(model.pageJumps)
                 .transition(.opacity)
         }
     }

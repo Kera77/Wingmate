@@ -140,6 +140,13 @@ final class CalendarService {
         MonthTilePager.shared.isOverDays = false
     }
 
+    /// The Calendar module comes into view again: back on today, in the middle of the strip (spec K-25).
+    /// - Parameter rebuild: the strip already stood as a neighbour page, so it is built anew around today.
+    func moduleDidShow(rebuild: Bool) {
+        if selectedDay != today { selectedDay = today }
+        if rebuild { opens += 1 }
+    }
+
     /// Makes sure events of the given month are loaded (full calendar navigation).
     func ensureLoaded(month: Date) {
         guard let interval = Calendar.current.dateInterval(of: .month, for: month) else { return }

@@ -125,6 +125,9 @@ final class NotchViewModel {
     /// A swipe over the icons is passing through the modules: the pages around this one stay
     /// built, the others show their snapshots until it settles (spec M-20). nil: pages follow the current module.
     var liveCenter: FeatureID?
+    /// Counts the jumps to a module not beside the current one: the pages then cross-fade in place
+    /// instead of sliding past the old module (spec S-8).
+    private(set) var pageJumps = 0
     let passing = PagePassing()
 
     /// Horizontal nudge used for the "end of list" bounce (spec S-3).
@@ -339,6 +342,7 @@ final class NotchViewModel {
         }
         leavePage()
         Signposts.moduleSwitch(to: feature)
+        if isJump(to: feature) { pageJumps += 1 }
         currentFeature = feature
         if remember { settings.lastFeature = feature }
         updateLarge()

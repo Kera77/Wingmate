@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [1.13.7] - 2026-11-30
+
+### Changed
+- Jumping to a module that is not beside the current one cross-fades instead of sliding, so the
+  old module no longer shows for a moment as it slides away; neighbours and swipes still slide (S-8).
+- Every tab picker changes its content like the Notifications' tabs: the new tab fades in from the
+  right (Tools, Clipboard, Cleaner tabs and sort, AI Usage provider and accounts, Tray folders and
+  Tiles/List, Shortcuts folders, the tasks drop-down's lists, merged modules' tabs) (D-29).
+- The calendar's Join button is a calmer, darker green with white text (K-26).
+
+### Fixed
+- The calendar's day strip has today in the middle every time you switch back to the Calendar (K-25).
+- The shadow under a badge's drop-down list comes with the list, not after it (B-16).
+- The Wingmate Help "i" folds back on a click with the same motion it unfolds with, and does not
+  unfold again until the pointer has left it once (AI-35).
+
 ## [1.13.6] - 2026-11-29
 
 ### Changed

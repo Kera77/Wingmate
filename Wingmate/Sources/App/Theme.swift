@@ -32,6 +32,19 @@ enum Motion {
     }
     /// Hover highlights.
     static let hover = Animation.easeOut(duration: 0.12)
+    /// A new tab's content fades in from the right, the same under every tab picker (spec D-29).
+    static var tab: AnyTransition { .opacity.combined(with: .move(edge: .trailing)) }
+}
+
+extension View {
+    /// The content under a tab picker: replaced on each tab change, fading in from the right like
+    /// the Notifications' tabs, cut at its own edges while it moves (spec D-29, UM-8).
+    func tabContent<Value: Hashable>(_ value: Value) -> some View {
+        id(value)
+            .transition(Motion.tab)
+            .animation(Motion.quick, value: value)
+            .clipped()
+    }
 }
 
 /// The capsule-shaped segmented choice used across the notch (spec D-10): tabs, services,

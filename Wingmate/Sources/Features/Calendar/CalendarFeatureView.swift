@@ -5,7 +5,16 @@ struct CalendarFeatureView: View {
     var service: CalendarService
     var model: NotchViewModel
 
+    private var isShown: Bool { model.currentFeature == .calendar }
+
     var body: some View {
+        content
+            // Today in the middle each time the module is switched to (spec K-25).
+            .onAppear { if isShown { service.moduleDidShow(rebuild: false) } }
+            .onChange(of: isShown) { _, shown in if shown { service.moduleDidShow(rebuild: true) } }
+    }
+
+    @ViewBuilder private var content: some View {
         switch service.access {
         case .granted:
             if model.isLarge {

@@ -73,6 +73,7 @@ struct TasksDropDown<Dismiss: View>: View {
                             .overdueActions(tasks.isOverdueNotice(task) ? tasks : nil, task: task)
                     }
                 }
+                .tabContent(selected?.listID)
             }
             .scrollIndicators(.never)
             .scrollDisabled(items.count <= IndicatorLayout.taskRows)
