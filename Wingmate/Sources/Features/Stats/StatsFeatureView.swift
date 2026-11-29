@@ -202,6 +202,7 @@ struct StatsProcessRow: View {
                     .background(Capsule().fill(isConfirming ? Theme.red : Color.white.level(0.1)))
             }
             .buttonStyle(.notch)
+            .notchHover(.capsule)
             .help(isConfirming ? "Click again to quit \(process.name)" : "Quit \(process.name)")
         }
         .frame(height: Self.height)

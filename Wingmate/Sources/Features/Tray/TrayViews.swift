@@ -104,6 +104,7 @@ struct TrayFeatureView: View {
                 .background(Capsule().fill(Color.white.level(0.1)))
             }
             .buttonStyle(.notch)
+            .notchHover(.capsule)
             .help("Attach a folder")
             .accessibilityLabel("Attach a folder")
             Spacer(minLength: 0)
@@ -176,6 +177,7 @@ struct TrayFeatureView: View {
             .background(Capsule().fill(isOn ? Color.white : Color.white.level(0.1)))
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
     }
 
     private var grid: some View {

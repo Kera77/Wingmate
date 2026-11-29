@@ -207,6 +207,7 @@ struct ReminderChip: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
         .fixedSize()
     }
 }
@@ -239,6 +240,7 @@ struct ReminderMenu<Value: Hashable>: View {
         }
         .menuStyle(.button)
         .buttonStyle(.notch)
+        .notchHover(.capsule)
         .menuIndicator(.hidden)
         .fixedSize()
         .disabled(!isEnabled)

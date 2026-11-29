@@ -118,14 +118,28 @@ extension PrimitiveButtonStyle where Self == NotchButtonStyle {
     static var notch: NotchButtonStyle { NotchButtonStyle() }
 }
 
-/// How a notch button answers hover: the grey highlight, the same on a round button's own circle
-/// (spec RS-8), or growing a little (the Cleaner, spec TT-30).
-enum NotchHover {
-    case highlight, circle, grow
+/// How a notch button answers hover (spec D-15k): a highlight a little larger than the label, a
+/// capsule on a small button; or exactly on the button's own background shape (a capsule, a circle,
+/// a rounded rectangle) when it has one, so the two never show different outlines; growing a little
+/// (the Cleaner, spec TT-30); or nothing, when the label brightens its own background.
+enum NotchHover: Equatable {
+    case highlight
+    case capsule
+    case circle
+    case rounded(CGFloat)
+    case grow
+    case custom
 }
 
 extension EnvironmentValues {
     @Entry var notchHover: NotchHover = .highlight
+}
+
+extension View {
+    /// The hover's shape for the notch buttons inside (spec D-15k).
+    func notchHover(_ hover: NotchHover) -> some View {
+        environment(\.notchHover, hover)
+    }
 }
 
 private struct AppleHoverButtonStyle: ButtonStyle {
@@ -144,10 +158,13 @@ private struct AppleHoverButtonStyle: ButtonStyle {
             let opacity = configuration.isPressed ? 0.14 : (isHovered ? 0.08 : 0)
             configuration.label
                 .background {
+                    let fill = Color.white.opacity(opacity)
                     switch hover {
                     case .highlight: HoverHighlight(opacity: opacity)
-                    case .circle: Circle().fill(Color.white.opacity(opacity))
-                    case .grow: EmptyView()
+                    case .capsule: Capsule(style: .continuous).fill(fill)
+                    case .circle: Circle().fill(fill)
+                    case .rounded(let radius): RoundedRectangle(cornerRadius: radius, style: .continuous).fill(fill)
+                    case .grow, .custom: EmptyView()
                     }
                 }
                 .scaleEffect(grows && isHovered ? 1.08 : 1)
@@ -158,8 +175,8 @@ private struct AppleHoverButtonStyle: ButtonStyle {
     }
 }
 
-/// The hover and pressed highlight of a notch button, following the control's shape: a capsule
-/// for a small icon button, at most a 10 pt curve for a larger row (spec D-15j).
+/// The hover and pressed highlight of a notch button without a background of its own: a capsule
+/// up to 32 pt high, a 10 pt curve on a larger row (spec D-15j, D-15k).
 struct HoverHighlight: View {
     let opacity: Double
 
@@ -174,7 +191,8 @@ struct HoverHighlight: View {
     }
 
     nonisolated static func radius(for size: CGSize) -> CGFloat {
-        min(min(size.width, size.height) / 2, 10)
+        let half = min(size.width, size.height) / 2
+        return size.height <= 32 ? half : min(half, 10)
     }
 }
 

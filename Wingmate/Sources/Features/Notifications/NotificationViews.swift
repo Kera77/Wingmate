@@ -267,6 +267,7 @@ struct NotificationHeaderButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.notch)
+        .notchHover(.circle)
         .help(help)
     }
 }

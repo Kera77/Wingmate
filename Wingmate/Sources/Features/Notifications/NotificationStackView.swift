@@ -116,6 +116,7 @@ struct NotificationStackView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(8)))
         .padding(.horizontal, 12)
         .padding(.top, 6)
         .padding(.bottom, 10)

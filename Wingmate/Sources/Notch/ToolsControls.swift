@@ -67,6 +67,7 @@ struct ToolsControlsRow: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.notch)
+        .notchHover(.circle)
         .help(help)
         .accessibilityLabel(help)
     }

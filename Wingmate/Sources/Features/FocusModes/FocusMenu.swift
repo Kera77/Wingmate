@@ -26,6 +26,7 @@ struct FocusMenu: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
         .disabled(service.isSwitching)
         .background(MenuAnchorView(anchor: anchor))
         .accessibilityLabel(active.map { "Focus: \($0.mode.name)" } ?? "Focus")

@@ -58,10 +58,10 @@ struct BackupHelpTests {
 
     @Test func daySizesStepDownFromThePickedDay() {
         #expect(DayCell.dateSize(distance: 0) == 21)
-        #expect(DayCell.dateSize(distance: 1) == 20)
-        #expect(DayCell.dateSize(distance: -1) == 20)
-        #expect(DayCell.dateSize(distance: 2) == 19)
-        #expect(DayCell.dateSize(distance: 9) == 19)
+        #expect(DayCell.dateSize(distance: 1) == 19)
+        #expect(DayCell.dateSize(distance: -1) == 19)
+        #expect(DayCell.dateSize(distance: 2) == 17)
+        #expect(DayCell.dateSize(distance: 9) == 17)
         let day = Calendar.current.startOfDay(for: Date())
         let next = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day
         #expect(DayCell.distance(from: next, to: day) == 1)

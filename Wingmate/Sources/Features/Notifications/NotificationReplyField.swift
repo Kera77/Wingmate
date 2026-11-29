@@ -123,6 +123,7 @@ struct NotificationReplyField: View {
             .background(RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous).fill(Self.blue))
         }
         .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(8)))
         .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty || status == .sending)
     }
 

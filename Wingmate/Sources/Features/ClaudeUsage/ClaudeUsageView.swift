@@ -53,6 +53,7 @@ struct ClaudeUsageView: View {
                     .background(Capsule().fill(Color.white.level(service.isSessionPinned ? 0.2 : 0.08)))
             }
             .buttonStyle(.notch)
+            .notchHover(.capsule)
             .help("Keep the usage next to the notch, also below 70%")
             .accessibilityLabel("Keep the usage next to the notch")
             Button {

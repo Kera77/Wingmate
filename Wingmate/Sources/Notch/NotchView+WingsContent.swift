@@ -265,6 +265,7 @@ struct WingsClip: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
         .layoutPriority(isOpen ? 1 : 0)
         .help("Copy")
     }

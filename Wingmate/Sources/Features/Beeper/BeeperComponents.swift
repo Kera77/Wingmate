@@ -213,6 +213,7 @@ struct BeeperChatList: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(10)))
         .contextMenu {
             // Read in Beeper without opening it (spec BP-20).
             if chat.unread > 0 {

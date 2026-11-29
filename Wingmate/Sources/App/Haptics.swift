@@ -1,7 +1,7 @@
 import AppKit
 import IOKit
 
-/// Trackpad feedback (spec H-7, H-8). Felt only while a finger is on a Force Touch trackpad.
+/// Trackpad feedback (spec H-7, H-8, H-9). Felt only while a finger is on a Force Touch trackpad.
 @MainActor
 enum Haptics {
     enum Kind {
@@ -29,8 +29,14 @@ enum Haptics {
         }
     }
 
+    /// How long after the last finger on the trackpad its gesture still counts as the trackpad's (spec H-9).
+    static let touchWindow: TimeInterval = 0.6
+
     static func perform(_ kind: Kind, settings: AppSettings) {
         guard settings.hapticsEnabled else { return }
+        // Only for what the trackpad did: a mouse or a Magic Mouse leaves it still (spec H-9).
+        // Where the trackpads cannot be watched, it plays as before.
+        guard Multitouch.touched(within: touchWindow) != false else { return }
         // The system's haptics play only for the active app, which Wingmate's panel never makes it:
         // the trackpad's motor directly first (spec H-8).
         if TrackpadActuator.shared.actuate(kind.actuation) { return }

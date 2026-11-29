@@ -3,6 +3,16 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.13.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.13.6", items: [
+            WhatsNewItem(symbol: "capsule", title: "Hover in the button's shape",
+                         text: "Pointing at a button highlights its own shape, and the module icons no longer touch the selected one."),
+            WhatsNewItem(symbol: "hand.point.up.left", title: "Taps only from the trackpad",
+                         text: "The trackpad taps only for what you did on it, not for a mouse or a Magic Mouse."),
+            WhatsNewItem(symbol: "calendar", title: "Today in the middle",
+                         text: "The calendar always opens on today, and the days beside it step down in size more clearly."),
+            WhatsNewItem(symbol: "info.circle", title: "Help on the right",
+                         text: "The i in the AI header sits on the right and unfolds to the left, straight out of the i.")
+        ]),
         WhatsNewRelease(version: "1.13.5", items: [
             WhatsNewItem(symbol: "info.circle", title: "Help that unfolds",
                          text: "Point at the i in the AI header to see what it does; click it again to go back to a new chat."),

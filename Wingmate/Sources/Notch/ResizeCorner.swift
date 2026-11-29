@@ -73,7 +73,7 @@ struct ResizeCorner: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.notch)
-        .environment(\.notchHover, .circle)
+        .notchHover(.circle)
         .help("Back to the normal size")
         .accessibilityLabel("Back to the normal size")
     }

@@ -27,6 +27,7 @@ struct SpencerMenu: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
         .background(MenuAnchorView(anchor: anchor))
         .accessibilityLabel("Spencer window layouts")
     }
@@ -148,6 +149,7 @@ struct CountdownCancelPill: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
         .help("Cancel the switch")
         .accessibilityLabel("Cancel the switch")
     }

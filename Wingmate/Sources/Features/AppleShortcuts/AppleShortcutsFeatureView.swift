@@ -235,6 +235,7 @@ struct ShortcutTile: View {
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.notch)
+        .notchHover(.rounded(10))
         .help(failure ?? "")
         .accessibilityLabel("Run \(shortcut.name)")
     }
@@ -282,6 +283,7 @@ struct ShortcutsTileContent: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.notch)
+                        .notchHover(.rounded(8))
                         .accessibilityLabel("Run \(shortcut.name)")
                     }
                 }

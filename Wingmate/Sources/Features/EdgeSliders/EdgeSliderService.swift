@@ -40,14 +40,19 @@ final class EdgeSliderService {
 
     private func apply() {
         var zones = Set<EdgeZone>()
-        for zone in EdgeZone.allCases where settings.isOn(zone) && Self.canSet(zone) { zones.insert(zone) }
+        for zone in EdgeZone.allCases where settings.edgeSliders && settings.isOn(zone) && Self.canSet(zone) {
+            zones.insert(zone)
+        }
         Multitouch.configure(zones: zones, steps: settings.edgeSteps.count)
+        // The trackpads stay started for the haptics' touch check (spec H-9); off, the sliders
+        // only stop listening.
         if settings.edgeSliders, !running {
-            running = Multitouch.start { [weak self] output in self?.handle(output) }
+            running = Multitouch.start()
+            if running { Multitouch.setSink { [weak self] output in self?.handle(output) } }
             isAvailable = running
             DiagnosticsLog.append("edges", running ? "sliders on" : "MultitouchSupport missing: sliders off")
         } else if !settings.edgeSliders, running {
-            Multitouch.stop()
+            Multitouch.setSink(nil)
             running = false
         }
     }
@@ -118,8 +123,10 @@ final class EdgeSliderService {
     }
 }
 
-/// The trackpads' touch frames through MultitouchSupport (spec ES-1). The frames arrive on the
+/// The trackpads' touch frames through MultitouchSupport (spec ES-1, H-9). The frames arrive on the
 /// framework's own thread; the tracker runs there under a lock, its steps go to the main thread.
+/// They also tell when a finger last touched a trackpad (not a Magic Mouse), so the haptics play
+/// only for the trackpad's own gestures.
 enum Multitouch {
     private typealias Device = UnsafeMutableRawPointer
     private typealias Callback = @convention(c) (Device?, UnsafeMutableRawPointer?, Int32, Double, Int32) -> Int32
@@ -139,6 +146,24 @@ enum Multitouch {
     nonisolated(unsafe) private static var sink: (@MainActor (EdgeSliderTracker.Output) -> Void)?
     nonisolated(unsafe) private static var devices: [Device] = []
     nonisolated(unsafe) private static var stopFunction: StopDevice?
+    /// The system uptime of the last frame with a finger on a trackpad.
+    nonisolated(unsafe) private static var lastTouch: TimeInterval = -.infinity
+    nonisolated(unsafe) private static var wakeObserver: NSObjectProtocol?
+
+    /// A finger on a trackpad now or within `seconds`; nil when the trackpads cannot be watched.
+    static func touched(within seconds: TimeInterval) -> Bool? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !devices.isEmpty else { return nil }
+        return ProcessInfo.processInfo.systemUptime - lastTouch <= seconds
+    }
+
+    @MainActor
+    static func setSink(_ handler: (@MainActor (EdgeSliderTracker.Output) -> Void)?) {
+        lock.lock()
+        sink = handler
+        lock.unlock()
+    }
 
     static func configure(zones: Set<EdgeZone>, steps: Int) {
         lock.lock()
@@ -147,8 +172,21 @@ enum Multitouch {
         lock.unlock()
     }
 
+    /// Starts every trackpad once; again after the Mac wakes, when the old handles go quiet.
     @MainActor
-    static func start(_ handler: @escaping @MainActor (EdgeSliderTracker.Output) -> Void) -> Bool {
+    @discardableResult
+    static func start() -> Bool {
+        if !devices.isEmpty { return true }
+        if wakeObserver == nil {
+            wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+                forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+            ) { _ in
+                MainActor.assumeIsolated {
+                    stop()
+                    start()
+                }
+            }
+        }
         let path = "/System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport"
         guard let handle = dlopen(path, RTLD_LAZY),
               let createSymbol = dlsym(handle, "MTDeviceCreateList"),
@@ -172,8 +210,9 @@ enum Multitouch {
             return false
         }
         guard !trackpads.isEmpty else { return false }
-        sink = handler
+        lock.lock()
         devices = trackpads
+        lock.unlock()
         for device in devices {
             register(device, frameCallback)
             _ = startDevice(device, 0)
@@ -182,13 +221,15 @@ enum Multitouch {
     }
 
     @MainActor
-    static func stop() {
-        for device in devices {
+    private static func stop() {
+        lock.lock()
+        let stopped = devices
+        devices = []
+        lock.unlock()
+        for device in stopped {
             _ = stopFunction?(device)
             Unmanaged<AnyObject>.fromOpaque(device).release()
         }
-        devices = []
-        sink = nil
     }
 
     private static let frameCallback: Callback = { _, data, count, _, _ in
@@ -205,10 +246,12 @@ enum Multitouch {
             }
         }
         lock.lock()
+        if count > 0 { lastTouch = ProcessInfo.processInfo.systemUptime }
         let output = tracker.handle(touches: points)
+        let handler = sink
         lock.unlock()
-        if let output {
-            DispatchQueue.main.async { MainActor.assumeIsolated { sink?(output) } }
+        if let output, let handler {
+            DispatchQueue.main.async { MainActor.assumeIsolated { handler(output) } }
         }
         return 0
     }

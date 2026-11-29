@@ -125,6 +125,9 @@ final class CalendarService {
     private(set) var opens = 0
 
     func panelDidOpen() {
+        // The clock first: after a night asleep `now` is still yesterday until the fetch ends,
+        // and the strip would open on that day (spec K-23).
+        now = Date()
         if let lastFetch, Date().timeIntervalSince(lastFetch) < 60 {
             tick()
         } else {

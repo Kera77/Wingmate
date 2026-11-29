@@ -54,6 +54,7 @@ struct JoinButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(style == .subtle ? .rounded(AppleStyle.corner(6)) : .capsule)
     }
 
     private var foreground: Color {
@@ -92,6 +93,7 @@ struct CalendarIconButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(6)))
         .help(help)
     }
 }

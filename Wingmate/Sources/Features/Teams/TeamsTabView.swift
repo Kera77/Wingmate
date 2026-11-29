@@ -219,6 +219,7 @@ private struct TeamsReplyField: View {
                     .background(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous).fill(Theme.blue))
                 }
                 .buttonStyle(.notch)
+                .notchHover(.rounded(Theme.Radius.medium))
                 .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty || isSending)
             }
             if failed {
