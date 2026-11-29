@@ -2,14 +2,9 @@
 
 ## [Unreleased]
 
-### Changed
-- Keep Awake button: a click drops down the lengths (and Turn Off while on) instead of turning it
-  on at once; the long press is gone, right-click still works (KA-13). Its cup is always filled,
-  grey while off like the other top-row icons (KA-14). Hovering the cup beside the closed notch
-  shows a Stop button and no arrow (KA-15). Onboarding: the last tour step and the Settings footer
-  say so.
+## [1.12.0] - 2026-11-29
 
-## [1.11.1] - 2026-11-29
+Public release: everything from the 1.11.1 test build, plus the Keep Awake changes below.
 
 ### Added
 - Keep Awake button in the top row (KA-1…KA-12): a cup before the Focus button; a click keeps the
@@ -26,6 +21,11 @@
 - Keep Awake always holds a system-sleep assertion, the display one only with its setting (KA-6);
   the 15 min length is now 30 min, and a plain click on the tile or the shortcut uses the last
   length instead of Indefinitely (QT-3, KA-2, KA-3).
+- Keep Awake button: a click drops down the lengths (and Turn Off while on) instead of turning it
+  on at once; the long press is gone, right-click still works (KA-13). Its cup is always filled,
+  grey while off like the other top-row icons (KA-14). Hovering the cup beside the closed notch
+  shows a Stop button and no arrow (KA-15). Onboarding: the last tour step and the Settings footer
+  say so.
 
 ## [1.11.0] - 2026-11-29
 
