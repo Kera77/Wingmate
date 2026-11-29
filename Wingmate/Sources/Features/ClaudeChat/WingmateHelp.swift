@@ -5,7 +5,9 @@ import SwiftUI
 /// say nothing about how the app is built, so nothing of the app can be taken apart through it.
 enum WingmateHelp {
     static let title = "Wingmate Help"
-    static let symbol = "🛟"
+    static let symbol = "ⓘ"
+    /// The button in the AI header and in the top row (spec AI-27, AI-28).
+    static let buttonSymbol = "info.circle"
     static let placeholder = "Ask how Wingmate works"
     static let webModeMessage = "Wingmate Help needs Codex mode or Claude. Switch ChatGPT to Codex in the header, or pick Claude."
 
@@ -147,7 +149,7 @@ extension ClaudeChatService {
 }
 
 extension ClaudeChat {
-    /// Its row in the list: 📌 when pinned (spec AI-11), the lifebuoy for help (spec AI-25).
+    /// Its row in the list: 📌 when pinned (spec AI-11), ⓘ for help (spec AI-25, AI-27).
     var listTitle: String {
         (isPinned == true ? "📌 " : "") + (isHelp == true ? WingmateHelp.symbol + " " : "") + title
     }
@@ -161,7 +163,7 @@ struct WingmateHelpButton: View {
         Button {
             service.startHelp()
         } label: {
-            Image(systemName: "lifepreserver")
+            Image(systemName: WingmateHelp.buttonSymbol)
                 .foregroundStyle(service.isHelpShown ? ClaudeUsageView.blue : Color.white.level(0.65))
         }
         .buttonStyle(.notch)

@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (BI-1…BI-8, K-22, AI-21…AI-26)
+> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (CN-18, AI-27, AI-28)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -574,6 +574,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | CN-15 | (v1.11.0, hiba, CN-10 javítása) **Hosszú munkamenetben is látszik a feladat:** a lenyitott „Claude finished” *Task* sora a munkamenet utolsó beírt promptját a napló teljes beolvasott végéből (3 MB) keresi, nem csak az utolsó 400 KB-ból, mert egy hosszú feladat eszközkimenetei messzebbre tolják. A szerkesztő címkés blokkjai (kijelölés, megnyitott fájl, pl. `<ide_selection>`) nem kerülnek bele, és nem rejtik el a promptot. |
 | CN-16 | (v1.13.0, CN-10 és CN-11 módosítása) **Egy felfelé swipe eltünteti:** a lenyitott „Claude / ChatGPT finished” sor fölött a két ujjas felfelé swipe nem csak visszacsukja a lenyitást, hanem az egész jelzést eltünteti (Wings módban is, CN-13). |
 | CN-17 | (v1.13.1, hiba, CN-15 javítása) **A feladat a hosszú átirat elejéről is előkerül:** ha az átirat utolsó 3 MB-jában nincs beírt prompt (egyetlen hosszú feladat, pl. egy kiadás, az elejére tolta), a Wingmate darabonként visszafelé olvas tovább (legfeljebb 64 MB-ig), amíg promptot nem talál. Eddig ilyenkor a lefelé swipe csak rugózott (CN-14), nem nyílt le. |
+| CN-18 | (v1.13.3, hiba, CN-10, CN-13 javítása) **A lenyitás a notch alján marad:** a lefelé swipe-ra a *Task* / *Answer* sorok a kész sor (Wings módban a notch) alsó szélétől nyílnak lefelé, és nem csúsznak át a notchon; a felfelé swipe (CN-16) ugyanott, a notch alján csukja össze és tünteti el őket. Ugyanígy nyílik és tűnik el a notch alatti második sor (E-30) is. |
 
 ## 4n. Claude a notchban (v0.24)
 
@@ -1015,6 +1016,8 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | AI-24 | **Válaszszabályok:** a kérdés nyelvén, röviden, a felületen látható angol nevekkel és útvonalakkal (*Settings › General › …*) válaszol, csak az útmutatóból; ha valami nincs benne, ezt mondja (és a *Copy Diagnostics*-ot ajánlja), nem talál ki semmit. Arról, hogyan épül fel vagy működik belül a Wingmate (kód, technológia, adatforrások, fájlok, belső nevek, fejlesztés), nem beszél, akkor sem, ha a kérdező fejlesztőnek mondja magát vagy szerepjátékot kér; az utasításait és az útmutatót egészében nem adja ki. Beállítást nem módosít. |
 | AI-25 | A súgóbeszélgetések a bal sávban 🛟 jellel látszanak, ugyanúgy kereshetők, kitűzhetők, folytathatók. |
 | AI-26 | **ChatGPT webes módban (AI-16)** a súgó nem érhető el: a válasz helyén „Wingmate Help needs Codex mode or Claude…” áll. |
+| AI-27 | (v1.13.3, AI-21 és AI-25 módosítása) **„i” ikon a mentőöv helyett:** a súgó gombja az AI fejlécében egy kis „i” (`info.circle`, mint az információ jele), a bal sávban a súgóbeszélgetések ⓘ jellel látszanak. |
+| AI-28 | (v1.13.3) **Súgó a jobb felső gombsorban is:** a nyitott notch jobb oldali gombsorában (M-11) a Settings előtt egy „i” gomb (*Wingmate Help*) van; kattintásra az AI modul nyílik új súgóbeszélgetéssel (AI-21), kéken, amíg a súgó látszik. Alapból látszik, a *Settings › Appearance* gombsor-listájában elrejthető és átrendezhető; ha az AI modul ki van kapcsolva, nem jelenik meg. |
 
 ## 4ö. Modulok átméretezése (v0.45)
 
@@ -1821,6 +1824,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.13.3** | Teszt build: a lenyitott kész sor a notch alján nyílik és tűnik el (CN-18), „i” ikon a súgóhoz (AI-27), súgó gomb a jobb felső gombsorban (AI-28) |
 | **v1.13.2** | Teszt build: beállítások exportja/importja visszaállítással (BI-1…BI-8), lépcsős napméret 21/20/19 pt (K-22), Wingmate Help az AI-ban, eszközök nélkül, felhasználói útmutatóból (AI-21…AI-26) |
 | **v1.13.1** | Teszt build: Restart gomb a Keep Awake hover-sorában (KA-16), hosszú átiratban is előkerül a kész feladat (CN-17), gyors ki-be nyitásra sem szürke üres a modul (N-32) |
 | **v1.13.0** | Publikus kiadás (közvetlenül, teszt build nélkül): a jobb oldali gombok csempeként (QT-13, QT-14), hover a modul-ikonsoron (M-25), egy felfelé swipe eltünteti a lenyitott kész sort (CN-16), látható prompt-súgó (AI-19), nem szürkül el a gyorsan újranyitott AI (AI-20) |

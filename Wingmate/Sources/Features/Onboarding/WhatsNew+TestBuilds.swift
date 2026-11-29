@@ -3,13 +3,19 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.13.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.13.3", items: [
+            WhatsNewItem(symbol: "info.circle", title: "Help from the top row",
+                         text: "The i before the gear opens Wingmate Help; in the AI header the lifebuoy is now an i too."),
+            WhatsNewItem(symbol: "text.bubble", title: "Finished task under the notch",
+                         text: "A swipe down on \"Claude finished\" opens the task below the notch, and a swipe up folds it away there.")
+        ]),
         WhatsNewRelease(version: "1.13.2", items: [
             WhatsNewItem(symbol: "square.and.arrow.up.on.square", title: "Export and import settings",
                          text: "Settings › General › Backup saves your settings to a file and brings them back, also on another Mac."),
             WhatsNewItem(symbol: "calendar", title: "Stepped day sizes",
                          text: "In the day strip the picked day is the largest and the days beside it a little smaller."),
-            WhatsNewItem(symbol: "lifepreserver", title: "Wingmate Help",
-                         text: "The lifebuoy in the AI module answers how Wingmate works, with your own Claude or ChatGPT.")
+            WhatsNewItem(symbol: "info.circle", title: "Wingmate Help",
+                         text: "The i in the AI module answers how Wingmate works, with your own Claude or ChatGPT.")
         ]),
         WhatsNewRelease(version: "1.13.1", items: [
             WhatsNewItem(symbol: "arrow.clockwise", title: "Restart Keep Awake",

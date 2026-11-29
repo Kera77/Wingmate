@@ -60,7 +60,8 @@ extension NotchView {
             if case .notice(let notice) = peek, notices.revealsTask, let task = notice.task {
                 NoticeTaskRows(task: task, answer: notice.answer)
                     .frame(width: geometry.wingsSize(model.peekSides).width, height: wingsTaskHeight, alignment: .top)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .modifier(FoldsWithWings())
+                    .transition(.dropReveal)
             }
         }
         .frame(width: geometry.wingsSize(model.peekSides).width, alignment: .top)

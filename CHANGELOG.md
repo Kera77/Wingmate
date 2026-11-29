@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Changed
+- Wingmate Help: a small "i" (info.circle) replaces the lifebuoy in the AI header, ⓘ marks help
+  chats in the list (AI-27); an "i" button before Settings in the top row opens a help chat too,
+  hideable in Settings › Appearance (AI-28). AI tip, tour, What's new and `docs/HELP.md` updated.
+
+### Fixed
+- The swiped-down Task / Answer rows of "Claude / ChatGPT finished" (and the second row under a
+  notice) unfold from the bottom of the notch and fold away there, instead of sliding across the
+  notch (CN-18).
+
 ## [1.13.2] - 2026-11-29
 
 ### Added
