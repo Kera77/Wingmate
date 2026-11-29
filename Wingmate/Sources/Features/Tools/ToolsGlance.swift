@@ -71,6 +71,10 @@ struct ToolsGlance: Equatable, Sendable {
         }
     }
 
+    /// The arrow that opens the Tools or the toggles; not while only Keep Awake (or with it the
+    /// muted microphone) shows, whose Stop button is all it needs (spec KA-15).
+    var showsOpenArrow: Bool { clock != nil || !awake }
+
     /// The tab its hover opens (spec TM-3); nil: the quick toggles (spec QT-9).
     var tab: ToolsTab? { clock?.tab }
 
@@ -99,7 +103,7 @@ enum ToolsControl: String, Identifiable, Sendable {
         case .reset: "arrow.counterclockwise"
         case .next: "forward.end.fill"
         case .unmute: "mic.fill"
-        case .endAwake: "cup.and.saucer.fill"
+        case .endAwake: "stop.fill"
         }
     }
 
@@ -114,7 +118,7 @@ enum ToolsControl: String, Identifiable, Sendable {
         case .reset: "Reset"
         case .next: "Next phase"
         case .unmute: "Unmute the microphone"
-        case .endAwake: "Stop keeping awake"
+        case .endAwake: "Stop"
         }
     }
 }

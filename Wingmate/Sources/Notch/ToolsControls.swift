@@ -50,7 +50,9 @@ struct ToolsControlsRow: View {
                     ToolsService.shared.perform(control, on: glance.clock)
                 }
             }
-            button("arrow.up.right", help: "Open Tools", action: open)
+            if glance.showsOpenArrow {
+                button("arrow.up.right", help: "Open Tools", action: open)
+            }
         }
         .padding(.leading, 4)
     }

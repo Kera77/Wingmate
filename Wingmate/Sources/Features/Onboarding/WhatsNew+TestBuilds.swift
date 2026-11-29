@@ -5,10 +5,10 @@ extension WhatsNew {
     static let testBuilds111: [WhatsNewRelease] = [
         WhatsNewRelease(version: "1.11.1", items: [
             WhatsNewItem(symbol: "cup.and.saucer.fill", title: "Keep Awake in the top row",
-                         text: "Click the cup to keep the Mac awake; right-click or hold it for 30 min, 1 or 2 hours, "
+                         text: "Click the cup and pick how long to keep the Mac awake: 30 min, 1 or 2 hours, "
                              + "Custom… or Indefinitely."),
             WhatsNewItem(symbol: "battery.25percent", title: "Keep Awake knows when to stop",
-                         text: "The time left shows beside the notch, and it turns itself off below 20% battery.")
+                         text: "The time left shows beside the notch, hover it to Stop; it turns itself off below 20% battery.")
         ])
     ]
 }

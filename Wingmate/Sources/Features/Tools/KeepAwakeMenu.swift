@@ -61,7 +61,7 @@ struct KeepAwakeMenuItems: View {
     }
 }
 
-/// The same menu as an AppKit menu below the button, for a long press (spec KA-3).
+/// The same menu as an AppKit menu below the button, for a click (spec KA-13).
 @MainActor
 final class KeepAwakeMenuBuilder: NSObject {
     private var actions: [@MainActor () -> Void] = []
