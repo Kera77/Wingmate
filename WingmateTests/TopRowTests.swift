@@ -8,7 +8,7 @@ struct TopRowTests {
     @Test func topRowOrderKeepsStoredAndAddsNewControls() {
         #expect(TopRowLayout.normalized([]) == TopRowControl.allCases)
         let expected: [TopRowControl] = [
-            .tablet, .spencer, .cleaner, .followMouse, .keyboardLock, .settings, .pin, .toggles, .keepAwake, .focus
+            .tablet, .spencer, .cleaner, .followMouse, .keyboardLock, .settings, .pin, .toggles, .keepAwake, .focus, .help
         ]
         #expect(TopRowLayout.normalized(["settings", "pin", "bogus", "pin"]) == expected)
     }

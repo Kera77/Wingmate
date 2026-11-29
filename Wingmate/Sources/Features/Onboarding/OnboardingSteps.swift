@@ -39,7 +39,8 @@ extension OnboardingStep {
                 + "Focus on: its lengths open under it, and closing the list keeps it on until you turn it off "
                 + "(a click on its icon beside the notch turns it off), "
                 + "the cup keeps the Mac awake for as long as you pick, "
-                + "and the switch holds more quick toggles. "
+                + "the switch holds more quick toggles, "
+                + "and the i asks Wingmate Help how anything works. "
                 + "With Spencer installed, its button there switches your window "
                 + "layouts, restores or updates the workspace, and switches by itself when your displays change."
         }

@@ -39,6 +39,7 @@ numbers. A test checks this.
   Settings › Tools has Keep the display awake too, Turn off on battery and Keep Awake beside the notch.
 - The switch button holds more quick toggles as tiles. Quick shortcuts can be given to them in
   Settings › Modules › Quick shortcuts.
+- The i before the gear opens Wingmate Help in the AI module: ask how anything in Wingmate works.
 - The keyboard button locks the keyboard (for cleaning it); click it again to unlock.
 - With Spencer installed, its button switches your window layouts, restores or updates the workspace,
   and can switch by itself when your displays change.
@@ -122,7 +123,8 @@ Tasks).
 - ⌃⌥A opens the AI from anywhere, ready to type.
 - The list on the left: search, pin (right-click), favorites. The terminal button continues a chat
   in Claude Code or Codex in Terminal.
-- Wingmate Help (the lifebuoy in the header, or Ask about Wingmate in the templates) answers
+- Wingmate Help (the small i in the header, the i before the gear in the top row, or Ask about
+  Wingmate in the templates) answers
   questions about how Wingmate works, with the service and model chosen in the header. It is not
   available when ChatGPT is set to chatgpt.com.
 - Settings › General › AI: the default service and the default model of each.

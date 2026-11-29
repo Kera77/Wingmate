@@ -174,7 +174,7 @@ extension NotchView {
             if let second {
                 PeekSecondRowView(row: second, app: secondApp(second), content: secondContent(second))
                     .frame(height: NotificationService.secondRowHeight)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .transition(.dropReveal)
             }
         }
         .frame(width: max(width, peekSize.width), height: peekSize.height, alignment: .top)

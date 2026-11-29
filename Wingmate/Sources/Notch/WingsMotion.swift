@@ -22,7 +22,38 @@ private struct WingsSpreadEffect: ViewModifier, Animatable {
     }
 }
 
+/// Shown from the top edge of its own frame downwards and folded back up to it, so rows under
+/// the notch never slide across the notch (spec CN-18).
+struct DropRevealEffect: ViewModifier, Animatable {
+    var progress: CGFloat
+
+    nonisolated var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .mask(alignment: .top) { Rectangle().scaleEffect(x: 1, y: max(progress, 0.001), anchor: .top) }
+            .opacity(Double(min(max(progress * 1.5, 0), 1)))
+    }
+}
+
+/// Folds the rows under the Wings with the wings themselves (spec CN-18).
+struct FoldsWithWings: ViewModifier {
+    @Environment(\.wingsSpread) private var spread
+
+    func body(content: Content) -> some View {
+        content.modifier(DropRevealEffect(progress: spread))
+    }
+}
+
 extension AnyTransition {
+    /// Unfolds downwards from the bottom of the notch and folds back there (spec CN-18).
+    static var dropReveal: AnyTransition {
+        .modifier(active: DropRevealEffect(progress: 0), identity: DropRevealEffect(progress: 1))
+    }
+
     /// The wings slide out to both sides of the notch and back in (spec PV-11).
     static var wingsSpread: AnyTransition {
         .modifier(active: WingsSpreadEffect(spread: 0), identity: WingsSpreadEffect(spread: 1))

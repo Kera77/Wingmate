@@ -112,7 +112,7 @@ struct NotchIndicatorView: View {
                     if showsNoticeTask, let task = notice.task {
                         NoticeTaskRows(task: task, answer: notice.answer)
                             .frame(height: notice.answer == nil ? 40 : 60, alignment: .top)
-                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .transition(.dropReveal)
                     }
                     if let secondNotice {
                         PeekSecondRowView(
@@ -121,7 +121,7 @@ struct NotchIndicatorView: View {
                             dismiss: secondNotice.whatsNew == nil && secondNotice.countdown == nil ? dismissSecondNotice : nil
                         )
                             .frame(height: NotificationService.secondRowHeight)
-                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .transition(.dropReveal)
                     }
                 }
             }

@@ -33,6 +33,14 @@ extension NotchView {
                 isShowingSettings: model.isShowingSettings,
                 isShowingToggles: model.isShowingToggles,
                 isShowingCleaner: model.showsCleaner && model.currentFeature == .stats,
+                showsHelp: settings.isEnabled(.claudeChat),
+                isShowingHelp: !model.isShowingSettings && !model.isShowingToggles
+                    && model.currentFeature == .claudeChat && chat.isHelpShown,
+                openHelp: { [model, chat] in
+                    // A new Wingmate Help chat in the AI module (spec AI-28).
+                    withAnimation(NotchController.animation) { model.select(.claudeChat, exact: true) }
+                    chat.startHelp()
+                },
                 togglePin: { model.isPinned.toggle() },
                 toggleSettings: toggleSettings,
                 toggleToggles: toggleQuickToggles,
@@ -73,6 +81,9 @@ struct TrailingControls: View {
     let isShowingSettings: Bool
     let isShowingToggles: Bool
     let isShowingCleaner: Bool
+    let showsHelp: Bool
+    let isShowingHelp: Bool
+    let openHelp: () -> Void
     let togglePin: () -> Void
     let toggleSettings: () -> Void
     let toggleToggles: () -> Void
@@ -85,7 +96,7 @@ struct TrailingControls: View {
     private static var step: CGFloat { TrailingControlsMetrics.buttonWidth + TrailingControlsMetrics.spacing }
 
     var body: some View {
-        let shown = layout.visible
+        let shown = layout.visible.filter { $0 != .help || showsHelp }
         let scrolling = shown.filter { !$0.isPinnedRight }
         let pinned = shown.filter(\.isPinnedRight)
         HStack(spacing: TrailingControlsMetrics.spacing) {
@@ -128,9 +139,6 @@ struct TrailingControls: View {
         case .spencer:
             // Spencer's window layouts, switched by the displays (spec SL-1).
             SpencerMenu(service: .shared)
-        case .cleaner:
-            // The Cleaner on the Stats (spec TT-9).
-            pageButton(control, isShowing: isShowingCleaner, action: toggleCleaner)
         case .followMouse:
             // Focus follows mouse on and off (spec F-9): blue while on.
             iconButton(control.symbol, isOn: followsMouse, action: toggleFollowsMouse)
@@ -139,17 +147,26 @@ struct TrailingControls: View {
             iconButton(control.symbol, isOn: isKeyboardLocked, action: toggleKeyboardLock)
         case .pin:
             PinButton(isPinned: isPinned, action: togglePin)
-        case .toggles:
-            // Only the quick toggles in the notch (spec QT-6).
-            pageButton(control, isShowing: isShowingToggles, action: toggleToggles)
         case .keepAwake:
             // Click on and off, right-click or hold for how long (spec KA-1…KA-3).
             KeepAwakeButton()
         case .focus:
             // Every Focus, then its length (spec FC-1, FC-2).
             FocusMenu(service: .shared)
-        case .settings:
-            pageButton(control, isShowing: isShowingSettings, action: toggleSettings)
+        case .cleaner, .toggles, .help, .settings:
+            let page = page(of: control)
+            pageButton(control, isShowing: page.isShowing, action: page.action)
+        }
+    }
+
+    /// The buttons that show a page in place of the module: the Cleaner on the Stats (spec TT-9),
+    /// only the quick toggles (spec QT-6), Wingmate Help in the AI module (spec AI-28), Settings.
+    private func page(of control: TopRowControl) -> (isShowing: Bool, action: () -> Void) {
+        switch control {
+        case .cleaner: (isShowingCleaner, toggleCleaner)
+        case .toggles: (isShowingToggles, toggleToggles)
+        case .help: (isShowingHelp, openHelp)
+        default: (isShowingSettings, toggleSettings)
         }
     }
 
@@ -164,6 +181,7 @@ struct TrailingControls: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .help(control == .help ? "Ask about Wingmate" : "")
         .accessibilityLabel(control.title)
     }
 

@@ -12,6 +12,7 @@ enum TopRowControl: String, CaseIterable, Identifiable, Sendable {
     case toggles
     case keepAwake
     case focus
+    case help
     case settings
 
     var id: String { rawValue }
@@ -27,6 +28,7 @@ enum TopRowControl: String, CaseIterable, Identifiable, Sendable {
         case .toggles: "Quick toggles"
         case .keepAwake: "Keep Awake"
         case .focus: "Focus"
+        case .help: "Wingmate Help"
         case .settings: "Settings"
         }
     }
@@ -42,6 +44,7 @@ enum TopRowControl: String, CaseIterable, Identifiable, Sendable {
         case .toggles: "switch.2"
         case .keepAwake: "cup.and.saucer.fill"
         case .focus: "moon.fill"
+        case .help: WingmateHelp.buttonSymbol
         case .settings: "gearshape.fill"
         }
     }
