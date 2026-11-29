@@ -61,6 +61,7 @@ struct PinButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
         .help(isPinned ? "Pinned: stays open" : "Pin: keep open")
     }
 }

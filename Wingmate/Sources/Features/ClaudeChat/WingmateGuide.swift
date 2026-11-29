@@ -150,6 +150,7 @@ struct GuideButton: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
         .foregroundStyle(Color.white.level(0.85))
     }
 }

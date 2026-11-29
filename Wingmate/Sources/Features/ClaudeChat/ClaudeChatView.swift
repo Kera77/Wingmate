@@ -87,6 +87,7 @@ struct ClaudeChatView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(7)))
         .help(service.showsSidebar ? "Hide the chats" : "Show the chats")
     }
 
@@ -144,6 +145,7 @@ struct ClaudeChatView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(7)))
     }
 
     // MARK: - Conversation
@@ -238,6 +240,7 @@ struct ClaudeChatView: View {
                     .background(RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous).fill(Color.white.level(0.1)))
             }
             .buttonStyle(.notch)
+            .notchHover(.rounded(AppleStyle.corner(8)))
             .help("Dictate")
             .accessibilityLabel("Dictate")
             Button {
@@ -254,6 +257,7 @@ struct ClaudeChatView: View {
                     .background(RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous).fill(ClaudeUsageView.blue))
             }
             .buttonStyle(.notch)
+            .notchHover(.rounded(AppleStyle.corner(8)))
             .disabled(!service.isWorking && service.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .help(service.isWorking ? "Stop" : "Send")
         }

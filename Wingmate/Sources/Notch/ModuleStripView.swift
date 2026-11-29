@@ -42,6 +42,7 @@ struct ModuleStripView: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.notch)
+                .notchHover(.custom)
                 // No tooltip with the name on hover (spec M-22).
                 .accessibilityLabel(feature.title)
                 .offset(x: dragOffset(of: feature, at: index))

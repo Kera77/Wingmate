@@ -133,6 +133,7 @@ struct NotesWorkspaceView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.notch)
+                .notchHover(.rounded(AppleStyle.corner(7)))
                 .disabled(store.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.selectedFolder == nil)
                 .opacity(store.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.4 : 1)
                 .help("New note in \"\(store.selectedFolder?.name ?? "")\"")
@@ -147,6 +148,7 @@ struct NotesWorkspaceView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.notch)
+                .notchHover(.rounded(AppleStyle.corner(7)))
             }
         }
         .padding(.top, 8)
@@ -289,6 +291,7 @@ private struct NotesSidebar: View {
         }
         .menuStyle(.button)
         .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(7)))
         .menuIndicator(.hidden)
         .help(store.selectedFolder.map { "\($0.account) › \($0.name)" } ?? "Choose a folder")
     }
@@ -322,6 +325,7 @@ private struct NotesSidebar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(7)))
     }
 }
 

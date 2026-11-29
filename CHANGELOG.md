@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [1.13.6] - 2026-11-29
+
+### Changed
+- Hover follows the button's own shape: a button with its own background (capsule, circle,
+  rounded rectangle) is highlighted exactly on it; without one, a capsule up to 32 pt high
+  (D-15k). The module icons' hover is the selected capsule's shape in the old grey and no longer
+  touches the selected icon; the buttons right of the notch likewise (M-26).
+- The trackpad only taps for gestures made on it (a finger on it now or in the last 0.6 s); a
+  mouse, a Magic Mouse or a shortcut leave it still. Touches are watched from launch and again
+  after wake (H-9). `docs/HELP.md` updated.
+- Day strip sizes: the picked day 21 pt, its neighbours 19 pt, the rest 17 pt (K-24).
+- The Wingmate Help "i" sits right of the header's gap and unfolds to the left out of the "i",
+  folding back into it (AI-34). AI tip, What's new and `docs/HELP.md` updated.
+
+### Fixed
+- The calendar's day strip opens on today, centred, also on the first opening and after a night
+  asleep (K-23).
+
 ## [1.13.5] - 2026-11-29
 
 ### Changed

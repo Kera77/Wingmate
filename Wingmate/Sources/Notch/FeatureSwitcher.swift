@@ -17,7 +17,7 @@ struct FeatureSwitcher: View {
 
     @State private var dragged: FeatureID?
     @State private var dragOffset: CGFloat = 0
-    /// The icon under the pointer: the same grey highlight as the buttons right of the notch (spec M-25).
+    /// The icon under the pointer: the same grey highlight as the buttons right of the notch (spec M-25, M-26).
     @State private var hovered: FeatureID?
 
     /// The features shown, with their index in `features`.
@@ -99,13 +99,12 @@ struct FeatureSwitcher: View {
             .font(.notch(size: 12, weight: .semibold))
             .frame(width: Self.itemWidth, height: 22)
             .foregroundStyle(color)
+            // Hover is the selected capsule's shape in the old grey, never wider than the icon,
+            // so it does not touch the selected one beside it (spec M-26).
             .background(
                 Capsule(style: .continuous)
-                    .fill(isDragged ? Color.white.level(0.32) : (isSelected ? Color.white.level(0.22) : .clear))
+                    .fill(capsuleFill(isSelected: isSelected, isDragged: isDragged, isHovered: hovered == feature))
             )
-            .background {
-                if !isSelected, !isDragged { HoverHighlight(opacity: hovered == feature && dragged == nil ? 0.08 : 0) }
-            }
             .scaleEffect(isDragged ? 1.12 : 1)
             .contentShape(Rectangle())
             .onHover { inside in
@@ -113,6 +112,12 @@ struct FeatureSwitcher: View {
             }
             .animation(Motion.hover, value: hovered)
             .animation(Motion.quick, value: target)
+    }
+
+    private func capsuleFill(isSelected: Bool, isDragged: Bool, isHovered: Bool) -> Color {
+        if isDragged { return Color.white.level(0.32) }
+        if isSelected { return Color.white.level(0.22) }
+        return Color.white.opacity(isHovered && dragged == nil ? 0.08 : 0)
     }
 
     private func reorderGesture(for feature: FeatureID) -> some Gesture {

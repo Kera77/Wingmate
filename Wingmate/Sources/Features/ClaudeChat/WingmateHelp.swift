@@ -157,12 +157,18 @@ extension ClaudeChat {
     }
 }
 
-/// Opens a Wingmate Help chat (spec AI-21): a grey "i" as tall as the header's text, which unfolds
-/// to the right on hover (spec AI-32); blue while the help shows, and a second click goes back to
-/// a new, empty chat.
+/// Opens a Wingmate Help chat (spec AI-21): a grey "i" as tall as the header's text, right of the
+/// gap, which unfolds to the left on hover (spec AI-32, AI-34). The capsule grows out of the "i"
+/// and folds back into it; the text is uncovered from the "i" outwards, never slides behind it.
+/// Blue while the help shows, and a second click goes back to a new, empty chat.
 struct WingmateHelpButton: View {
     var service: ClaudeChatService
     @State private var isHovering = false
+    /// The text's own width, so the reveal can open exactly that far.
+    @State private var textWidth: CGFloat = 0
+
+    /// Left and right of the "i" when folded: the capsule then is just the letter's.
+    private static let inset: CGFloat = 4
 
     var body: some View {
         let isOn = service.isHelpShown
@@ -172,23 +178,29 @@ struct WingmateHelpButton: View {
                 if isOn { service.newChat() } else { service.startHelp() }
             }
         } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: 0) {
+                Text(WingmateHelp.placeholder)
+                    .font(.notch(size: 11, weight: .medium))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.leading, 4)
+                    .padding(.trailing, 5)
+                    .readWidth($textWidth)
+                    .frame(width: unfolds ? textWidth : 0, alignment: .trailing)
+                    .clipped()
+                    .opacity(unfolds ? 1 : 0)
+                    .accessibilityHidden(true)
                 Image(systemName: WingmateHelp.buttonSymbol)
                     .font(.notch(size: 13, weight: .medium))
-                if unfolds {
-                    Text(WingmateHelp.placeholder)
-                        .font(.notch(size: 11, weight: .medium))
-                        .lineLimit(1)
-                        .transition(.opacity.combined(with: .move(edge: .leading)))
-                }
             }
             .foregroundStyle(isOn ? ClaudeUsageView.blue : Color.white.level(0.65))
-            .padding(.horizontal, unfolds ? 8 : 3)
+            .padding(.horizontal, Self.inset)
             .frame(height: 22)
             .background(Capsule(style: .continuous).fill(Color.white.level(unfolds ? 0.12 : 0)))
             .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(.notch)
+        .notchHover(.custom)
         .onHover { inside in withAnimation(Motion.hover) { isHovering = inside } }
         .help(isOn ? "Back to a new chat" : "")
         .accessibilityLabel(isOn ? "Close Wingmate Help" : WingmateHelp.placeholder)

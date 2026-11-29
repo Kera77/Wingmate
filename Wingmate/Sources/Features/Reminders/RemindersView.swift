@@ -200,6 +200,7 @@ private struct QuickAddField: View {
             }
             .menuStyle(.button)
             .buttonStyle(.notch)
+            .notchHover(.rounded(AppleStyle.corner(8)))
             .menuIndicator(.hidden)
             .fixedSize()
             .help("Lists and options. Type \"@List\" to pick a list; dates like \"tomorrow 2pm\" are recognised.")
@@ -239,6 +240,7 @@ struct ReminderRow: View {
                 .contentShape(Circle())
             }
             .buttonStyle(.notch)
+            .notchHover(.circle)
             .help(isChecked ? "Mark as not done" : "Mark as done")
 
             VStack(alignment: .leading, spacing: 2) {

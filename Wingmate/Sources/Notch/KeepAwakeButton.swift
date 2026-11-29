@@ -18,6 +18,7 @@ struct KeepAwakeButton: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.notch)
+            .notchHover(.capsule)
             .contextMenu { KeepAwakeMenuItems(keepAwake: keepAwake) }
             .background(MenuAnchorView(anchor: anchor))
             .help(Self.tooltip(keepAwake, now: context.date))

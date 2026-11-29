@@ -72,7 +72,7 @@ enum OnboardingTips {
             + "swipe it up to hide it for 30 minutes.",
         "claudeChat": "Ask Claude or ChatGPT; the header picks the provider, the model and a template. Add the "
             + "clipboard, selected text or a file above the field. ⌃⌥A opens it from anywhere, Insert pastes an answer. "
-            + "The i after Think harder (also before the gear in the top row) asks Wingmate Help how anything in Wingmate works, "
+            + "The i on the right of the header (also before the gear in the top row) asks Wingmate Help how anything in Wingmate works, "
             + "a second click goes back to a new chat; "
             + "Browse the guide searches the user guide without any AI.",
         "claudeUsage": "How much of your Claude or ChatGPT limits is used and when they reset. Show at notch keeps "

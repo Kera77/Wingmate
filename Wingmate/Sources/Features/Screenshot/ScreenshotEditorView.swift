@@ -106,6 +106,7 @@ private struct EditorToolbar: View {
         }
         .menuStyle(.button)
         .buttonStyle(.notch)
+        .notchHover(.circle)
         .menuIndicator(.hidden)
         .fixedSize()
         .help("Colour")
@@ -122,6 +123,7 @@ private struct EditorToolbar: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(7)))
         .help(help)
         .accessibilityLabel(help)
     }

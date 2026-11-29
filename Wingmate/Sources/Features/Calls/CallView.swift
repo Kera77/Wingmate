@@ -69,6 +69,7 @@ struct CallView: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.notch)
+        .notchHover(.circle)
         .help(help)
     }
 

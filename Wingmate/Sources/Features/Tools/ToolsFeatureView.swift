@@ -66,6 +66,7 @@ struct ToolsIconButton: View {
                 .background(Circle().fill(Theme.fill))
         }
         .buttonStyle(.notch)
+        .notchHover(.circle)
         .help(help)
     }
 }

@@ -41,6 +41,7 @@ struct CalendarCompactView: View {
                             .background(Capsule().fill(Theme.blue))
                     }
                     .buttonStyle(.notch)
+                    .notchHover(.capsule)
                     .help("Back to today")
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
                     .padding(.leading, 6)

@@ -49,7 +49,11 @@ struct DayStripView: View {
                 .background(GeometryReader { geometry in
                     Color.clear.onChange(of: geometry.size.width) { _, _ in recentre(proxy) }
                 })
-                .onAppear { DispatchQueue.main.async { recentre(proxy) } }
+                .onAppear {
+                    DispatchQueue.main.async { recentre(proxy) }
+                    // Once more when the opening spring has settled (spec K-23).
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { recentre(proxy) }
+                }
         }
     }
 
@@ -79,6 +83,9 @@ struct DayStripView: View {
             .scrollTargetLayout()
         }
         .initialScroll(to: $centred, anchor: .center)
+        // The strip is built around the shown day, so its middle is that day: from the first
+        // layout and while the panel grows, before any scrollTo can land (spec K-23).
+        .defaultScrollAnchor(.center)
         .scrollIndicators(.never)
         // Five days fit whole: no fading edges there (spec HT-46).
         .mask(span < DayStripView.reach ? LinearGradient(colors: [.black], startPoint: .leading, endPoint: .trailing) : edgeFade)
@@ -162,12 +169,12 @@ struct DayCell: View {
 
     static let width: CGFloat = 36
 
-    /// 21 pt for the picked day, 20 beside it, 19 for the rest (spec K-22).
+    /// 21 pt for the picked day, 19 beside it, 17 for the rest (spec K-22, K-24).
     static func dateSize(distance: Int) -> CGFloat {
         switch abs(distance) {
         case 0: 21
-        case 1: 20
-        default: 19
+        case 1: 19
+        default: 17
         }
     }
 

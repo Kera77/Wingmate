@@ -197,6 +197,7 @@ struct TrailingControls: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
         .help(control == .help ? "Ask about Wingmate" : "")
         .accessibilityLabel(control.title)
     }
@@ -210,6 +211,7 @@ struct TrailingControls: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
     }
 
     private func offset(of index: Int, control: TopRowControl, in shown: [TopRowControl]) -> CGFloat {

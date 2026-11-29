@@ -121,6 +121,7 @@ struct EmojiGrid: View {
                                 .fill(Color.primary.opacity(index == category ? 0.15 : 0)))
                     }
                     .buttonStyle(.notch)
+                    .notchHover(.rounded(AppleStyle.corner(5)))
                 }
             }
         }

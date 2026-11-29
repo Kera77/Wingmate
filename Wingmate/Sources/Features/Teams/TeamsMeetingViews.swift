@@ -103,6 +103,7 @@ struct TeamsMeetingLabel: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.notch)
+            .notchHover(.circle)
             .help(control.help)
             .accessibilityLabel(control.help)
         }

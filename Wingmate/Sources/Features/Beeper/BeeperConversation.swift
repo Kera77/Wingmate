@@ -153,6 +153,7 @@ struct BeeperConversation: View {
                             .background(Capsule().fill(Color.white.level(0.14)))
                     }
                     .buttonStyle(.notch)
+                    .notchHover(.capsule)
                 }
             }
         }

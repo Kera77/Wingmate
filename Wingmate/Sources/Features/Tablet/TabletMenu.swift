@@ -21,6 +21,7 @@ struct TabletMenu: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
         .background(MenuAnchorView(anchor: anchor))
         .accessibilityLabel("iPad as a display")
         .onAppear { service.refresh() }

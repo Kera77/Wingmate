@@ -194,6 +194,7 @@ struct RecordingSlot: View {
                 .contentShape(Circle())
             }
             .buttonStyle(.notch)
+            .notchHover(.circle)
             .help("Stop recording")
             .accessibilityLabel("Stop recording")
             Text(seconds >= 3600
@@ -343,6 +344,7 @@ struct NoticeChoiceButton: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule)
         .help(title)
         .accessibilityLabel(title)
     }

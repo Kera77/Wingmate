@@ -83,6 +83,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Sessions in every app, also the ones that sent no hook event yet (spec CS-9).
         services.notices.sessions.startScanning()
         services.hud.start()
+        // Which haptics came from the trackpad: its touches are watched from launch (spec H-9).
+        Multitouch.start()
         startBadges()
         MenuBarSpacerService.shared.start()
         MenuBarTintService.shared.start()

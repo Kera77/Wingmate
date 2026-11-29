@@ -21,6 +21,7 @@ struct ShortcutRecorder: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(6)))
         .help("Click, then press the keys (with ⌘, ⌥ or ⌃). Esc cancels, Delete removes the shortcut.")
         .accessibilityLabel("Click, then press the keys (with ⌘, ⌥ or ⌃). Esc cancels, Delete removes the shortcut.")
         .onDisappear(perform: stopRecording)

@@ -122,6 +122,7 @@ struct CalculatorMenuBarView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.notch)
+            .notchHover(.rounded(AppleStyle.corner(7)))
             .opacity(resultCount == 0 ? 0.4 : 1)
             .disabled(resultCount == 0)
             .help("Copies every calculation with its result")

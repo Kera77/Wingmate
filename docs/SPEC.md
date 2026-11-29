@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (AI-32, AI-33, TS-3)
+> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (D-15k, M-26, H-9, K-23, K-24, AI-34)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -94,6 +94,7 @@
 | M-23 | (v1.7.4) **Szem gomb a modul sorában (M-18 kiegészítése):** a *Settings › Modules* minden sorában a kapcsoló előtt kattintható szem ikon: nyitott szem = a modulok között van, áthúzott szem = nincs (M-18). Kattintásra vált, nem kell a sort lenyitni. Kikapcsolt modulnál halvány és nem kattintható. A sor opcióiban az *Among the modules* kapcsoló megmarad. |
 | M-24 | (v1.10.7, M-12…M-21 helyett) **Görgethető modul-ikonsor, mint jobb oldalt:** ha a felső sor bal oldali modulikonjai nem férnek el, a sor két ujjas vízszintes swipe-pal **görgethető** (natív görgetés, a notch felőli szélén áttűnéssel), mint a jobb oldali gombok (TS-1). A swipe az ikonsoron **nem vált modult**; kattintás vált. Ha a modul máshogy vált (swipe a tartalom fölött, billentyű), az ikonja magától a látható részre gördül. |
 | M-25 | (v1.13.0) **Hover a modul-ikonsoron:** a notch bal oldali modul-ikonjai rámutatva ugyanazt a halvány szürke kiemelést kapják, mint a jobb oldali gombok (beállítások, iPad stb.); a kiválasztott és a húzott ikonon nem változik. |
+| M-26 | (v1.13.6, hiba, M-25 javítása) **Hover a modul-ikonsoron a kiválasztott alakjával:** a modul-ikon hover-kiemelése pontosan a kiválasztott modul kapszulájának alakja és mérete, a halvány szürke színnel; nem lóg túl az ikonon, így a mellette álló kiválasztott ikon kapszulájával sem ér össze. A jobb oldali gombsor gombjai ugyanígy. |
 
 ### 1.3 Váltás két ujjas swipe-pal
 
@@ -126,6 +127,7 @@
 | C-4 | **Bal kattintás** a notch-on nem csinál semmit, mert a panel hoverre nyílik. |
 | H-7 | **Trackpad-visszajelzés** (Force Touch): a notch lenyílásakor, funkcióváltó swipe-nál és a napsávon napváltáskor. *Settings › General*-ban kikapcsolható. Csak akkor érezhető, ha az ujjad a trackpaden van. |
 | H-8 | (v0.111) **Haptika háttérből is (H-7 javítása):** a visszajelzés közvetlenül a trackpad rezgőmotorján szól (privát `MultitouchSupport`, dinamikusan betöltve), mert a rendszer haptikája csak az aktív appnál érződik, a notch-panel pedig nem aktiválja a Wingmateot. Így érződik a háromujjas felfelé swipe (QS-18), a modulsorban léptető és a modulok közt váltó oldalsó swipe (S-1, M-12, M-17, M-21), a fülek közti lépés (UM-8, FT-4) és a napváltás is. Ha a motor nem érhető el, a rendszer haptikája szól (mint eddig); a `haptics.log` naplózza, melyik működik. |
+| H-9 | (v1.13.6, H-7 módosítása) **Csak trackpaden történt mozdulatra rezeg:** a trackpad csak akkor rezeg, ha az ujj a trackpaden van, vagy az elmúlt 0,6 mp-ben rajta volt (a trackpadek érintéseit a Wingmate indulástól figyeli, a Magic Mouse-ét nem). Egérrel vagy Magic Mouse-szal (rámutatás, görgetés, kattintás) és billentyűvel kiváltott nyitás, váltás, léptetés nem rezegteti. Ahol az érintés nem figyelhető, a rezgés a régi módon szól. Ébredés után a figyelés újraindul. |
 | C-5b | (v0.95: az SD-2 váltja fel) (v0.31) A Notifications fülön a keresőmező az „Apps” szakasz fejlécében van (sorként nem lehetett belekattintani). (v0.33) A fejlécben sem lehetett, ezért a fül tetején, az űrlap fölött áll (mint az App badges fülön), és az appokat és a weboldalakat is szűri; az űrlapon belüli szövegmezők (szabály neve, Beeper-token) kattintásra programból is fókuszt kapnak. |
 | C-5 | **Kilépés:** *Beállítások › Névjegy › Kilépés a Wingmate-ból*. Az appot újra elindítva (például a Finderből) a beállítások ablaka nyílik meg. |
 | C-7 | (v0.43) *Névjegy › Copy Diagnostics*: verzió, bekapcsolt modulok, engedélyek és a naplók vége a vágólapra, hibabejelentéshez. Üzenettartalom nincs benne. |
@@ -252,6 +254,8 @@
 | K-20 | (hiba, K-19 javítása) **Első nyitáskor is középen a mai nap:** a napsáv akkor is középre teszi a kiválasztott napot, amikor a szélessége nyitás közben (a panel növekedésével, a Today gomb megjelenésével) változik; eddig az első lenyitáskor a kezdeti, keskenyebb szélességhez igazodott, és csak váltás után került középre. |
 | K-21 | **A mai nap csak kiválasztva erős (K-4 módosítása):** a napsávon csak a kiválasztott nap nagy és erős; a mai nap kék marad, de ha nem ő a kiválasztott, ugyanakkora és ugyanolyan halvány, mint a többi nap, így visszaváltáskor látszik a váltás. |
 | K-22 | **Lépcsős napméret (K-21 módosítása):** a napsávon a kiválasztott (középen álló, nyitáskor a mai) nap dátuma **21 pt** és félkövér, a két szomszédja **20 pt**, a többi **19 pt** (eddig 20 és 15). Léptetéskor a méretek a kiválasztott napot követik. A kék mai nap szabálya (K-21) marad; a *Calendar › Days* csempén (HT-43) ugyanígy. |
+| K-23 | (hiba, K-20 javítása) **Lenyitáskor mindig a mai nap áll középen:** a Naptár modul napsávja minden lenyitáskor, az elsőnél is, a mai napon áll (kiválasztva, középen). A napsáv alapból a közepére igazít (a nap köré épül), és a nyitás végén még egyszer a kiválasztott napra áll; a „mai nap” nyitáskor az aktuális órából számít, nem egy alvás előtti időpontból. |
+| K-24 | (K-22 módosítása) **Erősebb lépcső a napméretben:** a kiválasztott (nyitáskor a mai) nap **21 pt**, a két szomszédja 2 ponttal kisebb (**19 pt**), a többi 4 ponttal kisebb (**17 pt**). A *Calendar › Days* csempén ugyanígy. |
 | K-14b | (v0.45) Az idővonal sávjain **nincs felirat**, csak a naptár saját színe. Egy sávra mutatva a sáv alatt, az órák sorában buborék jelenik meg a meeting nevével és idejével (a rendszer lassú súgója helyett). |
 
 ---
@@ -770,6 +774,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-17f | (v0.99) **Accent strength:** *Settings › Appearance* az „Accent colour in the glass” alatt csúszka (10–100%, alapból 50%), csak bekapcsolt accentnél és nem Black designnál aktív. 50%-on a D-17/D-17d/D-17e szerinti erősség, a csúszka ezt arányosan gyengíti vagy erősíti. |
 | D-14e | (v0.99) **Az Original nézet megszűnt (D-14 módosítása):** a *Look* választó kikerült, a Refined (D-14a…d) az egyetlen kinézet; a régi kód és beállítás törölve. |
 | D-15j | (v0.99) **Kerekebb hover (D-15i módosítása):** a gombok hover- és nyomás-kiemelése a vezérlő alakját követi: kis ikongombnál kapszula, nagyobb sornál legfeljebb 10 pt-os ív, nem a szögletesebb 6 pt-os téglalap. |
+| D-15k | (v1.13.6, D-15j módosítása) **A hover a gomb saját alakját követi:** amelyik gombnak saját háttere van (kapszula, kör, lekerekített téglalap: chipek, Today, Join, Send, kerek gombok), annak hover- és nyomás-kiemelése pontosan ezen a formán jelenik meg, nem egy nagyobb, más ívű réteg mögötte; így nincs a szöveg kerete mögött szögletesebb keret. Saját háttér nélkül a kiemelés kicsit nagyobb a gombnál: 32 pt magasságig kapszula, nagyobb sornál legfeljebb 10 pt-os ív. Szorosan álló ikonsoroknál (modul-ikonsor, jobb oldali gombsor) a kiemelés nem lóg túl a gombon. Hover: 8%, lenyomva: 14%, kiválasztva a saját kiválasztott szín. |
 | D-14f | (v0.100) **Három design (D-1 pontosítása):** *Black*, *Liquid glass* és *Black to glass*. A Liquid glass üvege ugyanaz, mint a Black to glass alsó, üveges része (normál, nem sötétített üveg, ugyanaz az accent-keverés és -réteg); a Crisp look (D-18) itt sem sötétíti és nem teszi *clear*-ré az üveget. |
 | D-19 | (v0.100) **Egységes tempó:** a notch nyitása, zárása és átméretezése (köztük a Naptár nagy nézetre váltása) ~15%-kal gyorsabb (0,38 helyett 0,32 mp); minden más mozgás (fülváltás, kis részek, szárnyak elemei, modulsor, váltók, görgetés a mai napra, törlések) ugyanezt a két tempót használja: a nyitásét vagy a rövidebb ~0,18 mp-eset; a hover marad 0,12 mp. Kivétel: az ablakváltó szándékosan gyorsabb lenyílása (AS-15), a futó feliratok és a pulzálás. A Naptár kis és nagy nézete közti áttűnés rövid, így a panel nyílása nem akad. |
 | D-20 | (v0.101) **Egységes betűméret az üres modulokon:** minden modul üres állapota (pl. Tray *Drop files on the notch…*, Vágólap, Képek) ugyanúgy néz ki, mint az AI *Ask … anything* felirata: 26 pt ikon, alatta 13 pt közepes vastagságú, másodlagos fehér szöveg (a rendszer nagy, félkövér címe helyett). |
@@ -1023,6 +1028,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | AI-31 | (v1.13.4) **Ha az AI nem válaszol:** egy súgóbeszélgetésben a hibás válasz (nincs telepítve, nincs bejelentkezve, előfizetés hiánya, webes ChatGPT mód) alatt *Search the guide* gomb van, amely az útmutatót a feltett kérdéssel keresve nyitja meg. |
 | AI-32 | (v1.13.5, AI-27 módosítása) **Kinyíló „i” az AI fejlécében:** a súgó „i” gombja a fejléc szövegeihez illő méretű, szürke, és a *Think harder* gomb után áll. Rámutatva jobbra kinyílik, és kiírja: „Ask how Wingmate works”. Kattintásra a súgóbeszélgetés (vagy AI nélkül az útmutató, AI-29) jön be, ilyenkor kék; újra rákattintva az AI modul visszaáll alapállapotába (új, üres beszélgetés). |
 | AI-33 | (v1.13.5, AI-28 módosítása) **Illeszkedő „i” a jobb felső gombsorban:** a felső sor súgó gombja kitöltött „i” (`info.circle.fill`), ugyanolyan súlyú, mint a mellette lévő kitöltött ikonok. |
+| AI-34 | (v1.13.6, AI-32 módosítása) **Jobb oldali, balra nyíló „i”:** a súgó „i” a fejléc jobb oldalán, a térköz után (a sablonok előtt) áll, és rámutatva **balra** nyílik ki. A kapszula az „i”-ből nő ki és oda húzódik vissza: a szöveg az „i” felől tárul fel, nem csúszik ki mögüle, és bezáráskor sem lóg túl az „i”-n. A többi fejlécgomb nem mozdul. |
 
 ## 4ö. Modulok átméretezése (v0.45)
 
@@ -1830,6 +1836,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.13.6** | Teszt build: a hover a gomb saját alakját követi (D-15k), összeérés nélküli hover a modul-ikonsoron (M-26), csak trackpadről kiváltott rezgés (H-9), lenyitáskor a mai nap középen és erősebb méretlépcső (K-23, K-24), jobb oldali, balra nyíló súgó „i” (AI-34) |
 | **v1.13.5** | Teszt build: kinyíló „i” az AI fejlécében, második kattintásra vissza az alapállapotba (AI-32), kitöltött „i” a felső sorban (AI-33), nincs üres hely a jobb oldali gombsorban modulváltáskor (TS-3) |
 | **v1.13.4** | Teszt build: a súgó AI nélkül is segít: kereshető beépített útmutató, magától nyílik, ha nincs AI, és a hibás válasz alól is elérhető (AI-29…AI-31) |
 | **v1.13.3** | Teszt build: a lenyitott kész sor a notch alján nyílik és tűnik el (CN-18), „i” ikon a súgóhoz (AI-27), súgó gomb a jobb felső gombsorban (AI-28) |

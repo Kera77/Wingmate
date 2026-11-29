@@ -139,6 +139,7 @@ struct NotificationGroupRow: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(8)))
         .padding(.leading, 36)
     }
 }
