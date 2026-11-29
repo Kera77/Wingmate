@@ -44,7 +44,7 @@ enum TopRowControl: String, CaseIterable, Identifiable, Sendable {
         case .toggles: "switch.2"
         case .keepAwake: "cup.and.saucer.fill"
         case .focus: "moon.fill"
-        case .help: WingmateHelp.buttonSymbol
+        case .help: WingmateHelp.topRowSymbol
         case .settings: "gearshape.fill"
         }
     }

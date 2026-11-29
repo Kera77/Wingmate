@@ -6,8 +6,10 @@ import SwiftUI
 enum WingmateHelp {
     static let title = "Wingmate Help"
     static let symbol = "ⓘ"
-    /// The button in the AI header and in the top row (spec AI-27, AI-28).
+    /// The button in the AI header (spec AI-27); the top row uses the filled one like its
+    /// neighbours (spec AI-33).
     static let buttonSymbol = "info.circle"
+    static let topRowSymbol = "info.circle.fill"
     static let placeholder = "Ask how Wingmate works"
     static let webModeMessage = "Wingmate Help needs Codex mode or Claude. Switch ChatGPT to Codex in the header, or pick Claude."
 
@@ -155,19 +157,40 @@ extension ClaudeChat {
     }
 }
 
-/// Opens a Wingmate Help chat (spec AI-21).
+/// Opens a Wingmate Help chat (spec AI-21): a grey "i" as tall as the header's text, which unfolds
+/// to the right on hover (spec AI-32); blue while the help shows, and a second click goes back to
+/// a new, empty chat.
 struct WingmateHelpButton: View {
     var service: ClaudeChatService
+    @State private var isHovering = false
 
     var body: some View {
+        let isOn = service.isHelpShown
+        let unfolds = isHovering && !isOn
         Button {
-            service.startHelp()
+            withAnimation(Motion.spring) {
+                if isOn { service.newChat() } else { service.startHelp() }
+            }
         } label: {
-            Image(systemName: WingmateHelp.buttonSymbol)
-                .foregroundStyle(service.isHelpShown ? ClaudeUsageView.blue : Color.white.level(0.65))
+            HStack(spacing: 5) {
+                Image(systemName: WingmateHelp.buttonSymbol)
+                    .font(.notch(size: 13, weight: .medium))
+                if unfolds {
+                    Text(WingmateHelp.placeholder)
+                        .font(.notch(size: 11, weight: .medium))
+                        .lineLimit(1)
+                        .transition(.opacity.combined(with: .move(edge: .leading)))
+                }
+            }
+            .foregroundStyle(isOn ? ClaudeUsageView.blue : Color.white.level(0.65))
+            .padding(.horizontal, unfolds ? 8 : 3)
+            .frame(height: 22)
+            .background(Capsule(style: .continuous).fill(Color.white.level(unfolds ? 0.12 : 0)))
+            .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(.notch)
-        .help("Ask about Wingmate")
-        .accessibilityLabel("Wingmate Help")
+        .onHover { inside in withAnimation(Motion.hover) { isHovering = inside } }
+        .help(isOn ? "Back to a new chat" : "")
+        .accessibilityLabel(isOn ? "Close Wingmate Help" : WingmateHelp.placeholder)
     }
 }

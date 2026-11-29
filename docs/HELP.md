@@ -123,9 +123,10 @@ Tasks).
 - ⌃⌥A opens the AI from anywhere, ready to type.
 - The list on the left: search, pin (right-click), favorites. The terminal button continues a chat
   in Claude Code or Codex in Terminal.
-- Wingmate Help (the small i in the header, the i before the gear in the top row, or Ask about
-  Wingmate in the templates) answers
-  questions about how Wingmate works, with the service and model chosen in the header. It is not
+- Wingmate Help (the i after Think harder in the header, which shows "Ask how Wingmate works" when
+  you point at it, the i before the gear in the top row, or Ask about Wingmate in the templates) answers
+  questions about how Wingmate works, with the service and model chosen in the header. The i is
+  blue while the help shows; click it again to go back to a new chat. It is not
   available when ChatGPT is set to chatgpt.com.
 - Without Claude or ChatGPT, Wingmate Help still works: Browse the guide (also Search the guide
   under an answer that failed) shows this guide with a search field. Nothing is sent anywhere. With
