@@ -51,6 +51,7 @@ final class QuickToggleService {
     /// A click on the tile, or its shortcut (spec QT-1, QT-4). Returns the new state.
     @discardableResult
     func toggle(_ toggle: QuickToggle) -> Bool {
+        if toggle.isNotchControl { return false }
         if toggle.isAction { return run(toggle) }
         let wanted = !isOn(toggle)
         switch toggle {
@@ -72,6 +73,9 @@ final class QuickToggleService {
             setDockHiding(wanted)
         case .lockScreen, .displaySleep, .emptyTrash, .ejectDisks:
             break
+        case .followMouse, .keyboardLock, .pinNotch, .ipad, .spencer, .cleaner, .focus, .settings:
+            // Run by the notch's tiles (spec QT-13).
+            return false
         }
         return wanted
     }

@@ -298,7 +298,7 @@ struct NotchView: View {
                     .transition(.opacity)
             } else if model.isShowingToggles {
                 // Only the tiles, no module under them (spec QT-6).
-                TogglesTabView(toggles: .shared, settings: .shared, isActive: model.isExpanded)
+                TogglesTabView(toggles: .shared, settings: .shared, isActive: model.isExpanded, controls: toggleControls)
                     .padding(.horizontal, 16)
                     .padding(.top, 6)
                     .padding(.bottom, 10)

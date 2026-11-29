@@ -43,7 +43,7 @@ struct SpencerMenu: View {
 /// Active workspace (Spencer's own items and icons), layouts (only those made for the displays
 /// here can be chosen, SL-13), this display setup, Switch automatically, Open Spencer (spec SL-2, SL-7, SL-11).
 @MainActor
-private final class SpencerMenuBuilder: NSObject {
+final class SpencerMenuBuilder: NSObject {
     private let service: SpencerService
     private var actions: [() -> Void] = []
 

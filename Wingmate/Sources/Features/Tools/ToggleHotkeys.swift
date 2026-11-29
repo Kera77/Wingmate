@@ -34,7 +34,9 @@ final class ToggleHotkeys {
     private func register() {
         // Only the tiles that are on (spec G-4).
         let wanted = settings.togglesOn
-            ? settings.toggleShortcuts.filter { !settings.hiddenToggles.contains($0.key) && $0.key.isAvailable } : [:]
+            ? settings.toggleShortcuts.filter { toggle, _ in
+                !settings.hiddenToggles.contains(toggle) && toggle.isAvailable && !toggle.isNotchControl
+            } : [:]
         guard wanted != registered else { return }
         registered = wanted
         references.forEach { UnregisterEventHotKey($0) }

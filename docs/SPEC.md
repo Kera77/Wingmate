@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.12 elfogadva** · Utolsó módosítás: 2026-11-29 (KA-13…KA-15)
+> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-29 (CN-16, M-25, QT-13, QT-14, AI-19, AI-20)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -92,6 +92,7 @@
 | M-22 | **Nincs névfelirat hoverre:** a felső modul-ikonsoron (menü) és a notch alatti modulsávban (MS-1) az ikonra mutatva nem jelenik meg a modul nevét kiíró súgócímke. |
 | M-23 | (v1.7.4) **Szem gomb a modul sorában (M-18 kiegészítése):** a *Settings › Modules* minden sorában a kapcsoló előtt kattintható szem ikon: nyitott szem = a modulok között van, áthúzott szem = nincs (M-18). Kattintásra vált, nem kell a sort lenyitni. Kikapcsolt modulnál halvány és nem kattintható. A sor opcióiban az *Among the modules* kapcsoló megmarad. |
 | M-24 | (v1.10.7, M-12…M-21 helyett) **Görgethető modul-ikonsor, mint jobb oldalt:** ha a felső sor bal oldali modulikonjai nem férnek el, a sor két ujjas vízszintes swipe-pal **görgethető** (natív görgetés, a notch felőli szélén áttűnéssel), mint a jobb oldali gombok (TS-1). A swipe az ikonsoron **nem vált modult**; kattintás vált. Ha a modul máshogy vált (swipe a tartalom fölött, billentyű), az ikonja magától a látható részre gördül. |
+| M-25 | (v1.13.0) **Hover a modul-ikonsoron:** a notch bal oldali modul-ikonjai rámutatva ugyanazt a halvány szürke kiemelést kapják, mint a jobb oldali gombok (beállítások, iPad stb.); a kiválasztott és a húzott ikonon nem változik. |
 
 ### 1.3 Váltás két ujjas swipe-pal
 
@@ -569,6 +570,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | CN-13 | (v1.10.12) **Wings módban is:** ha a kész sor a notch két oldalán áll (PV-37), a lefelé swipe a notch alá egy keskeny lenyílót nyit a *Task* / *Answer* sorokkal (a szárnyak szélességében); felfelé swipe ugyanígy két lépésben csuk, majd eltüntet. |
 | CN-14 | (v1.10.12) **Ha nincs mit mutatni** (régi hook, üres átirat), a lefelé swipe nem nyit üres sort: a jelzés egy kis rugózással jelzi, hogy nincs részlet. |
 | CN-15 | (v1.11.0, hiba, CN-10 javítása) **Hosszú munkamenetben is látszik a feladat:** a lenyitott „Claude finished” *Task* sora a munkamenet utolsó beírt promptját a napló teljes beolvasott végéből (3 MB) keresi, nem csak az utolsó 400 KB-ból, mert egy hosszú feladat eszközkimenetei messzebbre tolják. A szerkesztő címkés blokkjai (kijelölés, megnyitott fájl, pl. `<ide_selection>`) nem kerülnek bele, és nem rejtik el a promptot. |
+| CN-16 | (v1.13.0, CN-10 és CN-11 módosítása) **Egy felfelé swipe eltünteti:** a lenyitott „Claude / ChatGPT finished” sor fölött a két ujjas felfelé swipe nem csak visszacsukja a lenyitást, hanem az egész jelzést eltünteti (Wings módban is, CN-13). |
 
 ## 4n. Claude a notchban (v0.24)
 
@@ -1002,6 +1004,8 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | AI-16 | (v0.43) **ChatGPT módja:** *Codex* (a notchban, a Codex CLI-vel) vagy *ChatGPT* (a kérdés a chatgpt.com-on nyílik meg, ingyenes fiókkal is). A beállításokban *Sign in to ChatGPT…*. |
 | AI-17 | (v0.65.1) Az AI bal oldalsávjában **mindkét szolgáltatónál csak a notchban folytatott beszélgetések** (a választott szolgáltatóé); nincsenek Claude Code- és Codex-munkamenetek, sem webes (claude.ai, chatgpt.com) beszélgetések – a ChatGPT webes módja is a böngészőben nyílik. |
 | AI-18 | (v0.107) **Akadásmentes váltás az AI modulról:** az AI válaszainak formázása (Markdown) válaszonként egyszer készül el, nem minden újrarajzoláskor; az üzenetlista csak a látható üzeneteket építi fel; egy üzenet csak akkor rajzolódik újra, ha változott. |
+| AI-19 | (v1.13.0) **Látható súgószöveg:** az AI beviteli mezőjében „Here comes the prompt” áll, amíg nincs beírva semmi, akkor is, ha a mező fókuszban van; a mező körül nincs kék fókuszkeret. |
+| AI-20 | (v1.13.0, hiba) **Gyors újranyitás:** ha a gyorsbillentyű bezárja az AI modult, és rögtön újra megnyitja, a modul nem szürkül el: a billentyűzet visszaadása nem veszi le a képernyőről az újra nyitott panelt, és az üveg réteg mindig a panel alatt marad. |
 
 ## 4ö. Modulok átméretezése (v0.45)
 
@@ -1331,6 +1335,8 @@ Négy kis funkció egy helyen: egy új **Tools** modul (*Timer | Stopwatch | Pom
 | QT-10 | (v1.5.0) A Tools régi „Toggles” fülére emlékező beállítás az első bekapcsolt fülre (Timer) esik vissza; a régi Hide Desktop Icons / Show Hidden Files sorrend- és gyorsbillentyű-bejegyzések elvesznek, a többi megmarad. |
 | QT-11 | (v1.6.1, QT-7 módosítása) **A csempék alatti felirat nem mozdít el semmit:** minden csempén van egy állandó helyű sor a felirat („Click again to empty”, „No disks”, „Until 14:30”, „Set up in Settings”) számára, így megjelenéskor a sor csempéi nem csúsznak lejjebb. Az Empty Trash megerősítő felirata **piros**: „Click again to empty”. |
 | QT-12 | (v1.10.7, QT-7 javítása) **Az Empty Trash tényleg ürít:** a Finder saját „Biztosan törlöd?” kérdése megszakította a szkriptelt ürítést (-128). A két kattintás már megkérdezte, ezért az ürítés idejére a Finder figyelmeztetése ki van kapcsolva, utána a Wingmate visszaállítja az eredeti értékére. |
+| QT-13 | (v1.13.0) **A jobb oldali gombok csempeként is:** a Quick toggles között új csempék: *Focus Follows Mouse* (a „raise” funkció, F-1), *Keyboard Lock*, *Pin the Notch*, *iPad Display*, *Spencer Layouts* (csak ha telepítve van), *Cleaner*, *Focus*, *Settings*. Bekapcsolt állapotban (követés, zár, rögzítés, csatlakozott iPad, aktív Fókusz) kékek; a Cleaner és a Settings megnyitja a lapját. Sorrend és megjelenítés a többi csempéhez hasonlóan (QT-8); globális billentyűparancsuk nincs. |
+| QT-14 | (v1.13.0) Az *iPad Display*, *Spencer Layouts* és *Focus* csempe kattintásra a gombjával azonos menüt nyitja a csempe alatt (TB-2, SL-2, FC-1). |
 
 ### HUD-bejelentések
 
@@ -1790,6 +1796,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.13.0** | Publikus kiadás (közvetlenül, teszt build nélkül): a jobb oldali gombok csempeként (QT-13, QT-14), hover a modul-ikonsoron (M-25), egy felfelé swipe eltünteti a lenyitott kész sort (CN-16), látható prompt-súgó (AI-19), nem szürkül el a gyorsan újranyitott AI (AI-20) |
 | **v1.12.0** | Publikus kiadás: az 1.11.1 teszt build Keep Awake gombja (KA-1…KA-12); és: kattintásra lenyíló időválasztó, kitöltött szürke ikon, Stop gomb nyíl nélkül a notch melletti jelzőn (KA-13…KA-15) |
 | **v1.11.1** | Teszt build: Keep Awake gomb a felső sorban, 30 perc / 1 / 2 óra / Custom / Until a timer ends / Indefinitely, hátralévő idő a notch mellett, kijelző külön kapcsolóval, kikapcsolás 20% akku alatt és lejáratkor HUD-bejelentéssel (KA-1…KA-12) |
 | **v1.11.0** | Publikus kiadás: az 1.10.1…1.10.12 tesztverziók összes újdonsága: Shortcuts modul (AK-1…AK-12), gyors modulváltó billentyű (SC-5…SC-14), Fókusz a felső sorban (FC-1…FC-12), trackpad szélcsúszkák (ES-1…ES-5), swipe-os lenyílók és eltüntetés (DS-1…DS-6), „Claude / ChatGPT finished” lenyitva a feladattal (CN-10…CN-14), privát notch képernyőmegosztáskor (N-31), görgethető sorok, javítások; és: a feladat hosszú munkamenetben is (CN-15), ↺ gomb a sarokívben (RS-8), eszközjelzés csak egyszer nyitja a System modult (SO-11) |

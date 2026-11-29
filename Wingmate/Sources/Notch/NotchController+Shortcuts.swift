@@ -46,6 +46,7 @@ extension NotchController {
         }
         if model.wantsKeyboard {
             panel.allowsKey = true
+            restackGlass()
             panel.makeKey()
         }
     }

@@ -6,16 +6,20 @@ struct TogglesTabView: View {
     let toggles: QuickToggleService
     let settings: ToolsSettings
     var isActive: Bool
+    /// The top-row controls' tiles, run by the notch (spec QT-13).
+    var controls: NotchToggleControls?
 
     @State private var frames: [QuickToggle: CGRect] = [:]
     @State private var dragged: QuickToggle?
     @State private var lastMove = Date.distantPast
+    /// Where the iPad, Spencer and Focus menus drop down (spec QT-14).
+    @State private var anchors = Dictionary(uniqueKeysWithValues: QuickToggle.allCases.map { ($0, MenuAnchor()) })
     private static let space = "QuickToggles"
 
     var body: some View {
         ScrollView(.vertical) {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 86, maximum: 140), spacing: 10, alignment: .top)], spacing: 10) {
-                ForEach(settings.shownToggles) { toggle in
+                ForEach(settings.shownToggles.filter { !$0.isNotchControl || controls != nil }) { toggle in
                     tile(toggle)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[toggle] = $0 }
                         .opacity(dragged == toggle ? 0.45 : 1)
@@ -33,7 +37,7 @@ struct TogglesTabView: View {
     }
 
     private func tile(_ toggle: QuickToggle) -> some View {
-        let isOn = toggles.isOn(toggle)
+        let isOn = toggle.isNotchControl ? controls?.isOn(toggle) ?? false : toggles.isOn(toggle)
         let needsSetup = toggles.needsSetup(toggle)
         return VStack(spacing: 6) {
             Image(systemName: toggle.symbol(isOn: isOn))
@@ -55,14 +59,25 @@ struct TogglesTabView: View {
                 .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
+        .background { if toggle.opensMenu, let anchor = anchors[toggle] { MenuAnchorView(anchor: anchor) } }
         .contentShape(Rectangle())
-        .onTapGesture { if !needsSetup { toggles.toggle(toggle) } }
+        .onTapGesture { press(toggle, needsSetup: needsSetup) }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { if !needsSetup { toggles.toggle(toggle) } }
+        .accessibilityAction { press(toggle, needsSetup: needsSetup) }
         .help(needsSetup ? "Choose its two Shortcuts in Settings › Tools › Quick toggles" : "\(toggle.title) (drag to reorder)")
         .contextMenu {
             if toggle == .keepAwake { KeepAwakeMenuItems(keepAwake: .shared) }
+        }
+    }
+
+    /// A click on a tile: the notch runs its own controls (spec QT-13).
+    private func press(_ toggle: QuickToggle, needsSetup: Bool) {
+        guard !needsSetup else { return }
+        if toggle.isNotchControl {
+            controls?.perform(toggle, anchors[toggle]?.view)
+        } else {
+            toggles.toggle(toggle)
         }
     }
 

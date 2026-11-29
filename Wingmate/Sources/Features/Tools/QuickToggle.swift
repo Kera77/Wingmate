@@ -14,6 +14,15 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
     case displaySleep
     case emptyTrash
     case ejectDisks
+    // The controls right of the notch, as tiles too (spec QT-13).
+    case followMouse
+    case keyboardLock
+    case pinNotch
+    case ipad
+    case spencer
+    case cleaner
+    case focus
+    case settings
 
     var id: String { rawValue }
 
@@ -29,23 +38,32 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
         case .displaySleep: "Display Sleep"
         case .emptyTrash: "Empty Trash"
         case .ejectDisks: "Eject Disks"
+        case .followMouse: "Focus Follows Mouse"
+        case .keyboardLock: "Keyboard Lock"
+        case .pinNotch: "Pin the Notch"
+        case .ipad: "iPad Display"
+        case .spencer: "Spencer Layouts"
+        case .cleaner: "Cleaner"
+        case .focus: "Focus"
+        case .settings: "Settings"
         }
     }
 
     func symbol(isOn: Bool) -> String {
         switch self {
-        case .keepAwake: "cup.and.saucer.fill"
-        case .doNotDisturb: "moon.fill"
-        case .darkMode: "circle.lefthalf.filled"
         case .muteMicrophone: isOn ? "mic.slash.fill" : "mic.fill"
-        case .nightShift: "sun.horizon.fill"
-        case .lockScreen: "lock.fill"
-        case .hideDock: "dock.rectangle"
-        case .displaySleep: "display"
-        case .emptyTrash: "trash.fill"
-        case .ejectDisks: "eject.fill"
+        case .pinNotch: isOn ? "lock.fill" : "lock.open.fill"
+        default: Self.symbols[self] ?? "switch.2"
         }
     }
+
+    private static let symbols: [QuickToggle: String] = [
+        .keepAwake: "cup.and.saucer.fill", .doNotDisturb: "moon.fill", .darkMode: "circle.lefthalf.filled",
+        .nightShift: "sun.horizon.fill", .lockScreen: "lock.fill", .hideDock: "dock.rectangle", .displaySleep: "display",
+        .emptyTrash: "trash.fill", .ejectDisks: "eject.fill", .followMouse: "arrow.up.square.fill",
+        .keyboardLock: "keyboard.fill", .ipad: "ipad.landscape", .spencer: "rectangle.3.group.fill",
+        .cleaner: CleanerGlyph.symbol, .focus: "moon.circle.fill", .settings: "gearshape.fill"
+    ]
 
     /// The text a HUD announcement writes after a shortcut (spec HA-2).
     func announcement(isOn: Bool) -> String {
@@ -61,11 +79,25 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 
     /// Actions, not switches: no blue "on" state (spec QT-7).
-    var isAction: Bool { [.lockScreen, .displaySleep, .emptyTrash, .ejectDisks].contains(self) }
+    var isAction: Bool { [.lockScreen, .displaySleep, .emptyTrash, .ejectDisks, .spencer, .cleaner, .settings].contains(self) }
 
-    /// Night Shift needs a private framework that may be missing (spec QT-2).
+    /// The top-row controls: they act on the notch, so only its tiles run them, without a
+    /// global shortcut (spec QT-13).
+    var isNotchControl: Bool {
+        [.followMouse, .keyboardLock, .pinNotch, .ipad, .spencer, .cleaner, .focus, .settings].contains(self)
+    }
+
+    /// iPad, Spencer and Focus drop down their menu under the tile, as their buttons do (spec QT-14).
+    var opensMenu: Bool { [.ipad, .spencer, .focus].contains(self) }
+
+    /// Night Shift needs a private framework that may be missing (spec QT-2); Spencer only while
+    /// installed (spec SL-1).
     @MainActor var isAvailable: Bool {
-        self != .nightShift || NightShift.isAvailable
+        switch self {
+        case .nightShift: NightShift.isAvailable
+        case .spencer: SpencerService.shared.isInstalled
+        default: true
+        }
     }
 }
 

@@ -178,4 +178,21 @@ extension WhatsNew {
                          text: "It turns itself off when its time is up or below 20% battery, and tells you.")
         ])
     ]
+
+    static let publicSections1130: [WhatsNewSection] = [
+        WhatsNewSection(title: "Notch", symbol: "rectangle.topthird.inset.filled", items: [
+            WhatsNewItem(symbol: "switch.2", title: "Every top-row button as a toggle",
+                         text: "Focus follows mouse, keyboard lock, pin, iPad, Spencer, Cleaner, Focus and Settings are tiles too."),
+            WhatsNewItem(symbol: "cursorarrow.rays", title: "Hover on the module icons",
+                         text: "The module icons left of the notch light up under the pointer, like the buttons on the right."),
+            WhatsNewItem(symbol: "chevron.up", title: "One swipe up puts it away",
+                         text: "An opened \"Claude finished\" notice goes away with a single swipe up.")
+        ]),
+        WhatsNewSection(title: "AI", symbol: "sparkles", items: [
+            WhatsNewItem(symbol: "text.cursor", title: "Clear prompt field",
+                         text: "\"Here comes the prompt\" stays until you type, without the blue frame."),
+            WhatsNewItem(symbol: "keyboard", title: "Quick reopen fixed",
+                         text: "Opening the AI again right after closing it by its shortcut no longer greys the module out.")
+        ])
+    ]
 }

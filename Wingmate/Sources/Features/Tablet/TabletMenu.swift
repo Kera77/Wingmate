@@ -30,7 +30,7 @@ struct TabletMenu: View {
 /// The tablet button's menu: mirror or extend to an iPad, link the keyboard and mouse, the
 /// Displays settings (spec TB-2, TB-6, TB-8).
 @MainActor
-private final class TabletMenuBuilder: NSObject {
+final class TabletMenuBuilder: NSObject {
     private let service: TabletDisplayService
     private var actions: [() -> Void] = []
 

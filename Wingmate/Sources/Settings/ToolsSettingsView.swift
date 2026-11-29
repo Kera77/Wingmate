@@ -130,7 +130,10 @@ private struct QuickToggleSettingsSection: View {
                         Label(toggle.title, systemImage: toggle.symbol(isOn: false))
                     }
                     Spacer()
-                    ShortcutRecorder(shortcut: settings.toggleShortcuts[toggle]) { settings.setShortcut($0, for: toggle) }
+                    // The notch's own controls have no global shortcut (spec QT-13).
+                    if !toggle.isNotchControl {
+                        ShortcutRecorder(shortcut: settings.toggleShortcuts[toggle]) { settings.setShortcut($0, for: toggle) }
+                    }
                 }
                 .reorderable(toggle, in: settings.toggleOrder, dragged: $dragged, id: toggle.rawValue) { source, destination in
                     settings.toggleOrder.move(fromOffsets: source, toOffset: destination)
@@ -145,7 +148,8 @@ private struct QuickToggleSettingsSection: View {
             ))
         } footer: {
             Text("They open from the switch button right of the notch. Drag to reorder, here or in the notch. Right-click Keep Awake "
-                + "for how long. Dark Mode and Hide Dock ask once to control System Events, Empty Trash the Finder.")
+                + "for how long. The buttons right of the notch are tiles too; iPad, Spencer and Focus drop down their menu. "
+                + "Dark Mode and Hide Dock ask once to control System Events, Empty Trash the Finder.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .disabled(!settings.togglesOn)

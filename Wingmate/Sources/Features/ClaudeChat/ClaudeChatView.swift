@@ -48,6 +48,8 @@ struct ClaudeChatView: View {
         Responsive.share(0.24, of: width, in: 160...260)
     }
 
+    static let placeholder = "Here comes the prompt"
+
     var body: some View {
         HStack(spacing: 0) {
             if service.showsSidebar {
@@ -192,10 +194,22 @@ struct ClaudeChatView: View {
         HStack(spacing: 8) {
             // With the list hidden its button moves here.
             if !service.showsSidebar { sidebarToggle }
-            TextField(service.selected == nil ? "New chat — Enter sends" : "Reply — Enter sends", text: $service.draft)
+            // The hint stays until something is typed, also while the field has the keys; no
+            // blue focus ring (spec AI-19).
+            TextField("", text: $service.draft)
                 .textFieldStyle(.plain)
                 .font(.notch(size: 13))
                 .foregroundStyle(.white)
+                .focusEffectDisabled()
+                .background(alignment: .leading) {
+                    if service.draft.isEmpty {
+                        Text(Self.placeholder)
+                            .font(.notch(size: 13))
+                            .foregroundStyle(Color.white.level(0.4))
+                            .lineLimit(1)
+                            .allowsHitTesting(false)
+                    }
+                }
                 .padding(.horizontal, 10)
                 .frame(height: 30)
                 .background(RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous).fill(Color.white.level(0.1)))
