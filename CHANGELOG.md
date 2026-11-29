@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.13.3] - 2026-11-29
+
 ### Changed
 - Wingmate Help: a small "i" (info.circle) replaces the lifebuoy in the AI header, ⓘ marks help
   chats in the list (AI-27); an "i" button before Settings in the top row opens a help chat too,
