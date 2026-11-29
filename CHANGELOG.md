@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.13.4] - 2026-11-29
+
 ### Added
 - Wingmate Help without any AI: Browse the guide shows the user guide by sections with a search
   field, on the Mac only; it opens by itself when neither Claude Code nor Codex is installed, and
