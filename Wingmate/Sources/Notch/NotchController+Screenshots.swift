@@ -21,6 +21,11 @@ extension NotchController {
             return
         }
         screenshots.clearPeek()
+        // In a window of its own (spec SH-22).
+        if screenshots.settings.editorInWindow {
+            ScreenshotEditorWindows.shared.open(editor, settings: screenshots.settings, design: settings.design)
+            return
+        }
         hideStrip()
         setHoveredIndicator(nil)
         setHoveredBadge(nil)

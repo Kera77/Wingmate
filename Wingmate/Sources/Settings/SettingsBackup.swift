@@ -32,6 +32,7 @@ enum SettingsBackup {
         "notesNote", "settingsLastTab", "taskIndicatorDismissedOverdue", "taskIndicatorHiddenIDs",
         "taskIndicatorLater", "taskIndicatorSnooze", "testPlanAnnounced", "weatherForecast",
         "weatherLastMorning", "appleShortcuts.lastRuns", "batteryKnownDevices", "renameWelcomePending",
+        "screenshotEditorFrame",
         lastImportKey
     ]
     static let excludedPrefixes = [

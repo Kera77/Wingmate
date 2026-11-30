@@ -5,13 +5,15 @@ struct ScreenshotEditorView: View {
     @Bindable var editor: ScreenshotEditor
     var settings: ScreenshotSettings
     let notchHeight: CGFloat
-    /// Closes the editor; true when it was saved.
+    /// Closes the editor (Close, Esc, ⌘W); in a window it asks about unsaved changes (spec SH-24).
     let close: () -> Void
+    /// Closes after a save; nil: the same as `close`.
+    var done: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 8) {
             Color.clear.frame(height: max(notchHeight - 6, 0))
-            EditorToolbar(editor: editor, tools: settings.tools, close: close)
+            EditorToolbar(editor: editor, tools: settings.tools, close: close, done: done ?? close)
             EditorCanvas(editor: editor)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -30,6 +32,14 @@ struct ScreenshotEditorView: View {
             }
         }
         .animation(Motion.quick, value: editor.message)
+        .background {
+            // ⌘W closes like Close (spec SH-24).
+            Button("Close Window", action: close)
+                .keyboardShortcut("w", modifiers: .command)
+                .opacity(0)
+                .frame(width: 0, height: 0)
+                .accessibilityHidden(true)
+        }
     }
 }
 
@@ -37,12 +47,17 @@ private struct EditorToolbar: View {
     @Bindable var editor: ScreenshotEditor
     let tools: [EditorTool]
     let close: () -> Void
+    let done: () -> Void
 
     var body: some View {
         HStack(spacing: 4) {
             ForEach(tools.filter(\.isAction)) { tool in
-                button(tool.symbol, help: tool.title, isOn: false) {
-                    if tool == .copy { editor.copy() } else if editor.save() { close() }
+                button(tool.symbol, help: actionHelp(tool), isOn: tool == .redact && editor.isRedacting) {
+                    switch tool {
+                    case .copy: editor.copy()
+                    case .redact: Task { await editor.redact() }
+                    default: if editor.save() { done() }
+                    }
                 }
             }
             if tools.contains(where: \.isAction) { divider }
@@ -77,7 +92,7 @@ private struct EditorToolbar: View {
                 .foregroundStyle(Color.white.level(0.7))
                 .keyboardShortcut(.cancelAction)
                 .help("Close without saving (Esc)")
-            Button("Done") { if !editor.hasChanges || editor.save() { close() } }
+            Button("Done") { if !editor.hasChanges || editor.save() { done() } }
                 .buttonStyle(.notch)
                 .font(.notch(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.blue)
@@ -88,18 +103,38 @@ private struct EditorToolbar: View {
         .frame(height: 30)
     }
 
+    private func actionHelp(_ tool: EditorTool) -> String {
+        tool == .redact ? "Redact: blur e-mails, phone and card numbers, IBANs, IP addresses and tokens" : tool.title
+    }
+
     private var divider: some View {
         Rectangle().fill(Color.white.level(0.15)).frame(width: 1, height: 16).padding(.horizontal, 4)
     }
 
+    /// The eight colours, the recent custom ones and the system colour panel (spec SH-17).
     private var colorMenu: some View {
         Menu {
             ForEach(EditorColor.allCases) { color in
-                Button(color.rawValue.capitalized) { editor.color = color }
+                Button(color.rawValue.capitalized) { editor.color = color.nsColor }
+            }
+            let recent = RecentEditorColors.all()
+            if !recent.isEmpty {
+                Divider()
+                ForEach(recent, id: \.self) { color in
+                    Button {
+                        editor.color = color
+                    } label: {
+                        Label(EditorColor.hex(color), systemImage: "circle.fill")
+                    }
+                }
+            }
+            Divider()
+            Button("More Colours…") {
+                ColorPanelBridge.shared.open(color: editor.color) { editor.color = $0 }
             }
         } label: {
             Circle()
-                .fill(Color(nsColor: editor.color.nsColor))
+                .fill(Color(nsColor: editor.color))
                 .overlay(Circle().stroke(Color.white.level(0.6), lineWidth: 1))
                 .frame(width: 16, height: 16)
                 .frame(width: 26, height: 26)
@@ -173,7 +208,7 @@ private struct EditorCanvas: View {
                 cgContext.translateBy(x: -visible.minX, y: -visible.minY)
                 var shown = editor.annotations
                 if let draft = editor.draft { shown.append(draft) }
-                AnnotationRenderer.draw(editor.image, annotations: shown, pixelated: editor.pixelated, in: cgContext)
+                AnnotationRenderer.draw(editor.image, annotations: shown, effects: editor.effects, in: cgContext)
                 if let crop = editor.cropDraft {
                     cgContext.setStrokeColor(NSColor.white.cgColor)
                     cgContext.setLineWidth(2 / scale)
@@ -188,7 +223,7 @@ private struct EditorCanvas: View {
         TextField("Text", text: $editor.typedText)
             .textFieldStyle(.plain)
             .font(.notch(size: 15, weight: .semibold))
-            .foregroundStyle(Color(nsColor: editor.color.nsColor))
+            .foregroundStyle(Color(nsColor: editor.color))
             .padding(.horizontal, 4)
             .frame(minWidth: 140)
             .fixedSize()

@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.14 elfogadva** · Utolsó módosítás: 2026-11-30 (v1.14.0 publikus kiadás)
+> Állapot: **v1.14 elfogadva** · Utolsó módosítás: 2026-11-30 (v1.14.1 tesztverzió)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -367,6 +367,22 @@
 | SZ-16 | (v0.43) Az eredmények a sor alapvonalán ülnek: Enter az utolsó sorban nem csúsztatja lejjebb az utolsó eredményt. |
 | SZ-17 | (v0.103) **A felső sor a helyén marad (javítás):** a számológép megnyitásakor és gépelés közben a kurzor sorához görgetés **csak a számológép saját görgetőjét** mozgatja; a notch tartalma nem csúszik fel, a felső sor (modul-ikonok, gombok) végig látszik. |
 | SZ-18 | (v0.107) **A felső sor tényleg a helyén marad (SZ-17 javítása):** a számológép (és a Jegyzetek) szövegmezőjének görgetője a kurzor láthatóvá tételét **nem adja tovább** a notch tartalmának, semmilyen úton (gépelés, fókusz, kijelölés). Ha a notch tartalma mégis elmozdul, a napló megírja, melyik nézet mozdult. |
+| SZ-19 | (v1.14.1) **Blokk:** egymás utáni, nem üres sorok csoportja; az üres (vagy csak szóközös) sor lezárja. A `//`-rel kezdődő sor (SZ-31) nem zárja le. |
+| SZ-20 | (v1.14.1) **Automatikus összeg:** ha egy blokkban legalább **2 sornak van eredménye**, a blokk utáni első üres sor jobb szélén **zölden** megjelenik az összeg (`Σ 1 340`); csak kijelzés, nem kerül a szövegbe, és eltűnik, ha abba a sorba gépelsz. Az utolsó blokk alá is kerül, ha alatta üres sor van. Egyetlen eredményes sornál nincs Σ. |
+| SZ-21 | (v1.14.1) **Mi számít bele:** a sorok eredményei; a szöveges, eredmény nélküli és a változó-definíciós sorok (`ár = 1200`) kimaradnak. Ha a blokkban van `total`/`sum` sor (SZ-15), nincs automatikus Σ. |
+| SZ-22 | (v1.14.1) **Láncolt művelet:** a műveleti jellel kezdődő sor (`+20`, `-5`, `*1,27`, `/2`, `^2`, `+10%`) a blokk előző eredményén dolgozik; az eredménye a futó érték. Láncolt blokknál a Σ helyén a **végeredmény** áll (`= 345`). |
+| SZ-23 | (v1.14.1) **Mértékegység:** a sor végén álló ismert egység (SZ-14, pl. `2 * 2,5 km`) és az átváltás célegysége a sor egysége. Azonos vagy átváltható egységek összeadódnak az első sor egységében (`5 km` + `300 m` → `5,3 km`); egység nélküli és egységes, vagy összeférhetetlen sorok keverékénél nincs Σ. |
+| SZ-24 | (v1.14.1) A Σ-ra kattintva az érték a vágólapra kerül (SZ-9); a „Mind másolása” blokkonként `Σ = 1340` (láncnál `= 345`) sort is ad. |
+| SZ-25 | (v1.14.1) *Settings › Modules › Calculator:* „Auto-sum blocks” kapcsoló (alapból be); kikapcsolva nincs Σ, végösszeg és nevesített blokk-változó. |
+| SZ-26 | (v1.14.1) **`ans` / `_`:** az előző eredményes sor eredménye bármely kifejezésben (`ans * 2 + 5`). |
+| SZ-27 | (v1.14.1) **Kijelölés-összeg:** több sor kijelölésekor az állapotsor (menüsor-panel, illetve a notchban a szerkesztő alatti sor) a kijelölt sorok eredményeinek összegét, átlagát és darabszámát mutatja. |
+| SZ-28 | (v1.14.1) **Statisztika a Σ-n:** a Σ fölé állva tooltip mutatja az átlagot, minimumot, maximumot és darabszámot; Option+kattintásra a Σ átlagra (`⌀ 670`) vált, újabb Option+kattintásra vissza. |
+| SZ-29 | (v1.14.1) **Nevesített blokk:** ha a blokk első sora csak szöveg (pl. `Bevásárlás` vagy `Bevásárlás:`), a blokk összege ezen a néven (kisbetűvel) változóként használható a blokk alatti sorokban (`bevásárlás * 2`). |
+| SZ-30 | (v1.14.1) **Végösszeg:** ha legalább 2 blokknak van Σ-ja, az állapotsor a Σ-k összegét mutatja (`Σ all 12 400`); egység nélküli értékekből, illetve egyforma dimenziónál átváltva. |
+| SZ-31 | (v1.14.1) **Megjegyzés:** a `//`-rel kezdődő sor nem számítás, és nem számít bele semmibe. |
+| SZ-32 | (v1.14.1) **Wings előnézet (PV-9 kiegészítése):** ha a kurzor egy Σ-s blokkban áll, a jobb oldalon a blokk Σ-ja látszik az utolsó eredmény helyett. |
+| SZ-33 | (v1.14.1) A Σ és a láncolt végeredmény **zöld**; a sorok eredményei a kiemelőszínben maradnak. |
+| SZ-34 | (v1.14.1) **Olvashatóság üvegen:** az üveges designoknál (Liquid glass, Black to glass, Black over glass) az eredmények a kiemelőszín ~40% fehérrel világosított változatát kapják, a Σ zöldje ugyanígy világosodik; a fekete design és a menüsor-buborék (D-12) nem változik. |
 
 ---
 
@@ -1153,6 +1169,15 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | SH-14 | (v0.83) **Késleltetett módválasztó (mint AS-16):** a ⌃⇧S után a módok sávja csak akkor ugrik fel, ha a módosítók a *Show modes after* időnél tovább nyomva maradnak (*Settings › Screenshots*, 0–1 mp, 0,05 mp-es lépés, alapból **0,15 mp**). Gyors lenyomás-felengedésnél a sáv meg sem jelenik, és az első mód indul. Az S újbóli megnyomása (következő mód) a sávot azonnal mutatja. |
 | SH-15 | (v0.83) **Szerkesztő bezárása kívülre kattintva:** a nyitott képszerkesztőn (SH-7) kívül, a képernyő más részére kattintva a szerkesztő bezárul, mint a Close-zal (Esc): a nem mentett változások elvesznek, a kattintott app kapja a billentyűzetet. |
 | SH-16 | (v0.103) **Lenyíló designja (SH-1, SH-6 kiegészítése):** a képernyőkép mód-választója és a kép utáni felugró a notch alatt a notch **designját** kapja (Liquid glass, Black to glass, D-1), mint a lenyitott panel és a feladatszámláló lenyílója (R-17). Black designnál fekete marad. |
+| SH-17 | (v1.14.1) **Színválasztó:** a 8 színes paletta végén egy **+** gomb nyitja a rendszer színpanelét (szín- és fényerőmező, hex, átlátszóság, pipetta a képernyőről). Az utolsó **5 egyéni szín** a paletta mellett megjelenik, és újraindítás után is megmarad. |
+| SH-18 | (v1.14.1) **Blur eszköz** (az SH-8 listájában, kikapcsolható): téglalap húzással; erőssége a vonalvastagság 3 fokozata, alapból erős. |
+| SH-19 | (v1.14.1) **A blur biztonsága:** a blur a kép pixeleibe kerül (SH-10), mentéskor és másoláskor visszafordíthatatlanul; az eredeti pixelek nem maradnak meg. A blur előtt a terület durva pixelezést és zajt kap, így a szöveg az enyhe fokozatnál sem állítható vissza. |
+| SH-20 | (v1.14.1) **Redact:** egy gomb a képen felismert szövegből (macOS szövegfelismerés, helyben, hálózat nélkül) megkeresi az e-mail-címeket, telefonszámokat, kártyaszámokat, IBAN-okat, IP-címeket és tokenszerű karaktersorokat, és mindegyikre blurt tesz; egyetlen ⌘Z visszavonja. |
+| SH-21 | (v1.14.1) **Nagyító eszköz** (az SH-8 listájában, kikapcsolható): húzással rajzolt kör, amely az alatta lévő részt **2×** nagyítva mutatja, vékony fehér kerettel és árnyékkal; az eredeti pixelekből nagyít, és mentéskor a képbe kerül. |
+| SH-22 | (v1.14.1) **Szerkesztő külön ablakban:** *Settings › Screenshots*: „Open editor in a window” (alapból ki). Bekapcsolva a szerkesztő (SH-7 helyett) egy **mozgatható, átméretezhető ablakban** nyílik, amely más kijelzőre is áthúzható; a notch designját kapja (D-1), a kép legfeljebb 1:1 méretben (SH-3c). |
+| SH-23 | (v1.14.1) **Ablak helye:** először az egér alatti kijelző közepén; utána a legutóbbi helyén és méretében. Ha az a kijelző már nincs meg, a fő kijelzőre kerül. |
+| SH-24 | (v1.14.1) **Ablakos működés:** kívülre kattintva nem zárul be (SH-15 nem érvényes); Esc, Close, Done és ⌘W bezárja, és az előző app visszakapja a billentyűzetet (SH-7b). **Minden kép saját ablakot** kap. Nem mentett változásnál a bezárás rákérdez (Save / Discard / Cancel). |
+| SH-25 | (v1.14.1) Az ablak nem kerül rá a képernyőképekre (SH-3). |
 
 ## 4ő+. Menüsor-hézagok (v0.62)
 
@@ -1849,6 +1874,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.14.1** | Tesztverzió: automatikus blokkösszeg a számológépben, láncolt műveletek, `ans`, egységek, nevesített blokk, kijelölés-összeg és végösszeg, zöld Σ, olvashatóbb eredmények üvegen (SZ-19…SZ-34); a képszerkesztőben színválasztó, Blur, Redact, nagyító és külön ablak (SH-17…SH-25) |
 | **v1.14.0** | Publikus kiadás: az 1.13.1…1.13.9 tesztverziók összes újdonsága: Wingmate Help az AI-ban és a felső sorban, AI nélkül kereshető útmutatóval (AI-21…AI-36), beállítások exportja/importja (BI-1…BI-8), Restart a Keep Awake-ben (KA-16), a „Claude finished” eltűnik a következő promptra, lenyitva a munkamenet neve és a válasz (CN-17…CN-20), áttűnő modulugrás és egyforma fülváltás (S-8, D-29), hover a gomb alakjában (D-15k, M-26), csak trackpadről rezgés (H-9), mindig középen a mai nap (K-22…K-26), azonnali switcher (AS-23), javítások (N-32, TS-3, B-16, B-17, D-30, D-31) |
 | **v1.13.9** | Teszt build: a switcher hosszú szünet után is azonnal vált és nyílik (AS-23); a „Claude finished” eltűnik a munkamenet következő promptjára (CN-19), lenyitva a munkamenet neve és a válasz első sorai (CN-20) |
 | **v1.13.8** | Teszt build: rángatás nélküli „i” becsukás (AI-36), egyforma gyors lenyílók, a feladatlista sem késik (B-17), ⌃Space sáv pillből is teljes (D-30), az AI usage karika a pillben marad (D-31) |

@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-11-30
+
+### Added
+- Calculator block sums (SZ-19…SZ-33): lines in a row get a green Σ on the empty line below them
+  (at least two results; variable definitions, text and blocks with a total line left out); chained
+  lines (+20, *1,27, +10%) go on from the result above and the block shows its end result (= 345);
+  ans / _ is the previous result; units add up in the first one's unit; a text first line names the
+  block's sum as a variable; // comments; the Σ copies on click, its tooltip shows average, min,
+  max and count, Option-click switches to the average; Copy All adds "Σ = …"; the selection's sum,
+  average and count and the grand total show in the status bar (and under the notch calculator);
+  the Wings show the caret's block sum; Settings › Modules › Calculator › Auto-sum blocks.
+- Screenshot editor (SH-17…SH-25): More Colours… (system colour panel with opacity and picker,
+  last five custom colours kept); Blur tool (pixelated, noised and blurred, baked in for good);
+  Redact (on-device text recognition blurs e-mails, phone and card numbers, IBANs, IPs and tokens,
+  one undo); Magnifier (2× round loupe); Settings › Screenshots › Open editor in a window: a movable,
+  resizable window per shot, place and size remembered, asks before discarding changes.
+- The Calculator and Screenshots first-use tips, the user guide and What's new describe them.
+
+### Changed
+- Calculator results are a lighter accent colour on the glass designs, so they no longer vanish
+  in the accent-tinted glass (SZ-34).
+
 ## [1.14.0] - 2026-11-30
 
 Public release: everything from the 1.13.1…1.13.9 test builds.

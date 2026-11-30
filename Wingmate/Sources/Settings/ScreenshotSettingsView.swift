@@ -31,6 +31,15 @@ struct ScreenshotSettingsView: View {
                 Toggle("Record the Mac's sound", isOn: $settings.recordsSystemAudio)
                 Toggle("Record the microphone", isOn: $settings.recordsMicrophone)
             }
+            Section {
+                Toggle("Open editor in a window", isOn: $settings.editorInWindow)
+            } header: {
+                Text("Editor")
+            } footer: {
+                Text("A window you can move, resize and drag to another display; every shot opens in its own window.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Section("Editor tools") {
                 ForEach(EditorTool.allCases) { tool in
                     Toggle(isOn: Binding(get: { settings.isOn(tool) }, set: { settings.setOn(tool, $0) })) {
