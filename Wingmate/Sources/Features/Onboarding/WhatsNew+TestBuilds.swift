@@ -3,6 +3,14 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.14.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.14.3", items: [
+            WhatsNewItem(symbol: "menubar.rectangle", title: "Menu bar stays clear",
+                         text: "If something beside the notch would cover the menu bar, a short white line stands there; hover it."),
+            WhatsNewItem(symbol: "macwindow", title: "Editor window like macOS",
+                         text: "The editor's window has its tools as the title bar and a clear colour ring that shows the colour."),
+            WhatsNewItem(symbol: "hand.draw", title: "Swipes at once",
+                         text: "The window switcher reacts at once to the first swipe, even after a long break.")
+        ]),
         WhatsNewRelease(version: "1.14.2", items: [
             WhatsNewItem(symbol: "paintpalette", title: "One natural green",
                          text: "Join, Start and Answer share one calmer leaf green that keeps their white text readable."),

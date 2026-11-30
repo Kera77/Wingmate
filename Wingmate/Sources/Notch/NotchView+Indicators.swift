@@ -57,6 +57,7 @@ extension NotchView {
             hideBadge: { badge, choice in withAnimation(Self.quickAnimation) { badges.hide(badge.app.bundleID, choice) } }
         )
         row.showsBadgeList = showsBadgeList && model.shownBadge != nil
+        row.folds = sideFolds
         // Inside the pill's black, a point clear of its edges (spec D-31).
         if isPill { row.ringDiameter = min(LevelRing.size, geometry.notchSize.height - 2 * Self.pillGap - 2) }
         row.stopRecording = { screenshots.stopRecording() }

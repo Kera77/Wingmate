@@ -202,12 +202,13 @@ final class NotchManager {
     }
 
     /// The menu bar is measured when another app becomes active (its menus change), when the
-    /// displays or the badges change, and every 15 s in case, so the badges never cover its items
-    /// (spec B-8, RF-12).
+    /// displays or the badges change, and every 15 s in case, so nothing beside the notch covers
+    /// its items (spec B-8, B-18, RF-12).
     private func watchMenuBar() {
         let badges = services.badges
         let poller = Poller(
-            every: Self.menuBarFallback, isActive: { !badges.visible.isEmpty }, action: { [weak self] in self?.measureMenuBar() }
+            // Always: the icons beside the notch must not cover it either, badges or not (spec B-18).
+            every: Self.menuBarFallback, isActive: { true }, action: { [weak self] in self?.measureMenuBar() }
         )
         poller.start()
         menuBarPoller = poller
@@ -229,7 +230,7 @@ final class NotchManager {
     private static let menuBarFallback: TimeInterval = 15
 
     private func measureMenuBar() {
-        guard !isMeasuring, !services.badges.visible.isEmpty,
+        guard !isMeasuring,
               let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         else { return }
         isMeasuring = true

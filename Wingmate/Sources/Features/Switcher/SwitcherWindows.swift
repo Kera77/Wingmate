@@ -149,6 +149,22 @@ enum SwitcherWindows {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { NSRunningApplication(processIdentifier: pid)?.activate() }
     }
 
+    /// Logs how long the chosen app took to come to the front, when it is slow (spec AS-24).
+    static func noteActivation(of pid: pid_t) {
+        let started = Date()
+        func check(_ attempt: Int) {
+            if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid {
+                let elapsed = Int(Date().timeIntervalSince(started) * 1000)
+                if elapsed > 150 { DiagnosticsLog.append("spaces", "switcher app came forward after \(elapsed) ms") }
+            } else if attempt < 60 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { MainActor.assumeIsolated { check(attempt + 1) } }
+            } else {
+                DiagnosticsLog.append("spaces", "switcher app not in front after 3 s")
+            }
+        }
+        check(0)
+    }
+
     nonisolated private static func raise(pid: pid_t, windowID: CGWindowID, unminimize: Bool) {
         guard let window = SkyLightFocus.axWindow(pid: pid, windowID: windowID) else { return }
         AXUIElementSetMessagingTimeout(window, 0.5)

@@ -246,6 +246,11 @@ struct IndicatorLayout: Equatable {
     /// The "+" for badges that do not fit beside the menu bar, at the very left (spec B-8).
     let overflowWidth: CGFloat
     static let overflowChipWidth: CGFloat = 34
+    /// A folded side's width: only a short white line beside the notch (spec B-18).
+    static let foldHintWidth: CGFloat = 9
+
+    /// Sides folded to a white line because they would cover the menu bar (spec B-18).
+    var folds = SideFolds.none
 
     /// Number of places on the right.
     var count: Int { slotWidths.count }
@@ -278,7 +283,7 @@ struct IndicatorLayout: Equatable {
     var isEmpty: Bool { count < 1 && badgeWidths.isEmpty && overflowWidth == 0 }
 
     /// The "+" and the space after it, before the first badge.
-    private var overflowSpan: CGFloat {
+    var overflowSpan: CGFloat {
         guard overflowWidth > 0 else { return 0 }
         return overflowWidth + (badgeWidths.isEmpty ? 0 : Self.badgeSpacing)
     }
@@ -299,12 +304,24 @@ struct IndicatorLayout: Equatable {
 
     /// Left of the notch: the app badges, a thin line, then the icons.
     var leftWidth: CGFloat {
+        if folds.left { return Self.foldHintWidth }
+        return unfoldedLeftWidth
+    }
+
+    /// The left side as wide as everything on it, folded or not.
+    var unfoldedLeftWidth: CGFloat {
         let content = iconsWidth + overflowSpan + badgesWidth + (hasSeparator ? Self.separatorWidth : 0)
         return content > 0 ? content + 2 * Self.padding : 0
     }
 
     /// Right of the notch: the capsules.
     var rightWidth: CGFloat {
+        if folds.right { return Self.foldHintWidth }
+        return unfoldedRightWidth
+    }
+
+    /// The right side as wide as all its capsules, folded or not.
+    var unfoldedRightWidth: CGFloat {
         // Items shown only on the left (the cover) take no place on the right.
         let shown = slotWidths.filter { $0 > 0 }
         guard !shown.isEmpty else { return 0 }
@@ -356,6 +373,7 @@ struct IndicatorLayout: Equatable {
             return nil
         }
         if point.x < notchRect.minX {
+            guard !folds.left else { return nil }
             let iconZone = iconsWidth + Self.padding + (hasSeparator ? Self.separatorWidth / 2 : Self.padding)
             guard point.x >= notchRect.minX - iconZone else { return nil }
             let nearest = iconSlots.indices.min {
@@ -363,38 +381,10 @@ struct IndicatorLayout: Equatable {
             }
             return nearest.map { iconSlots[$0] }
         }
+        guard !folds.right else { return nil }
         return (0..<count).first {
             slotWidths[$0] > 0 && abs(point.x - center(of: $0, notchRect: notchRect)) <= (slotWidths[$0] + Self.spacing) / 2
         }
     }
 
-    /// Horizontal extent of app badge `index` (0 = leftmost).
-    func badgeRange(_ index: Int, notchRect: CGRect) -> ClosedRange<CGFloat> {
-        let before = badgeWidths.prefix(index).reduce(0, +) + CGFloat(index) * Self.badgeSpacing
-        let start = notchRect.minX - leftWidth + Self.padding + overflowSpan + before
-        return start...(start + badgeWidths[index])
-    }
-
-    /// The app badge under a point (global coordinates), if any.
-    func badge(at point: CGPoint, notchRect: CGRect) -> Int? {
-        guard point.y >= notchRect.minY, point.y <= notchRect.maxY + NotchGeometry.topEdgeTolerance else { return nil }
-        let margin = Self.badgeSpacing / 2
-        return badgeWidths.indices.first {
-            let range = badgeRange($0, notchRect: notchRect)
-            return point.x >= range.lowerBound - margin && point.x <= range.upperBound + margin
-        }
-    }
-
-    /// Horizontal extent of the "+", if there is one.
-    func overflowRange(notchRect: CGRect) -> ClosedRange<CGFloat>? {
-        guard overflowWidth > 0 else { return nil }
-        let start = notchRect.minX - leftWidth + Self.padding
-        return start...(start + overflowWidth)
-    }
-
-    /// Everything left of the notch (badges, "+", icons), for hover.
-    func leftRange(notchRect: CGRect) -> ClosedRange<CGFloat>? {
-        guard leftWidth > 0 else { return nil }
-        return (notchRect.minX - leftWidth)...notchRect.minX
-    }
 }

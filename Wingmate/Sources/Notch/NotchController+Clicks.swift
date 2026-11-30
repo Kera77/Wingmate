@@ -21,7 +21,8 @@ extension NotchController {
 
     func settleCollapsedMouse(at point: CGPoint) {
         guard !model.isExpanded, !callIsShown, !model.isShowingStrip else { return }
-        let onRow = model.hoveredIndicator != nil || model.hoveredBadge != nil || model.badgesUnfolded || isOverNotice
+        let onRow = model.hoveredIndicator != nil || model.hoveredBadge != nil || model.badgesUnfolded
+            || model.rightUnfolded || isOverNotice
         let onPeek = settings.noticesBeside && showsWingsPeek && wingsPeekZone.contains(point)
         if onRow || onPeek {
             panel.ignoresMouseEvents = false

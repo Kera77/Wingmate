@@ -11,7 +11,13 @@ extension NotchViewModel {
     var shownBadge: String? { hoveredBadge }
 
     func setHovered(indicator: Int?) {
+        if indicator != hoveredIndicator { heldLabelHeight = nil }
         hoveredIndicator = indicator
+    }
+
+    /// Keeps the hovered list at least `height` tall until the pointer leaves it (spec R-30).
+    func holdLabel(height: CGFloat) {
+        if heldLabelHeight.map({ height > $0 }) ?? true { heldLabelHeight = height }
     }
 
     func setHovered(badge: String?) {

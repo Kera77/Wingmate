@@ -5,20 +5,15 @@ struct ScreenshotEditorView: View {
     @Bindable var editor: ScreenshotEditor
     var settings: ScreenshotSettings
     let notchHeight: CGFloat
+    /// In a window of its own: the toolbar is the window's title bar, the shot below (spec SH-28).
+    var isWindow = false
     /// Closes the editor (Close, Esc, ⌘W); in a window it asks about unsaved changes (spec SH-24).
     let close: () -> Void
     /// Closes after a save; nil: the same as `close`.
     var done: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: 8) {
-            Color.clear.frame(height: max(notchHeight - 6, 0))
-            EditorToolbar(editor: editor, tools: settings.tools, close: close, done: done ?? close)
-            EditorCanvas(editor: editor)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .padding(.horizontal, 14)
-        .padding(.bottom, 12)
+        layout
         .overlay(alignment: .bottom) {
             if let message = editor.message {
                 Text(message)
@@ -41,6 +36,55 @@ struct ScreenshotEditorView: View {
                 .accessibilityHidden(true)
         }
     }
+}
+
+extension ScreenshotEditorView {
+    @ViewBuilder
+    private var layout: some View {
+        if isWindow {
+            // Like the system's screenshot window: the tools in the title bar, which moves the
+            // window, a hairline, then the shot (spec SH-28).
+            VStack(spacing: 0) {
+                EditorToolbar(editor: editor, tools: settings.tools, close: close, done: done ?? close)
+                    .padding(.horizontal, 12)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .background(WindowDragArea())
+                    .background(Color(white: 0.17))
+                Rectangle().fill(Color.black.opacity(0.6)).frame(height: 1)
+                EditorCanvas(editor: editor)
+                    .padding(14)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        } else {
+            VStack(spacing: 8) {
+                Color.clear.frame(height: max(notchHeight - 6, 0))
+                EditorToolbar(editor: editor, tools: settings.tools, close: close, done: done ?? close)
+                EditorCanvas(editor: editor)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 12)
+        }
+    }
+}
+
+/// An empty part of the editor window's title bar: dragging it moves the window (spec SH-28).
+private struct WindowDragArea: NSViewRepresentable {
+    final class DragView: NSView {
+        override var mouseDownCanMoveWindow: Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            if event.clickCount == 2 {
+                window?.performZoom(nil)
+            } else {
+                window?.performDrag(with: event)
+            }
+        }
+    }
+
+    func makeNSView(context: Context) -> DragView { DragView() }
+    func updateNSView(_ nsView: DragView, context: Context) {}
 }
 
 private struct EditorToolbar: View {
@@ -111,40 +155,22 @@ private struct EditorToolbar: View {
         Rectangle().fill(Color.white.level(0.15)).frame(width: 1, height: 16).padding(.horizontal, 4)
     }
 
-    /// The eight colours, the recent custom ones and the system colour panel (spec SH-17).
+    /// The eight colours, the recent custom ones and the system colour panel (spec SH-17); the
+    /// button is a ring in the chosen colour inside a thin rainbow, so it reads as a colour picker (spec SH-29).
     private var colorMenu: some View {
-        Menu {
-            ForEach(EditorColor.allCases) { color in
-                Button(color.rawValue.capitalized) { editor.color = color.nsColor }
-            }
-            let recent = RecentEditorColors.all()
-            if !recent.isEmpty {
-                Divider()
-                ForEach(recent, id: \.self) { color in
-                    Button {
-                        editor.color = color
-                    } label: {
-                        Label(EditorColor.hex(color), systemImage: "circle.fill")
-                    }
-                }
-            }
-            Divider()
-            Button("More Colours…") {
+        Button {
+            ColorMenu.shared.show(selected: editor.color) { editor.color = $0 } more: {
                 ColorPanelBridge.shared.open(color: editor.color) { editor.color = $0 }
             }
         } label: {
-            Circle()
-                .fill(Color(nsColor: editor.color))
-                .overlay(Circle().stroke(Color.white.level(0.6), lineWidth: 1))
-                .frame(width: 16, height: 16)
-                .frame(width: 26, height: 26)
+            ColorWell(color: Color(nsColor: editor.color))
+                .frame(width: 28, height: 26)
+                .contentShape(Rectangle())
         }
-        .menuStyle(.button)
         .buttonStyle(.notch)
         .notchHover(.circle)
-        .menuIndicator(.hidden)
-        .fixedSize()
         .help("Colour")
+        .accessibilityLabel("Colour")
     }
 
     private func button(_ symbol: String, help: String, isOn: Bool, action: @escaping () -> Void) -> some View {
@@ -253,5 +279,86 @@ private struct EditorCanvas: View {
     /// A point on the view in the image's pixels.
     nonisolated static func point(_ location: CGPoint, visible: CGRect, scale: CGFloat) -> CGPoint {
         CGPoint(x: visible.minX + location.x / max(scale, 0.0001), y: visible.minY + location.y / max(scale, 0.0001))
+    }
+}
+
+/// The colour button: the chosen colour as a ring around a dot, in a thin rainbow (spec SH-29).
+private struct ColorWell: View {
+    let color: Color
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .strokeBorder(
+                    AngularGradient(colors: [.red, .orange, .yellow, .green, .cyan, .blue, .purple, .pink, .red], center: .center),
+                    lineWidth: 2
+                )
+            Circle()
+                .strokeBorder(color, lineWidth: 3)
+                .padding(3.5)
+            Circle()
+                .fill(color)
+                .padding(8)
+        }
+        .frame(width: 20, height: 20)
+    }
+}
+
+/// The colour menu under the pointer: each colour with its swatch, the recent custom ones, and
+/// More Colours… (spec SH-17, SH-29). An NSMenu, so the notch stays open while it is up.
+@MainActor
+private final class ColorMenu: NSObject {
+    static let shared = ColorMenu()
+    private var choose: (NSColor) -> Void = { _ in }
+    private var more: () -> Void = {}
+
+    func show(selected: NSColor, choose: @escaping (NSColor) -> Void, more: @escaping () -> Void) {
+        self.choose = choose
+        self.more = more
+        let menu = NSMenu()
+        let current = EditorColor.hex(selected)
+        for color in EditorColor.allCases {
+            menu.addItem(item(color.rawValue.capitalized, color.nsColor, isOn: EditorColor.hex(color.nsColor) == current))
+        }
+        let recent = RecentEditorColors.all()
+        if !recent.isEmpty {
+            menu.addItem(.separator())
+            for color in recent { menu.addItem(item(EditorColor.hex(color), color, isOn: EditorColor.hex(color) == current)) }
+        }
+        menu.addItem(.separator())
+        let moreItem = NSMenuItem(title: "More Colours…", action: #selector(pickMore), keyEquivalent: "")
+        moreItem.target = self
+        menu.addItem(moreItem)
+        menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+    }
+
+    private func item(_ title: String, _ color: NSColor, isOn: Bool) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: #selector(pick(_:)), keyEquivalent: "")
+        item.target = self
+        item.representedObject = color
+        item.image = Self.swatch(color)
+        item.state = isOn ? .on : .off
+        return item
+    }
+
+    @objc private func pick(_ sender: NSMenuItem) {
+        if let color = sender.representedObject as? NSColor { choose(color) }
+    }
+
+    @objc private func pickMore() { more() }
+
+    /// A filled circle in the colour, with a faint rim so black and white show too.
+    private static func swatch(_ color: NSColor) -> NSImage {
+        let image = NSImage(size: NSSize(width: 14, height: 14), flipped: false) { rect in
+            let circle = NSBezierPath(ovalIn: rect.insetBy(dx: 1, dy: 1))
+            color.setFill()
+            circle.fill()
+            NSColor.white.withAlphaComponent(0.35).setStroke()
+            circle.lineWidth = 1
+            circle.stroke()
+            return true
+        }
+        image.isTemplate = false
+        return image
     }
 }
