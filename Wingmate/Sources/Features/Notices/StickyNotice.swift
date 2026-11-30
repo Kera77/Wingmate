@@ -3,7 +3,7 @@ import Foundation
 /// A message that stays under the closed notch until it is swiped away (spec CN-1).
 struct StickyNotice: Equatable, Sendable {
     let title: String
-    let detail: String
+    var detail: String
     let date: Date
     /// Hovering it opens the Claude chat (spec CC-5).
     var opensChat = false
@@ -29,9 +29,14 @@ struct StickyNotice: Equatable, Sendable {
     var countdown: DateInterval?
     /// Claude Code waits for an answer from the notch's buttons (spec CQ-5).
     var reply: ClaudeReplyRequest?
-    /// What Claude Code finished: the last prompt and the answer's first line (spec CN-10).
-    var task: String?
+    /// What Claude Code finished: the session's AI-given name and the answer's first lines (spec CN-20).
+    var sessionName: String?
     var answer: String?
+    /// The Claude Code session that finished: its next prompt takes the notice away (spec CN-19).
+    var sessionID: String?
+
+    /// A swipe down has something to show (spec CN-20).
+    var hasDetails: Bool { sessionName != nil || answer != nil }
 
     /// A download in `~/Downloads` finished (spec PV-57).
     static func downloaded(_ file: URL) -> StickyNotice {
@@ -48,7 +53,7 @@ struct StickyNotice: Equatable, Sendable {
 
     /// Claude Code's or Codex's "finished", which a swipe down opens (spec CN-10, CN-11).
     var isAIFinished: Bool {
-        task != nil || (!isQuestion && ["Claude finished", "ChatGPT finished"].contains(title))
+        hasDetails || (!isQuestion && ["Claude finished", "ChatGPT finished"].contains(title))
     }
 
     /// Who it is from, written beside its icon in the Wings (spec PV-37).

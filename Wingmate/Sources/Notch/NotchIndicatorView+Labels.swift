@@ -350,15 +350,30 @@ struct NoticeChoiceButton: View {
     }
 }
 
-/// Under the swiped-down "Claude finished": what it was asked and what it answered (spec CN-10).
+/// Under the swiped-down "Claude finished": the session's AI-given name and the first lines of
+/// its last answer (spec CN-20).
 struct NoticeTaskRows: View {
-    let task: String
+    let sessionName: String?
     let answer: String?
+
+    static let answerLines = 3
+    /// Characters that fit on one line of the answer, to tell how many lines it takes.
+    static let lineCharacters = 58
+
+    /// The rows' height: one line for the name, up to three for the answer.
+    static func height(of notice: StickyNotice) -> CGFloat {
+        let line: CGFloat = 15
+        let lines = notice.answer.map { answer in
+            min(answerLines, answer.split(separator: "\n").reduce(0) { $0 + max(1, ($1.count + lineCharacters - 1) / lineCharacters) })
+        } ?? 0
+        let name: CGFloat = notice.sessionName == nil ? 0 : line + (lines > 0 ? 3 : 0)
+        return 8 + name + CGFloat(lines) * line
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            row("Task", task, lines: 2)
-            if let answer { row("Answer", answer, lines: 1) }
+            if let sessionName { row("Session", sessionName, lines: 1) }
+            if let answer { row("Answer", answer, lines: Self.answerLines) }
         }
         .padding(.horizontal, 12)
         .padding(.top, 2)
@@ -370,7 +385,7 @@ struct NoticeTaskRows: View {
             Text(label)
                 .font(.notch(size: 10, weight: .semibold))
                 .foregroundStyle(Color.white.level(0.45))
-                .frame(width: 44, alignment: .leading)
+                .frame(width: 48, alignment: .leading)
             Text(text)
                 .font(.notch(size: 11))
                 .foregroundStyle(Color.white.level(0.85))

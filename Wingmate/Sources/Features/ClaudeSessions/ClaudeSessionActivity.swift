@@ -9,6 +9,8 @@ enum ClaudeSessionActivity {
     struct Reading: Equatable, Sendable {
         var activity: String?
         var answer: String?
+        /// The last answer's whole text, for its first lines (spec CN-20); not compared, not logged.
+        var fullAnswer: String?
     }
 
     static func read(fileAt path: String) -> Reading {
@@ -36,9 +38,10 @@ enum ClaudeSessionActivity {
                     reading.activity = describe(tool: tool["name"] as? String ?? "", input: tool["input"] as? [String: Any] ?? [:])
                 }
             }
-            if let answer = content.compactMap({ $0["type"] as? String == "text" ? $0["text"] as? String : nil })
-                .compactMap(firstLine).last {
-                reading.answer = answer
+            let texts = content.compactMap { $0["type"] as? String == "text" ? $0["text"] as? String : nil }
+            if let index = texts.lastIndex(where: { firstLine($0) != nil }) {
+                reading.answer = firstLine(texts[index])
+                reading.fullAnswer = texts[index]
                 break
             }
         }
@@ -63,6 +66,16 @@ enum ClaudeSessionActivity {
     }
 
     /// The first line with words, without Markdown marks, at most 120 characters.
+    /// The first `count` lines with text, Markdown marks and code fences left out (spec CN-20).
+    static func firstLines(_ text: String, count: Int) -> String? {
+        var lines: [String] = []
+        for line in text.split(whereSeparator: \.isNewline) where lines.count < count {
+            guard !line.trimmingCharacters(in: .whitespaces).hasPrefix("```"), let clean = firstLine(String(line)) else { continue }
+            lines.append(String(clean.prefix(160)))
+        }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
     static func firstLine(_ text: String) -> String? {
         let marks = CharacterSet(charactersIn: "#*>`-_ ").union(.whitespaces)
         for line in text.split(whereSeparator: \.isNewline) {

@@ -96,9 +96,9 @@ extension NoticeService {
             let work = await Task.detached {
                 CodexTranscript.finishedWork(transcript: transcript, session: session, lastAnswer: last)
             }.value
+            // The prompt is not shown, only the answer's first lines (spec CN-20).
             var shown = notice
-            shown.task = work.task
-            shown.answer = work.answer
+            shown.answer = last.flatMap { ClaudeSessionActivity.firstLines($0, count: 3) } ?? work.answer
             self?.show(shown)
         }
     }

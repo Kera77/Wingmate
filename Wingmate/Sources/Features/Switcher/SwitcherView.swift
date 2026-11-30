@@ -101,7 +101,7 @@ struct SwitcherView: View {
     }
 
     private func appIcon(_ item: SwitcherItem) -> NSImage {
-        NSRunningApplication(processIdentifier: item.pid)?.icon ?? NSWorkspace.shared.icon(for: .application)
+        AppIconCache.icon(pid: item.pid)
     }
 
     private func iconEntry(_ item: SwitcherItem, isSelected: Bool) -> some View {
@@ -151,5 +151,52 @@ struct SwitcherView: View {
             }
         }
         .padding(.horizontal, 10)
+    }
+}
+
+/// The switcher's app icons, loaded and drawn once ahead of time, so the list never waits for
+/// them, not even after a long idle time (spec AS-23).
+@MainActor
+enum AppIconCache {
+    private static var icons: [pid_t: NSImage] = [:]
+    private static var observers: [NSObjectProtocol] = []
+
+    /// The running apps' icons now, a new app's when it launches; a quit app's go (spec AS-23).
+    static func startWarming() {
+        guard observers.isEmpty else { return }
+        warmRunning()
+        let center = NSWorkspace.shared.notificationCenter
+        observers.append(center.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { warmRunning() }
+        })
+        observers.append(center.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { note in
+            let pid = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.processIdentifier
+            MainActor.assumeIsolated { if let pid { forget(pid: pid) } }
+        })
+    }
+
+    private static func warmRunning() {
+        warm(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.map(\.processIdentifier))
+    }
+
+    static func icon(pid: pid_t) -> NSImage {
+        if let icon = icons[pid] { return icon }
+        let icon = NSRunningApplication(processIdentifier: pid)?.icon ?? NSWorkspace.shared.icon(for: .application)
+        // Drawn once now, not while the switcher drops down.
+        var rect = NSRect(x: 0, y: 0, width: 64, height: 64)
+        _ = icon.cgImage(forProposedRect: &rect, context: nil, hints: nil)
+        if icons.count > 300 { icons.removeAll() }
+        icons[pid] = icon
+        return icon
+    }
+
+    /// A quit app's icon goes; its process id may come back for another app.
+    static func forget(pid: pid_t) {
+        icons[pid] = nil
+    }
+
+    /// Loads the icons of the apps the switcher may list.
+    static func warm(_ pids: [pid_t]) {
+        for pid in pids { _ = icon(pid: pid) }
     }
 }

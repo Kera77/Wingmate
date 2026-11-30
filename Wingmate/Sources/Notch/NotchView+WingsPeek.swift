@@ -57,8 +57,8 @@ extension NotchView {
             )
             .frame(width: geometry.wingsSize(model.peekSides).width, height: geometry.notchSize.height)
             // The swiped-down task under the notch (spec CN-13).
-            if case .notice(let notice) = peek, notices.revealsTask, let task = notice.task {
-                NoticeTaskRows(task: task, answer: notice.answer)
+            if case .notice(let notice) = peek, notices.revealsTask, notice.hasDetails {
+                NoticeTaskRows(sessionName: notice.sessionName, answer: notice.answer)
                     .frame(width: geometry.wingsSize(model.peekSides).width, height: wingsTaskHeight, alignment: .top)
                     .modifier(FoldsWithWings())
                     .transition(.dropReveal)

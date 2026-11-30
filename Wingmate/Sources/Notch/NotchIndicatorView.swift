@@ -112,9 +112,9 @@ struct NotchIndicatorView: View {
                     )
                 } else if let notice {
                     noticeLabel(notice)
-                    if showsNoticeTask, let task = notice.task {
-                        NoticeTaskRows(task: task, answer: notice.answer)
-                            .frame(height: notice.answer == nil ? 40 : 60, alignment: .top)
+                    if showsNoticeTask, notice.hasDetails {
+                        NoticeTaskRows(sessionName: notice.sessionName, answer: notice.answer)
+                            .frame(height: NoticeTaskRows.height(of: notice), alignment: .top)
                             .transition(.dropReveal)
                     }
                     if let secondNotice {
