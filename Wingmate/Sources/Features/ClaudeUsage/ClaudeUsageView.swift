@@ -197,13 +197,7 @@ struct ClaudeUsageView: View {
 private struct UsageRow: View {
     let limit: UsageLimit
 
-    private var color: Color {
-        switch limit.level {
-        case .normal: ClaudeUsageView.blue
-        case .high: Color.orange
-        case .critical: Color.red
-        }
-    }
+    private var color: Color { UsageLevelStyle.color(limit.level, normal: ClaudeUsageView.blue) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -216,6 +210,7 @@ private struct UsageRow: View {
                     .font(.notch(size: 14, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(limit.level == .normal ? Color.white : color)
+                    .usageWarning(limit.level)
             }
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {

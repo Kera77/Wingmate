@@ -124,6 +124,7 @@ struct OnboardingLookStep: View {
                 ForEach(NotchDesign.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            .controlSize(.small)
             .labelsHidden()
             Picker("Open settings", selection: $settings.settingsPresentation) {
                 Text("In the notch").tag(SettingsPresentation.notch)

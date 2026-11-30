@@ -2,80 +2,18 @@
 
 ## [Unreleased]
 
-## [1.14.5] - 2026-11-30
+## [1.15.0] - 2026-11-30
+
+Public release: everything from the 1.14.1…1.14.5 test builds, plus two fixes.
 
 ### Added
 - Wingmate Help answers get Open buttons for the settings page or module they name; a
   "‹ Wingmate Help" chip there leads back to the conversation (AI-37, AI-38). User guide updated.
 - The Sessions tab shows each Claude Code session's name beside the project (CS-15).
 - The screenshot editor opens with the tool used last (SH-34).
-
-### Changed
-- A task's details grow the notch only as wide and tall as the fields need (R-32).
-- Accent colour: a Hex field instead of the R, G, B sliders; the colour dot no longer moves with the
-  text (D-17h). A very light accent is dimmed in the glass so white text stays readable (D-17i).
-- In the notch the screenshot editor is only as large as the shot, at least as wide as its toolbar (SH-35).
-- Every Join button is the same blue capsule with a filled camera (K-27).
-
-User guide (HELP.md) and What's new describe these; onboarding texts needed no change.
-
-## [1.14.4] - 2026-11-30
-
-### Added
 - Own accent colour for the notch's glass: Settings › Appearance › Accent colour, a colour field and
   R, G, B sliders, Reset to Default goes back to the macOS accent (D-17g). User guide and What's new
   describe it.
-
-### Changed
-- A task's "i" opens its details in the whole notch, which grows larger, instead of a card over the
-  module; it shrinks back after Done or Cancel (R-31).
-- The screenshot editor's colour button is a plain filled circle (SH-30); Return on the colour panel
-  keeps the colour and closes it (SH-33).
-
-### Fixed
-- The lower of two notifications under the notch opens with a swipe down; the swipe works wherever
-  the pop-up is drawn, also when it is widened and moved with the row beside the notch (E-37).
-- Screenshot editor: undo and redo (arrows, ⌘Z, ⇧⌘Z) work, a crop included; they stayed disabled
-  (SH-31). The editor window has no empty band above its toolbar (SH-32).
-
-## [1.14.3] - 2026-11-30
-
-### Changed
-- The closed notch never covers the menu bar on either side: the right side is measured too, and a
-  side that does not fit folds to a short white line that opens on hover (B-18). User guide and What's
-  new describe it.
-- The screenshot editor's window looks like the macOS one: the toolbar is its title bar with the shot
-  below, no traffic lights, always dark, smooth rounded corners; drag the bar to move it (SH-28).
-- The colour button is a ring in the chosen colour inside a thin rainbow; its menu shows a swatch for
-  each colour (SH-29).
-
-### Fixed
-- The first swipe after a long idle time switches and drops down at once: no App Nap while swipes are
-  on, the window list gets ready when the fingers land, previews are taken together and the last
-  ones show at once; the log notes slow gestures (AS-24).
-- Checking off the last task in the counter's drop-down no longer shrinks the list from under the
-  pointer and closes it (R-30).
-
-## [1.14.2] - 2026-11-30
-
-### Changed
-- One natural leaf green for every green button (Join, Tools Start, Answer), dark enough for the
-  white text on it (D-32).
-- The session ring's hover beside the notch also shows the weekly limit; in Wings mode the unfolded
-  text ends with "Week 34%" (CL-16). The ring and its X still follow the session.
-- Calculator block sums no longer carry a Σ (SZ-35).
-- The screenshot pop-up says "click to edit"; the user guide and What's new describe it.
-
-### Fixed
-- Pomodoro ring is no longer cut off at the top in the default module size (TM-23).
-- Calculator sum in the middle of the text sat one line gap lower and ran onto the next line (SZ-35).
-- The shot just made under the notch opens the editor on a click or a swipe down, in the notch or in
-  its window; hover and swipes work over the whole pop-up, not only its top strip; a swipe up puts it
-  away, in Wings mode too (SH-26, SH-27).
-
-## [1.14.1] - 2026-11-30
-
-### Added
 - Calculator block sums (SZ-19…SZ-33): lines in a row get a green Σ on the empty line below them
   (at least two results; variable definitions, text and blocks with a total line left out); chained
   lines (+20, *1,27, +10%) go on from the result above and the block shows its end result (= 345);
@@ -92,8 +30,54 @@ User guide (HELP.md) and What's new describe these; onboarding texts needed no c
 - The Calculator and Screenshots first-use tips, the user guide and What's new describe them.
 
 ### Changed
+- A task's details grow the notch only as wide and tall as the fields need (R-32).
+- Accent colour: a Hex field instead of the R, G, B sliders; the colour dot no longer moves with the
+  text (D-17h). A very light accent is dimmed in the glass so white text stays readable (D-17i).
+- In the notch the screenshot editor is only as large as the shot, at least as wide as its toolbar (SH-35).
+- Every Join button is the same blue capsule with a filled camera (K-27).
+- A task's "i" opens its details in the whole notch, which grows larger, instead of a card over the
+  module; it shrinks back after Done or Cancel (R-31).
+- The screenshot editor's colour button is a plain filled circle (SH-30); Return on the colour panel
+  keeps the colour and closes it (SH-33).
+- The closed notch never covers the menu bar on either side: the right side is measured too, and a
+  side that does not fit folds to a short white line that opens on hover (B-18). User guide and What's
+  new describe it.
+- The screenshot editor's window looks like the macOS one: the toolbar is its title bar with the shot
+  below, no traffic lights, always dark, smooth rounded corners; drag the bar to move it (SH-28).
+- The colour button is a ring in the chosen colour inside a thin rainbow; its menu shows a swatch for
+  each colour (SH-29).
+- One natural leaf green for every green button (Join, Tools Start, Answer), dark enough for the
+  white text on it (D-32).
+- The session ring's hover beside the notch also shows the weekly limit; in Wings mode the unfolded
+  text ends with "Week 34%" (CL-16). The ring and its X still follow the session.
+- Calculator block sums no longer carry a Σ (SZ-35).
+- The screenshot pop-up says "click to edit"; the user guide and What's new describe it.
 - Calculator results are a lighter accent colour on the glass designs, so they no longer vanish
   in the accent-tinted glass (SZ-34).
+
+### Fixed
+- Settings › Appearance and the tour: the Design picker uses small segments, so all four designs
+  fit and Black is no longer cut off (D-33).
+- AI usage above 90 %: the percentage is a lighter red on a dark capsule with a red rim (usage
+  module, session hover, Home tile), so it stands out with any accent colour; bars and rings use the
+  same red (CL-17).
+- The lower of two notifications under the notch opens with a swipe down; the swipe works wherever
+  the pop-up is drawn, also when it is widened and moved with the row beside the notch (E-37).
+- Screenshot editor: undo and redo (arrows, ⌘Z, ⇧⌘Z) work, a crop included; they stayed disabled
+  (SH-31). The editor window has no empty band above its toolbar (SH-32).
+- The first swipe after a long idle time switches and drops down at once: no App Nap while swipes are
+  on, the window list gets ready when the fingers land, previews are taken together and the last
+  ones show at once; the log notes slow gestures (AS-24).
+- Checking off the last task in the counter's drop-down no longer shrinks the list from under the
+  pointer and closes it (R-30).
+- Pomodoro ring is no longer cut off at the top in the default module size (TM-23).
+- Calculator sum in the middle of the text sat one line gap lower and ran onto the next line (SZ-35).
+- The shot just made under the notch opens the editor on a click or a swipe down, in the notch or in
+  its window; hover and swipes work over the whole pop-up, not only its top strip; a swipe up puts it
+  away, in Wings mode too (SH-26, SH-27).
+
+User guide (HELP.md), first-use tips and What's new describe these; the What's new entries of the
+test builds are merged into one 1.15.0 entry.
 
 ## [1.14.0] - 2026-11-30
 

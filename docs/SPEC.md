@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.14 elfogadva** · Utolsó módosítás: 2026-11-30 (v1.14.5 tesztverzió)
+> Állapot: **v1.15 elfogadva** · Utolsó módosítás: 2026-11-30 (v1.15.0 publikus kiadás)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -494,6 +494,7 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-14 | (v1.6) **Értesítések fiókonként:** a CL-5 és CL-5b értesítések fiókonként külön számolnak, a címben a fiók nevével („AI usage: Work · Session 80%”). |
 | CL-15 | (v1.6) **Egy fióknál minden marad:** amíg csak a Claude Code fiók van, nincs választó, fióknév és névvel ellátott hover-sor; minden a CL-1…CL-7 szerint működik. |
 | CL-16 | (v1.14.2) **Heti keret a session hoverén:** a notch melletti session-kör hovere a session mellett a heti (7 napos) keretet is kiírja (felhasznált %, maradék, mikor nullázódik), több fióknál fiókonként; Wings módban a kinyíló szöveg végén „Week 34%”. A kör és az elrejtés továbbra is csak a sessiont követi. |
+| CL-17 | (v1.15.0, hiba) **Bármilyen accenten olvasható piros figyelmeztetés:** 90% felett a százalék (AI usage modul, a session hover-sora, a Home AI usage csempe) világosabb pirosban, sötét kapszulán, piros kerettel jelenik meg, így piros, narancs vagy bármilyen accentű üvegen is kiválik. A sávok és körök is ezt a világosabb pirosat használják. 90% alatt nincs változás. |
 
 ---
 
@@ -820,6 +821,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-30 | (v1.13.8, hiba, D-23 kiegészítése) **⌃Space sáv pillből:** a Quick shortcuts (SC-5) és a képernyőkép-módok (SH-1) csukott notch alatti sávja *Pill* módban sem kapszula alakú, hanem úgy nyílik le, mint a többi lenyíló (mint a váltó): a sarkai nem takarják ki a szélső gombokat. |
 | D-31 | (v1.13.8, hiba, D-7 javítása) **Az AI usage karika a pillben marad:** *Pill* módban a jobb oldali AI usage karika kisebb, hogy a pill fekete részén belül maradjon, ne lógjon túl rajta fent és lent. |
 | D-32 | (v1.14.2) **Egy természetes zöld minden zöld gombon:** a Join (naptár, notch melletti jelző, Wings), a Tools Start (stopper, pomodoro) és a hívás Answer gombja ugyanazt a zöldet kapja: természetes levélzöld, elég sötét ahhoz, hogy a fehér felirat jól olvasható legyen rajta. Az állapotjelző zöldek (pipa, töltés, szünet) maradnak. |
+| D-33 | (v1.15.0, hiba) **Kifér a Design választó:** a *Settings › Appearance* és a bemutató Design választója kis méretű szegmensekkel jelenik meg, így mind a négy design (a Black is) kifér, levágás nélkül. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -1901,6 +1903,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.15.0** | Publikus kiadás: az 1.14.1…1.14.5 tesztverziók összes újdonsága: automatikus összegek a számológépben (SZ-19…SZ-35), Blur, Redact, nagyító, ablakos és visszavonható képszerkesztő (SH-17…SH-35), saját accent szín Hex mezővel, olvasható világos accent (D-17g…D-17i), egységes zöld és kék gombok (D-32, K-27), Help Open gombokkal (AI-37, AI-38), munkamenet-nevek (CS-15), heti keret a hoveren (CL-16), szabad menüsor (B-18), azonnali swipe (AS-24), feladat részletei a notchban (R-31, R-32), lehúzható alsó értesítés (E-37), valamint kiférő Design választó (D-33) és bármilyen accenten látható piros AI usage figyelmeztetés (CL-17) |
 | **v1.14.5** | Teszt build: munkamenet neve a Sessions fülön (CS-15), feladat részletei csak akkorák, amekkora kell (R-32), Hex mező és helyben maradó karika az accent választóban, olvasható szöveg világos accenttel (D-17h, D-17i), képszerkesztő az utolsó eszközzel és a képhez igazodó notch (SH-34, SH-35), Open gomb a súgó válaszai alatt és vissza a súgóhoz (AI-37, AI-38), egyforma kék Join (K-27) |
 | **v1.14.4** | Teszt build: saját accent szín a notchnak RGB-választóval (D-17g), az alsó értesítés is lehúzható (E-37), képszerkesztő: teli színkör, működő visszavonás és ⌘Z (kivágásra is), nincs üres sáv az ablak tetején, Enter a színpanelen (SH-30…SH-33), a feladat részletei a teljes notchban (R-31) |
 | **v1.14.3** | Teszt build: az első swipe is azonnal vált és nyílik (AS-24), a notch két oldala nem takarja a menüsort, helyette fehér vonal, hoverre kinyílik (B-18), a feladatlista nem csukódik be az alsó feladat kipipálásakor (R-30), a képszerkesztő ablaka macOS-stílusú, egyértelmű színválasztó (SH-28, SH-29) |

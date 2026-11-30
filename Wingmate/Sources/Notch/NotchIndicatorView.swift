@@ -373,10 +373,6 @@ extension NotchIndicatorView {
     }
 
     static func color(for level: UsageLevel) -> Color {
-        switch level {
-        case .normal: ClaudeUsageView.blue
-        case .high: Color.orange
-        case .critical: Color.red
-        }
+        UsageLevelStyle.color(level, normal: ClaudeUsageView.blue)
     }
 }
