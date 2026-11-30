@@ -16,11 +16,13 @@ extension NotchController {
         return model.geometry.keepOpenZone(for: model.geometry.screenshotPeekSize).contains(NSEvent.mouseLocation)
     }
 
-    /// The pointer is on the notification under the notch (or the notch above it).
+    /// The pointer is on the notification under the notch (or the notch above it), both rows of
+    /// two: the same zone as where it is drawn, widened and moved with the row beside the notch
+    /// (spec E-24b, E-37). The centred peek's own size missed the lower row's sides.
     var isOverNotificationPeek: Bool {
         guard notifications.peek != nil else { return false }
         let zone = model.geometry.keepOpenZone(for: notifications.peekSize(in: model.geometry))
-        return zone.contains(NSEvent.mouseLocation)
+        return zone.contains(NSEvent.mouseLocation) || hoverZone.contains(NSEvent.mouseLocation)
     }
 
     /// A swipe down over the notification opens its card (when it waits for a swipe, spec DS-4),

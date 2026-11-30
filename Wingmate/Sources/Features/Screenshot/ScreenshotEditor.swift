@@ -27,8 +27,10 @@ final class ScreenshotEditor {
     /// Where copies go; tests use their own so they never touch the owner's clipboard.
     @ObservationIgnored var pasteboard = NSPasteboard.general
 
-    @ObservationIgnored private var undoStack: [(annotations: [Annotation], crop: CGRect?)] = []
-    @ObservationIgnored private var redoStack: [(annotations: [Annotation], crop: CGRect?)] = []
+    /// Observed, so the undo and redo buttons (and ⌘Z) turn on as soon as there is a step;
+    /// ignored, they stayed disabled for good (spec SH-31). A crop is a step too.
+    private var undoStack: [(annotations: [Annotation], crop: CGRect?)] = []
+    private var redoStack: [(annotations: [Annotation], crop: CGRect?)] = []
     /// The filtered copies Pixelate and Blur cut from (spec SH-18).
     @ObservationIgnored private(set) lazy var effects = AnnotationEffects(image: image)
 

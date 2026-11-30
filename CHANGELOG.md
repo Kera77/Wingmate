@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [1.14.4] - 2026-11-30
+
+### Added
+- Own accent colour for the notch's glass: Settings › Appearance › Accent colour, a colour field and
+  R, G, B sliders, Reset to Default goes back to the macOS accent (D-17g). User guide and What's new
+  describe it.
+
+### Changed
+- A task's "i" opens its details in the whole notch, which grows larger, instead of a card over the
+  module; it shrinks back after Done or Cancel (R-31).
+- The screenshot editor's colour button is a plain filled circle (SH-30); Return on the colour panel
+  keeps the colour and closes it (SH-33).
+
+### Fixed
+- The lower of two notifications under the notch opens with a swipe down; the swipe works wherever
+  the pop-up is drawn, also when it is widened and moved with the row beside the notch (E-37).
+- Screenshot editor: undo and redo (arrows, ⌘Z, ⇧⌘Z) work, a crop included; they stayed disabled
+  (SH-31). The editor window has no empty band above its toolbar (SH-32).
+
 ## [1.14.3] - 2026-11-30
 
 ### Changed

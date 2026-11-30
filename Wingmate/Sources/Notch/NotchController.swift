@@ -56,7 +56,7 @@ final class NotchController {
     var announcementSwipe = VerticalSwipe()
     private var localMonitor: Any?
     var settingsObserver: ChangeObservation?
-    var beeperListObserver: ChangeObservation?
+    var beeperListObserver: ChangeObservation?, reminderEditObserver: ChangeObservation?
     private var hoverTimer: Timer?
     var fullScreenWatch: WindowListMonitor.Token?
     private var closeTask: Task<Void, Never>?
@@ -134,7 +134,7 @@ final class NotchController {
         glassPanel = GlassPanel(level: panel.level)
 
         let rootView = makeRootView(services)
-        observeBeeperList(services.beeper)
+        observeModuleSizes(services)
         model.requestCollapse = { [weak self] in self?.collapse() }
         model.requestKeyboard = { [weak self] in self?.takeKeyboardForReply() }
         model.recheckPointer = { [weak self] in self?.evaluatePointerWhileExpanded() }

@@ -91,6 +91,7 @@ final class ColorPanelBridge: NSObject {
     }
 
     private func show(_ panel: NSColorPanel) {
+        watchReturn()
         panel.setTarget(self)
         panel.setAction(#selector(colorChanged(_:)))
         panel.isContinuous = true
@@ -99,6 +100,31 @@ final class ColorPanelBridge: NSObject {
         NSApp.activate()
         panel.orderFrontRegardless()
         panel.makeKey()
+    }
+
+    /// Return on the panel keeps the colour set and closes it (spec SH-33). A typed hex value is
+    /// taken first: the key goes on to the field, the panel closes right after.
+    private var returnMonitor: Any?
+
+    private func watchReturn() {
+        guard returnMonitor == nil else { return }
+        returnMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            let isReturn = [36, 76].contains(event.keyCode)
+            let onPanel = MainActor.assumeIsolated {
+                let panel = NSColorPanel.shared
+                return panel.isVisible && (panel.isKeyWindow || event.window === panel)
+            }
+            if isReturn, onPanel {
+                Task { @MainActor in ColorPanelBridge.shared.returnPressed() }
+            }
+            return event
+        }
+    }
+
+    private func returnPressed() {
+        let panel = NSColorPanel.shared
+        colorChanged(panel)
+        panel.orderOut(nil)
     }
 
     @objc private func colorChanged(_ sender: NSColorPanel) {

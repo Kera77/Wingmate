@@ -156,7 +156,7 @@ private struct EditorToolbar: View {
     }
 
     /// The eight colours, the recent custom ones and the system colour panel (spec SH-17); the
-    /// button is a ring in the chosen colour inside a thin rainbow, so it reads as a colour picker (spec SH-29).
+    /// button is a filled circle in the chosen colour (spec SH-30).
     private var colorMenu: some View {
         Button {
             ColorMenu.shared.show(selected: editor.color) { editor.color = $0 } more: {
@@ -282,25 +282,16 @@ private struct EditorCanvas: View {
     }
 }
 
-/// The colour button: the chosen colour as a ring around a dot, in a thin rainbow (spec SH-29).
+/// The colour button: a plain filled circle in the chosen colour, with a faint rim so black and
+/// white show too (spec SH-30).
 private struct ColorWell: View {
     let color: Color
 
     var body: some View {
-        ZStack {
-            Circle()
-                .strokeBorder(
-                    AngularGradient(colors: [.red, .orange, .yellow, .green, .cyan, .blue, .purple, .pink, .red], center: .center),
-                    lineWidth: 2
-                )
-            Circle()
-                .strokeBorder(color, lineWidth: 3)
-                .padding(3.5)
-            Circle()
-                .fill(color)
-                .padding(8)
-        }
-        .frame(width: 20, height: 20)
+        Circle()
+            .fill(color)
+            .overlay(Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1))
+            .frame(width: 18, height: 18)
     }
 }
 

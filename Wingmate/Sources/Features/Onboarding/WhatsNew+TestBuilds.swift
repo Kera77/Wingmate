@@ -3,6 +3,16 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.14.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.14.4", items: [
+            WhatsNewItem(symbol: "paintpalette", title: "Your own accent colour",
+                         text: "Settings › Appearance › Accent colour: pick the notch's own colour, or reset to your Mac's."),
+            WhatsNewItem(symbol: "arrow.uturn.backward", title: "Undo in the editor",
+                         text: "The arrows and ⌘Z undo and redo every change, a crop too; the colour is a plain dot."),
+            WhatsNewItem(symbol: "info.circle", title: "Task details in the whole notch",
+                         text: "A task's i opens its details in the larger notch, not in a small card."),
+            WhatsNewItem(symbol: "bell", title: "Swipe down the lower notification",
+                         text: "With two notifications under the notch, the lower one opens with a swipe down too.")
+        ]),
         WhatsNewRelease(version: "1.14.3", items: [
             WhatsNewItem(symbol: "menubar.rectangle", title: "Menu bar stays clear",
                          text: "If something beside the notch would cover the menu bar, a short white line stands there; hover it."),

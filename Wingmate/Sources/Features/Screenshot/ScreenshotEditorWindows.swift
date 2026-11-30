@@ -43,7 +43,10 @@ final class ScreenshotEditorWindows: NSObject, NSWindowDelegate {
         window.appearance = NSAppearance(named: .darkAqua)
         window.tabbingMode = .disallowed
         window.delegate = self
-        window.contentView = NSHostingView(rootView: content(editor, settings: settings, window: window))
+        let hosting = NSHostingView(rootView: content(editor, settings: settings, window: window))
+        // No title bar inset: the toolbar starts at the window's top edge (spec SH-32).
+        hosting.safeAreaRegions = []
+        window.contentView = hosting
         window.setFrame(frame(for: window), display: false)
         windows[window] = editor
         NSApp.activate()
@@ -62,6 +65,9 @@ final class ScreenshotEditorWindows: NSObject, NSWindowDelegate {
             guard let window else { return }
             self?.closeWithoutAsking(window)
         }
+        // Up to the window's top edge: the title bar's safe area left an empty grey band above
+        // the toolbar (spec SH-32).
+        .ignoresSafeArea()
         .background(Color(nsColor: Self.background))
         .environment(\.notchDesign, .black)
         .environment(\.colorScheme, .dark)

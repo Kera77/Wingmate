@@ -7,7 +7,7 @@ extension NotchViewModel {
     /// (not the settings, a notification, the preview or a drop zone).
     var canResize: Bool {
         settings.resizableModules && isExpanded && !isPreview && !isShowingSettings && !isShowingToggles && !isShowingNotifications
-            && !isShowingOverlayPage && ModuleSizes.resizable.contains(currentFeature)
+            && !isShowingOverlayPage && !isEditingReminder && ModuleSizes.resizable.contains(currentFeature)
     }
 
     /// The full calendar and the large notes and reminders keep a size of their own (spec RS-3);
@@ -122,6 +122,8 @@ extension NotchViewModel {
             return CGSize(width: max(own.width, geometry.chatPanelSize.width), height: max(own.height, geometry.chatPanelSize.height))
         case .claudeUsage, .claudeSessions: return mergedAIWidth(geometry.usageSize)
         case .claudeChat: return isChatTall ? geometry.chatSize : mergedAIWidth(geometry.expandedSize)
+        // A task's details fill the whole, larger notch (spec R-31).
+        case .reminders where isEditingReminder: return geometry.reminderEditorSize
         case .notes where isLarge, .reminders where isLarge: return geometry.mediumSize
         // The stats' tiles and process list need the room (spec SY-1).
         case .stats: return geometry.mediumSize

@@ -5,6 +5,8 @@ import SwiftUI
 struct ReminderDetailView: View {
     var store: RemindersStore
     let id: String
+    /// In the notch: it fills the whole, larger notch, no card of its own (spec R-31).
+    var fillsNotch = false
     @State private var details: ReminderDetails?
     @State private var original: ReminderDetails?
 
@@ -20,6 +22,8 @@ struct ReminderDetailView: View {
                             optionsSection(binding)
                         }
                         .padding(12)
+                        .frame(maxWidth: fillsNotch ? 640 : .infinity)
+                        .frame(maxWidth: .infinity)
                     }
                     .scrollIndicators(.never)
                 }
@@ -28,8 +32,17 @@ struct ReminderDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: AppleStyle.corner(12), style: .continuous).fill(Color(white: 0.11)))
-        .overlay(RoundedRectangle(cornerRadius: AppleStyle.corner(12), style: .continuous).stroke(Color.white.level(0.1)))
+        .background {
+            // In the notch the lists under it step aside: the panel itself is the editor.
+            if !fillsNotch {
+                RoundedRectangle(cornerRadius: AppleStyle.corner(12), style: .continuous).fill(Color(white: 0.11))
+            }
+        }
+        .overlay {
+            if !fillsNotch {
+                RoundedRectangle(cornerRadius: AppleStyle.corner(12), style: .continuous).stroke(Color.white.level(0.1))
+            }
+        }
         .onAppear {
             details = store.details(for: id)
             original = details
