@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.13.8] - 2026-11-30
+
+### Fixed
+- Clicking the Wingmate Help "i" folds its text back exactly like moving the pointer off it: the
+  whole button shrinks together, nothing slides in from the left (AI-36).
+- Every drop-down beside the notch (tasks, AI usage, meetings, devices…) opens as quickly as a
+  badge's list, so its background and shadow no longer run ahead of it (B-17).
+- On a display with the Pill style, the ⌃Space bar (and the screenshot modes) drops down with the
+  notch's corners, so its end buttons are no longer cut off (D-30).
+- On a display with the Pill style, the AI usage ring is smaller and stays inside the pill (D-31).
+
 ## [1.13.7] - 2026-11-30
 
 ### Changed

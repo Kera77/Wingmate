@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-30 (S-8, K-25, K-26, B-16, D-29, AI-35)
+> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-30 (AI-36, B-17, D-30, D-31)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -510,6 +510,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | B-14 | (v1.7.2) **A jelvénylista designja (R-17 mintájára):** a notch melletti jelvény lenyíló listája a notch választott designját kapja (*Liquid glass*, *Black to glass*, D-1), mint a feladatszámláló lenyílója. |
 | B-15 | (v1.7.6) **Teams (web) jelvény:** a *Settings › Badges › Add an app* lista elején **Microsoft Teams (web)**, saját azonosítóval (mint BP-14), mert a böngészőben futó Teamsnek nincs Dock-ikonja. A szám a Teams-fül címében álló „(N)” az alapértelmezett böngésző füleiből (B-2c); ha a címben nincs szám, a Teams olvasatlan csevegéseinek száma (MT-3), amíg a Teams olvasható; 0-nál nincs jelvény. Bal kattintás a Teams-fület hozza előre a böngészőben (ha nincs, megnyitja a webes Teamst), jobb kattintás a Notifications Teams fülét nyitja. |
 | B-16 | (v1.13.7) **Árnyék azonnal:** egy badge (vagy számláló) rámutatásra lenyíló listája alatti árnyék a lenyílással együtt jelenik meg, nem késve; a nyitott panel árnyéka továbbra is a panel kinyílása után úszik be (PV-49). |
+| B-17 | (v1.13.8, B-16 kiegészítése) **Egyforma gyors lenyílók:** a notch melletti számlálók és jelzők (feladatok, AI usage, meeting, eszköz…) lenyílója ugyanolyan gyorsan nyílik le és csukódik, mint a badge-ek listája, így a háttér és az árnyék nem előzi meg a tartalmat. |
 
 ## 4i. Billentyűzetzár (v0.21)
 
@@ -791,6 +792,8 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-27 | **A fülválasztó nem ér a vonalba (D-24 javítása):** *Black over glass*-nál a nyitott panel tartalma (a modulok fülválasztói, a beállítások, a gyorskapcsolók) a fekete–üveg vonal alatt ~4 pt-tal kezdődik; ha a menüsor magasabb a notch soránál, a különbséggel lejjebb. Eddig a fülválasztók pár helyen beleértek a vonalba. |
 | D-28 | **Fekete értesítések (D-25 kiegészítése):** *Settings › Appearance* a Design választó alatt *Black notifications under the notch* kapcsoló (alap: ki). Bekapcsolva a notch alatt lelógó értesítések és az eszköz-értesítés a régi, tiszta fekete designt kapják, a választott designtól függetlenül; a nyitott panel a választott designban marad. |
 | D-29 | (v1.13.7, UM-8 általánosítása) **Egyforma fülváltás mindenhol:** minden kapszulás fülválasztó alatt a tartalom úgy vált, mint a Notifications fülein: az új tartalom jobbról, áttűnve úszik be, a régi elhalványul. Érvényes a Tools, Clipboard, Cleaner (fülek és rendezés), AI Usage (Claude/ChatGPT, fiókok), Tray (mappák, Tiles/List), Shortcuts mappái, a feladatlista lenyíló listái és az összevont modulok fülei (MG-2) esetén. |
+| D-30 | (v1.13.8, hiba, D-23 kiegészítése) **⌃Space sáv pillből:** a Quick shortcuts (SC-5) és a képernyőkép-módok (SH-1) csukott notch alatti sávja *Pill* módban sem kapszula alakú, hanem úgy nyílik le, mint a többi lenyíló (mint a váltó): a sarkai nem takarják ki a szélső gombokat. |
+| D-31 | (v1.13.8, hiba, D-7 javítása) **Az AI usage karika a pillben marad:** *Pill* módban a jobb oldali AI usage karika kisebb, hogy a pill fekete részén belül maradjon, ne lógjon túl rajta fent és lent. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -1035,6 +1038,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | AI-33 | (v1.13.5, AI-28 módosítása) **Illeszkedő „i” a jobb felső gombsorban:** a felső sor súgó gombja kitöltött „i” (`info.circle.fill`), ugyanolyan súlyú, mint a mellette lévő kitöltött ikonok. |
 | AI-34 | (v1.13.6, AI-32 módosítása) **Jobb oldali, balra nyíló „i”:** a súgó „i” a fejléc jobb oldalán, a térköz után (a sablonok előtt) áll, és rámutatva **balra** nyílik ki. A kapszula az „i”-ből nő ki és oda húzódik vissza: a szöveg az „i” felől tárul fel, nem csúszik ki mögüle, és bezáráskor sem lóg túl az „i”-n. A többi fejlécgomb nem mozdul. |
 | AI-35 | (v1.13.7, AI-34 javítása) **Egyforma becsukás, nincs újranyílás:** az „i” kattintásra ugyanazzal a mozgással csukódik vissza, amivel rámutatva kinyílik. Kattintás után a szöveg addig nem nyílik ki újra, amíg az egér rajta marad; csak miután egyszer lement róla és visszatért. |
+| AI-36 | (v1.13.8, AI-35 javítása) **Rángatás nélküli becsukás:** az „i”-re kattintva a kinyílt szöveg pontosan úgy húzódik vissza, mint amikor az egér lemegy róla: az egész gomb együtt zsugorodik, a szöveg nem ugrik és nem úszik be balról. |
 
 ## 4ö. Modulok átméretezése (v0.45)
 
@@ -1842,6 +1846,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.13.8** | Teszt build: rángatás nélküli „i” becsukás (AI-36), egyforma gyors lenyílók, a feladatlista sem késik (B-17), ⌃Space sáv pillből is teljes (D-30), az AI usage karika a pillben marad (D-31) |
 | **v1.13.7** | Teszt build: nem szomszédos modulra ugrás áttűnéssel (S-8), mindig középen a mai nap (K-25), visszafogott Join gomb (K-26), azonnali árnyék a badge-listák alatt (B-16), egyforma fülváltás minden modulban (D-29), egyforma „i” becsukás, nincs újranyílás kattintás után (AI-35) |
 | **v1.13.6** | Teszt build: a hover a gomb saját alakját követi (D-15k), összeérés nélküli hover a modul-ikonsoron (M-26), csak trackpadről kiváltott rezgés (H-9), lenyitáskor a mai nap középen és erősebb méretlépcső (K-23, K-24), jobb oldali, balra nyíló súgó „i” (AI-34) |
 | **v1.13.5** | Teszt build: kinyíló „i” az AI fejlécében, második kattintásra vissza az alapállapotba (AI-32), kitöltött „i” a felső sorban (AI-33), nincs üres hely a jobb oldali gombsorban modulváltáskor (TS-3) |

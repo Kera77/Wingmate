@@ -3,6 +3,12 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.13.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.13.8", items: [
+            WhatsNewItem(symbol: "chevron.down", title: "Snappier drop-downs",
+                         text: "The tasks, usage and other lists beside the notch drop down as quickly as the badges' lists."),
+            WhatsNewItem(symbol: "capsule", title: "Pill fixes",
+                         text: "With the Pill style, the ⌃Space bar shows all its buttons and the AI usage ring stays inside.")
+        ]),
         WhatsNewRelease(version: "1.13.7", items: [
             WhatsNewItem(symbol: "rectangle.2.swap", title: "Calmer module jumps",
                          text: "Jumping to a module further away fades straight to it, without the old one sliding past."),

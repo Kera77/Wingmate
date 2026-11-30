@@ -70,6 +70,9 @@ struct NotchIndicatorView: View {
     var expandSession: (String?) -> Void = { _ in }
     var releaseSessions: () -> Void = {}
 
+    /// The usage ring's size: smaller in a pill, so it stays inside it (spec D-31).
+    var ringDiameter: CGFloat = LevelRing.size
+
     static let lineWidth: CGFloat = 2
 
     private var layout: IndicatorLayout { IndicatorLayout(items: items, badges: badges, overflow: hiddenBadges > 0) }
@@ -239,8 +242,8 @@ struct NotchIndicatorView: View {
     /// How much of the fullest limit is used, as a ring filling clockwise from the top; no text.
     private func usageRing(used: Double) -> some View {
         let color = Self.color(for: UsageLevel(utilization: used))
-        return LevelRing(fraction: used / 100, color: color, label: LevelRing.label(for: used / 100))
-            .frame(width: IndicatorLayout.ringSlotWidth, height: LevelRing.size)
+        return LevelRing(fraction: used / 100, color: color, label: LevelRing.label(for: used / 100), diameter: ringDiameter)
+            .frame(width: IndicatorLayout.ringSlotWidth, height: ringDiameter)
     }
 
     /// Not animated: an animation on the outline would also delay the capsule when it moves.

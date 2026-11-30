@@ -8,34 +8,37 @@ struct LevelRing: View {
     let color: Color
     /// Shown in the middle, e.g. "62".
     let label: String
+    /// Smaller in a pill's row, so the ring stays inside the pill (spec D-31).
+    var diameter: CGFloat = LevelRing.size
 
     /// Even size and a 3-point line: the ring keeps its shape on non-Retina displays, where every
     /// point is a single pixel.
     /// Large enough that "100" stays clear of the ring (spec H-3).
     static let size: CGFloat = 28
-    private static let lineWidth: CGFloat = 3
+    private var lineWidth: CGFloat { diameter >= 24 ? 3 : 2 }
     /// The ring's inside less a margin on each side.
-    static let textWidth: CGFloat = size - 2 * lineWidth - 6
+    private var textWidth: CGFloat { diameter - 2 * lineWidth - (diameter >= 24 ? 6 : 2) }
+    private var fontScale: CGFloat { max(diameter / Self.size, 0.75) }
 
     var body: some View {
         ZStack {
             Circle()
-                .stroke(Color.white.level(0.22), lineWidth: Self.lineWidth)
+                .stroke(Color.white.level(0.22), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: min(max(fraction, 0), 1))
-                .stroke(color, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
+                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text(label)
-                .font(.notch(size: label.count > 2 ? 8 : 9.5, weight: .bold, design: .rounded))
+                .font(.notch(size: (label.count > 2 ? 8 : 9.5) * fontScale, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(color)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 // A gap inside the ring, so the digits never touch it.
-                .frame(width: Self.textWidth)
+                .frame(width: textWidth)
         }
-        .padding(Self.lineWidth / 2)
-        .frame(width: Self.size, height: Self.size)
+        .padding(lineWidth / 2)
+        .frame(width: diameter, height: diameter)
     }
 
     static func label(for fraction: Double) -> String {

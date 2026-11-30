@@ -186,7 +186,8 @@ extension NotchController {
     /// pointer is polled, since the panel then hides the mouse-moved events from the monitor.
     func setHoveredIndicator(_ index: Int?) {
         guard model.hoveredIndicator != index else { return }
-        withAnimation(Self.animation) { model.setHovered(indicator: index) }
+        // As quick as a badge's list, so the drop-down keeps up with its shadow (spec B-17).
+        withAnimation(NotchView.quickAnimation) { model.setHovered(indicator: index) }
         updateCollapsedInteraction()
     }
 
