@@ -104,13 +104,14 @@ struct BeeperConversation: View {
                 replyTo = message
             } label: {
                 Image(systemName: "arrowshape.turn.up.left.fill").font(.notch(size: 10))
+                    .brightensOnHover()
             }
             .buttonStyle(.notch)
+            .notchHover(.custom)
             .help("Reply")
             .accessibilityLabel("Reply")
             BeeperReactionButton { emoji in service.react(emoji, to: message, in: chat.id) }
         }
-        .foregroundStyle(Color.white.level(0.7))
         .frame(width: 44)
         .opacity(hovered == message.id ? 1 : 0)
     }
@@ -283,8 +284,10 @@ struct BeeperReactionButton: View {
             pinNotch()
         } label: {
             Image(systemName: "face.smiling").font(.notch(size: 11))
+                .brightensOnHover()
         }
         .buttonStyle(.notch)
+        .notchHover(.custom)
         .help("React")
         .accessibilityLabel("React")
         .onHover { inside in
@@ -357,4 +360,20 @@ struct BeeperReactionButton: View {
             }
         }
     }
+}
+
+/// A message's Reply and React icons turn a step lighter under the mouse (spec BP-27).
+private struct BrightensOnHover: ViewModifier {
+    @State private var isHovered = false
+
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(Color.white.level(isHovered ? 0.95 : 0.7))
+            .onHover { isHovered = $0 }
+            .animation(Motion.hover, value: isHovered)
+    }
+}
+
+private extension View {
+    func brightensOnHover() -> some View { modifier(BrightensOnHover()) }
 }

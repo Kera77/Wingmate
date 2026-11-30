@@ -296,4 +296,30 @@ extension WhatsNew {
                          text: "With two notifications under the notch, the lower one opens with a swipe down too.")
         ])
     ]
+
+    /// 1.16.0: what 1.15.1 brought, with the hover polish made for it.
+    static let publicSections1160: [WhatsNewSection] = [
+        WhatsNewSection(title: "Clipboard and Notes", symbol: "doc.on.clipboard", items: [
+            WhatsNewItem(symbol: "character.cursor.ibeam", title: "Name your saved clips",
+                         text: "Clipboard › Saved: give an item a name; it shows small above it and search finds it."),
+            WhatsNewItem(symbol: "note.text", title: "All iCloud in Notes",
+                         text: "All your notes in one list, always on top, like in Apple Notes.")
+        ]),
+        WhatsNewSection(title: "Chats", symbol: "bubble.left.and.bubble.right", items: [
+            WhatsNewItem(symbol: "arrowshape.turn.up.left", title: "Calmer Beeper",
+                         text: "Plain chat icons, a faint emoji strip, and Reply and React light up under the mouse."),
+            WhatsNewItem(symbol: "text.bubble", title: "Thread names",
+                         text: "A followed Google Chat thread's notification shows its chat's or group's name.")
+        ]),
+        WhatsNewSection(title: "Tray and timers", symbol: "tray", items: [
+            WhatsNewItem(symbol: "doc", title: "Lighter tray hover",
+                         text: "A hovered file just grows a little, and its full name sits on a soft frosted card."),
+            WhatsNewItem(symbol: "xmark.circle", title: "Stop the pomodoro",
+                         text: "An × on the pomodoro and in its controls beside the notch stops it for good.")
+        ]),
+        WhatsNewSection(title: "Appearance", symbol: "paintpalette", items: [
+            WhatsNewItem(symbol: "paintbrush", title: "Cleaner details",
+                         text: "Design picker from edge to edge, red AI warning without a frame, full calendar in the tab row.")
+        ])
+    ]
 }

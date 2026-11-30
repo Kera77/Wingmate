@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.15 elfogadva** · Utolsó módosítás: 2026-11-30 (v1.15.1 teszt build)
+> Állapot: **v1.16.0 elfogadva** · Utolsó módosítás: 2026-12-01
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -976,6 +976,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | FT-15 | (v0.104) **Letöltések a tálcába:** a **Letöltések** mappában elkészült fájl (PV-57 szerint felismerve) automatikusan a Tray tetejére kerül (hivatkozásként, a fájl a Letöltésekben marad). *Settings › Tray*: **Keep downloads in the tray** kapcsoló (alap: be) és külön lejárat a letöltésekre: **Downloads leave the tray** (Never, 1, 3, 7, 14, 30 nap; alap: **3 nap**); a kézzel betett fájlokra továbbra is FT-6 érvényes. Lejáratkor csak a tálcából kerül ki, a fájl nem törlődik. A lejáratot a futó app óránként is ellenőrzi. Ha a Tray modul ki van kapcsolva, nem tesz semmit. |
 | FT-16 | **Akadásmentes Tray (javítás):** a Tray fülének fájllistája (tálca, csatolt mappa, Screenshots) a háttérben olvasódik be, és csak akkor frissül, ha a fül, a tálca tartalma vagy a figyelt mappa változik, nem minden újrarajzoláskor; a tálca fájljainak helye (könyvjelzője) egyszer oldódik fel, a fájlikonok gyorsítótárból jönnek. Így a modulra váltás és a sok letöltés sem lassítja a notch-ot. |
 | FT-17 | (v1.15.1) **Szolidabb teljes név:** a Tray elemre vitt egérre megjelenő teljes fájlnév kártyája halvány hajszálkeretet és lágyabb árnyékot kap, mint az app többi kártyája. |
+| FT-18 | (v1.16.0) **Keret nélküli hover:** a Tray elemre vitt egérre nincs kiemelő háttér, csak az ikon nő meg kicsit jobban (1,16×) és emelkedik; a teljes név kártyája világosabb, halvány üveges (material) a sötét doboz helyett. |
 
 ## 4zz. Google Chat a notchban, API nélkül (v0.42)
 
@@ -1722,6 +1723,7 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | BP-24 | (v1.15.1) **Keret nélküli csengő:** a beszélgetés jobb felső sarkában a csengő sima ikon, keret nélkül; hoverre ugyanazt a kiemelést kapja, mint a többi gomb, kattintásra natív menü nyílik. |
 | BP-25 | (v1.15.1, BP-3b módosítása) **Csak a hálózat jele:** Messenger, WhatsApp és Viber esetén a képen csak a hálózat jele látszik (színes buborék fehér jellel), app-ikon keret és karika nélkül. A Viber is megkapja a sajátját. |
 | BP-26 | (v1.15.1) **Halvány emoji sáv:** az üzenetre vitt egérre megjelenő gyors reakciók egy alig látható kapszulában állnak, a popover kerete nélkül; a teljes emojiválasztó marad. |
+| BP-27 | (v1.16.0) **Világosodó Reply és React:** az üzenet melletti Reply és React ikon egérre egy fokkal világosabb lesz (0,7 → 0,95), háttér vagy keret nélkül. |
 | E-34 | (hiba, E-32 javítása) **Stabil küldés:** küldéskor a válaszmező **azonnal kiürül** és fókuszban marad (nem tiltódik le küldés közben), így az elküldött szöveg **nem jelölődik ki**, a notch nem engedi el a billentyűzetet és **nem ugrik**; ha a küldés nem sikerül, a szöveg visszakerül. A notch alatt nyitott kártya mérete nem változik: az üzenetek alulról felfelé állnak, az új buborék alul jelenik meg és **feljebb tolja a korábbiakat**. |
 | E-35 | (hiba, E-30 javítása) **Az alsó jelzésnek is van X-e:** ha két ragadós jelzés áll egymás alatt a notch alatt (E-30), a korábbi, alsó kompakt sorában is ott a kis X (mint a felsőn, CN-5b), és csak azt az egyet tünteti el; a felső marad. A What's new alsó sorának nincs X-e (a *Got it*-tel megy, WN-7), a visszaszámlálásosnak sem (SL-4). *Beside the notch* módban változatlan. |
 | E-36 | (v1.10.4) **Rámutatva marad:** a magától eltűnő felugrók (új értesítés a notch alatt vagy mellett, eszköz-felugró, képernyőkép-felugró, időzített jelzések, pl. időzítő, időjárás, letöltés) **nem tűnnek el, amíg az egér rajtuk van**, akkor sem, ha az idejük lejárt. Az egér elvitele után **legkorábban 3 mp** múlva mennek (ha a saját idejükből több van hátra, addig maradnak). Swipe-pal és X-szel továbbra is azonnal eltüntethetők. |
@@ -1917,6 +1919,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.16.0** | Publikus kiadás: az 1.15.1 teszt build összes újdonsága: faltól falig Design választó (D-34), keret nélküli piros AI figyelmeztetés (CL-18), naptár (K-28, K-29), Beeper (BP-23…BP-27), Google Chat témaszál nevek (GW-33), Tray hover (FT-17, FT-18), All iCloud (J-14), elnevezett klipek (CB-10), kék Start és pomodoro X (TM-24, TM-25) |
 | **v1.15.1** | Teszt build: faltól falig Design választó (D-34), keret nélküli piros AI figyelmeztetés (CL-18), piros hétvége a napsorban, nagyító a fülek sorában (K-28, K-29), éles Beeper lista, keret nélküli csengő és hálózati jelek, halvány emoji sáv (BP-23…BP-26), Google Chat témaszál a chat nevével (GW-33), szolidabb Tray név (FT-17), All iCloud (J-14), elnevezhető mentett elemek (CB-10), kék Start és pomodoro X (TM-24, TM-25) |
 | **v1.15.0** | Publikus kiadás: az 1.14.1…1.14.5 tesztverziók összes újdonsága: automatikus összegek a számológépben (SZ-19…SZ-35), Blur, Redact, nagyító, ablakos és visszavonható képszerkesztő (SH-17…SH-35), saját accent szín Hex mezővel, olvasható világos accent (D-17g…D-17i), egységes zöld és kék gombok (D-32, K-27), Help Open gombokkal (AI-37, AI-38), munkamenet-nevek (CS-15), heti keret a hoveren (CL-16), szabad menüsor (B-18), azonnali swipe (AS-24), feladat részletei a notchban (R-31, R-32), lehúzható alsó értesítés (E-37), valamint kiférő Design választó (D-33) és bármilyen accenten látható piros AI usage figyelmeztetés (CL-17) |
 | **v1.14.5** | Teszt build: munkamenet neve a Sessions fülön (CS-15), feladat részletei csak akkorák, amekkora kell (R-32), Hex mező és helyben maradó karika az accent választóban, olvasható szöveg világos accenttel (D-17h, D-17i), képszerkesztő az utolsó eszközzel és a képhez igazodó notch (SH-34, SH-35), Open gomb a súgó válaszai alatt és vissza a súgóhoz (AI-37, AI-38), egyforma kék Join (K-27) |
