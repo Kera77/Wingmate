@@ -10,10 +10,10 @@ extension NotchController {
         GestureSettings.shared.dropdownsOnSwipe && !settings.noticesBeside
     }
 
-    /// The pointer is on the screenshot just made (its pop-up under the notch).
+    /// The pointer is on the screenshot or recording just made (its pop-up under the notch).
     var isOverScreenshotPeek: Bool {
-        guard let shot = screenshots.peek, !shot.isVideo else { return false }
-        return model.geometry.keepOpenZone(for: model.geometry.peekSize).contains(NSEvent.mouseLocation)
+        guard screenshots.peek != nil else { return false }
+        return model.geometry.keepOpenZone(for: model.geometry.screenshotPeekSize).contains(NSEvent.mouseLocation)
     }
 
     /// The pointer is on the notification under the notch (or the notch above it).
@@ -23,24 +23,25 @@ extension NotchController {
         return zone.contains(NSEvent.mouseLocation)
     }
 
-    /// A swipe down over the notification opens its card, over the screenshot the editor (when
-    /// they wait for a swipe, spec DS-4); a swipe up puts the small pop-up away (spec DS-6).
+    /// A swipe down over the notification opens its card (when it waits for a swipe, spec DS-4),
+    /// over the screenshot always the editor (spec SH-26); a swipe up puts the small pop-up away
+    /// (spec DS-6), the screenshot's in Wings mode too.
     /// - Returns: true when the event was used.
     func handlePeekSwipe(_ event: NSEvent) -> Bool {
-        guard !settings.noticesBeside, !model.isExpanded, !callIsShown else { return false }
+        guard !model.isExpanded, !callIsShown else { return false }
         let overShot = isOverScreenshotPeek
-        guard overShot || isOverNotificationPeek else { return false }
-        guard let direction = revealDirection(of: event) else { return peeksWaitForSwipe }
+        guard overShot || (!settings.noticesBeside && isOverNotificationPeek) else { return false }
+        guard let direction = revealDirection(of: event) else { return overShot || peeksWaitForSwipe }
         switch direction {
         case .close:
             foldPeekAway {
                 if overShot { screenshots.clearPeek() } else { notifications.clearPeek() }
             }
         case .open:
-            guard peeksWaitForSwipe else { return false }
+            guard overShot || peeksWaitForSwipe else { return false }
             Haptics.perform(.open, settings: settings)
-            if overShot, let shot = screenshots.peek {
-                openScreenshotEditor(shot.url, fromPeek: true)
+            if overShot {
+                if let shot = screenshots.peek, !shot.isVideo { openScreenshotEditor(shot.url, fromPeek: true) }
             } else {
                 hideStrip()
                 setHoveredIndicator(nil)

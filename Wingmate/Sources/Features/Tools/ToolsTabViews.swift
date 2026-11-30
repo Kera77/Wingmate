@@ -19,7 +19,7 @@ struct StopwatchTabView: View {
             HStack(spacing: 8) {
                 ToolsPill(
                     title: stopwatch.isRunning ? "Pause" : "Start", symbol: stopwatch.isRunning ? "pause.fill" : "play.fill",
-                    prominent: true, tint: stopwatch.isRunning ? .orange : Theme.green, action: service.startOrPauseStopwatch
+                    prominent: true, tint: stopwatch.isRunning ? .orange : Theme.buttonGreen, action: service.startOrPauseStopwatch
                 )
                 if stopwatch.isRunning {
                     ToolsPill(title: "Lap", symbol: "flag.fill", action: service.lap)
@@ -87,8 +87,11 @@ struct PomodoroTabView: View {
                 VStack(spacing: 10) {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         ZStack {
-                            Circle().stroke(Color.white.level(0.12), lineWidth: 6)
+                            // Inset by half the line, so the ring stays inside its frame and the
+                            // module's top edge does not cut it (spec TM-23).
+                            Circle().inset(by: 3).stroke(Color.white.level(0.12), lineWidth: 6)
                             Circle()
+                                .inset(by: 3)
                                 .trim(from: 0, to: state.fractionLeft(at: context.date, plan: plan))
                                 .stroke(color, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
@@ -128,7 +131,7 @@ struct PomodoroTabView: View {
         HStack(spacing: 8) {
             ToolsPill(
                 title: state.isRunning ? "Pause" : "Start", symbol: state.isRunning ? "pause.fill" : "play.fill", prominent: true,
-                tint: state.isRunning ? .orange : Theme.green, action: service.startOrPausePomodoro
+                tint: state.isRunning ? .orange : Theme.buttonGreen, action: service.startOrPausePomodoro
             )
             ToolsIconButton(symbol: "forward.end.fill", help: "Skip to the next phase", action: service.skipPhase)
             ToolsIconButton(symbol: "arrow.counterclockwise", help: "Reset", action: service.resetPomodoro)

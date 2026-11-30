@@ -100,10 +100,11 @@ final class CalculatorTextView: EditingTextView {
         // The lines together: variables and totals depend on the lines above (spec SZ-12).
         let sheet = CalculatorSheet.analyze(lines, autoSum: CalculatorSheet.autoSumsBlocks)
         var rows: [CalculatorResultRow] = []
-        // The baseline's distance from the line's top, taken from the last real line.
+        // The baseline's distance from the line's top, taken from a line with text: an empty
+        // line's newline glyph sits lower, which pushed its Σ onto the next line (spec SZ-35).
         var baselineOffset = Self.editorFont.ascender
-        if let last = ranges.last {
-            let glyphIndex = layoutManager.glyphIndexForCharacter(at: last.location)
+        if let real = ranges.indices.last(where: { !lines[$0].isEmpty }) {
+            let glyphIndex = layoutManager.glyphIndexForCharacter(at: ranges[real].location)
             baselineOffset = layoutManager.location(forGlyphAt: glyphIndex).y
         }
         for (index, line) in sheet.lines.enumerated() {
@@ -114,7 +115,7 @@ final class CalculatorTextView: EditingTextView {
             if index < ranges.count {
                 let glyphIndex = layoutManager.glyphIndexForCharacter(at: ranges[index].location)
                 lineRect = layoutManager.lineFragmentRect(forGlyphAt: glyphIndex, effectiveRange: nil)
-                baseline = lineRect.minY + layoutManager.location(forGlyphAt: glyphIndex).y
+                baseline = lineRect.minY + (lines[index].isEmpty ? baselineOffset : layoutManager.location(forGlyphAt: glyphIndex).y)
             } else {
                 lineRect = layoutManager.extraLineFragmentRect
                 guard !lineRect.isEmpty else { continue }

@@ -25,8 +25,18 @@ struct CalculatorRowsTests {
     @Test func theSumSitsOnTheEmptyLineBelow() throws {
         let rows = rows(for: "10+1\n1200*12\n")
         let sum = try #require(rows.last)
-        #expect(sum.text == "Σ 14\u{00A0}411")
+        #expect(sum.text == "14\u{00A0}411")
         #expect(sum.lineRect.minY > rows[1].lineRect.minY)
         #expect(sum.baseline - sum.lineRect.minY > 0)
+    }
+
+    /// The sum keeps the results' line pitch, in the middle of the text and at its end (spec SZ-35).
+    @Test func theSumKeepsTheLinePitch() throws {
+        for text in ["10+1\n20+2\n\n5+1", "10+1\n20+2\n"] {
+            let rows = rows(for: text)
+            try #require(rows.count >= 3)
+            let pitch = rows[1].baseline - rows[0].baseline
+            #expect(abs(rows[2].baseline - rows[1].baseline - pitch) < 0.5)
+        }
     }
 }

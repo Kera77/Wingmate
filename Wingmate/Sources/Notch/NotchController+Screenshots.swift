@@ -7,10 +7,14 @@ extension NotchController {
     /// Over the pop-up of a shot just made, the notch opens with the editor.
     func handleScreenshotPeek(at point: CGPoint) -> Bool {
         guard !model.isExpanded, let shot = screenshots.peek, !shot.isVideo,
-              model.geometry.keepOpenZone(for: model.geometry.peekSize).contains(point)
+              model.geometry.keepOpenZone(for: model.geometry.screenshotPeekSize).contains(point)
         else { return false }
-        // With swipe drop-downs it waits for a swipe down (spec DS-4).
-        if peeksWaitForSwipe { return true }
+        // With swipe drop-downs it waits for a swipe down or a click (spec DS-4, SH-26): the
+        // panel takes the click instead of letting it through.
+        if peeksWaitForSwipe {
+            if panel.ignoresMouseEvents { panel.ignoresMouseEvents = false }
+            return true
+        }
         openScreenshotEditor(shot.url, fromPeek: true)
         return true
     }

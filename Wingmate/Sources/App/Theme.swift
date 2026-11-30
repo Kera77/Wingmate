@@ -8,6 +8,9 @@ enum Theme {
     static var blue: Color { .accentColor }
     static var nsBlue: NSColor { .controlAccentColor }
     static var green: Color { .green }
+    /// The one fill of every green button (Join, Start, Answer): a natural leaf green dark enough
+    /// for white text on it (spec D-32).
+    static let buttonGreen = Color(red: 0.2, green: 0.5, blue: 0.32)
     static var red: Color { .red }
 
     /// Fills on the dark notch: a control, a hovered or selected row.

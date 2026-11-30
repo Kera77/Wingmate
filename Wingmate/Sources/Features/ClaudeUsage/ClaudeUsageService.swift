@@ -141,10 +141,27 @@ final class ClaudeUsageService {
 
     /// While Claude Code sessions dropped the usage down (spec CS-7) the ring shows below 70 %
     /// and after its X too; without usage data it shows empty, for the sessions.
+    /// The weekly limits come after them, for the hover only (spec CL-16).
     func notchLimits(sessionsPopup: Bool) -> [UsageLimit]? {
-        if let limits = notchLimits { return limits }
+        if let limits = notchLimits { return limits + weeklies }
         guard sessionsPopup, settings.isEnabled(.claudeUsage), settings.claudeRingVisible else { return nil }
-        return nearest.map { [$0] } ?? []
+        return (nearest.map { [$0] } ?? []) + weeklies
+    }
+
+    /// Every account's weekly (7 day) limit, named when there are several (spec CL-16).
+    private var weeklies: [UsageLimit] {
+        accounts.compactMap { account in
+            guard let entry = usage[account.id], entry.state == .loaded,
+                  var weekly = entry.limits.first(where: { $0.id == "seven_day" || $0.title.hasPrefix("Weekly") })
+            else { return nil }
+            if hasSeveralAccounts {
+                weekly = UsageLimit(
+                    id: account.id + "|" + weekly.id, title: weekly.title, utilization: weekly.utilization,
+                    resetsAt: weekly.resetsAt, account: account.name
+                )
+            }
+            return weekly
+        }
     }
 
     var isSessionPinned: Bool { settings.claudeSessionPinned }

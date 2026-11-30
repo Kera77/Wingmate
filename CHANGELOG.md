@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [1.14.2] - 2026-11-30
+
+### Changed
+- One natural leaf green for every green button (Join, Tools Start, Answer), dark enough for the
+  white text on it (D-32).
+- The session ring's hover beside the notch also shows the weekly limit; in Wings mode the unfolded
+  text ends with "Week 34%" (CL-16). The ring and its X still follow the session.
+- Calculator block sums no longer carry a Σ (SZ-35).
+- The screenshot pop-up says "click to edit"; the user guide and What's new describe it.
+
+### Fixed
+- Pomodoro ring is no longer cut off at the top in the default module size (TM-23).
+- Calculator sum in the middle of the text sat one line gap lower and ran onto the next line (SZ-35).
+- The shot just made under the notch opens the editor on a click or a swipe down, in the notch or in
+  its window; hover and swipes work over the whole pop-up, not only its top strip; a swipe up puts it
+  away, in Wings mode too (SH-26, SH-27).
+
 ## [1.14.1] - 2026-11-30
 
 ### Added

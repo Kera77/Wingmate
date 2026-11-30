@@ -121,11 +121,14 @@ extension IndicatorLayout {
 extension IndicatorItem {
     /// "Resets today 14:30" of the fullest limit, beside the ring (spec PV-58).
     static func usageResetText(_ limits: [UsageLimit], now: Date = Date()) -> String {
-        let nearest = limits.max { $0.utilization < $1.utilization }
+        let nearest = limits.filter { !$0.isWeekly }.max { $0.utilization < $1.utilization }
         // With several accounts the nearest one's name comes first (spec CL-13).
         let name = nearest?.account.map { $0 + " · " } ?? ""
-        guard let reset = nearest?.resetsAt else { return name + "Usage high" }
-        return name + (name.isEmpty ? "Resets " : "resets ") + UsageAlerts.resetText(reset, now: now)
+        // The weekly limit of the same account after it (spec CL-16).
+        let weekly = limits.first { $0.isWeekly && $0.account == nearest?.account }
+            .map { " · Week \(Int($0.utilization.rounded()))%" } ?? ""
+        guard let reset = nearest?.resetsAt else { return name + "Usage high" + weekly }
+        return name + (name.isEmpty ? "Resets " : "resets ") + UsageAlerts.resetText(reset, now: now) + weekly
     }
 }
 

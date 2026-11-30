@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.14 elfogadva** · Utolsó módosítás: 2026-11-30 (v1.14.1 tesztverzió)
+> Állapot: **v1.14 elfogadva** · Utolsó módosítás: 2026-11-30 (v1.14.2 tesztverzió)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -383,6 +383,7 @@
 | SZ-32 | (v1.14.1) **Wings előnézet (PV-9 kiegészítése):** ha a kurzor egy Σ-s blokkban áll, a jobb oldalon a blokk Σ-ja látszik az utolsó eredmény helyett. |
 | SZ-33 | (v1.14.1) A Σ és a láncolt végeredmény **zöld**; a sorok eredményei a kiemelőszínben maradnak. |
 | SZ-34 | (v1.14.1) **Olvashatóság üvegen:** az üveges designoknál (Liquid glass, Black to glass, Black over glass) az eredmények a kiemelőszín ~40% fehérrel világosított változatát kapják, a Σ zöldje ugyanígy világosodik; a fekete design és a menüsor-buborék (D-12) nem változik. |
+| SZ-35 | (v1.14.2, hiba, SZ-20 javítása) **Összeg Σ nélkül, a sorközben:** a blokk összege jel nélkül áll az üres sorban (a lánc „= ” előtagja marad), és pontosan ugyanakkora sorközzel jön az eredmények után, mint azok egymás után: nem csúszik rá a következő sorra. |
 
 ---
 
@@ -491,6 +492,7 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-13 | (v1.6) **Notch-jelző több fióknál:** a kör (CL-6) annak a fióknak a sessionjét mutatja, amelyik **közelebb van a kerethez** (a ChatGPT-vel együtt, AI-6); a 70%-os küszöb és az X erre vonatkozik. **Hoverre** minden fiók sessionje külön sorban, a fiók nevével („Work · Session”), amelyiknek van folyamatban lévő sessionje (0% feletti). Wings-ben a kinyíló szöveg elején a legközelebbi fiók neve. |
 | CL-14 | (v1.6) **Értesítések fiókonként:** a CL-5 és CL-5b értesítések fiókonként külön számolnak, a címben a fiók nevével („AI usage: Work · Session 80%”). |
 | CL-15 | (v1.6) **Egy fióknál minden marad:** amíg csak a Claude Code fiók van, nincs választó, fióknév és névvel ellátott hover-sor; minden a CL-1…CL-7 szerint működik. |
+| CL-16 | (v1.14.2) **Heti keret a session hoverén:** a notch melletti session-kör hovere a session mellett a heti (7 napos) keretet is kiírja (felhasznált %, maradék, mikor nullázódik), több fióknál fiókonként; Wings módban a kinyíló szöveg végén „Week 34%”. A kör és az elrejtés továbbra is csak a sessiont követi. |
 
 ---
 
@@ -812,6 +814,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-29 | (v1.13.7, UM-8 általánosítása) **Egyforma fülváltás mindenhol:** minden kapszulás fülválasztó alatt a tartalom úgy vált, mint a Notifications fülein: az új tartalom jobbról, áttűnve úszik be, a régi elhalványul. Érvényes a Tools, Clipboard, Cleaner (fülek és rendezés), AI Usage (Claude/ChatGPT, fiókok), Tray (mappák, Tiles/List), Shortcuts mappái, a feladatlista lenyíló listái és az összevont modulok fülei (MG-2) esetén. |
 | D-30 | (v1.13.8, hiba, D-23 kiegészítése) **⌃Space sáv pillből:** a Quick shortcuts (SC-5) és a képernyőkép-módok (SH-1) csukott notch alatti sávja *Pill* módban sem kapszula alakú, hanem úgy nyílik le, mint a többi lenyíló (mint a váltó): a sarkai nem takarják ki a szélső gombokat. |
 | D-31 | (v1.13.8, hiba, D-7 javítása) **Az AI usage karika a pillben marad:** *Pill* módban a jobb oldali AI usage karika kisebb, hogy a pill fekete részén belül maradjon, ne lógjon túl rajta fent és lent. |
+| D-32 | (v1.14.2) **Egy természetes zöld minden zöld gombon:** a Join (naptár, notch melletti jelző, Wings), a Tools Start (stopper, pomodoro) és a hívás Answer gombja ugyanazt a zöldet kapja: természetes levélzöld, elég sötét ahhoz, hogy a fehér felirat jól olvasható legyen rajta. Az állapotjelző zöldek (pipa, töltés, szünet) maradnak. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -1178,6 +1181,8 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | SH-23 | (v1.14.1) **Ablak helye:** először az egér alatti kijelző közepén; utána a legutóbbi helyén és méretében. Ha az a kijelző már nincs meg, a fő kijelzőre kerül. |
 | SH-24 | (v1.14.1) **Ablakos működés:** kívülre kattintva nem zárul be (SH-15 nem érvényes); Esc, Close, Done és ⌘W bezárja, és az előző app visszakapja a billentyűzetet (SH-7b). **Minden kép saját ablakot** kap. Nem mentett változásnál a bezárás rákérdez (Save / Discard / Cancel). |
 | SH-25 | (v1.14.1) Az ablak nem kerül rá a képernyőképekre (SH-3). |
+| SH-26 | (v1.14.2, hiba, SH-6 javítása) **A kész kép kattintásra és lehúzásra nyílik:** a notch alatt megjelenő kész képre kattintva vagy két ujjal lefelé húzva megnyílik a szerkesztő: a notchban, vagy ha „Open editor in a window” be van kapcsolva, a saját ablakában. A hover, kattintás és söprés a teljes buborékon működik, nem csak a felső sávján. |
+| SH-27 | (v1.14.2) **Felfelé pöccintéssel eltűnik:** a kész kép (és a kész felvétel) buborékja két ujjal felfelé pöccintve azonnal eltűnik, Wings módban is. |
 
 ## 4ő+. Menüsor-hézagok (v0.62)
 
@@ -1379,6 +1384,7 @@ Négy kis funkció egy helyen: egy új **Tools** modul (*Timer | Stopwatch | Pom
 | TM-20 | **Gombok:** időzítő – **Pause/Resume**, **+1 min**, **X** (törlés); stopper – **Start/Pause**, **Lap**, **Reset**; pomodoro – **Start/Pause**, **Next** (következő fázis), **Reset**. Ha csak a némított mikrofon vagy a Keep Awake látszik (QT-5): **Unmute**, illetve **Keep Awake** kikapcsolása. |
 | TM-21 | **Stopper a notch mellett (TM-13 módosítása):** a *Show beside the notch* alapból **be**; a stopper futás közben és megállítva is látszik (amíg nincs nullázva), így hoverről nullázható. |
 | TM-22 | (v1.2) **Tools a Pomodoro méretére (felülírja TM-18 „+70 pt”-ját):** a Tools alapmagassága a felső sor + annyi, amennyi a Pomodoro fülnek kell a választóval (120 pt-os kör, pöttyök, gombok, alsó margó), alul üres sáv nélkül; a többi fül ebbe fér (görget, ha kell). |
+| TM-23 | (v1.14.2, hiba, TM-18 javítása) **A pomodoro kör kifér:** a pomodoro kör vonala a kör keretén belül fut, így alapméretű modulban sem vágja le a modul teteje. |
 
 ### Gyorskapcsolók
 
@@ -1874,6 +1880,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.14.2** | Teszt build: egységes természetes zöld gombok (D-32), heti keret a session hoverén (CL-16), összeg Σ nélkül, helyes sorközzel (SZ-35), a kész kép kattintásra és lehúzásra nyílik, felfelé pöccintésre eltűnik (SH-26, SH-27), kifér a pomodoro kör (TM-23) |
 | **v1.14.1** | Tesztverzió: automatikus blokkösszeg a számológépben, láncolt műveletek, `ans`, egységek, nevesített blokk, kijelölés-összeg és végösszeg, zöld Σ, olvashatóbb eredmények üvegen (SZ-19…SZ-34); a képszerkesztőben színválasztó, Blur, Redact, nagyító és külön ablak (SH-17…SH-25) |
 | **v1.14.0** | Publikus kiadás: az 1.13.1…1.13.9 tesztverziók összes újdonsága: Wingmate Help az AI-ban és a felső sorban, AI nélkül kereshető útmutatóval (AI-21…AI-36), beállítások exportja/importja (BI-1…BI-8), Restart a Keep Awake-ben (KA-16), a „Claude finished” eltűnik a következő promptra, lenyitva a munkamenet neve és a válasz (CN-17…CN-20), áttűnő modulugrás és egyforma fülváltás (S-8, D-29), hover a gomb alakjában (D-15k, M-26), csak trackpadről rezgés (H-9), mindig középen a mai nap (K-22…K-26), azonnali switcher (AS-23), javítások (N-32, TS-3, B-16, B-17, D-30, D-31) |
 | **v1.13.9** | Teszt build: a switcher hosszú szünet után is azonnal vált és nyílik (AS-23); a „Claude finished” eltűnik a munkamenet következő promptjára (CN-19), lenyitva a munkamenet neve és a válasz első sorai (CN-20) |
