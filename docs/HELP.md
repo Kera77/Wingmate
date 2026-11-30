@@ -103,7 +103,7 @@ Type a calculation on each line; the result shows on the right, click it to copy
 notch can open here with it.
 
 Lines in a row form a block; an empty line ends it. A block with at least two results gets its sum
-in green on the empty line below it (Σ 1 340); click it to copy, point at it for the average,
+in green on the empty line below it (1 340); click it to copy, point at it for the average,
 smallest, largest and count, Option-click to switch between the sum and the average. Variable
 definitions and text lines are left out, and a block that has a total line gets no extra sum.
 Values with units add up when the units fit together (5 km and 300 m make 5,3 km).
@@ -150,7 +150,8 @@ Tasks).
 ### AI Usage
 The Usage tab of the AI module shows how much of your Claude or ChatGPT limits is used and when they
 reset. Show at notch keeps the ring beside the closed notch; above 70% it shows there by itself.
-Hover the ring to see your running Claude Code sessions. A second Claude account can be added in
+Hover the ring to see your running Claude Code sessions and, beside the session, your weekly
+limit: how much is used and when it resets. A second Claude account can be added in
 Settings › General › AI usage accounts.
 
 ### Claude Code sessions
@@ -180,6 +181,8 @@ change its colour. Downloads can land here too; how long files stay is in Settin
 
 ### Screenshots
 Your latest screenshots in the Tray; open one to mark it up in the editor, or drag it into any app.
+Right after a shot a small pop-up shows it under the notch: click it or swipe down with two fingers
+to open the editor (in the notch, or in its window), swipe up to put it away.
 Modes, screen recording with the Mac's sound or the microphone, and the editor tools are in
 Settings › Screenshots.
 

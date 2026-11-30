@@ -31,7 +31,7 @@ struct CalculatorBlockTests {
         let sheet = CalculatorSheet.analyze(["10*2", "5+5", "", "1+1"])
         #expect(sheet.blocks.count == 1)
         #expect(sheet.blocks[0].footerLine == 2)
-        #expect(sheet.blocks[0].shown == "Σ 30")
+        #expect(sheet.blocks[0].shown == "30")
         #expect(sheet.blocks[0].summaryLine == "Σ = 30")
     }
 
@@ -62,7 +62,7 @@ struct CalculatorBlockTests {
 
     @Test func unitsAddUpInTheFirstUnit() {
         let sheet = CalculatorSheet.analyze(["2*2,5 km", "100*3 m", ""])
-        #expect(sheet.blocks.first?.shown == "Σ 5,3 km")
+        #expect(sheet.blocks.first?.shown == "5,3 km")
         #expect(CalculatorSheet.analyze(["2*2,5 km", "1+1", ""]).blocks.isEmpty)
     }
 

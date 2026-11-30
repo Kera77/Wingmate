@@ -3,6 +3,14 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.14.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.14.2", items: [
+            WhatsNewItem(symbol: "paintpalette", title: "One natural green",
+                         text: "Join, Start and Answer share one calmer leaf green that keeps their white text readable."),
+            WhatsNewItem(symbol: "gauge.with.needle", title: "Weekly limit on hover",
+                         text: "Hovering the session ring beside the notch shows your weekly limit too."),
+            WhatsNewItem(symbol: "camera.viewfinder", title: "Open the shot with a click",
+                         text: "Click the shot under the notch or swipe it down to edit it; swipe up to put it away.")
+        ]),
         WhatsNewRelease(version: "1.14.1", items: [
             WhatsNewItem(symbol: "sum", title: "Calculator sums by itself",
                          text: "Lines in a row get their green Σ on the empty line below; +20 goes on from the line above, ans reuses it."),

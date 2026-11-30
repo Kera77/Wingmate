@@ -10,7 +10,7 @@ struct CallView: View {
     static let rowHeight: CGFloat = 58
     static let composeHeight: CGFloat = 44
     private static var red: Color { Color.red }
-    private static var green: Color { Color.green }
+    private static var green: Color { Theme.buttonGreen }
 
     @FocusState private var isFieldFocused: Bool
 

@@ -35,7 +35,7 @@ enum CalculatorSheet {
         var isChain: Bool
         var value: Double
 
-        var shown: String { (isChain ? "= " : "Σ ") + CalculatorSheet.withUnit(value, unit) }
+        var shown: String { (isChain ? "= " : "") + CalculatorSheet.withUnit(value, unit) }
         /// What "Copy All" writes after the block (spec SZ-24).
         var summaryLine: String { (isChain ? "= " : "Σ = ") + CalculatorSheet.plain(CalculatorSheet.withUnit(value, unit)) }
         var average: Double { values.isEmpty ? 0 : values.reduce(0, +) / Double(values.count) }

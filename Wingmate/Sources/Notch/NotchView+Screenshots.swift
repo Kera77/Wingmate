@@ -16,7 +16,7 @@ extension NotchView {
             let count = CGFloat(max(screenshots.settings.modes.count, 1))
             return CGSize(width: max(geometry.notchSize.width + 40, count * 84 + 24), height: geometry.notchSize.height + 74)
         }
-        return CGSize(width: max(geometry.peekSize.width, 340), height: geometry.notchSize.height + 64)
+        return geometry.screenshotPeekSize
     }
 
     @ViewBuilder var screenshotPeek: some View {
@@ -32,6 +32,9 @@ extension NotchView {
             )
         } else if let shot = screenshots.peek {
             ScreenshotPeekView(shot: shot, notchHeight: geometry.notchSize.height)
+                // A click opens the editor, in the notch or in its window (spec SH-26).
+                .contentShape(Rectangle())
+                .onTapGesture { if !shot.isVideo { editScreenshot(shot.url) } }
         }
     }
 }
@@ -92,7 +95,7 @@ struct ScreenshotPeekView: View {
                     Text(shot.isVideo ? "Recording saved" : "Screenshot")
                         .font(.notch(size: 13, weight: .semibold))
                         .foregroundStyle(.white)
-                    Text(shot.isVideo ? "Copied · in Screenshots" : "Copied · Saved · open the notch to edit")
+                    Text(shot.isVideo ? "Copied · in Screenshots" : "Copied · Saved · click to edit")
                         .font(.notch(size: 11))
                         .foregroundStyle(Color.white.level(0.6))
                         .lineLimit(1)

@@ -216,7 +216,7 @@ struct NotchIndicatorView: View {
         case .meeting(let event, let unfolded):
             meetingCapsule(item, event: event, unfolded: unfolded, now: now)
         case .usage(let limits, let unfolded, _):
-            let used = limits.map(\.utilization).max() ?? 0
+            let used = limits.filter { !$0.isWeekly }.map(\.utilization).max() ?? 0
             if unfolded {
                 unfoldedUsage(item, limits: limits, ring: usageRing(used: used), now: now)
             } else {

@@ -195,7 +195,9 @@ struct WingButton: View {
             .foregroundStyle(.white)
             .padding(.horizontal, title == nil ? 4 : 8)
             .padding(.vertical, 3)
-            .background(Capsule().fill(prominent ? Color.green.opacity(isHovered ? 0.9 : 0.75) : Color.white.level(isHovered ? 0.2 : 0.12)))
+            .background(Capsule().fill(
+                prominent ? Theme.buttonGreen.opacity(isHovered ? 1 : 0.9) : Color.white.level(isHovered ? 0.2 : 0.12)
+            ))
         }
         .buttonStyle(.plain)
         .help(help)

@@ -108,6 +108,12 @@ struct NotchGeometry: Equatable, Sendable {
         CGSize(width: max(notchSize.width + 140, 320), height: notchSize.height + 30)
     }
 
+    /// The shot just made under the notch: its picture and two lines (spec SH-6). The pointer
+    /// zone uses the same size, so the whole pop-up takes hover, a click and a swipe (spec SH-26).
+    var screenshotPeekSize: CGSize {
+        CGSize(width: max(peekSize.width, 340), height: notchSize.height + 64)
+    }
+
     /// A device notice under the notch: one row like "Claude finished", only wider when the
     /// batteries or quick buttons need it (spec DV-9, DV-15).
     func devicePeekSize(levels: Int, actions: Int) -> CGSize {
