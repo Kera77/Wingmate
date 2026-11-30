@@ -7,8 +7,6 @@ import SwiftUI
 final class ScreenshotEditorWindows: NSObject, NSWindowDelegate {
     static let shared = ScreenshotEditorWindows()
     static let frameKey = "screenshotEditorFrame"
-    /// Room for the window's traffic lights above the toolbar.
-    private static let titleBarHeight: CGFloat = 34
 
     private var windows: [NSWindow: ScreenshotEditor] = [:]
     /// The app that had the keyboard before the first window; it gets it back after the last (spec SH-24).
@@ -21,25 +19,31 @@ final class ScreenshotEditorWindows: NSObject, NSWindowDelegate {
 
     var openCount: Int { windows.count }
 
-    func open(_ editor: ScreenshotEditor, settings: ScreenshotSettings, design: NotchDesign) {
+    func open(_ editor: ScreenshotEditor, settings: ScreenshotSettings) {
         if windows.isEmpty, let front = NSWorkspace.shared.frontmostApplication, front.processIdentifier != getpid() {
             appBefore = front
         }
+        // A plain dark macOS window: the system draws its smooth rounded corners and shadow; the
+        // toolbar is its title bar, without the traffic lights (spec SH-28).
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 900, height: 620),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false
         )
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.title = editor.url.deletingPathExtension().lastPathComponent
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            window.standardWindowButton(button)?.isHidden = true
+        }
         window.isReleasedWhenClosed = false
-        window.isOpaque = false
-        window.backgroundColor = .clear
+        window.isOpaque = true
+        window.backgroundColor = Self.background
         window.minSize = NSSize(width: 640, height: 360)
         window.appearance = NSAppearance(named: .darkAqua)
+        window.tabbingMode = .disallowed
         window.delegate = self
-        window.contentView = NSHostingView(rootView: content(editor, settings: settings, design: design, window: window))
+        window.contentView = NSHostingView(rootView: content(editor, settings: settings, window: window))
         window.setFrame(frame(for: window), display: false)
         windows[window] = editor
         NSApp.activate()
@@ -47,15 +51,19 @@ final class ScreenshotEditorWindows: NSObject, NSWindowDelegate {
         DiagnosticsLog.append("screenshots", "editor window opened (\(windows.count) open)")
     }
 
-    private func content(_ editor: ScreenshotEditor, settings: ScreenshotSettings, design: NotchDesign, window: NSWindow) -> some View {
-        ScreenshotEditorView(editor: editor, settings: settings, notchHeight: Self.titleBarHeight) { [weak window] in
+    /// The window's dark grey, like the system's own screenshot window.
+    static let background = NSColor(white: 0.12, alpha: 1)
+
+    /// Always the black design: in a window there is no glass (spec SH-28).
+    private func content(_ editor: ScreenshotEditor, settings: ScreenshotSettings, window: NSWindow) -> some View {
+        ScreenshotEditorView(editor: editor, settings: settings, notchHeight: 0, isWindow: true) { [weak window] in
             window?.performClose(nil)
         } done: { [weak self, weak window] in
             guard let window else { return }
             self?.closeWithoutAsking(window)
         }
-        .background(DesignBackground(design: design, shape: Rectangle(), topRow: Self.titleBarHeight))
-        .environment(\.notchDesign, design)
+        .background(Color(nsColor: Self.background))
+        .environment(\.notchDesign, .black)
         .environment(\.colorScheme, .dark)
     }
 

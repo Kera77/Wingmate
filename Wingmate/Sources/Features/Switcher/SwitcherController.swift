@@ -36,6 +36,11 @@ final class SwitcherController {
     /// A swipe's list, not shown yet: it drops down after `settings.showDelay` (spec AS-16).
     @ObservationIgnored private var isPending = false
     @ObservationIgnored private var showTimer: Timer?
+    /// The last previews taken, shown at once on the next opening until fresh ones come (spec AS-24).
+    @ObservationIgnored private var previewCache: [CGWindowID: NSImage] = [:]
+    /// When the list was readied on touch.
+    @ObservationIgnored private var lastWarm = Date.distantPast
+    @ObservationIgnored private var lastSwipe = Date.distantPast
 
     private enum Action: UInt32 {
         case open = 1, back, left, right, cancel, cancelPlain, close, minimize, quit, hide, confirm
@@ -87,15 +92,11 @@ final class SwitcherController {
         showTimer?.invalidate()
         showTimer = nil
         isShown = true
+        let ids = Set(items.map(\.id))
+        // The earlier previews at once; fresh ones replace them as they come (spec AS-24).
+        previews = previewCache.filter { ids.contains($0.key) }
         present(true)
-        if settings.showsPreviews {
-            let wanted = items
-            Task { [weak self] in
-                let captured = await SwitcherPreviews.capture(wanted)
-                guard let self, self.isShown else { return }
-                self.previews = captured
-            }
-        }
+        if settings.showsPreviews { capturePreviews(items) }
     }
 
     func move(by step: Int) {
@@ -121,6 +122,7 @@ final class SwitcherController {
         if switching, let chosen {
             // After the notch has started to close.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { SwitcherWindows.activate(chosen) }
+            SwitcherWindows.noteActivation(of: chosen.pid)
         }
     }
 
@@ -134,7 +136,13 @@ final class SwitcherController {
 
     /// The list is ready at once, but drops down only if the fingers stay longer than
     /// `settings.showDelay`; a quicker swipe just switches (spec AS-16).
-    func swipeBegan() {
+    func swipeBegan(latency: Double = 0) {
+        let idle = Date().timeIntervalSince(lastSwipe)
+        lastSwipe = Date()
+        // How long the gesture took to be recognised, and after how long a pause (spec AS-24).
+        DiagnosticsLog.append(
+            "spaces", "switcher swipe began: \(Int(latency * 1000)) ms after touch, idle \(idle > 3600 ? ">1h" : "\(Int(idle)) s")"
+        )
         guard settings.isOn, prepare() else { return }
         swipeStart = selection
         lastTravel = 0
@@ -180,7 +188,10 @@ final class SwitcherController {
         guard !cancelled else { return }
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let target = settings.quickSwipeToPreviousApp ? Self.previousApp(items, front: front) : selected
-        if let target { SwitcherWindows.activate(target) }
+        if let target {
+            SwitcherWindows.activate(target)
+            SwitcherWindows.noteActivation(of: target.pid)
+        }
     }
 
     // MARK: - Keys (spec AS-8…AS-10)
@@ -318,5 +329,36 @@ extension SwitcherController {
     nonisolated static func previousApp(_ items: [SwitcherItem], front: pid_t?) -> SwitcherItem? {
         let front = front ?? items.first?.pid
         return items.first { $0.pid != front }
+    }
+}
+
+// MARK: - Ready before the swipe (spec AS-24)
+
+extension SwitcherController {
+    /// Takes the windows' previews into the cache, and into the open switcher.
+    fileprivate func capturePreviews(_ wanted: [SwitcherItem]) {
+        Task { [weak self] in
+            let captured = await SwitcherPreviews.capture(wanted)
+            guard let self else { return }
+            self.previewCache.merge(captured) { $1 }
+            if self.previewCache.count > 80 { self.previewCache = captured }
+            if self.isShown { self.previews.merge(captured) { $1 } }
+        }
+    }
+
+    /// The switcher's fingers landed: the window list and the previews get going before the
+    /// swipe, so neither the quick switch nor the drop-down waits after a long idle time (spec AS-24).
+    func warmUp() {
+        guard settings.isOn, !isShown, !isPending, Date().timeIntervalSince(lastWarm) > 0.5 else { return }
+        lastWarm = Date()
+        let options = settings.windowOptions(
+            display: settings.currentDisplayOnly ? displayFrame() : nil,
+            focusedPID: NSWorkspace.shared.frontmostApplication?.processIdentifier
+        )
+        let listed = SwitcherWindows.list(options)
+        AppIconCache.warm(listed.map(\.pid))
+        // Only the window list of the capture service, which takes no picture (no recording
+        // indicator); it wakes the service so the previews come quickly (spec AS-24).
+        if settings.showsPreviews, !listed.isEmpty { SwitcherPreviews.wake() }
     }
 }

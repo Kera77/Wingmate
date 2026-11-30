@@ -63,7 +63,7 @@ extension NotchController {
         withAnimation(NotchView.quickAnimation) { model.setStripShown(false) }
         if !model.isExpanded {
             panel.ignoresMouseEvents = true
-            if model.hoveredIndicator == nil, model.hoveredBadge == nil, !model.badgesUnfolded { stopHoverTimer() }
+            if model.hoveredIndicator == nil, model.hoveredBadge == nil, !model.badgesUnfolded, !model.rightUnfolded { stopHoverTimer() }
         }
     }
 

@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [1.14.3] - 2026-11-30
+
+### Changed
+- The closed notch never covers the menu bar on either side: the right side is measured too, and a
+  side that does not fit folds to a short white line that opens on hover (B-18). User guide and What's
+  new describe it.
+- The screenshot editor's window looks like the macOS one: the toolbar is its title bar with the shot
+  below, no traffic lights, always dark, smooth rounded corners; drag the bar to move it (SH-28).
+- The colour button is a ring in the chosen colour inside a thin rainbow; its menu shows a swatch for
+  each colour (SH-29).
+
+### Fixed
+- The first swipe after a long idle time switches and drops down at once: no App Nap while swipes are
+  on, the window list gets ready when the fingers land, previews are taken together and the last
+  ones show at once; the log notes slow gestures (AS-24).
+- Checking off the last task in the counter's drop-down no longer shrinks the list from under the
+  pointer and closes it (R-30).
+
 ## [1.14.2] - 2026-11-30
 
 ### Changed

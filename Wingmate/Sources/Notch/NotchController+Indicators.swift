@@ -33,7 +33,7 @@ extension NotchController {
             found, hovered: model.shownIndicator, wings: settings.noticesBeside, toolsBeside: settings.toolsControlsBeside
         )
         let fit = BadgeFit.make(badges: badges.visible, items: items, room: model.badgeRoom, unfolded: model.badgesUnfolded)
-        return CollapsedRow(layout: IndicatorLayout(items: items, badges: fit.shown, overflow: fit.hidden > 0), fit: fit, items: items)
+        return CollapsedRow(layout: model.foldedLayout(items: items, fit: fit), fit: fit, items: items)
     }
 
     func updateHoveredIndicator() {
@@ -120,6 +120,11 @@ extension NotchController {
         } else {
             setHoveredIndicator(labelIndex(at: point, items: items, layout: layout))
         }
+        // The tasks list keeps its height while hovered: checking off the last row does not
+        // shrink it away from under the pointer (spec R-30).
+        if let index = model.hoveredIndicator, items.indices.contains(index), case .tasks = items[index] {
+            model.holdLabel(height: items[index].labelHeight)
+        }
         // Hovering the usage keeps its pop-up for another ten minutes (spec CS-7).
         if let index = model.hoveredIndicator, items.indices.contains(index), case .usage = items[index] {
             notices.sessions.touchPopup()
@@ -176,7 +181,8 @@ extension NotchController {
             ? items.firstIndex { if case .tasks(let count) = $0 { !count.overdue.isEmpty } else { false } } : nil
         let hovered = model.hoveredIndicator.flatMap { items.indices.contains($0) ? $0 : nil }
         guard let index = hovered ?? announced ?? popup ?? overdue else { return nil }
-        let height = hovered == nil || model.shownIndicator == nil ? items[index].restingLabelHeight : items[index].labelHeight
+        let height = hovered == nil || model.shownIndicator == nil
+            ? items[index].restingLabelHeight : max(items[index].labelHeight, model.heldLabelHeight ?? 0)
         let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: height)
             .insetBy(dx: 0, dy: -NotchGeometry.topEdgeTolerance)
         return area.contains(point) ? index : nil
@@ -211,6 +217,7 @@ extension NotchController {
     func unfoldBadgesIfNeeded(at point: CGPoint, layout: IndicatorLayout, hidden: Int) -> Bool {
         let notch = model.geometry.notchRect
         let inRow = point.y >= notch.minY && point.y <= notch.maxY + NotchGeometry.topEdgeTolerance
+        if unfoldSideIfNeeded(at: point, layout: layout, inRow: inRow) { return true }
         if hidden > 0, inRow, let chip = layout.overflowRange(notchRect: notch), chip.contains(point.x) {
             withAnimation(Self.animation) { model.setBadgesUnfolded(true) }
             updateCollapsedInteraction()
@@ -219,17 +226,27 @@ extension NotchController {
         if model.badgesUnfolded {
             let onBadges = inRow && (layout.leftRange(notchRect: notch).map { ($0.lowerBound - 6)...$0.upperBound } ?? 0...0)
                 .contains(point.x)
-            if !onBadges, NSEvent.pressedMouseButtons == 0 {
+            // An open drop-down keeps the side open until the pointer leaves it too (spec B-18).
+            let isBusy = model.hoveredBadge != nil || model.hoveredIndicator != nil
+            if !onBadges, !isBusy, NSEvent.pressedMouseButtons == 0 {
                 withAnimation(Self.animation) { model.setBadgesUnfolded(false) }
+                updateCollapsedInteraction()
+            }
+        }
+        if model.rightUnfolded {
+            let onRight = inRow && ((notch.maxX - 6)...(notch.maxX + layout.rightWidth + 6)).contains(point.x)
+            if !onRight, model.hoveredIndicator == nil, NSEvent.pressedMouseButtons == 0 {
+                withAnimation(Self.animation) { model.setRightUnfolded(false) }
                 updateCollapsedInteraction()
             }
         }
         return false
     }
 
-    private func updateCollapsedInteraction() {
+    func updateCollapsedInteraction() {
         guard !model.isExpanded else { return }
-        let isActive = model.hoveredIndicator != nil || model.hoveredBadge != nil || model.badgesUnfolded || isOverNotice
+        let isActive = model.hoveredIndicator != nil || model.hoveredBadge != nil || model.badgesUnfolded
+            || model.rightUnfolded || isOverNotice
         panel.ignoresMouseEvents = !isActive
         if isActive {
             startHoverTimer()
@@ -358,21 +375,6 @@ extension NotchController {
         expand(fromEdge: true)
         model.notificationsTab = .all
         model.select(.notifications)
-    }
-}
-
-// MARK: - Menu bar room (spec B-8)
-
-extension NotchController {
-    /// How much room the menu bar leaves left of this display's notch.
-    func applyMenuBar(_ snapshot: MenuBarSnapshot) {
-        let screens = NSScreen.screens.map(\.frame)
-        let primaryMaxY = NSScreen.screens.first?.frame.maxY ?? model.geometry.screenFrame.maxY
-        let notch = model.geometry.notchRect
-        let edge = MenuBarSpace.occupiedEdge(
-            on: model.geometry.screenFrame, screens: screens, primaryMaxY: primaryMaxY, notchMinX: notch.minX, snapshot: snapshot
-        )
-        withAnimation(Self.animation) { model.setBadgeRoom(MenuBarSpace.room(notchMinX: notch.minX, occupiedEdge: edge)) }
     }
 }
 

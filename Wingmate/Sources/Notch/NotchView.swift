@@ -98,9 +98,11 @@ struct NotchView: View {
     }
 
     private var indicatorLayout: IndicatorLayout {
-        let fit = badgeFit
-        return IndicatorLayout(items: indicatorItems, badges: fit.shown, overflow: fit.hidden > 0)
+        model.foldedLayout(items: indicatorItems, fit: badgeFit)
     }
+
+    /// The sides folded to a white line beside the menu bar (spec B-18).
+    var sideFolds: SideFolds { indicatorLayout.folds }
 
     /// The closed notch with countdowns is asymmetric: keep the physical notch in place.
     var collapsedOffset: CGFloat {
@@ -369,7 +371,9 @@ extension NotchView {
     /// The cover's player drops down only when hovered; announced, only the track's name (spec MU-2, MU-4).
     func labelHeight(of index: Int) -> CGFloat {
         if case .music = indicatorItems[index], hoveredIndicator == nil { return IndicatorLayout.musicAnnounceHeight }
-        return hoveredIndicator == nil ? indicatorItems[index].restingLabelHeight : indicatorItems[index].labelHeight
+        guard hoveredIndicator != nil else { return indicatorItems[index].restingLabelHeight }
+        // A checked-off task does not pull the list away from under the pointer (spec R-30).
+        return max(indicatorItems[index].labelHeight, model.heldLabelHeight ?? 0)
     }
 }
 

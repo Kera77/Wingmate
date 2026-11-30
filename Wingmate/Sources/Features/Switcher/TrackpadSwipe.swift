@@ -42,7 +42,10 @@ final class TrackpadSwipe: @unchecked Sendable {
     enum Mode: Sendable { case sideways, upward }
 
     enum Event: Sendable {
-        case began(Mode)
+        /// The switcher's fingers just landed: a swipe may follow, so the list gets ready (spec AS-24).
+        case touched
+        /// `latency`: seconds since the fingers landed (for the log).
+        case began(Mode, latency: Double)
         /// Horizontal travel since the start, in trackpad widths (−1…1).
         case moved(Double)
         case ended(cancelled: Bool)
@@ -75,6 +78,11 @@ final class TrackpadSwipe: @unchecked Sendable {
     nonisolated(unsafe) private static var lastX: Float = 0
     nonisolated(unsafe) private static var lastY: Float = 0
     nonisolated(unsafe) private static var started = false
+    /// When the wanted fingers landed (the frame's time, seconds), for the log (spec AS-24).
+    nonisolated(unsafe) private static var landedAt: Double = 0
+    /// Held while the trackpad is listened to: no App Nap, so the first swipe after a long idle
+    /// time is as quick as any other (spec AS-24).
+    nonisolated(unsafe) private static var activity: NSObjectProtocol?
 
     /// Minimum horizontal travel before the switcher opens, so a resting hand does nothing (spec AS-21).
     private static let openDistance: Float = 0.06
@@ -97,6 +105,9 @@ final class TrackpadSwipe: @unchecked Sendable {
         self.handler = handler
         guard !started else { return }
         started = true
+        activity = ProcessInfo.processInfo.beginActivity(
+            options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical], reason: "Trackpad swipes switch windows at once"
+        )
         listen()
         // After sleep the trackpads may come back as new devices: listen to them afresh (spec AS-23).
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -164,6 +175,11 @@ final class TrackpadSwipe: @unchecked Sendable {
             startX = nil
             steadyFrames = 0
             steadySince = -1
+            if count > 0, count == sideways, mostFingers <= count {
+                // Ready the list now: the swipe itself then has nothing to wait for (spec AS-24).
+                landedAt = timestamp
+                send(.touched)
+            }
         }
         lastCount = count
         mostFingers = max(mostFingers, count)
@@ -231,14 +247,14 @@ final class TrackpadSwipe: @unchecked Sendable {
             guard !isSpent, isSteady else { return }
             if count == fingers, abs(travel) >= openDistance, abs(travel) > abs(rise) {
                 mode = .sideways
-                send(.began(.sideways))
+                send(.began(.sideways, latency: lastTimestamp - landedAt))
                 send(.moved(Double(travel)))
             } else if count == upFingers, rise >= openDistance, rise > abs(travel) {
                 // A swipe up: the module switcher (spec QS-2); sideways steps count from here.
                 mode = .upward
                 upOriginX = x
                 peakY = y
-                send(.began(.upward))
+                send(.began(.upward, latency: 0))
             }
         }
     }

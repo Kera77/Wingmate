@@ -75,7 +75,14 @@ struct NotchIndicatorView: View {
 
     static let lineWidth: CGFloat = 2
 
-    private var layout: IndicatorLayout { IndicatorLayout(items: items, badges: badges, overflow: hiddenBadges > 0) }
+    /// Sides folded to a white line beside the menu bar (spec B-18).
+    var folds = SideFolds.none
+
+    private var layout: IndicatorLayout {
+        var layout = IndicatorLayout(items: items, badges: badges, overflow: hiddenBadges > 0)
+        layout.folds = folds
+        return layout
+    }
 
     private var meetings: [CalendarEvent] {
         items.compactMap { if case .meeting(let event, _) = $0 { event } else { nil } }
@@ -99,7 +106,11 @@ struct NotchIndicatorView: View {
                 HStack(spacing: 0) {
                     leftSide(now: context.date)
                     Color.clear.frame(width: notchSize.width)
-                    if !items.isEmpty { capsules(now: context.date) }
+                    if folds.right {
+                        FoldHint().frame(width: layout.rightWidth)
+                    } else if !items.isEmpty {
+                        capsules(now: context.date)
+                    }
                 }
                 .frame(height: notchSize.height)
 
@@ -136,7 +147,9 @@ struct NotchIndicatorView: View {
     /// From the left: the app badges, a thin line, then the icons (spec B-4).
     @ViewBuilder
     private func leftSide(now: Date) -> some View {
-        if layout.leftWidth > 0 {
+        if folds.left {
+            FoldHint().frame(width: layout.leftWidth)
+        } else if layout.leftWidth > 0 {
             HStack(spacing: 0) {
                 if hiddenBadges > 0 {
                     OverflowChip(count: hiddenBadges)
@@ -365,25 +378,5 @@ extension NotchIndicatorView {
         case .high: Color.orange
         case .critical: Color.red
         }
-    }
-}
-
-/// "‹ +3": more badges than fit beside the menu bar; hovering shows them (spec B-8).
-private struct OverflowChip: View {
-    let count: Int
-
-    var body: some View {
-        HStack(spacing: 2) {
-            Image(systemName: "chevron.left")
-                .font(.notch(size: 8, weight: .bold))
-            Text("+\(count)").numericTransition()
-                .font(.notch(size: 11, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-        }
-        .foregroundStyle(Color.white.level(0.85))
-        .frame(width: IndicatorLayout.overflowChipWidth, height: IndicatorLayout.capsuleHeight)
-        .background(Capsule(style: .continuous).fill(Color.white.level(0.14)))
-        .frame(height: IndicatorLayout.iconHeight)
-        .help("\(count) more app\(count == 1 ? "" : "s") with notifications")
     }
 }

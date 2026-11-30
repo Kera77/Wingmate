@@ -27,7 +27,7 @@ extension NotchController {
         screenshots.clearPeek()
         // In a window of its own (spec SH-22).
         if screenshots.settings.editorInWindow {
-            ScreenshotEditorWindows.shared.open(editor, settings: screenshots.settings, design: settings.design)
+            ScreenshotEditorWindows.shared.open(editor, settings: screenshots.settings)
             return
         }
         hideStrip()

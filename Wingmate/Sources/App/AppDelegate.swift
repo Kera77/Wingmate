@@ -206,8 +206,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 MainActor.assumeIsolated {
                     // Moves and ends go to both: each acts only on its own gesture.
                     switch event {
-                    case .began(.sideways): switcher.swipeBegan()
-                    case .began(.upward): modules.swipeBegan()
+                    case .touched: switcher.warmUp()
+                    case .began(.sideways, let latency): switcher.swipeBegan(latency: latency)
+                    case .began(.upward, _): modules.swipeBegan()
                     case .moved(let travel):
                         switcher.swipeMoved(travel: travel)
                         modules.swipeMoved(travel: travel)

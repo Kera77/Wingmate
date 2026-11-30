@@ -24,7 +24,9 @@ numbers. A test checks this.
   (Settings › Modules › Module switcher). Resting the pointer at the notch's bottom edge can show the
   modules too, and resting on an icon can open its module.
 - The closed notch shows what matters beside it: meeting countdowns, timers, the AI usage ring, the
-  tasks counter, app badges, the current song, low batteries and small notices.
+  tasks counter, app badges, the current song, low batteries and small notices. It never covers the
+  menu bar: if a side does not fit, only a short white line stands beside the notch; move the pointer
+  onto it and that side opens.
 - Design: Settings › Appearance › Design picks the look of the open notch (for example Liquid glass).
   Rounded notch, Round only the sides with something shown, Hide the notch over full-screen apps,
   Crisp look and the accent colour in the glass are there too.
@@ -186,14 +188,14 @@ to open the editor (in the notch, or in its window), swipe up to put it away.
 Modes, screen recording with the Mac's sound or the microphone, and the editor tools are in
 Settings › Screenshots.
 
-In the editor the colour button offers eight colours, your last five own colours and More Colours…,
+In the editor the colour button is the ring in a thin rainbow, in the colour you drew with; it offers eight colours, your last five own colours and More Colours…,
 which opens the colour panel (any colour, opacity, picking a colour from the screen). Blur hides an
 area for good: the original pixels are not kept in the saved file or on the clipboard; the width
 buttons set how strong it is. Redact reads the text on the shot on your Mac, without the internet,
 and blurs e-mail addresses, phone and card numbers, IBANs, IP addresses and token-like strings;
 one Undo takes it all back. The Magnifier draws a round loupe from its centre that shows the part
 under it twice as large. With Open editor in a window (Settings › Screenshots) every shot opens in
-its own window that you can move, resize and drag to another display; it comes back where you
+its own dark window, its tools on top and the shot below, which you move by its toolbar, resize and drag to another display; it comes back where you
 left it, a click outside does not close it, and closing with unsaved changes asks Save, Discard or
 Cancel.
 

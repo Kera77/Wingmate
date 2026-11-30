@@ -55,6 +55,9 @@ final class NotchViewModel {
     @ObservationIgnored var holdsForPreview = false
     /// Countdown beside the closed notch under the pointer (spec K-8d).
     var hoveredIndicator: Int?
+    /// The hovered tasks list does not shrink under the pointer when a task is checked off; it
+    /// keeps its tallest height until the pointer leaves (spec R-30).
+    var heldLabelHeight: CGFloat?
     /// App badge beside the closed notch under the pointer (spec B-6).
     var hoveredBadge: String?
     /// The swipe over a notification under the notch (spec DS-4).
@@ -113,6 +116,11 @@ final class NotchViewModel {
     func setBadgesUnfolded(_ unfolded: Bool) {
         if unfolded != badgesUnfolded { badgesUnfolded = unfolded }
     }
+
+    /// Room right of the notch before the menu bar's items; nil: no limit (spec B-18).
+    var rightRoom: CGFloat?
+    /// The folded right side is shown whole, while the pointer is on it (spec B-18).
+    var rightUnfolded = false
 
     /// The page a merged module opens on: the tab last picked by hand, else the host's own
     /// (System, Chat), kept across restarts (spec MG-10).

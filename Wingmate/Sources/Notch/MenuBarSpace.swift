@@ -68,6 +68,28 @@ enum MenuBarSpace {
         return (menuEnds + statusEnds).filter { $0 <= notchMinX + 1 }.max()
     }
 
+    /// The x where the menu bar's items right of the notch begin on one screen (status items, and
+    /// menus that went on past the notch), or nil if nothing is there (spec B-18).
+    static func occupiedRightEdge(
+        on screen: CGRect, screens: [CGRect], primaryMaxY: CGFloat, notchMaxX: CGFloat, snapshot: MenuBarSnapshot
+    ) -> CGFloat? {
+        let frames = screens.map { topLeftFrame(of: $0, primaryMaxY: primaryMaxY) }
+        let menuStarts = snapshot.menuItems.compactMap { item -> CGFloat? in
+            guard let home = frames.first(where: { $0.contains(CGPoint(x: item.midX, y: item.midY)) }) else { return nil }
+            return screen.minX + (item.minX - home.minX)
+        }
+        let own = topLeftFrame(of: screen, primaryMaxY: primaryMaxY)
+        let statusStarts = snapshot.statusItems
+            .filter { own.contains(CGPoint(x: $0.midX, y: $0.midY)) }
+            .map(\.minX)
+        return (menuStarts + statusStarts).filter { $0 >= notchMaxX - 1 && $0 <= screen.maxX }.min()
+    }
+
+    /// Room for everything right of the notch; nil: no limit (spec B-18).
+    static func rightRoom(notchMaxX: CGFloat, occupiedEdge: CGFloat?) -> CGFloat? {
+        occupiedEdge.map { max($0 - notchMaxX - gap, 0) }
+    }
+
     /// Room for everything left of the notch; nil: no limit.
     static func room(notchMinX: CGFloat, occupiedEdge: CGFloat?) -> CGFloat? {
         occupiedEdge.map { max(notchMinX - $0 - gap, 0) }
