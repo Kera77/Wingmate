@@ -57,6 +57,8 @@ extension NotchView {
             hideBadge: { badge, choice in withAnimation(Self.quickAnimation) { badges.hide(badge.app.bundleID, choice) } }
         )
         row.showsBadgeList = showsBadgeList && model.shownBadge != nil
+        // Inside the pill's black, a point clear of its edges (spec D-31).
+        if isPill { row.ringDiameter = min(LevelRing.size, geometry.notchSize.height - 2 * Self.pillGap - 2) }
         row.stopRecording = { screenshots.stopRecording() }
         row.recordingHovered = isRecordingHovered
         row.showsNoticeTask = notices.taskRowsHeight > 0 && !settings.noticesBeside
@@ -72,14 +74,17 @@ extension NotchView {
         row.showsTaskList = model.shownIndicator != nil
         row.expandSession = { id in withAnimation(Self.quickAnimation) { notices.sessions.expandedID = id } }
         row.releaseSessions = { notices.sessions.releaseHeldHeight() }
-        row.openSession = { session in
-            withAnimation(Self.quickAnimation) {
-                model.hoveredIndicator = nil
-                if notices.sessions.popupShown { notices.sessions.closePopup() }
-            }
-            openClaudeSession(session)
-        }
+        row.openSession = openSessionFromRow
         return row
+    }
+
+    /// A session's row clicked: its drop-down closes and its app comes forward (spec CS-10).
+    func openSessionFromRow(_ session: ClaudeSession) {
+        withAnimation(Self.quickAnimation) {
+            model.hoveredIndicator = nil
+            if notices.sessions.popupShown { notices.sessions.closePopup() }
+        }
+        openClaudeSession(session)
     }
 
     /// An indicator's X.

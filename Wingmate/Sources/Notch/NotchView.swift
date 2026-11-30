@@ -254,7 +254,8 @@ struct NotchView: View {
         .animation(Self.quickAnimation, value: indicatorItems.map(\.id))
         .animation(Self.quickAnimation, value: badges.visible.map { $0.id + $0.text })
         .animation(NotchController.animation, value: badgeFit.hidden)
-        .animation(NotchController.animation, value: labelIndex)
+        // An indicator's drop-down opens as quickly as a badge's list (spec B-17).
+        .animation(Self.quickAnimation, value: labelIndex)
         .animation(NotchController.animation, value: notifications.peek?.id)
         .animation(NotchController.animation, value: notifications.secondPeek?.id)
         .animation(NotchController.animation, value: devices.current?.id)

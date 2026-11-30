@@ -176,7 +176,9 @@ struct WingmateHelpButton: View {
         let isOn = service.isHelpShown
         let unfolds = isHovering && !isOn && !isSuppressed
         Button {
-            isSuppressed = true
+            // Folds with the hover's own motion, the whole button too, so the header's gap closes
+            // in step with the text instead of jumping (spec AI-35, AI-36).
+            withAnimation(Motion.hover) { isSuppressed = true }
             withAnimation(Motion.spring) {
                 if isOn { service.newChat() } else { service.startHelp() }
             }

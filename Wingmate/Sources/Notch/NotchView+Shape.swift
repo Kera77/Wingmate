@@ -24,6 +24,9 @@ extension NotchView {
             || labelIndex.map { labelHeight(of: $0) > 0 } == true
             // A badge's list drops down like the others, also from a pill (spec D-23).
             || hoveredBadgeHeight != nil
+            // A shortcut chain's or the screenshot modes' bar drops down too: from a pill it takes
+            // the notch's corners, not the resting capsule's, so its end tiles show (spec D-30).
+            || showsScreenshotPeek
     }
 
     /// Only the closed notch's resting state, one row high, is a capsule (spec N-11): as soon
