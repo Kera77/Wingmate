@@ -38,7 +38,7 @@ enum CaptureMode: String, CaseIterable, Identifiable, Sendable {
 
 /// The editor's buttons and tools, each can be turned off (spec SH-7, SH-8).
 enum EditorTool: String, CaseIterable, Identifiable, Sendable {
-    case copy, save, crop, text, arrow, rectangle, ellipse, line, pencil, highlighter, pixelate, counter
+    case copy, save, redact, crop, text, arrow, rectangle, ellipse, line, pencil, highlighter, pixelate, blur, magnifier, counter
 
     var id: String { rawValue }
 
@@ -55,6 +55,9 @@ enum EditorTool: String, CaseIterable, Identifiable, Sendable {
         case .pencil: "Pencil"
         case .highlighter: "Highlighter"
         case .pixelate: "Pixelate"
+        case .blur: "Blur"
+        case .magnifier: "Magnifier"
+        case .redact: "Redact"
         case .counter: "Numbered Step"
         }
     }
@@ -72,12 +75,15 @@ enum EditorTool: String, CaseIterable, Identifiable, Sendable {
         case .pencil: "pencil"
         case .highlighter: "highlighter"
         case .pixelate: "checkerboard.rectangle"
+        case .blur: "drop.halffull"
+        case .magnifier: "plus.magnifyingglass"
+        case .redact: "eye.slash"
         case .counter: "1.circle"
         }
     }
 
-    /// Copy and Save act at once; the others draw on the image.
-    var isAction: Bool { self == .copy || self == .save }
+    /// Copy, Save and Redact act at once; the others draw on the image.
+    var isAction: Bool { self == .copy || self == .save || self == .redact }
 }
 
 /// Settings › Screenshots (spec SH-1…SH-12), kept in the defaults.
@@ -100,6 +106,8 @@ final class ScreenshotSettings {
     var recordsMicrophone: Bool { didSet { defaults.set(recordsMicrophone, forKey: Key.microphone) } }
     /// How long the modifiers stay down before the modes show (spec SH-14).
     var chooserDelay: Double { didSet { defaults.set(chooserDelay, forKey: Key.chooserDelay) } }
+    /// The editor opens in a window of its own instead of the notch (spec SH-22).
+    var editorInWindow: Bool { didSet { defaults.set(editorInWindow, forKey: Key.editorInWindow) } }
     static let chooserDelayRange: ClosedRange<Double> = 0...1
 
     /// ⌃⇧S (spec SH-1).
@@ -110,6 +118,7 @@ final class ScreenshotSettings {
         static let toolsOff = "screenshotToolsOff", shortcut = "screenshotShortcut"
         static let audio = "screenshotSystemAudio", microphone = "screenshotMicrophone"
         static let chooserDelay = "screenshotChooserDelay"
+        static let editorInWindow = "screenshotEditorInWindow"
     }
 
     private let defaults: UserDefaults
@@ -127,6 +136,7 @@ final class ScreenshotSettings {
         }
         recordsSystemAudio = defaults.object(forKey: Key.audio) as? Bool ?? true
         recordsMicrophone = defaults.bool(forKey: Key.microphone)
+        editorInWindow = defaults.bool(forKey: Key.editorInWindow)
         chooserDelay = min(max(defaults.object(forKey: Key.chooserDelay) as? Double ?? 0.15, 0), 1)
     }
 

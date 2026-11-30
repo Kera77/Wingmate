@@ -65,15 +65,32 @@ struct TintSwatchPicker: View {
 final class ColorPanelBridge: NSObject {
     static let shared = ColorPanelBridge()
     private var onChange: ((String) -> Void)?
+    private var onColor: ((NSColor) -> Void)?
 
     func open(hex: String, onChange: @escaping (String) -> Void) {
         self.onChange = nil
+        onColor = nil
         let panel = NSColorPanel.shared
         panel.showsAlpha = false
         if let rgb = TintColor.rgb(hex) {
             panel.color = NSColor(srgbRed: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
         }
         self.onChange = onChange
+        show(panel)
+    }
+
+    /// Any colour with its opacity, for the screenshot editor (spec SH-17).
+    func open(color: NSColor, onColor: @escaping (NSColor) -> Void) {
+        onChange = nil
+        self.onColor = nil
+        let panel = NSColorPanel.shared
+        panel.showsAlpha = true
+        panel.color = color
+        self.onColor = onColor
+        show(panel)
+    }
+
+    private func show(_ panel: NSColorPanel) {
         panel.setTarget(self)
         panel.setAction(#selector(colorChanged(_:)))
         panel.isContinuous = true
@@ -85,6 +102,7 @@ final class ColorPanelBridge: NSObject {
     }
 
     @objc private func colorChanged(_ sender: NSColorPanel) {
+        onColor?(sender.color.usingColorSpace(.sRGB) ?? sender.color)
         guard let rgb = sender.color.usingColorSpace(.sRGB) else { return }
         onChange?(TintColor.hex(red: rgb.redComponent, green: rgb.greenComponent, blue: rgb.blueComponent))
     }

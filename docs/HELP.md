@@ -102,6 +102,19 @@ Type a calculation on each line; the result shows on the right, click it to copy
 (price = 1200), units (5 km in mi), percentages and total work too. Copy a number anywhere and the
 notch can open here with it.
 
+Lines in a row form a block; an empty line ends it. A block with at least two results gets its sum
+in green on the empty line below it (Σ 1 340); click it to copy, point at it for the average,
+smallest, largest and count, Option-click to switch between the sum and the average. Variable
+definitions and text lines are left out, and a block that has a total line gets no extra sum.
+Values with units add up when the units fit together (5 km and 300 m make 5,3 km).
+A line starting with an operator (+20, -5, *1,27, +10%) goes on from the result above it; such a
+block shows its end result (= 345) instead of a sum. ans or _ is the previous result. If a block's
+first line is only a word (Shopping:), its sum can be used by that name below (shopping * 2).
+Lines starting with // are comments. Selecting several lines shows their sum, average and count
+under the calculator; with two or more sums the grand total shows there. Auto-sum blocks can be
+turned off under Settings › Modules › Calculator. With the Liquid glass designs the results and
+sums are lighter so they stay readable.
+
 ### Notes
 Your Apple Notes in the notch: pick a folder and a note on the left, or write a draft and save it to
 Notes. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.
@@ -169,6 +182,17 @@ change its colour. Downloads can land here too; how long files stay is in Settin
 Your latest screenshots in the Tray; open one to mark it up in the editor, or drag it into any app.
 Modes, screen recording with the Mac's sound or the microphone, and the editor tools are in
 Settings › Screenshots.
+
+In the editor the colour button offers eight colours, your last five own colours and More Colours…,
+which opens the colour panel (any colour, opacity, picking a colour from the screen). Blur hides an
+area for good: the original pixels are not kept in the saved file or on the clipboard; the width
+buttons set how strong it is. Redact reads the text on the shot on your Mac, without the internet,
+and blurs e-mail addresses, phone and card numbers, IBANs, IP addresses and token-like strings;
+one Undo takes it all back. The Magnifier draws a round loupe from its centre that shows the part
+under it twice as large. With Open editor in a window (Settings › Screenshots) every shot opens in
+its own window that you can move, resize and drag to another display; it comes back where you
+left it, a click outside does not close it, and closing with unsaved changes asks Save, Discard or
+Cancel.
 
 ### Tools
 Timers (type 12, 1:30 or 1h 15m; up to five at once beside the closed notch, hover for Pause, +1 min

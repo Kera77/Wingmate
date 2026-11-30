@@ -20,14 +20,21 @@ enum CalculatorEngine {
     /// The lines of a text that are calculations, with their results.
     static func results(in text: String) -> [(line: String, result: String)] {
         let lines = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }
-        return zip(lines, CalculatorSheet.results(for: lines)).compactMap { line, result in result.map { (line, $0) } }
+        return zip(lines, CalculatorSheet.results(for: lines, autoSum: CalculatorSheet.autoSumsBlocks))
+            .compactMap { line, result in result.map { (line, $0) } }
     }
 
-    /// Every calculation with its result, one per line: "10*10 = 100".
+    /// Every calculation with its result, one per line: "10*10 = 100"; after a block its sum,
+    /// "Σ = 1340" (spec SZ-24).
     static func summary(of text: String) -> String {
-        results(in: text)
-            .map { "\($0.line) = \($0.result.replacingOccurrences(of: "\u{00A0}", with: " "))" }
-            .joined(separator: "\n")
+        let lines = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }
+        let sheet = CalculatorSheet.analyze(lines, autoSum: CalculatorSheet.autoSumsBlocks)
+        var output: [String] = []
+        for (index, line) in lines.enumerated() {
+            if let result = sheet.lines[index].result { output.append("\(line) = \(CalculatorSheet.plainSpaces(result))") }
+            if let block = sheet.block(onFooter: index) { output.append(block.summaryLine) }
+        }
+        return output.joined(separator: "\n")
     }
 
     static func evaluate(_ line: String) -> Double? {

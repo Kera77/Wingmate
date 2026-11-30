@@ -63,7 +63,8 @@ enum OnboardingTips {
         "notifications.mail": "Unread mail from the inboxes of your Apple Mail accounts, grouped by account. Click a "
             + "message to open it in Gmail or Mail; pick the accounts in Settings › Chats.",
         "calculator": "Type a calculation on each line; the result shows on the right, click it to copy. Variables "
-            + "(price = 1200), units (5 km in mi), percentages and total work too.",
+            + "(price = 1200), units (5 km in mi) and percentages work too; lines in a row get their Σ on the empty "
+            + "line below, and +20 goes on from the line above.",
         "notes": "Your Apple Notes: pick a folder and a note on the left, or write a draft and save it to Notes. "
             + "Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.",
         "reminders": "Click New task at the end of a list and type: “tomorrow 9” sets the date. Click the "
@@ -114,8 +115,8 @@ enum OnboardingTips {
             + "⌥⇧V opens this list from any app.",
         "tray.tray": "Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into "
             + "any app (⌥ moves), press Space for Quick Look. The + adds a folder as its own tab.",
-        "tray.screenshots": "Your latest screenshots; open one to mark it up in the editor, or drag it into any app. "
-            + "Right-click the tab to change its colour.",
+        "tray.screenshots": "Your latest screenshots; open one to mark it up in the editor (Redact blurs e-mails and "
+            + "numbers), or drag it into any app. Right-click the tab to change its colour.",
         "tray.folder": "A folder you added with +, always up to date. Drag files in and out, press Space for Quick Look; "
             + "right-click the tab to change its colour."
     ]

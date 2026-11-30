@@ -163,7 +163,11 @@ extension NotchView {
     }
 
     @ViewBuilder private var calculatorWingRight: some View {
-        if let result = lastCalculation?.result {
+        // The Σ of the block the caret is in, else the last result (spec SZ-32).
+        if let sum = calculator.caretBlockSum {
+            let value = CalculatorSheet.plain(sum).trimmingCharacters(in: CharacterSet(charactersIn: "Σ= "))
+            WingButton(title: sum, symbol: nil, help: "Copy the block's sum") { WingFormat.copy(value) }
+        } else if let result = lastCalculation?.result {
             WingButton(title: result, symbol: nil, help: "Copy the result") { WingFormat.copy(result) }
         }
     }

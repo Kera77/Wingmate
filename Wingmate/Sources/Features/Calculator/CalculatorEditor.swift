@@ -5,6 +5,9 @@ struct CalculatorEditor: NSViewRepresentable {
     @Binding var text: String
     /// Shown and ready for typing: the caret goes to a new line (spec SZ-10).
     var isActive = true
+    /// The selection as it changes (spec SZ-27, SZ-32).
+    var onSelection: ((NSRange) -> Void)?
+    @Environment(\.notchDesign) private var design
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text)
@@ -18,6 +21,9 @@ struct CalculatorEditor: NSViewRepresentable {
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         context.coordinator.text = $text
+        context.coordinator.onSelection = onSelection
+        // Lighter colours on glass (spec SZ-34).
+        (scrollView.documentView as? CalculatorTextView)?.resultsView.onGlass = design != .black
         if isActive, !context.coordinator.wasActive, let textView = scrollView.documentView as? CalculatorTextView {
             // After this update, once the view is in its window.
             DispatchQueue.main.async { textView.focusForTyping() }
@@ -32,6 +38,7 @@ struct CalculatorEditor: NSViewRepresentable {
     final class Coordinator: NSObject, NSTextViewDelegate {
         var text: Binding<String>
         var wasActive = false
+        var onSelection: ((NSRange) -> Void)?
 
         init(text: Binding<String>) {
             self.text = text
@@ -40,6 +47,12 @@ struct CalculatorEditor: NSViewRepresentable {
         func textDidChange(_ notification: Notification) {
             guard let textView = notification.object as? NSTextView else { return }
             text.wrappedValue = textView.string
+        }
+
+        func textViewDidChangeSelection(_ notification: Notification) {
+            guard let onSelection, let textView = notification.object as? NSTextView else { return }
+            let range = textView.selectedRange()
+            DispatchQueue.main.async { onSelection(range) }
         }
     }
 }
@@ -72,7 +85,21 @@ struct CalculatorFeatureView: View {
     var isActive = false
 
     var body: some View {
-        CalculatorEditor(text: $store.text, isActive: isActive)
-            .padding(.top, 4)
+        VStack(spacing: 2) {
+            CalculatorEditor(text: $store.text, isActive: isActive) { store.selection = $0 }
+            // The selection sum or the grand total (spec SZ-27, SZ-30).
+            if let status = store.status {
+                Text(status)
+                    .font(.notch(size: 11, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(Color(nsColor: CalculatorResultsView.sumColor(onGlass: true)))
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, 8)
+                    .padding(.bottom, 2)
+                    .textSelection(.enabled)
+            }
+        }
+        .padding(.top, 4)
     }
 }

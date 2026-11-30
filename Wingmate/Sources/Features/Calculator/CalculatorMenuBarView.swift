@@ -81,13 +81,15 @@ struct CalculatorMenuBarView: View {
 
     private var statusText: String {
         if state.didCopy { return "Copied to clipboard" }
+        // The selection sum or the grand total (spec SZ-27, SZ-30).
+        if let status = store.status { return status }
         if store.text.isEmpty { return "Ready…" }
         return resultCount == 0 ? "No calculations" : "Click a result to copy"
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            CalculatorEditor(text: $store.text)
+            CalculatorEditor(text: $store.text) { store.selection = $0 }
                 .padding(.horizontal, 14)
                 .padding(.top, 10)
             statusBar

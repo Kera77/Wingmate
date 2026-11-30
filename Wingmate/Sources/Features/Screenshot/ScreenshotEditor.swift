@@ -12,7 +12,9 @@ final class ScreenshotEditor {
     private(set) var annotations: [Annotation] = []
     private(set) var crop: CGRect?
     var tool: EditorTool
-    var color = EditorColor.red
+    var color: NSColor = EditorColor.red.nsColor
+    /// Redact is looking for text (spec SH-20).
+    private(set) var isRedacting = false
     /// 0, 1, 2: thin, medium, thick.
     var widthLevel = 1
     /// Being drawn right now.
@@ -27,7 +29,8 @@ final class ScreenshotEditor {
 
     @ObservationIgnored private var undoStack: [(annotations: [Annotation], crop: CGRect?)] = []
     @ObservationIgnored private var redoStack: [(annotations: [Annotation], crop: CGRect?)] = []
-    @ObservationIgnored private lazy var pixelatedImage: CGImage? = AnnotationRenderer.pixelated(image)
+    /// The filtered copies Pixelate and Blur cut from (spec SH-18).
+    @ObservationIgnored private(set) lazy var effects = AnnotationEffects(image: image)
 
     init?(url: URL, tools: [EditorTool]) {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
@@ -38,7 +41,6 @@ final class ScreenshotEditor {
         tool = tools.first { !$0.isAction } ?? .arrow
     }
 
-    var pixelated: CGImage? { pixelatedImage }
     var canUndo: Bool { !undoStack.isEmpty }
     var canRedo: Bool { !redoStack.isEmpty }
     var hasChanges: Bool { !annotations.isEmpty || crop != nil }
@@ -50,6 +52,12 @@ final class ScreenshotEditor {
     var lineWidth: CGFloat {
         let unit = min(max(CGFloat(max(image.width, image.height)) / 1000, 1), 4)
         return [2, 4, 7][min(max(widthLevel, 0), 2)] * unit
+    }
+
+    /// The blur's radius for the width picker: the middle (default) is already strong (spec SH-18).
+    var blurRadius: CGFloat {
+        let unit = min(max(CGFloat(max(image.width, image.height)) / 1000, 1), 4)
+        return [8, 14, 22][min(max(widthLevel, 0), 2)] * unit
     }
 
     var nextCounter: Int {
@@ -67,9 +75,15 @@ final class ScreenshotEditor {
         case .rectangle: draft = Annotation(shape: .rectangle(Annotation.rect(start, end)), color: color, width: width)
         case .ellipse: draft = Annotation(shape: .ellipse(Annotation.rect(start, end)), color: color, width: width)
         case .pixelate: draft = Annotation(shape: .pixelate(Annotation.rect(start, end)), color: color, width: width)
+        case .blur: draft = Annotation(shape: .blur(Annotation.rect(start, end)), color: color, width: blurRadius)
+        case .magnifier:
+            // A circle from its centre out to the pointer (spec SH-21).
+            let radius = hypot(end.x - start.x, end.y - start.y)
+            let rect = CGRect(x: start.x - radius, y: start.y - radius, width: radius * 2, height: radius * 2)
+            draft = Annotation(shape: .magnifier(rect), color: color, width: width)
         case .pencil, .highlighter: extendStroke(to: end, from: start)
         case .crop: cropDraft = Annotation.rect(start, end).intersection(CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        case .counter, .text, .copy, .save: break
+        case .counter, .text, .copy, .save, .redact: break
         }
     }
 
@@ -111,7 +125,21 @@ final class ScreenshotEditor {
     }
 
     private func add(_ annotation: Annotation) {
+        RecentEditorColors.remember(annotation.color)
         record { annotations.append(annotation) }
+    }
+
+    /// Blurs every e-mail address, phone or card number, IBAN, IP address and token found on the
+    /// shot, as one step to undo (spec SH-20).
+    func redact() async {
+        guard !isRedacting else { return }
+        isRedacting = true
+        let boxes = await SensitiveText.boxes(in: image)
+        isRedacting = false
+        guard !boxes.isEmpty else { return flash("Nothing sensitive found") }
+        let radius = blurRadius
+        record { annotations += boxes.map { Annotation(shape: .blur($0), color: color, width: radius) } }
+        flash(boxes.count == 1 ? "1 item hidden" : "\(boxes.count) items hidden")
     }
 
     private func record(_ change: () -> Void) {
@@ -137,7 +165,7 @@ final class ScreenshotEditor {
     // MARK: - Result (spec SH-9)
 
     func rendered() -> CGImage? {
-        AnnotationRenderer.render(image, annotations: annotations, crop: crop, pixelated: pixelated)
+        AnnotationRenderer.render(image, annotations: annotations, crop: crop, effects: effects)
     }
 
     func copy() {

@@ -91,6 +91,8 @@ private struct FeatureRow<Music: View>: View {
 
     private var isOn: Bool { settings.isSwitchedOn(feature) }
     @State private var pending: KeyShortcut?
+    /// Calculator › Auto-sum blocks (spec SZ-25).
+    @AppStorage(CalculatorSheet.autoSumKey) private var autoSum = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -190,6 +192,11 @@ private struct FeatureRow<Music: View>: View {
                 .disabled(!isOn)
             }
             if feature == .music { musicOptions() }
+            if feature == .calculator {
+                Toggle("Auto-sum blocks", isOn: $autoSum)
+                    .disabled(!isOn)
+                    .help("Lines in a row get their sum (Σ) on the empty line below them")
+            }
         }
         .font(.callout)
         .padding(.leading, 34)
