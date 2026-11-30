@@ -2,7 +2,9 @@
 
 ## [Unreleased]
 
-## [1.15.1] - 2026-11-30
+## [1.16.0] - 2026-12-01
+
+Public release: everything from the 1.15.1 test build, plus the changes below.
 
 ### Added
 - Clipboard: saved items can be named (cursor icon or right-click › Name…); the name shows thin and
@@ -21,6 +23,9 @@
   mark, no frame (Viber gets its own); the quick reactions sit in a faint capsule (BP-24…BP-26).
 - Stopwatch and pomodoro Start are the Join blue (TM-24).
 - Tray: the full name on hover has a faint hairline and a softer shadow (FT-17).
+- Beeper: a message's Reply and React icons turn a step lighter under the mouse (BP-27).
+- Tray: no highlight behind a hovered file, its icon just grows a little more; the full name sits on a
+  lighter frosted card instead of a dark box (FT-18).
 
 ### Fixed
 - Calendar: a picked weekend day stays red, brightening like today's blue, instead of turning white (K-28).

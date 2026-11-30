@@ -263,7 +263,7 @@ struct TrayFileCell: View {
             .padding(4)
             .background(
                 RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous)
-                    .fill(Color.white.level(isChosen ? 0.16 : isHovering && !isRow ? 0.07 : 0))
+                    .fill(Color.white.level(isChosen ? 0.16 : 0))
             )
             // A tile shows its whole name while the mouse is over it (spec FT-11c, FT-11d).
             .overlay(alignment: .top) {
@@ -307,7 +307,7 @@ struct TrayFileCell: View {
     private var fullName: some View {
         Text(url.lastPathComponent)
             .font(.notch(size: 11, weight: .medium))
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.white.level(0.9))
             .multilineTextAlignment(.center)
             .lineLimit(5)
             .frame(width: Self.nameWidth - 16)
@@ -316,13 +316,18 @@ struct TrayFileCell: View {
             .padding(.vertical, 6)
             .background {
                 RoundedRectangle(cornerRadius: AppleStyle.corner(9), style: .continuous)
-                    .fill(Color(white: 0.13).opacity(0.97))
+                    // A soft frosted card like the app's other cards, not a dark box (spec FT-17, FT-18).
+                    .fill(.ultraThinMaterial)
                     .overlay(
                         RoundedRectangle(cornerRadius: AppleStyle.corner(9), style: .continuous)
-                            // A faint hairline, like the app's other cards (spec FT-17).
-                            .strokeBorder(Color.white.opacity(0.07), lineWidth: 0.5)
+                            .fill(Color.white.opacity(0.1))
                     )
-                    .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: AppleStyle.corner(9), style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.1), lineWidth: 0.5)
+                    )
+                    .environment(\.colorScheme, .dark)
+                    .shadow(color: .black.opacity(0.15), radius: 4, y: 1)
             }
             .offset(x: nameShift, y: 54)
             .allowsHitTesting(false)
@@ -339,9 +344,9 @@ struct TrayFileCell: View {
             }
         } else {
             VStack(spacing: 4) {
-                // The icon lifts a little under the mouse.
+                // The icon grows and lifts a little under the mouse, without a frame (spec FT-18).
                 icon.frame(width: 44, height: 44)
-                    .scaleEffect(isHovering ? 1.1 : 1)
+                    .scaleEffect(isHovering ? 1.16 : 1)
                     .offset(y: isHovering ? -2 : 0)
                     .shadow(color: .black.opacity(isHovering ? 0.35 : 0), radius: 6, y: 3)
                 // The middle is cut, so the end of the name (a shot's time, the extension) stays (spec FT-11c).
