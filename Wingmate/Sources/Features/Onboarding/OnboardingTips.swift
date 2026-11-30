@@ -42,7 +42,8 @@ enum OnboardingTips {
             + "Settings › Modules › Home › Back to Home). Drag a tile to move it, here or in Settings › Modules › Home. "
             + "On the Notepad tile you type calculations as in the Calculator.",
         "calendar": "Click a day in the strip or swipe over it to see that day; Join opens the meeting link. "
-            + "The icon at the strip's end opens the month view. Before a meeting a countdown waits beside the "
+            + "The icon beside the Calendar and Weather tabs (or at the strip's end) opens the month view. "
+            + "Before a meeting a countdown waits beside the "
             + "closed notch; hover it for the name and Join.",
         "weather": "Now, the next 24 hours and the next 7 days. Choose your current location or saved places in "
             + "Settings › Calendar › Weather, where the morning forecast at the first unlock is set too.",
@@ -65,7 +66,8 @@ enum OnboardingTips {
         "calculator": "Type a calculation on each line; the result shows on the right, click it to copy. Variables "
             + "(price = 1200), units (5 km in mi) and percentages work too; lines in a row get their Σ on the empty "
             + "line below, and +20 goes on from the line above.",
-        "notes": "Your Apple Notes: pick a folder and a note on the left, or write a draft and save it to Notes. "
+        "notes": "Your Apple Notes: All iCloud on top lists every note, "
+            + "or pick a folder and a note on the left, or write a draft and save it to Notes. "
             + "Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.",
         "reminders": "Click New task at the end of a list and type: “tomorrow 9” sets the date. Click the "
             + "circle to complete a task, the i for its details; each column's header picks what it shows. "
@@ -107,11 +109,12 @@ enum OnboardingTips {
             + "Up to five timers run at once beside the closed notch; hover one for Pause, +1 min and ×.",
         "tools.stopwatch": "Start, take laps while it runs, reset when stopped. The fastest lap is green, the slowest "
             + "red; Copy puts the laps on the clipboard. It also shows beside the closed notch, with controls on hover.",
-        "tools.pomodoro": "Focus and breaks in turns: Start, Skip to the next phase or Reset. The dots show the cycle, "
+        "tools.pomodoro": "Focus and breaks in turns: Start, Skip to the next phase, or × to stop it for good. The dots show the cycle, "
             + "below are today's sessions and the week. Lengths and Shortcuts to run are in Settings › Tools.",
         "clipboard.history": "Everything you copy, text and images; click an item to paste it, the star saves it. "
             + "⌥V pastes the last copy, hold it to choose one. Apps to skip are in Settings › Clipboard.",
-        "clipboard.saved": "The items you starred stay here for good; drag to reorder them or add your own text. "
+        "clipboard.saved": "The items you starred stay here for good; drag to reorder them, "
+            + "name them with the cursor icon, or add your own text. "
             + "⌥⇧V opens this list from any app.",
         "tray.tray": "Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into "
             + "any app (⌥ moves), press Space for Quick Look. The + adds a folder as its own tab.",

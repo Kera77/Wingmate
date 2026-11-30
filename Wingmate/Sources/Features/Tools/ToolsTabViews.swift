@@ -19,7 +19,8 @@ struct StopwatchTabView: View {
             HStack(spacing: 8) {
                 ToolsPill(
                     title: stopwatch.isRunning ? "Pause" : "Start", symbol: stopwatch.isRunning ? "pause.fill" : "play.fill",
-                    prominent: true, tint: stopwatch.isRunning ? .orange : Theme.buttonGreen, action: service.startOrPauseStopwatch
+                    // Start in the Join button's blue (spec TM-24).
+                    prominent: true, tint: stopwatch.isRunning ? .orange : CalendarStyle.joinBlue, action: service.startOrPauseStopwatch
                 )
                 if stopwatch.isRunning {
                     ToolsPill(title: "Lap", symbol: "flag.fill", action: service.lap)
@@ -131,10 +132,11 @@ struct PomodoroTabView: View {
         HStack(spacing: 8) {
             ToolsPill(
                 title: state.isRunning ? "Pause" : "Start", symbol: state.isRunning ? "pause.fill" : "play.fill", prominent: true,
-                tint: state.isRunning ? .orange : Theme.buttonGreen, action: service.startOrPausePomodoro
+                tint: state.isRunning ? .orange : CalendarStyle.joinBlue, action: service.startOrPausePomodoro
             )
             ToolsIconButton(symbol: "forward.end.fill", help: "Skip to the next phase", action: service.skipPhase)
-            ToolsIconButton(symbol: "arrow.counterclockwise", help: "Reset", action: service.resetPomodoro)
+            // X stops the pomodoro for good, back to the start (spec TM-25).
+            ToolsIconButton(symbol: "xmark", help: "Stop the pomodoro", action: service.resetPomodoro)
         }
     }
 }

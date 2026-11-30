@@ -153,6 +153,22 @@ final class GoogleChatWebService {
         return loose.count == 1 ? loose[0] : nil
     }
 
+    /// The chat or group a notification belongs to, also when it comes from a followed thread
+    /// whose title is the thread's or names the chat among other words (spec GW-33): the matched
+    /// conversation's name; nil when the title already names one (it stays as it is, sender and
+    /// all), else the longest known conversation name the title contains.
+    nonisolated static func chatName(forTitle title: String, in conversations: [ChatWebConversation]) -> String? {
+        guard match(title, in: conversations) == nil else { return nil }
+        let fold: (String) -> String = {
+            $0.trimmingCharacters(in: .whitespaces).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        }
+        let folded = fold(title)
+        return conversations
+            .filter { $0.name.count >= 3 && folded.contains(fold($0.name)) }
+            .max { $0.name.count < $1.name.count }?
+            .name
+    }
+
     /// Opens the conversation in the background and gives its messages once the page shows
     /// them, not the previous conversation's (spec GW-17); nil when it did not open in time.
     func openAndRead(conversationID id: String) async -> [ChatWebMessage]? {

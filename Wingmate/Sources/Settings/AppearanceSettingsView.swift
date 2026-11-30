@@ -9,12 +9,11 @@ struct AppearanceSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Design", selection: $settings.design) {
-                    ForEach(NotchDesign.allCases, id: \.self) { Text($0.title).tag($0) }
+                // Equal segments from edge to edge, however many designs there are (spec D-34).
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Design")
+                    DesignPicker(selection: $settings.design)
                 }
-                .pickerStyle(.segmented)
-                // Small segments, so all four designs fit, Black too (spec D-33).
-                .controlSize(.small)
                 // The old black look for notifications under the notch (spec D-28).
                 Toggle("Black notifications under the notch", isOn: Bindable(NotificationLook.shared).black)
                 SettingsSlider(

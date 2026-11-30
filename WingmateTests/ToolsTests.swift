@@ -132,7 +132,7 @@ struct ToolsTests {
         glance.clock = ToolsGlance.Clock(tab: .stopwatch, symbol: "stopwatch", fixed: 12)
         #expect(glance.controls == [.start, .reset])
         glance.clock = ToolsGlance.Clock(tab: .pomodoro, symbol: "circle.circle", fixed: 300, total: 1500)
-        #expect(glance.controls == [.start, .next, .reset])
+        #expect(glance.controls == [.start, .next, .stop])
         glance.clock = nil
         glance.micMuted = true
         #expect(glance.controls == [.unmute])

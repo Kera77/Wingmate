@@ -165,3 +165,37 @@ enum OpenMenus {
         open.forEach { $0.cancelTracking() }
     }
 }
+
+/// A small AppKit menu built from closures, dropped down below a button: a plain icon button
+/// can then keep the notch's hover instead of a Menu's frame (spec BP-24).
+@MainActor
+final class ClosureMenu: NSObject {
+    private let menu = NSMenu()
+    private var actions: [@MainActor () -> Void] = []
+
+    override init() {
+        super.init()
+        menu.autoenablesItems = false
+    }
+
+    func add(_ title: String, checked: Bool = false, action: @escaping @MainActor () -> Void) {
+        let item = NSMenuItem(title: title, action: #selector(choose(_:)), keyEquivalent: "")
+        item.target = self
+        item.tag = actions.count
+        item.state = checked ? .on : .off
+        actions.append(action)
+        menu.addItem(item)
+    }
+
+    func separator() { menu.addItem(.separator()) }
+
+    func popUp(below view: NSView?) {
+        menu.popUp(positioning: nil, at: MenuAnchor.point(below: view, menuWidth: menu.size.width), in: nil)
+        withExtendedLifetime(self) {}
+    }
+
+    @objc private func choose(_ sender: NSMenuItem) {
+        guard actions.indices.contains(sender.tag) else { return }
+        actions[sender.tag]()
+    }
+}

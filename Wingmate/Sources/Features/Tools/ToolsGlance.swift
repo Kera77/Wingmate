@@ -69,7 +69,8 @@ struct ToolsGlance: Equatable, Sendable {
         switch clock.tab {
         case .timer: return [clock.isPaused ? .resume : .pause, .addMinute, .cancel]
         case .stopwatch: return clock.isPaused ? [.start, .reset] : [.pause, .lap, .reset]
-        case .pomodoro: return [clock.isPaused ? .start : .pause, .next, .reset]
+        // An X stops the pomodoro for good (spec TM-25).
+        case .pomodoro: return [clock.isPaused ? .start : .pause, .next, .stop]
         }
     }
 
@@ -91,7 +92,7 @@ struct ToolsGlance: Equatable, Sendable {
 
 /// A button of the hover controls on the Tools indicator (spec TM-20).
 enum ToolsControl: String, Identifiable, Sendable {
-    case pause, resume, start, addMinute, cancel, lap, reset, next, unmute, restartAwake, endAwake
+    case pause, resume, start, addMinute, cancel, lap, reset, next, stop, unmute, restartAwake, endAwake
 
     var id: String { rawValue }
 
@@ -104,6 +105,7 @@ enum ToolsControl: String, Identifiable, Sendable {
         case .lap: "flag.fill"
         case .reset: "arrow.counterclockwise"
         case .next: "forward.end.fill"
+        case .stop: "xmark"
         case .unmute: "mic.fill"
         case .restartAwake: "arrow.clockwise"
         case .endAwake: "stop.fill"
@@ -120,6 +122,7 @@ enum ToolsControl: String, Identifiable, Sendable {
         case .lap: "Lap"
         case .reset: "Reset"
         case .next: "Next phase"
+        case .stop: "Stop the pomodoro"
         case .unmute: "Unmute the microphone"
         case .restartAwake: "Restart"
         case .endAwake: "Stop"

@@ -120,7 +120,8 @@ final class ToolsService {
         case .addMinute: clock?.timerID.map(addMinute)
         case .cancel: clock?.timerID.map(cancel)
         case .lap: lap()
-        case .reset: if clock?.tab == .stopwatch { resetStopwatch() } else { resetPomodoro() }
+        // The pomodoro's X stops it for good, the same as its reset (spec TM-25).
+        case .reset, .stop: if clock?.tab == .stopwatch { resetStopwatch() } else { resetPomodoro() }
         case .next: skipPhase()
         case .unmute: _ = QuickToggleService.shared.toggle(.muteMicrophone)
         case .restartAwake: QuickToggleService.shared.restartKeepAwake()

@@ -15,6 +15,8 @@ struct ClipItem: Codable, Identifiable, Equatable, Sendable {
     /// The image's file in the clipboard folder.
     var imageFile: String?
     var date = Date()
+    /// A saved item's own name, shown small above it (spec CB-10); nil: none.
+    var name: String?
 }
 
 /// Which list the clipboard shows and pastes from (spec CB-2).
@@ -226,6 +228,14 @@ final class ClipboardStore {
 
     func isSaved(_ item: ClipItem) -> Bool {
         saved.contains { $0.id == item.id || ($0.kind == .text && item.kind == .text && $0.text == item.text) }
+    }
+
+    /// Names a saved item; an empty name removes it (spec CB-10).
+    func rename(_ id: ClipItem.ID, to name: String) {
+        guard let index = saved.firstIndex(where: { $0.id == id }) else { return }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        saved[index].name = trimmed.isEmpty ? nil : trimmed
+        persist()
     }
 
     /// Moves a saved item to `index`, as it is dragged (spec CB-8).

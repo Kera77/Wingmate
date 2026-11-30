@@ -9,7 +9,8 @@ enum BeeperStyle {
 
     /// The chat list grows with a resized module (spec RS-5).
     nonisolated static func listWidth(for width: CGFloat) -> CGFloat {
-        Responsive.share(0.3, of: width, in: listWidth...360)
+        // Whole points: a fractional width put the list's text between pixels, blurred (spec BP-23).
+        Responsive.share(0.3, of: width, in: listWidth...360).rounded()
     }
 
     /// Words in the network's name → its colour and an SF Symbol; no brand logos.
@@ -27,6 +28,7 @@ enum BeeperStyle {
 
     private static let networks: [NetworkLook] = [
         NetworkLook(["whatsapp"], Color(red: 0.15, green: 0.83, blue: 0.4), "phone.fill"),
+        NetworkLook(["viber"], Color(red: 0.45, green: 0.37, blue: 0.85), "phone.fill"),
         NetworkLook(["messenger", "facebook"], Color(red: 0.0, green: 0.52, blue: 1), "bolt.fill"),
         NetworkLook(["instagram"], Color(red: 0.88, green: 0.19, blue: 0.42), "camera.fill"),
         NetworkLook(["telegram"], Color(red: 0.16, green: 0.63, blue: 0.89), "paperplane.fill"),
@@ -38,6 +40,28 @@ enum BeeperStyle {
         NetworkLook(["google"], Color(red: 0.1, green: 0.62, blue: 0.35), "bubble.left.fill"),
         NetworkLook(["twitter"], Color.black, "xmark")
     ]
+
+    /// Messenger, WhatsApp and Viber show only their mark, a bubble in the network's colour with
+    /// its sign, no app-icon frame (spec BP-25).
+    struct PlainMark: Equatable {
+        let bubble: String
+        let sign: String
+        let color: Color
+    }
+
+    nonisolated static func plainMark(_ name: String?) -> PlainMark? {
+        let lowered = (name ?? "").lowercased()
+        if lowered.contains("messenger") || lowered.contains("facebook") {
+            return PlainMark(bubble: "bubble.left.fill", sign: "bolt.fill", color: Color(red: 0.0, green: 0.52, blue: 1))
+        }
+        if lowered.contains("whatsapp") {
+            return PlainMark(bubble: "message.fill", sign: "phone.fill", color: Color(red: 0.15, green: 0.83, blue: 0.4))
+        }
+        if lowered.contains("viber") {
+            return PlainMark(bubble: "message.fill", sign: "phone.fill", color: Color(red: 0.45, green: 0.37, blue: 0.85))
+        }
+        return nil
+    }
 
     static func network(_ name: String?) -> (color: Color, symbol: String) {
         let lowered = (name ?? "").lowercased()
@@ -132,7 +156,11 @@ struct BeeperAvatar: View {
             }
             .frame(width: size, height: size)
             .clipShape(Circle())
-            if let icon = BeeperStyle.appIcon(network) {
+            if let mark = BeeperStyle.plainMark(network) {
+                // Just the mark, no frame or ring (spec BP-25).
+                NetworkMark(mark: mark, size: size * 0.5)
+                    .offset(x: 3, y: 3)
+            } else if let icon = BeeperStyle.appIcon(network) {
                 Image(nsImage: icon)
                     .resizable()
                     .scaledToFit()
@@ -149,6 +177,29 @@ struct BeeperAvatar: View {
                     .offset(x: 2, y: 2)
             }
         }
+    }
+}
+
+/// A network's bare mark: the coloured bubble with a white sign, a soft shadow instead of a
+/// frame so it still reads over a picture (spec BP-25).
+struct NetworkMark: View {
+    let mark: BeeperStyle.PlainMark
+    let size: CGFloat
+
+    var body: some View {
+        ZStack {
+            Image(systemName: mark.bubble)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(mark.color)
+            Image(systemName: mark.sign)
+                .font(.system(size: size * 0.36, weight: .bold))
+                .foregroundStyle(.white)
+                .offset(y: -size * 0.04)
+        }
+        .symbolRenderingMode(.monochrome)
+        .frame(width: size, height: size)
+        .shadow(color: .black.opacity(0.45), radius: 1.5)
     }
 }
 
@@ -186,12 +237,12 @@ struct BeeperChatList: View {
                         }
                         Text(BeeperStyle.time(lastDate(of: chat)))
                             .font(.notch(size: 10))
-                            .foregroundStyle(Color.white.level(0.45))
+                            .foregroundStyle(Color.white.level(0.62))
                     }
                     HStack {
                         Text(previewText(chat))
                             .font(.notch(size: 11))
-                            .foregroundStyle(Color.white.level(chat.unread > 0 ? 0.85 : 0.5))
+                            .foregroundStyle(Color.white.level(chat.unread > 0 ? 0.9 : 0.68))
                             .lineLimit(1)
                         Spacer(minLength: 4)
                         if chat.unread > 0 {

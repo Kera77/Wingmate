@@ -133,8 +133,9 @@ struct DayCell: View {
 
     private var color: Color {
         if isToday { return isSelected ? CalendarStyle.accent : CalendarStyle.accent.opacity(0.6) }
+        // A picked weekend day stays red, the dim red brightening like today's blue (spec K-28).
+        if Calendar.current.isDateInWeekend(day) { return isSelected ? CalendarStyle.weekend : CalendarStyle.weekend.opacity(0.65) }
         if isSelected { return .white }
-        if Calendar.current.isDateInWeekend(day) { return CalendarStyle.weekend.opacity(0.8) }
         return Color.white.level(0.6)
     }
 
@@ -156,11 +157,6 @@ struct DayCell: View {
                 .font(.notch(size: 8, weight: .bold))
                 .foregroundStyle(Color.white.level(0.55))
                 .frame(height: 10)
-        }
-        .overlay(alignment: .leading) {
-            if isFirstOfMonth {
-                Rectangle().fill(Color.white.level(0.18)).frame(width: 1).padding(.vertical, 6)
-            }
         }
         .frame(width: Self.width)
         .frame(maxHeight: .infinity)

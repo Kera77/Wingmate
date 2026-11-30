@@ -120,12 +120,7 @@ struct OnboardingLookStep: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Picker("Design", selection: $settings.design) {
-                ForEach(NotchDesign.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .controlSize(.small)
-            .labelsHidden()
+            DesignPicker(selection: $settings.design)
             Picker("Open settings", selection: $settings.settingsPresentation) {
                 Text("In the notch").tag(SettingsPresentation.notch)
                 Text("In a window").tag(SettingsPresentation.window)

@@ -4,6 +4,7 @@ import SwiftUI
 struct CalendarCompactView: View {
     @Bindable var service: CalendarService
     let expand: () -> Void
+    @Environment(\.calendarExpandInHeader) private var expandInHeader
     /// The meeting in progress or the next one at the top, set before the first frame: scrolling
     /// there a frame later made the opening jerk (spec K-5b, K-16).
     @State private var topEvent: String?
@@ -46,12 +47,15 @@ struct CalendarCompactView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
                     .padding(.leading, 6)
                 }
-                CalendarIconButton(
-                    symbol: "arrow.up.left.and.arrow.down.right",
-                    help: "Full calendar",
-                    action: expand
-                )
-                .padding(.leading, 8)
+                // Beside the Calendar | Weather tabs when there are tabs (spec K-29).
+                if !expandInHeader {
+                    CalendarIconButton(
+                        symbol: "arrow.up.left.and.arrow.down.right",
+                        help: "Full calendar",
+                        action: expand
+                    )
+                    .padding(.leading, 8)
+                }
             }
             .frame(height: NotchGeometry.dayStripHeight)
 
@@ -125,5 +129,17 @@ private struct CompactEventRow: View {
         let weekday = event.start.formatted(.dateTime.weekday(.abbreviated)).capitalized
         if event.isAllDay { return "\(weekday) · all day" }
         return "\(weekday) \(event.start.formatted(date: .omitted, time: .shortened))"
+    }
+}
+
+private struct CalendarExpandInHeaderKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// The full calendar button sits in the tab row above the calendar (spec K-29).
+    var calendarExpandInHeader: Bool {
+        get { self[CalendarExpandInHeaderKey.self] }
+        set { self[CalendarExpandInHeaderKey.self] = newValue }
     }
 }

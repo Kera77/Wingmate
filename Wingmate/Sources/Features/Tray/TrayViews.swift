@@ -319,12 +319,10 @@ struct TrayFileCell: View {
                     .fill(Color(white: 0.13).opacity(0.97))
                     .overlay(
                         RoundedRectangle(cornerRadius: AppleStyle.corner(9), style: .continuous)
-                            .strokeBorder(
-                                LinearGradient(colors: [.white.level(0.28), .white.level(0.06)], startPoint: .top, endPoint: .bottom),
-                                lineWidth: 1
-                            )
+                            // A faint hairline, like the app's other cards (spec FT-17).
+                            .strokeBorder(Color.white.opacity(0.07), lineWidth: 0.5)
                     )
-                    .shadow(color: .black.opacity(0.5), radius: 10, y: 4)
+                    .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
             }
             .offset(x: nameShift, y: 54)
             .allowsHitTesting(false)

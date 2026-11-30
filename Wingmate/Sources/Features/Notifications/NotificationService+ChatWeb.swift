@@ -19,6 +19,17 @@ extension NotificationService {
         ChatSources.isGoogleChat(notification, catalog: catalog)
     }
 
+    /// A Google Chat notification titled by a followed thread gets its chat's or group's name, as
+    /// the web app's sidebar shows it (spec GW-33); anything else stays as it is.
+    func withChatName(_ notification: AppNotification) -> AppNotification {
+        guard isGoogleChat(notification), let conversations = chatWeb.snapshot?.conversations,
+              let name = GoogleChatWebService.chatName(forTitle: notification.title, in: conversations),
+              name != notification.title
+        else { return notification }
+        DiagnosticsLog.append("notification-records", "Google Chat notification shown under its conversation's name")
+        return notification.with(title: name)
+    }
+
     /// New Google Chat notifications: look at the web app at once (spec GW-6).
     func chatWebNoticed(_ incoming: [AppNotification]) {
         if incoming.contains(where: isGoogleChat) { chatWeb.refresh() }
