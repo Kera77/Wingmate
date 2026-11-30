@@ -3,6 +3,18 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.14.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.14.5", items: [
+            WhatsNewItem(symbol: "info.circle", title: "Help takes you there",
+                         text: "Help answers get Open buttons to the setting or module; a Wingmate Help chip brings you back."),
+            WhatsNewItem(symbol: "terminal", title: "Session names",
+                         text: "The Sessions tab shows the name each Claude Code session got."),
+            WhatsNewItem(symbol: "paintpalette", title: "Hex accent colour",
+                         text: "Type your accent as hex; very light colours are dimmed so text stays readable."),
+            WhatsNewItem(symbol: "camera.viewfinder", title: "Editor fits the shot",
+                         text: "The editor starts with your last tool, and the notch grows only as large as the shot."),
+            WhatsNewItem(symbol: "video.fill", title: "One blue Join",
+                         text: "Every Join button is the same blue one; task details take only the room they need.")
+        ]),
         WhatsNewRelease(version: "1.14.4", items: [
             WhatsNewItem(symbol: "paintpalette", title: "Your own accent colour",
                          text: "Settings › Appearance › Accent colour: pick the notch's own colour, or reset to your Mac's."),

@@ -17,7 +17,7 @@ final class NotchViewModel {
     /// True while the panel shows the full calendar and uses the large size.
     private(set) var isLarge = false { didSet { onLargeChange(isLarge) } }
     /// True while the panel shows the settings instead of the features (spec C-2).
-    private(set) var isShowingSettings = false
+    private(set) var isShowingSettings = false { didSet { if !isShowingSettings { HelpReturn.shared.settingsClosed(window: false) } } }
     /// Only the quick toggles, from their top-row button (spec QT-6).
     private(set) var isShowingToggles = false
     /// The Claude chat has a conversation to show, so the panel is taller (spec CC-3).
@@ -86,6 +86,7 @@ final class NotchViewModel {
     @ObservationIgnored var requestCollapse: () -> Void = {}
     /// The panel takes the keyboard for a reply field focused by itself (spec E-27).
     @ObservationIgnored var requestKeyboard: () -> Void = {}
+    @ObservationIgnored var requestHelpLink: (HelpLink) -> Void = { _ in } // A Help answer's button (spec AI-37).
     /// Looks again whether the pointer still keeps the open panel (spec PV-54).
     @ObservationIgnored var recheckPointer: () -> Void = {}
 
@@ -202,11 +203,10 @@ final class NotchViewModel {
     /// The Beeper tab's chat list is open: only then does it need the wide panel (spec BP-1d).
     var beeperListOpen = true
     var isEditingReminder = false // A task's details fill a larger notch (spec R-31).
-
+    var reminderEditorContentHeight: CGFloat = 0 // As tall as the details need (spec R-32).
     /// The screen is shared or recorded: nothing appears by itself (spec N-21).
     var isScreenShared = false
     private(set) var isShowingDropZone = false
-
     /// A page that replaces the modules for a moment.
     /// The clipboard's items under the open module, not instead of it (spec CB-3c).
     private(set) var isClipboardInline = false

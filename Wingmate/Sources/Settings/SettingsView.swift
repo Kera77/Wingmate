@@ -41,7 +41,14 @@ struct SettingsView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            SettingsSidebar(selected: selection, search: $search, warnings: warnings)
+            VStack(alignment: .leading, spacing: 0) {
+                SettingsSidebar(selected: selection, search: $search, warnings: warnings)
+                // Sent here by a Wingmate Help answer: the way back (spec AI-38).
+                if case .settings = HelpReturn.shared.link {
+                    HelpBackChip()
+                        .padding(10)
+                }
+            }
             Divider()
             // The new section swims in from below or above, as the sidebar runs (spec C-10).
             content

@@ -44,6 +44,10 @@ final class SettingsWindowController {
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.isReleasedWhenClosed = false
         window.center()
+        // Closed by hand: the Help's way back goes with it (spec AI-38).
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { _ in
+            MainActor.assumeIsolated { HelpReturn.shared.settingsClosed(window: true) }
+        }
         return window
     }
 }

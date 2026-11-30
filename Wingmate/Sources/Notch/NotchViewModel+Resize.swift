@@ -84,7 +84,8 @@ extension NotchViewModel {
             return CGSize(width: size.width, height: notificationsHeight ?? size.height)
         }
         if isShowingSwitcher { return switcherSize }
-        if editor != nil { return geometry.maxModuleSize }
+        // Only as large as the shot and the toolbar need (spec SH-35).
+        if let editor { return editor.notchSize(notchHeight: geometry.notchSize.height, limit: geometry.maxModuleSize) }
         // The tour, as tall as its step (spec OB-36).
         if showsTour {
             let measured = OnboardingController.shared?.model.contentHeight ?? 0
@@ -123,7 +124,7 @@ extension NotchViewModel {
         case .claudeUsage, .claudeSessions: return mergedAIWidth(geometry.usageSize)
         case .claudeChat: return isChatTall ? geometry.chatSize : mergedAIWidth(geometry.expandedSize)
         // A task's details fill the whole, larger notch (spec R-31).
-        case .reminders where isEditingReminder: return geometry.reminderEditorSize
+        case .reminders where isEditingReminder: return geometry.reminderEditorSize(content: reminderEditorContentHeight)
         case .notes where isLarge, .reminders where isLarge: return geometry.mediumSize
         // The stats' tiles and process list need the room (spec SY-1).
         case .stats: return geometry.mediumSize

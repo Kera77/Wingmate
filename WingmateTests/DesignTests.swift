@@ -49,4 +49,20 @@ struct DesignTests {
         settings.panelOpacity = 0.7
         #expect(abs(AppSettings(defaults: defaults).panelOpacity - 0.7) < 0.0001)
     }
+
+    @Test func theHexFieldTakesWholeColoursOnly() {
+        #expect(AccentColorPicker.parse("#1e90ff") == "#1E90FF")
+        #expect(AccentColorPicker.parse(" 1E90FF ") == "#1E90FF")
+        #expect(AccentColorPicker.parse("#19F") == "#1199FF")
+        #expect(AccentColorPicker.parse("#1E90") == nil)
+        #expect(AccentColorPicker.parse("#GG0000") == nil)
+    }
+
+    @Test func aLightAccentIsDimmedForReadableText() {
+        let yellow = NSColor(srgbRed: 1, green: 0.9, blue: 0.2, alpha: 1)
+        let dimmed = AccentContrast.readable(yellow)
+        #expect(abs(AccentContrast.luminance(dimmed) - AccentContrast.maxLuminance) < 0.01)
+        let blue = NSColor(srgbRed: 0, green: 0.478, blue: 1, alpha: 1)
+        #expect(AccentContrast.readable(blue) == blue)
+    }
 }

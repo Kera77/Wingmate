@@ -11,7 +11,17 @@ final class ScreenshotEditor {
     let image: CGImage
     private(set) var annotations: [Annotation] = []
     private(set) var crop: CGRect?
-    var tool: EditorTool
+    /// The tool last used is the first one next time (spec SH-34).
+    var tool: EditorTool {
+        didSet { if tool != oldValue, !tool.isAction { defaults.set(tool.rawValue, forKey: Self.lastToolKey) } }
+    }
+    static let lastToolKey = "screenshotEditorLastTool"
+    /// Where the last tool is kept; tests use their own.
+    @ObservationIgnored private let defaults: UserDefaults
+    /// Points per pixel of the display it opens on, for its size in the notch (spec SH-35).
+    @ObservationIgnored var displayScale: CGFloat = 2
+    /// How wide the toolbar is with these tools: the notch is never narrower (spec SH-35).
+    @ObservationIgnored let toolbarWidth: CGFloat
     var color: NSColor = EditorColor.red.nsColor
     /// Redact is looking for text (spec SH-20).
     private(set) var isRedacting = false
@@ -34,13 +44,32 @@ final class ScreenshotEditor {
     /// The filtered copies Pixelate and Blur cut from (spec SH-18).
     @ObservationIgnored private(set) lazy var effects = AnnotationEffects(image: image)
 
-    init?(url: URL, tools: [EditorTool]) {
+    init?(url: URL, tools: [EditorTool], defaults: UserDefaults = .standard) {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
         else { return nil }
         self.url = url
         self.image = image
-        tool = tools.first { !$0.isAction } ?? .arrow
+        self.defaults = defaults
+        tool = Self.firstTool(among: tools, last: defaults.string(forKey: Self.lastToolKey))
+        toolbarWidth = EditorToolbarMetrics.width(tools: tools)
+    }
+
+    /// The tool used last time, if it is still in the toolbar; else the first drawing tool (spec SH-34).
+    nonisolated static func firstTool(among tools: [EditorTool], last: String?) -> EditorTool {
+        if let last = last.flatMap(EditorTool.init(rawValue:)), !last.isAction, tools.contains(last) { return last }
+        return tools.first { !$0.isAction } ?? .arrow
+    }
+
+    /// The notch's size for the shot (spec SH-35): the shot at its own size (as on the display),
+    /// the toolbar above it and the margins; never narrower than the toolbar, never larger than `limit`.
+    func notchSize(notchHeight: CGFloat, limit: CGSize) -> CGSize {
+        let scale = max(displayScale, 1)
+        let shot = CGSize(width: visibleRect.width / scale, height: visibleRect.height / scale)
+        let chrome = EditorToolbarMetrics.self
+        let width = max(toolbarWidth, shot.width) + 2 * chrome.sideMargin
+        let height = max(notchHeight - 6, 0) + chrome.toolbarBlock + max(shot.height, chrome.minShotHeight) + chrome.bottomMargin
+        return CGSize(width: min(width, limit.width), height: min(height, limit.height))
     }
 
     var canUndo: Bool { !undoStack.isEmpty }

@@ -285,7 +285,7 @@ extension NotchIndicatorView {
             countdown
             // Join first, right beside the countdown, so it is the nearest thing to the pointer (PV-74).
             if event.meetingURL != nil {
-                JoinButton(style: .muted) { join(event) }
+                JoinButton { join(event) }
                     .help("Join the meeting")
                     .accessibilityLabel("Join the meeting")
             }

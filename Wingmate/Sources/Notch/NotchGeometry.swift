@@ -212,11 +212,20 @@ struct NotchGeometry: Equatable, Sendable {
     }
 
     /// Notes and Reminders: tall like the full calendar, but narrower (spec J-1, R-2).
-    /// A task's details in the notch: as wide as the large notch, taller than a module, never
-    /// taller than the display allows (spec R-31).
-    var reminderEditorSize: CGSize {
-        CGSize(width: largeSize.width, height: min(560, maxModuleSize.height))
+    /// A task's details in the notch (spec R-31): only as wide as the fields (640 pt and the page's
+    /// margins) and as tall as they are, under the top row, the details' header and above the
+    /// bottom margin; never taller than the display allows (spec R-32). Before the fields are
+    /// measured, 560 pt stands in.
+    func reminderEditorSize(content: CGFloat) -> CGSize {
+        let width = min(largeSize.width, max(expandedSize.width, Self.reminderEditorWidth))
+        let height = content > 0 ? menuBarHeight + Self.reminderEditorChrome + content : 560
+        return CGSize(width: width, height: min(max(height, expandedSize.height), maxModuleSize.height))
     }
+
+    /// The fields' 640 pt and the page's 20 pt margins (spec R-32).
+    static let reminderEditorWidth: CGFloat = 680
+    /// The details' header (34) and the page's bottom margin (12), with a little air (spec R-32).
+    static let reminderEditorChrome: CGFloat = 50
 
     var mediumSize: CGSize {
         let width = min(max(720, expandedSize.width), largeSize.width)

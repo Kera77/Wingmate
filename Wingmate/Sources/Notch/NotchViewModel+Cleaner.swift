@@ -26,6 +26,8 @@ extension NotchViewModel {
 
     /// Another module: the Cleaner closes; a clean in progress goes on (spec TT-8).
     func leaveCleanerIfMoved() {
+        // Another module: the Help's way back is forgotten (spec AI-38).
+        HelpReturn.shared.moved(to: currentFeature)
         if showsCleaner, currentFeature != .stats { showsCleaner = false }
     }
 }

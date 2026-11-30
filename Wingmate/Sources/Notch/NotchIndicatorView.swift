@@ -337,7 +337,7 @@ extension NotchIndicatorView {
             Spacer(minLength: 8)
             // Left of the X, for meetings with a link (spec K-8g).
             if event.meetingURL != nil {
-                JoinButton(style: .muted) { join(event) }
+                JoinButton { join(event) }
                     .help("Join the meeting")
                     .accessibilityLabel("Join the meeting")
             }

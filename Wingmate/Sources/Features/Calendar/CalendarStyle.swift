@@ -7,7 +7,8 @@ enum CalendarStyle {
     /// Date and time under a meeting's name (spec K-5).
     static let eventTime = Color(red: 0.3, green: 0.62, blue: 1)
     /// A calm green under white text, not the system's bright green (spec K-26).
-    static var joinGreen: Color { Theme.buttonGreen }
+    /// The Join capsule's blue, the same on every Join (spec K-27).
+    static var joinBlue: Color { Theme.blue }
 
     /// "Today", "Tomorrow", otherwise the weekday name.
     static func dayTitle(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
@@ -26,55 +27,23 @@ extension CalendarColor {
     }
 }
 
-/// "Join" button; opens the meeting in the default browser.
+/// "Join" button; opens the meeting in the default browser. One look everywhere, the Days
+/// tile's: a blue capsule with a filled camera and white "Join" (spec K-27).
 struct JoinButton: View {
-    enum Style {
-        /// Green capsule (compact day view).
-        case filled
-        /// Blue text on a dark tile (full calendar).
-        case subtle
-        /// Grey capsule, white text: under the closed notch, beside the coloured countdown (spec K-8j).
-        case muted
-    }
-
-    let style: Style
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 4) {
-                Image(systemName: "video")
-                    .font(.notch(size: 10, weight: .semibold))
-                Text("Join")
-                    .font(.notch(size: 11, weight: .semibold))
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .foregroundStyle(foreground)
-            .background(background)
-            .contentShape(Rectangle())
+            Label("Join", systemImage: "video.fill")
+                .font(.notch(size: 10, weight: .semibold))
+                .padding(.horizontal, 7)
+                .frame(height: 17)
+                .foregroundStyle(.white)
+                .background(Capsule(style: .continuous).fill(CalendarStyle.joinBlue))
+                .contentShape(Capsule())
         }
         .buttonStyle(.notch)
-        .notchHover(style == .subtle ? .rounded(AppleStyle.corner(6)) : .capsule)
-    }
-
-    private var foreground: Color {
-        switch style {
-        case .filled: Color.white.level(0.95)
-        case .subtle: CalendarStyle.accent
-        case .muted: Color.white.level(0.9)
-        }
-    }
-
-    @ViewBuilder private var background: some View {
-        switch style {
-        case .filled:
-            Capsule(style: .continuous).fill(CalendarStyle.joinGreen)
-        case .muted:
-            Capsule(style: .continuous).fill(Color.white.level(0.16))
-        case .subtle:
-            RoundedRectangle(cornerRadius: AppleStyle.corner(6), style: .continuous).fill(Color.white.level(0.08))
-        }
+        .notchHover(.capsule)
     }
 }
 

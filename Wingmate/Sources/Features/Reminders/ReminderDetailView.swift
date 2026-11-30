@@ -23,6 +23,10 @@ struct ReminderDetailView: View {
                         }
                         .padding(12)
                         .frame(maxWidth: fillsNotch ? 640 : .infinity)
+                        // The notch fits the fields, no empty room under them (spec R-32).
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                            if fillsNotch, abs(store.editorContentHeight - height) > 0.5 { store.editorContentHeight = height }
+                        }
                         .frame(maxWidth: .infinity)
                     }
                     .scrollIndicators(.never)

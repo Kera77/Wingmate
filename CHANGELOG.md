@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [1.14.5] - 2026-11-30
+
+### Added
+- Wingmate Help answers get Open buttons for the settings page or module they name; a
+  "‹ Wingmate Help" chip there leads back to the conversation (AI-37, AI-38). User guide updated.
+- The Sessions tab shows each Claude Code session's name beside the project (CS-15).
+- The screenshot editor opens with the tool used last (SH-34).
+
+### Changed
+- A task's details grow the notch only as wide and tall as the fields need (R-32).
+- Accent colour: a Hex field instead of the R, G, B sliders; the colour dot no longer moves with the
+  text (D-17h). A very light accent is dimmed in the glass so white text stays readable (D-17i).
+- In the notch the screenshot editor is only as large as the shot, at least as wide as its toolbar (SH-35).
+- Every Join button is the same blue capsule with a filled camera (K-27).
+
+User guide (HELP.md) and What's new describe these; onboarding texts needed no change.
+
 ## [1.14.4] - 2026-11-30
 
 ### Added

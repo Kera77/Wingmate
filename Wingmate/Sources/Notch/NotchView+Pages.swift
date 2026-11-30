@@ -238,6 +238,20 @@ extension NotchView {
 }
 
 extension NotchView {
+    /// Sent here by a Wingmate Help answer: the way back above the module (spec AI-38).
+    /// Never taller than its room, so it cannot push the top row up (spec N-26).
+    var pagesWithHelpChip: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if HelpReturn.shared.link == .module(model.currentFeature) {
+                HelpBackChip()
+                    .padding(.horizontal, 20)
+                    .transition(.opacity)
+            }
+            pagesOrTile
+                .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+        }
+    }
+
     /// The pages, or the module opened from a Home tile, grown from the tile (spec HT-11, HT-13).
     @ViewBuilder var pagesOrTile: some View {
         if let opening = model.tileOpening {

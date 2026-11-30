@@ -97,7 +97,8 @@ private struct NextEventTileContent: View {
                     )
                     if isWide, event.meetingURL != nil {
                         Spacer(minLength: 4)
-                        TileButton(symbol: "video.fill", help: "Join") { calendar.join(event) }
+                        JoinButton { calendar.join(event) }
+                            .help("Join")
                     }
                 }
             } else {
