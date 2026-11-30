@@ -17,6 +17,8 @@ final class NoticeService {
     @ObservationIgnored var activationObserver: NSObjectProtocol?
     @ObservationIgnored private var downloadExpiry: Task<Void, Never>?
     @ObservationIgnored private var expiry: Task<Void, Never>?
+    /// When each Claude Code session last got a prompt: its "finished" goes then (spec CN-19).
+    @ObservationIgnored var promptedAt: [String: Date] = [:]
     /// How long a finished download stays (spec PV-57).
     static let downloadStays: TimeInterval = 3
     /// "Claude finished" swiped down: its task and answer show under it (spec CN-10).
@@ -27,8 +29,8 @@ final class NoticeService {
     /// The rows the swiped-down "Claude finished" adds under itself (spec CN-10).
     var taskRowsHeight: CGFloat {
         if nudgesTask { return 6 }
-        guard revealsTask, let notice, notice.task != nil else { return 0 }
-        return notice.answer == nil ? 40 : 60
+        guard revealsTask, let notice, notice.hasDetails else { return 0 }
+        return NoticeTaskRows.height(of: notice)
     }
 
     func show(_ notice: StickyNotice) {
@@ -127,7 +129,7 @@ final class NoticeService {
             if notice?.isQuestion == true { dismiss() }
             return
         case .session(let event):
-            sessions.handle(event)
+            handleSession(event)
             return
         case .ignored:
             return
@@ -139,26 +141,7 @@ final class NoticeService {
             showCodex(notice, input: ClaudeHook.hookInput(from: url))
             return
         }
-        guard let notice = ClaudeHook.notice(from: url, now: Date()) else { return }
-        guard let transcript = ClaudeHook.transcriptPath(from: url) else {
-            show(notice)
-            return
-        }
-        // Claude also stops while background work is still running; that is not "finished".
-        Task { [weak self] in
-            let summary = await Task.detached { ClaudeTranscript.summary(ofFileAt: transcript) }.value
-            let pending = summary.pending
-            if pending.isEmpty {
-                // The session may have worked in another folder than the one it was started in.
-                let project = summary.project ?? notice.detail
-                self?.show(StickyNotice(
-                    title: notice.title, detail: project, date: notice.date, appIdentifier: notice.appIdentifier,
-                    task: summary.task, answer: summary.answer
-                ))
-            } else {
-                DiagnosticsLog.append("claude-hook", "stopped with \(pending.count) background task(s) running: no notice")
-            }
-        }
+        showClaudeFinished(url)
     }
 }
 
@@ -289,6 +272,9 @@ enum ClaudeTranscript {
         /// The last prompt and the first line of the answer (spec CN-10).
         var task: String?
         var answer: String?
+        /// The session's AI-given (or own) name and the answer's first lines (spec CN-20).
+        var sessionName: String?
+        var answerLines: String?
     }
 
     /// The last prompt typed (tags, commands and tool results left out), on one line, and the
@@ -320,9 +306,13 @@ enum ClaudeTranscript {
         let project = project(amongPaths: workedPaths(in: String(text.suffix(400_000)))) { path in
             FileManager.default.fileExists(atPath: path + "/.git")
         }
-        let answer = ClaudeSessionActivity.parse(String(text.suffix(400_000))).answer
+        let reading = ClaudeSessionActivity.parse(String(text.suffix(400_000)))
         let task = lastPrompt(in: text) ?? earlierPrompt(in: handle, tailStart: tailStart, tail: data)
-        return Summary(pending: pendingTasks(in: text), project: project, task: task, answer: answer)
+        let name = sessionName(in: text) ?? earlier(in: handle, tailStart: tailStart, tail: data, find: sessionName(in:))
+        return Summary(
+            pending: pendingTasks(in: text), project: project, task: task, answer: reading.answer,
+            sessionName: name, answerLines: reading.fullAnswer.flatMap { ClaudeSessionActivity.firstLines($0, count: 3) }
+        )
     }
 
     /// The folders the session touched: files it edited or read, and folders it changed into.

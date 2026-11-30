@@ -68,7 +68,7 @@ extension NotchController {
     func handleNoticeScroll(_ event: NSEvent, layout: IndicatorLayout) -> Bool {
         guard let notice = notices.notice, noticeArea(for: layout).contains(NSEvent.mouseLocation) else { return false }
         // "Claude / ChatGPT finished" opens downwards to tell its task, also in Wings mode (spec CN-10, CN-11, CN-13).
-        if notice.isAIFinished { return handleNoticeTaskSwipe(event, hasTask: notice.task != nil) }
+        if notice.isAIFinished { return handleNoticeTaskSwipe(event, hasTask: notice.hasDetails) }
         if isSwipeUp(event), notice.whatsNew == nil { // What's new stays (spec WN-7).
             foldPeekAway { notices.dismiss() }
         }

@@ -53,6 +53,7 @@ final class SwitcherController {
             self?.registerShortcut()
         }
         registerShortcut()
+        AppIconCache.startWarming()
     }
 
     // MARK: - Opening and moving
@@ -67,6 +68,8 @@ final class SwitcherController {
     /// Lists the windows and chooses the way back, without showing them.
     private func prepare() -> Bool {
         guard settings.isOn, !isShown, !isPending else { return false }
+        let started = Date()
+        defer { Self.noteIfSlow(since: started) }
         let options = settings.windowOptions(
             display: settings.currentDisplayOnly ? displayFrame() : nil,
             focusedPID: NSWorkspace.shared.frontmostApplication?.processIdentifier
@@ -155,12 +158,6 @@ final class SwitcherController {
         selection = min(max(swipeStart + steps, 0), items.count - 1)
     }
 
-    nonisolated static func steps(travel: Double, step: Double) -> Int {
-        let value = travel / max(step, 0.01)
-        // 0.3 / 0.05 is 5.999…: a hair of tolerance keeps it 6.
-        return Int((value + (value >= 0 ? 1e-9 : -1e-9)).rounded(.towardZero))
-    }
-
     func swipeEnded(cancelled: Bool) {
         if isPending {
             quickSwipeEnded(cancelled: cancelled)
@@ -184,12 +181,6 @@ final class SwitcherController {
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let target = settings.quickSwipeToPreviousApp ? Self.previousApp(items, front: front) : selected
         if let target { SwitcherWindows.activate(target) }
-    }
-
-    /// The most recently used window of another app than the front one.
-    nonisolated static func previousApp(_ items: [SwitcherItem], front: pid_t?) -> SwitcherItem? {
-        let front = front ?? items.first?.pid
-        return items.first { $0.pid != front }
     }
 
     // MARK: - Keys (spec AS-8…AS-10)
@@ -307,5 +298,25 @@ final class SwitcherController {
         }
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         InstallEventHandler(GetApplicationEventTarget(), callback, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), &handler)
+    }
+}
+
+extension SwitcherController {
+    /// A slow listing goes into the log, to find what holds the switcher up (spec AS-23).
+    private static func noteIfSlow(since start: Date) {
+        let elapsed = Date().timeIntervalSince(start)
+        if elapsed > 0.05 { DiagnosticsLog.append("spaces", "switcher list slow: \(Int(elapsed * 1000)) ms") }
+    }
+
+    nonisolated static func steps(travel: Double, step: Double) -> Int {
+        let value = travel / max(step, 0.01)
+        // 0.3 / 0.05 is 5.999…: a hair of tolerance keeps it 6.
+        return Int((value + (value >= 0 ? 1e-9 : -1e-9)).rounded(.towardZero))
+    }
+
+    /// The most recently used window of another app than the front one.
+    nonisolated static func previousApp(_ items: [SwitcherItem], front: pid_t?) -> SwitcherItem? {
+        let front = front ?? items.first?.pid
+        return items.first { $0.pid != front }
     }
 }

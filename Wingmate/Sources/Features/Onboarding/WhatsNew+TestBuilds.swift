@@ -3,6 +3,12 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.13.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.13.9", items: [
+            WhatsNewItem(symbol: "rectangle.stack", title: "Instant window switcher",
+                         text: "A quick swipe switches at once, even after the Mac sat idle for a while."),
+            WhatsNewItem(symbol: "checkmark.circle", title: "Claude finished tidies itself",
+                         text: "It goes when you type into that session again; swiped down it shows the session's name and answer.")
+        ]),
         WhatsNewRelease(version: "1.13.8", items: [
             WhatsNewItem(symbol: "chevron.down", title: "Snappier drop-downs",
                          text: "The tasks, usage and other lists beside the notch drop down as quickly as the badges' lists."),

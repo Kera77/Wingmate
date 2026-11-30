@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-30 (AI-36, B-17, D-30, D-31)
+> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-30 (AS-23, CN-19, CN-20)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -584,6 +584,8 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | CN-16 | (v1.13.0, CN-10 és CN-11 módosítása) **Egy felfelé swipe eltünteti:** a lenyitott „Claude / ChatGPT finished” sor fölött a két ujjas felfelé swipe nem csak visszacsukja a lenyitást, hanem az egész jelzést eltünteti (Wings módban is, CN-13). |
 | CN-17 | (v1.13.1, hiba, CN-15 javítása) **A feladat a hosszú átirat elejéről is előkerül:** ha az átirat utolsó 3 MB-jában nincs beírt prompt (egyetlen hosszú feladat, pl. egy kiadás, az elejére tolta), a Wingmate darabonként visszafelé olvas tovább (legfeljebb 64 MB-ig), amíg promptot nem talál. Eddig ilyenkor a lefelé swipe csak rugózott (CN-14), nem nyílt le. |
 | CN-18 | (v1.13.3, hiba, CN-10, CN-13 javítása) **A lenyitás a notch alján marad:** a lefelé swipe-ra a *Task* / *Answer* sorok a kész sor (Wings módban a notch) alsó szélétől nyílnak lefelé, és nem csúsznak át a notchon; a felfelé swipe (CN-16) ugyanott, a notch alján csukja össze és tünteti el őket. Ugyanígy nyílik és tűnik el a notch alatti második sor (E-30) is. |
+| CN-19 | (v1.13.9, CN-1 módosítása) **Magától eltűnik a következő interakcióra:** a „Claude finished” sor csak addig marad, amíg ugyanabba a munkamenetbe nem írsz újra (új prompt, pl. „next”): ekkor magától eltűnik, akkor is, ha alul (E-30) áll. Ha a prompt még a sor megjelenése előtt jött, meg sem jelenik. Más munkamenet promptja nem tünteti el. A munkamenetet a Stop hook bemenetének `session_id`-je azonosítja; a promptot a session-hook (CS-3) jelzi, ezért a *Tell me when Claude Code asks a question* kapcsoló kell hozzá. |
+| CN-20 | (v1.13.9, CN-10, CN-11 módosítása) **Lenyitva a munkamenet neve és a válasz eleje:** a lenyitott „Claude finished” sor a promptot már nem mutatja; helyette *Session*: a munkamenet AI által adott neve (a Claude Code átiratából; ha átnevezted, az új név), alatta *Answer*: az AI utolsó üzenetének első legfeljebb 3 sora (Markdown-jelek nélkül). A „ChatGPT finished” lenyitva csak a válasz első sorait mutatja. Ha egyik sincs, a lefelé swipe csak rugózik (CN-14). A szöveg nem kerül a logba. |
 
 ## 4n. Claude a notchban (v0.24)
 
@@ -1084,6 +1086,7 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | AS-20 | (v0.82) **Üveg a lenyílás vége előtt (AS-19 módosítása):** a váltó üvegrétege és árnyéka **0,1 mp-cel a lenyílás vége előtt** már teljesen megjelenik (kb. 0,03 mp után 0,03 mp-es beúszással), így a lenyílás és a szürkülés között nincs érezhető szünet. |
 | AS-21 | (v0.90) **Megbízható swipe (AS-11, AS-11c, AS-11d javítása):** csak a trackpadet **ténylegesen érintő** ujjak számítanak; a közelben lebegő, éppen felemelt vagy a trackpaden pihenő (pl. hüvelykujj) érintések nem. Így felemeléskor a felszálló ujjak ugráló helyzete nem szakítja meg a váltást, és két ujjas görgetés egy mellé tett ujjal nem nyitja meg a váltót. A váltó a trackpad szélességének **6%-a** (eddig 4%) vízszintes mozdulat után indul. A függőleges megszakításhoz a fel/le mozdulat a trackpad magasságának **25%-a** legyen, és legalább **1,5-szer** nagyobb, mint a vízszintes. |
 | AS-22 | **Takarás a fókuszban lévő apptól (AS-14 kiegészítése):** az *Only covered windows* alatt egy *Covered by* választó: *Focused app* (alapból) / *Any window* (az eddigi működés). *Focused app* esetén egy ablak csak akkor kerül a váltóba, ha a **fókuszban lévő app látható ablakai** együtt legalább X%-ban takarják; a más appok ablakai által adott takarás nem számít. A fókuszban lévő app saját, hátrébb lévő ablakai is bekerülnek, ha az elülső ablaka takarja őket. Ha a fókusz F-1 szerint egy hátrébb lévő appon van, csak az alatta lévő ablakok jöhetnek szóba. A minimalizált, a rejtett és a más Space-en lévő ablakokra a szűrő nem vonatkozik, őket a saját kapcsolóik döntik el (AS-14). |
+| AS-23 | (v1.13.9, hiba, AS-11, AS-16 javítása) **Hosszú szünet után is azonnal:** a trackpad üresjáratban ritkábban küld érintésadatot, ezért a stabil ujjszámot (AS-11d) nem képkockaszám, hanem idő (kb. 45 ms) dönti el, így az első gyors swipe is vált. Alvás / ébredés után a trackpadet újra feliratkoztatja. A váltás azonnal előre hozza az appot, az ablak előrehozása (AXRaise) a háttérben fut, így egy lassan ébredő app sem tartja fel. Az app ikonjai gyorsítótárban vannak, előre betöltve, a lenyíló nem vár rájuk. |
 | AS-13 | Az ablaklista és a váltás Accessibility-vel (már megvan); a váltás a kiválasztott ablakot hozza előre (AXRaise), és az appját aktiválja. |
 
 ---
@@ -1846,6 +1849,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.13.9** | Teszt build: a switcher hosszú szünet után is azonnal vált és nyílik (AS-23); a „Claude finished” eltűnik a munkamenet következő promptjára (CN-19), lenyitva a munkamenet neve és a válasz első sorai (CN-20) |
 | **v1.13.8** | Teszt build: rángatás nélküli „i” becsukás (AI-36), egyforma gyors lenyílók, a feladatlista sem késik (B-17), ⌃Space sáv pillből is teljes (D-30), az AI usage karika a pillben marad (D-31) |
 | **v1.13.7** | Teszt build: nem szomszédos modulra ugrás áttűnéssel (S-8), mindig középen a mai nap (K-25), visszafogott Join gomb (K-26), azonnali árnyék a badge-listák alatt (B-16), egyforma fülváltás minden modulban (D-29), egyforma „i” becsukás, nincs újranyílás kattintás után (AI-35) |
 | **v1.13.6** | Teszt build: a hover a gomb saját alakját követi (D-15k), összeérés nélküli hover a modul-ikonsoron (M-26), csak trackpadről kiváltott rezgés (H-9), lenyitáskor a mai nap középen és erősebb méretlépcső (K-23, K-24), jobb oldali, balra nyíló súgó „i” (AI-34) |

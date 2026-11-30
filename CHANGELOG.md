@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [1.13.9] - 2026-11-30
+
+### Changed
+- "Claude finished" goes by itself as soon as you type a new prompt into the same session; a
+  prompt in another session leaves it (CN-19).
+- Swiped down, "Claude finished" shows the session's AI-given name and the first three lines of
+  Claude's last answer instead of the prompt; "ChatGPT finished" shows the answer's first lines (CN-20).
+
+### Fixed
+- The window switcher reacts at once after a long idle time: a quick swipe switches even while the
+  trackpad still sends few touches, the trackpad is listened to afresh after sleep, the window is
+  raised in the background so a slow app does not hold up the switch, and app icons are loaded
+  ahead of time (AS-23).
+
 ## [1.13.8] - 2026-11-30
 
 ### Fixed

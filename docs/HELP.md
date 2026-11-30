@@ -144,6 +144,9 @@ Settings › General › AI usage accounts.
 A tab of the AI module: every Claude Code session, newest on top, with what it is doing now. Click
 one to bring its window forward. Settings › General has Tell me when Claude Code finishes a task,
 Tell me when Claude Code asks a question and Tell me when Codex (ChatGPT) finishes.
+The "Claude finished" line under the notch stays until you type into that session again; then it
+goes by itself (this needs Tell me when Claude Code asks a question on). Swipe down on it with two
+fingers to see the session's name and the first lines of Claude's last answer.
 
 ### System and Batteries
 CPU, memory, network, disk and battery, with the busiest processes; click × twice to quit one.
@@ -199,6 +202,7 @@ Version, display and notch details.
 - Focus follows mouse: the window under the pointer gets the keyboard, without raising it
   (Settings › Focus).
 - Window switcher: switch windows with the keyboard or a swipe, with previews (Settings › Switcher).
+  A quick swipe switches at once, also after the Mac has been idle for a long time.
 - Menu bar: spaces between the menu bar icons and a menu bar colour (Settings › Menu bar).
 - An iPad can be used as a display from the notch.
 - Updates: Settings › About › Install updates automatically, Check Now; Beta updates gets test

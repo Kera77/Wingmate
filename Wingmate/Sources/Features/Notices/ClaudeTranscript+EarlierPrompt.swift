@@ -7,6 +7,11 @@ extension ClaudeTranscript {
     /// One long task can push its prompt before the tail: the file is read further back, piece by
     /// piece, until a prompt turns up (spec CN-17).
     static func earlierPrompt(in handle: FileHandle, tailStart: UInt64, tail: Data) -> String? {
+        earlier(in: handle, tailStart: tailStart, tail: tail, find: lastPrompt(in:))
+    }
+
+    /// Reads further back before the tail, piece by piece, until `find` finds something.
+    static func earlier(in handle: FileHandle, tailStart: UInt64, tail: Data, find: (String) -> String?) -> String? {
         guard tailStart > 0 else { return nil }
         // The tail's first, cut line is read whole with the piece before it.
         var end = tailStart + UInt64(lineStart(in: tail) ?? tail.count)
@@ -16,9 +21,22 @@ extension ClaudeTranscript {
             try? handle.seek(toOffset: start)
             guard let data = try? handle.read(upToCount: Int(end - start)), !data.isEmpty else { return nil }
             let text = wholeLines(in: data, cutAtStart: start > 0, cutAtEnd: false)
-            if let prompt = lastPrompt(in: text) { return prompt }
+            if let found = find(text) { return found }
             guard start > limit, let cut = lineStart(in: data), cut < data.count else { return nil }
             end = start + UInt64(cut)
+        }
+        return nil
+    }
+
+    /// The session's newest name: the one given to it, else the one Claude Code's AI gave it (spec CN-20).
+    static func sessionName(in text: String) -> String? {
+        for line in text.split(separator: "\n").reversed() where line.contains("\"aiTitle\"") || line.contains("\"customTitle\"") {
+            guard let data = line.data(using: .utf8),
+                  let entry = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            else { continue }
+            let title = (entry["customTitle"] as? String) ?? (entry["aiTitle"] as? String)
+            let clean = title?.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            if let clean, !clean.isEmpty { return String(clean.prefix(120)) }
         }
         return nil
     }

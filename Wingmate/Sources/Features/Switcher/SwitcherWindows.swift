@@ -132,15 +132,29 @@ enum SwitcherWindows {
     }
 
     /// Brings the window forward and its app to the front; a minimized window comes back first.
+    /// The app comes forward at once; the window is raised off the main thread, so an app that is
+    /// slow to answer Accessibility (e.g. after a long idle time) holds nothing up (spec AS-23).
     static func activate(_ item: SwitcherItem) {
         guard let app = NSRunningApplication(processIdentifier: item.pid) else { return }
         if app.isHidden { app.unhide() }
-        if let window = SkyLightFocus.axWindow(pid: item.pid, windowID: item.windowID) {
-            if item.isMinimized { AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanFalse) }
-            AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
-            AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+        let pid = item.pid
+        let windowID = item.windowID
+        let unminimize = item.isMinimized
+        DispatchQueue.global(qos: .userInteractive).async {
+            raise(pid: pid, windowID: windowID, unminimize: unminimize)
+            // Once raised, the app again, so the raised window is its key one.
+            DispatchQueue.main.async { NSRunningApplication(processIdentifier: pid)?.activate() }
         }
-        app.activate()
+        // A raise that answers quickly comes first; a slow one does not delay the switch.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { NSRunningApplication(processIdentifier: pid)?.activate() }
+    }
+
+    nonisolated private static func raise(pid: pid_t, windowID: CGWindowID, unminimize: Bool) {
+        guard let window = SkyLightFocus.axWindow(pid: pid, windowID: windowID) else { return }
+        AXUIElementSetMessagingTimeout(window, 0.5)
+        if unminimize { AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanFalse) }
+        AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
+        AXUIElementPerformAction(window, kAXRaiseAction as CFString)
     }
 
     /// The quick actions while the switcher is open (spec AS-10).

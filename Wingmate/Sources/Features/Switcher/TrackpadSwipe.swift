@@ -35,6 +35,8 @@ final class TrackpadSwipe: @unchecked Sendable {
     private typealias CreateList = @convention(c) () -> Unmanaged<CFArray>?
     private typealias Register = @convention(c) (UnsafeMutableRawPointer, Callback) -> Void
     private typealias Start = @convention(c) (UnsafeMutableRawPointer, Int32) -> Void
+    private typealias Stop = @convention(c) (UnsafeMutableRawPointer) -> Void
+    private typealias Unregister = @convention(c) (UnsafeMutableRawPointer, Callback) -> Void
 
     /// Which gesture started: sideways for the window switcher, up for the module switcher.
     enum Mode: Sendable { case sideways, upward }
@@ -64,6 +66,12 @@ final class TrackpadSwipe: @unchecked Sendable {
     nonisolated(unsafe) private static var mostFingers = 0
     /// Frames with exactly the wanted fingers, so fingers still landing do not start it.
     nonisolated(unsafe) private static var steadyFrames = 0
+    /// When the fingers became exactly the wanted number (the frame's time, seconds); −1: not yet.
+    nonisolated(unsafe) private static var steadySince: Double = -1
+    nonisolated(unsafe) private static var lastTimestamp: Double = 0
+    /// The trackpads listened to, stopped and listened to afresh after a wake (spec AS-23).
+    nonisolated(unsafe) private static var devices: [AnyObject] = []
+    nonisolated(unsafe) private static var wakeObserver: NSObjectProtocol?
     nonisolated(unsafe) private static var lastX: Float = 0
     nonisolated(unsafe) private static var lastY: Float = 0
     nonisolated(unsafe) private static var started = false
@@ -80,14 +88,31 @@ final class TrackpadSwipe: @unchecked Sendable {
     private static let downStates: Set<Int32> = [3, 4]
     /// Frames (~8 ms each) the fingers must stay exactly the wanted number before it opens.
     private static let steadyNeeded = 6
+    /// …or this long: an idle trackpad sends fewer frames at first, and a quick swipe was over
+    /// before six of them came (spec AS-23).
+    private static let steadyTime = 0.045
 
     /// Starts listening once; `handler` gets the events on the main queue.
     static func start(_ handler: @escaping @Sendable (Event) -> Void) {
         self.handler = handler
         guard !started else { return }
         started = true
-        let path = "/System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport"
-        guard let library = dlopen(path, RTLD_LAZY),
+        listen()
+        // After sleep the trackpads may come back as new devices: listen to them afresh (spec AS-23).
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { TrackpadSwipe.listen() }
+        }
+    }
+
+    nonisolated(unsafe) private static let library = dlopen(
+        "/System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport", RTLD_LAZY
+    )
+
+    /// Stops the trackpads listened to so far and listens to the current ones.
+    private static func listen() {
+        guard let library,
               let createPointer = dlsym(library, "MTDeviceCreateList"),
               let registerPointer = dlsym(library, "MTRegisterContactFrameCallback"),
               let startPointer = dlsym(library, "MTDeviceStart")
@@ -95,23 +120,38 @@ final class TrackpadSwipe: @unchecked Sendable {
             DiagnosticsLog.append("spaces", "trackpad touches not available")
             return
         }
+        if !devices.isEmpty, let stopPointer = dlsym(library, "MTDeviceStop"),
+           let unregisterPointer = dlsym(library, "MTUnregisterContactFrameCallback") {
+            let stop = unsafeBitCast(stopPointer, to: Stop.self)
+            let unregister = unsafeBitCast(unregisterPointer, to: Unregister.self)
+            for device in devices {
+                let pointer = Unmanaged.passUnretained(device).toOpaque()
+                unregister(pointer, frameCallback)
+                stop(pointer)
+            }
+        } else if !devices.isEmpty {
+            // Without a way to stop the old ones, listening twice would double every frame.
+            return
+        }
         let create = unsafeBitCast(createPointer, to: CreateList.self)
         let register = unsafeBitCast(registerPointer, to: Register.self)
         let begin = unsafeBitCast(startPointer, to: Start.self)
-        guard let devices = create()?.takeRetainedValue() as? [AnyObject] else { return }
-        for device in devices {
+        guard let found = create()?.takeRetainedValue() as? [AnyObject] else { return }
+        for device in found {
             let pointer = Unmanaged.passUnretained(device).toOpaque()
             register(pointer, frameCallback)
             begin(pointer, 0)
         }
+        devices = found
     }
 
-    private static let frameCallback: Callback = { _, data, count, _, _ in
-        TrackpadSwipe.frame(data: data, count: Int(count))
+    private static let frameCallback: Callback = { _, data, count, timestamp, _ in
+        TrackpadSwipe.frame(data: data, count: Int(count), timestamp: timestamp)
         return 0
     }
 
-    private static func frame(data: UnsafeMutableRawPointer?, count: Int) {
+    private static func frame(data: UnsafeMutableRawPointer?, count: Int, timestamp: Double) {
+        lastTimestamp = timestamp
         let sideways = fingers
         let upward = upFingers
         guard sideways > 0 || upward > 0, let data else { return }
@@ -123,6 +163,7 @@ final class TrackpadSwipe: @unchecked Sendable {
         if count != lastCount, mode == nil {
             startX = nil
             steadyFrames = 0
+            steadySince = -1
         }
         lastCount = count
         mostFingers = max(mostFingers, count)
@@ -134,6 +175,7 @@ final class TrackpadSwipe: @unchecked Sendable {
             lifted(count: count, wanted: wanted)
         } else if count == wanted {
             steadyFrames += 1
+            if steadySince < 0 { steadySince = timestamp }
             var sumX: Float = 0
             var sumY: Float = 0
             for touch in touches {
@@ -186,7 +228,7 @@ final class TrackpadSwipe: @unchecked Sendable {
             }
             send(.moved(Double(x - upOriginX)))
         case nil:
-            guard !isSpent, steadyFrames >= steadyNeeded else { return }
+            guard !isSpent, isSteady else { return }
             if count == fingers, abs(travel) >= openDistance, abs(travel) > abs(rise) {
                 mode = .sideways
                 send(.began(.sideways))
@@ -201,6 +243,11 @@ final class TrackpadSwipe: @unchecked Sendable {
         }
     }
 
+    /// Exactly the wanted fingers for six frames, or for `steadyTime` when frames come slowly.
+    private static var isSteady: Bool {
+        steadyFrames >= steadyNeeded || (steadyFrames >= 2 && steadySince >= 0 && lastTimestamp - steadySince >= steadyTime)
+    }
+
     private static func cancel() {
         mode = nil
         isSpent = true
@@ -210,6 +257,7 @@ final class TrackpadSwipe: @unchecked Sendable {
     private static func lifted(count: Int, wanted: Int) {
         startX = nil
         steadyFrames = 0
+        steadySince = -1
         if count < wanted { reset() }
     }
 
