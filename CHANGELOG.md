@@ -2,123 +2,50 @@
 
 ## [Unreleased]
 
-## [1.13.9] - 2026-11-30
+## [1.14.0] - 2026-11-30
 
-### Changed
-- "Claude finished" goes by itself as soon as you type a new prompt into the same session; a
-  prompt in another session leaves it (CN-19).
-- Swiped down, "Claude finished" shows the session's AI-given name and the first three lines of
-  Claude's last answer instead of the prompt; "ChatGPT finished" shows the answer's first lines (CN-20).
-
-### Fixed
-- The window switcher reacts at once after a long idle time: a quick swipe switches even while the
-  trackpad still sends few touches, the trackpad is listened to afresh after sleep, the window is
-  raised in the background so a slow app does not hold up the switch, and app icons are loaded
-  ahead of time (AS-23).
-
-## [1.13.8] - 2026-11-30
-
-### Fixed
-- Clicking the Wingmate Help "i" folds its text back exactly like moving the pointer off it: the
-  whole button shrinks together, nothing slides in from the left (AI-36).
-- Every drop-down beside the notch (tasks, AI usage, meetings, devices…) opens as quickly as a
-  badge's list, so its background and shadow no longer run ahead of it (B-17).
-- On a display with the Pill style, the ⌃Space bar (and the screenshot modes) drops down with the
-  notch's corners, so its end buttons are no longer cut off (D-30).
-- On a display with the Pill style, the AI usage ring is smaller and stays inside the pill (D-31).
-
-## [1.13.7] - 2026-11-30
-
-### Changed
-- Jumping to a module that is not beside the current one cross-fades instead of sliding, so the
-  old module no longer shows for a moment as it slides away; neighbours and swipes still slide (S-8).
-- Every tab picker changes its content like the Notifications' tabs: the new tab fades in from the
-  right (Tools, Clipboard, Cleaner tabs and sort, AI Usage provider and accounts, Tray folders and
-  Tiles/List, Shortcuts folders, the tasks drop-down's lists, merged modules' tabs) (D-29).
-- The calendar's Join button is a calmer, darker green with white text (K-26).
-
-### Fixed
-- The calendar's day strip has today in the middle every time you switch back to the Calendar (K-25).
-- The shadow under a badge's drop-down list comes with the list, not after it (B-16).
-- The Wingmate Help "i" folds back on a click with the same motion it unfolds with, and does not
-  unfold again until the pointer has left it once (AI-35).
-
-## [1.13.6] - 2026-11-29
-
-### Changed
-- Hover follows the button's own shape: a button with its own background (capsule, circle,
-  rounded rectangle) is highlighted exactly on it; without one, a capsule up to 32 pt high
-  (D-15k). The module icons' hover is the selected capsule's shape in the old grey and no longer
-  touches the selected icon; the buttons right of the notch likewise (M-26).
-- The trackpad only taps for gestures made on it (a finger on it now or in the last 0.6 s); a
-  mouse, a Magic Mouse or a shortcut leave it still. Touches are watched from launch and again
-  after wake (H-9). `docs/HELP.md` updated.
-- Day strip sizes: the picked day 21 pt, its neighbours 19 pt, the rest 17 pt (K-24).
-- The Wingmate Help "i" sits right of the header's gap and unfolds to the left out of the "i",
-  folding back into it (AI-34). AI tip, What's new and `docs/HELP.md` updated.
-
-### Fixed
-- The calendar's day strip opens on today, centred, also on the first opening and after a night
-  asleep (K-23).
-
-## [1.13.5] - 2026-11-29
-
-### Changed
-- Wingmate Help in the AI header: a larger grey "i" after Think harder that unfolds to the right
-  on hover with "Ask how Wingmate works"; blue while the help shows, a second click goes back to
-  a new chat (AI-32). The top row's "i" is the filled symbol like its neighbours (AI-33).
-  AI tip, What's new and `docs/HELP.md` updated.
-
-### Fixed
-- Switching from a larger module to a smaller one no longer leaves an empty gap in the buttons
-  right of the notch that an icon jumps into a moment later (TS-3).
-
-## [1.13.4] - 2026-11-29
+Public release: everything from the 1.13.1…1.13.9 test builds.
 
 ### Added
-- Wingmate Help without any AI: Browse the guide shows the user guide by sections with a search
-  field, on the Mac only; it opens by itself when neither Claude Code nor Codex is installed, and
-  Search the guide under a failed help answer searches it for the question (AI-29…AI-31).
-  AI tip, What's new and `docs/HELP.md` updated.
-
-## [1.13.3] - 2026-11-29
-
-### Changed
-- Wingmate Help: a small "i" (info.circle) replaces the lifebuoy in the AI header, ⓘ marks help
-  chats in the list (AI-27); an "i" button before Settings in the top row opens a help chat too,
-  hideable in Settings › Appearance (AI-28). AI tip, tour, What's new and `docs/HELP.md` updated.
-
-### Fixed
-- The swiped-down Task / Answer rows of "Claude / ChatGPT finished" (and the second row under a
-  notice) unfold from the bottom of the notch and fold away there, instead of sliding across the
-  notch (CN-18).
-
-## [1.13.2] - 2026-11-29
-
-### Added
+- Wingmate Help (AI-21…AI-36): an "i" at the right of the AI header (unfolds to the left on hover
+  with "Ask how Wingmate works"; blue while the help shows, a second click goes back to a new chat)
+  and a filled "i" before Settings in the top row (hideable in Settings › Appearance) open a help
+  chat that answers how Wingmate works from a bundled user guide (`docs/HELP.md`), with the chosen
+  service and model; no tools, no user settings, an empty folder, no Terminal hand-over. Help chats
+  show ⓘ in the list.
+- Help without AI: Browse the guide shows the user guide by sections with a search field, on the
+  Mac only; it opens by itself when neither Claude Code nor Codex is installed, and Search the
+  guide under a failed help answer searches it for the question (AI-29…AI-31).
 - Settings › General › Backup: Export Settings… saves the settings to a JSON file (sign-ins, keys,
   chats, clipboard and tray never; the Notes draft with Include notes), Import Settings… replaces
   them after a backup and restarts Wingmate, Restore previous settings brings the backup back (BI-1…BI-8).
-- AI: Wingmate Help (lifebuoy in the header, Ask about Wingmate template) answers how Wingmate works
-  from a bundled user guide (`docs/HELP.md`), with the chosen service and model; no tools, no user
-  settings, an empty folder, no Terminal hand-over (AI-21…AI-26). The AI first-use tip mentions it.
-
-### Changed
-- Calendar day strip: picked day 21 pt, its neighbours 20 pt, the rest 19 pt (K-22).
-
-## [1.13.1] - 2026-11-29
-
-### Added
 - Keep Awake: beside the notch its hover row has a Restart button before Stop when it has an end;
   it starts the same length over from now (KA-16).
 
+### Changed
+- "Claude finished" goes by itself as soon as you type a new prompt into the same session; a
+  prompt in another session leaves it (CN-19). Swiped down it shows the session's AI-given name and
+  the first three lines of Claude's last answer; "ChatGPT finished" shows the answer's first lines
+  (CN-20). The rows unfold from the bottom of the notch and fold away there (CN-18).
+- Jumping to a module that is not beside the current one cross-fades instead of sliding;
+  neighbours and swipes still slide (S-8).
+- Every tab picker changes its content like the Notifications' tabs (D-29).
+- Hover follows the button's own shape; the module icons' hover no longer touches the selected
+  icon, the buttons right of the notch likewise (D-15k, M-26).
+- The trackpad only taps for gestures made on it; a mouse, a Magic Mouse or a shortcut leave it
+  still (H-9).
+- Calendar: today is in the middle of the day strip every time you come back to the Calendar; the
+  picked day is 21 pt, its neighbours 19 pt, the rest 17 pt; Join is a calmer, darker green
+  (K-22…K-26).
+
 ### Fixed
-- "Claude finished" did not open on a swipe down after one long task (only sprang back): the
-  prompt was further back than the last 3 MB of the transcript; it is now looked for further back (CN-17).
-- Opening and closing the notch quickly (hover in and out, or a shortcut) sometimes opened only an
-  empty grey module: the keyboard hand-over of the previous close took the panel off the screen
-  while it opened again. It is now dropped when the notch reopened, runs once at a time, and each
-  opening checks that the content is on top of the glass (N-32).
+- The window switcher reacts at once after a long idle time (AS-23).
+- Every drop-down beside the notch opens as quickly as a badge's list, its shadow with it (B-16, B-17).
+- Pill style: the ⌃Space bar (and the screenshot modes) no longer cuts off its end buttons, and the
+  AI usage ring stays inside the pill (D-30, D-31).
+- Opening and closing the notch quickly no longer leaves an empty grey module (N-32).
+- Switching to a smaller module no longer leaves a gap in the buttons right of the notch (TS-3).
+- "Claude finished" opens on a swipe down after one long task too (CN-17).
 
 ## [1.13.0] - 2026-11-29
 

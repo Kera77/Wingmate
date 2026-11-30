@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.13 elfogadva** · Utolsó módosítás: 2026-11-30 (AS-23, CN-19, CN-20)
+> Állapot: **v1.14 elfogadva** · Utolsó módosítás: 2026-11-30 (v1.14.0 publikus kiadás)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1849,6 +1849,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.14.0** | Publikus kiadás: az 1.13.1…1.13.9 tesztverziók összes újdonsága: Wingmate Help az AI-ban és a felső sorban, AI nélkül kereshető útmutatóval (AI-21…AI-36), beállítások exportja/importja (BI-1…BI-8), Restart a Keep Awake-ben (KA-16), a „Claude finished” eltűnik a következő promptra, lenyitva a munkamenet neve és a válasz (CN-17…CN-20), áttűnő modulugrás és egyforma fülváltás (S-8, D-29), hover a gomb alakjában (D-15k, M-26), csak trackpadről rezgés (H-9), mindig középen a mai nap (K-22…K-26), azonnali switcher (AS-23), javítások (N-32, TS-3, B-16, B-17, D-30, D-31) |
 | **v1.13.9** | Teszt build: a switcher hosszú szünet után is azonnal vált és nyílik (AS-23); a „Claude finished” eltűnik a munkamenet következő promptjára (CN-19), lenyitva a munkamenet neve és a válasz első sorai (CN-20) |
 | **v1.13.8** | Teszt build: rángatás nélküli „i” becsukás (AI-36), egyforma gyors lenyílók, a feladatlista sem késik (B-17), ⌃Space sáv pillből is teljes (D-30), az AI usage karika a pillben marad (D-31) |
 | **v1.13.7** | Teszt build: nem szomszédos modulra ugrás áttűnéssel (S-8), mindig középen a mai nap (K-25), visszafogott Join gomb (K-26), azonnali árnyék a badge-listák alatt (B-16), egyforma fülváltás minden modulban (D-29), egyforma „i” becsukás, nincs újranyílás kattintás után (AI-35) |
