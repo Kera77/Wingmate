@@ -270,33 +270,39 @@ struct BeeperTabView: View {
     }
 }
 
-/// The chat's reminder (spec BP-6).
+/// The chat's reminder (spec BP-6): a plain bell with the usual hover, no frame (spec BP-24);
+/// a click drops down the times as a native menu.
 struct BeeperReminderMenu: View {
     var service: BeeperService
     let chat: BeeperChatInfo
     @State private var cancelOnReply = true
+    @State private var anchor = MenuAnchor()
 
     var body: some View {
-        Menu {
-            Button("In 1 hour") { remind(Date().addingTimeInterval(3600)) }
-            Button("This evening (18:00)") { remind(at: 18, dayOffset: 0) }
-            Button("Tomorrow 9:00") { remind(at: 9, dayOffset: 1) }
-            Button("Next week") { remind(at: 9, dayOffset: 7) }
-            Divider()
-            Toggle("Cancel if they reply", isOn: $cancelOnReply)
-            if chat.reminder != nil {
-                Divider()
-                Button("Remove Reminder") { service.remind(chat.id, at: nil, cancelOnReply: false) }
-            }
+        Button {
+            showMenu()
         } label: {
             Image(systemName: chat.reminder == nil ? "bell" : "bell.fill")
         }
-        .menuStyle(.button)
         .buttonStyle(.notch)
-        .menuIndicator(.hidden)
-        .fixedSize()
+        .background(MenuAnchorView(anchor: anchor))
         .help("Remind me about this chat")
         .accessibilityLabel("Remind me about this chat")
+    }
+
+    private func showMenu() {
+        let builder = ClosureMenu()
+        builder.add("In 1 hour") { remind(Date().addingTimeInterval(3600)) }
+        builder.add("This evening (18:00)") { remind(at: 18, dayOffset: 0) }
+        builder.add("Tomorrow 9:00") { remind(at: 9, dayOffset: 1) }
+        builder.add("Next week") { remind(at: 9, dayOffset: 7) }
+        builder.separator()
+        builder.add("Cancel if they reply", checked: cancelOnReply) { cancelOnReply.toggle() }
+        if chat.reminder != nil {
+            builder.separator()
+            builder.add("Remove Reminder") { service.remind(chat.id, at: nil, cancelOnReply: false) }
+        }
+        builder.popUp(below: anchor.view)
     }
 
     private func remind(at hour: Int, dayOffset: Int) {

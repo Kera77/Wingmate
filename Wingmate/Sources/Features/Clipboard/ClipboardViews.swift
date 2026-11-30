@@ -11,6 +11,10 @@ struct ClipboardFeatureView: View {
     @AppStorage("clipboardTab") private var tab = ClipboardTab.history
     @State private var search = ""
     @State private var newSaved = ""
+    /// The saved item being named, and the name typed so far (spec CB-10).
+    @State private var naming: ClipItem.ID?
+    @State private var typedName = ""
+    @FocusState private var nameFocused: Bool
     /// Reordering the saved items (spec CB-8): the dragged row, where it was grabbed, the pointer.
     @State private var dragged: ClipItem.ID?
     @State private var grab: CGFloat = 0
@@ -29,7 +33,9 @@ struct ClipboardFeatureView: View {
     private var shown: [ClipItem] {
         let items = store.items(in: tab)
         guard !search.isEmpty else { return items }
-        return items.filter { $0.text.localizedCaseInsensitiveContains(search) }
+        return items.filter {
+            $0.text.localizedCaseInsensitiveContains(search) || ($0.name?.localizedCaseInsensitiveContains(search) ?? false)
+        }
     }
 
     var body: some View {
@@ -150,8 +156,9 @@ struct ClipboardFeatureView: View {
                 .monospacedDigit()
                 .foregroundStyle(Color.white.level(0.4))
                 .frame(width: 18)
-            ClipContent(store: store, item: item, lines: 2)
+            namedContent(item)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            if tab == .saved { nameButton(item) }
             Button {
                 store.toggleSaved(item)
             } label: {
@@ -186,6 +193,53 @@ struct ClipboardFeatureView: View {
         }
         .help("Click to paste")
         .accessibilityLabel("Click to paste")
+        .contextMenu {
+            if tab == .saved {
+                Button(item.name == nil ? "Name…" : "Rename…") { startNaming(item) }
+                if item.name != nil { Button("Remove Name") { store.rename(item.id, to: "") } }
+            }
+        }
+    }
+
+    /// Names a saved item (spec CB-10).
+    private func nameButton(_ item: ClipItem) -> some View {
+        Button {
+            startNaming(item)
+        } label: {
+            Image(systemName: "character.cursor.ibeam").foregroundStyle(Color.white.level(0.45))
+        }
+        .buttonStyle(.notch)
+        .help(item.name == nil ? "Name" : "Rename")
+        .accessibilityLabel(item.name == nil ? "Name" : "Rename")
+    }
+
+    /// The item, with its name being typed above it while it is named (spec CB-10).
+    private func namedContent(_ item: ClipItem) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            if naming == item.id {
+                TextField("Name", text: $typedName)
+                    .textFieldStyle(.plain)
+                    .font(.notch(size: 10, weight: .light))
+                    .foregroundStyle(Color.white.level(0.6))
+                    .focused($nameFocused)
+                    .onSubmit { finishNaming() }
+                    .onExitCommand { naming = nil }
+                    .onChange(of: nameFocused) { _, focused in if !focused { finishNaming() } }
+            }
+            ClipContent(store: store, item: item, lines: 2, showsName: naming != item.id)
+        }
+    }
+
+    private func startNaming(_ item: ClipItem) {
+        typedName = item.name ?? ""
+        naming = item.id
+        DispatchQueue.main.async { nameFocused = true }
+    }
+
+    private func finishNaming() {
+        guard let id = naming else { return }
+        store.rename(id, to: typedName)
+        naming = nil
     }
 }
 
@@ -204,8 +258,22 @@ struct ClipContent: View {
     let store: ClipboardStore
     let item: ClipItem
     let lines: Int
+    /// A saved item's name, thin and faint above it (spec CB-10).
+    var showsName = true
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            if showsName, let name = item.name {
+                Text(name)
+                    .font(.notch(size: 10, weight: .light))
+                    .foregroundStyle(Color.white.level(0.45))
+                    .lineLimit(1)
+            }
+            content
+        }
+    }
+
+    @ViewBuilder private var content: some View {
         if item.kind == .image, let image = store.image(of: item) {
             Image(nsImage: image)
                 .resizable()

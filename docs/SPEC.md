@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.15 elfogadva** · Utolsó módosítás: 2026-11-30 (v1.15.0 publikus kiadás)
+> Állapot: **v1.15 elfogadva** · Utolsó módosítás: 2026-11-30 (v1.15.1 teszt build)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -260,6 +260,8 @@
 | K-25 | (v1.13.7, K-19/K-23 javítása) **Mindig középen a mai nap:** a naptár modulra visszaváltva (bármelyik másik modulról, bármilyen módon) a kiválasztás visszaáll a mai napra, és a napsáv újraépül úgy, hogy a mai nap pontosan középen álljon. |
 | K-26 | (v1.13.7) **Visszafogott Join gomb:** a naptár modul meetingjeinél a Join kapszula tompább, sötétebb zöld, fehér felirattal, nem a rendszer élénk zöldje. |
 | K-27 | (v1.14.5, K-26 és K-8j módosítása) **Egyforma Join mindenhol:** minden Join gomb (naptár modul, teljes naptár, Kezdőlap csempék, becsukott notch melletti visszaszámláló, Wings) ugyanaz: **kék kapszula** (a Days csempe kékje), kitöltött kamera (`video.fill`) és fehér „Join” felirat. |
+| K-28 | (v1.15.1, hiba) **Kijelölt hétvégi nap pirosan marad:** a napsorban kijelölt hétvégi (piros) nap nem lesz fehér: a halványabb piros erősödik fel, ahogy a mai nap kékje. |
+| K-29 | (v1.15.1, K-15 módosítása) **Hónapváltás vonal nélkül, nagyító a fülek sorában:** a hónap első napja előtti álló vonal megszűnik, a hónap neve marad a nap alján. Ha az Időjárás a Naptár füle, a teljes naptárt nyitó (nagyító) gomb a Naptár \| Időjárás választó sorában, jobbra áll; fülek nélkül a napsor végén marad. |
 | K-14b | (v0.45) Az idővonal sávjain **nincs felirat**, csak a naptár saját színe. Egy sávra mutatva a sáv alatt, az órák sorában buborék jelenik meg a meeting nevével és idejével (a rendszer lassú súgója helyett). |
 
 ---
@@ -495,6 +497,7 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-15 | (v1.6) **Egy fióknál minden marad:** amíg csak a Claude Code fiók van, nincs választó, fióknév és névvel ellátott hover-sor; minden a CL-1…CL-7 szerint működik. |
 | CL-16 | (v1.14.2) **Heti keret a session hoverén:** a notch melletti session-kör hovere a session mellett a heti (7 napos) keretet is kiírja (felhasznált %, maradék, mikor nullázódik), több fióknál fiókonként; Wings módban a kinyíló szöveg végén „Week 34%”. A kör és az elrejtés továbbra is csak a sessiont követi. |
 | CL-17 | (v1.15.0, hiba) **Bármilyen accenten olvasható piros figyelmeztetés:** 90% felett a százalék (AI usage modul, a session hover-sora, a Home AI usage csempe) világosabb pirosban, sötét kapszulán, piros kerettel jelenik meg, így piros, narancs vagy bármilyen accentű üvegen is kiválik. A sávok és körök is ezt a világosabb pirosat használják. 90% alatt nincs változás. |
+| CL-18 | (v1.15.1, CL-17 módosítása) **Keret nélküli piros figyelmeztetés:** a 90% feletti százalék ismét sima piros szöveg, kapszula és keret nélkül. Ha az üveg accentje piros vagy narancs (üveg design, bekapcsolt accent), a piros egy jóval világosabb árnyalata jelenik meg, így elválik az üvegtől. A sávok és körök is ezt a pirosat kapják. |
 
 ---
 
@@ -561,6 +564,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | J-12 | **Teendőlista:** az eszköztár gombja vagy a ⇧⌘L a kijelölt sorokat teendővé alakítja (és vissza). Egy teendő a sor elején álló kör: ○ nyitott, ◉ (narancs) kész; a kész sor szövege halványabb. **Kattintás a körre** kipipálja / visszavonja; a kipipált elem **a lista aljára kerül**, a visszavont a nyitottak végére. Enter új teendőt kezd, üres teendőn Enter kilép a listából. |
 | J-12b | Az Apple Notes a saját (natív) listáit és pipáit más appnak nem adja ki és nem engedi írni, ezért a teendők az Apple Notes-ban ○ / ◉ kezdetű sima sorokként látszanak. A natív listát tartalmazó jegyzet csak olvasható marad, de a **„Make editable”** gombbal a listaelemek nyitott teendővé alakíthatók (a natív pipák állapota nem olvasható ki); az Apple Notes az első módosításkor kapja meg az új formát. |
 | J-13 | (v0.43) **Scratchpad** (a korábbi „New Note” piszkozat): helyben marad, amíg el nem mentjük a Jegyzetekbe. *Paste as Note* a vágólap szövegét hozzáfűzi; bármely appban kijelölt szöveg a *Services › New Wingmate Note* menüből ide kerül, és a notch a jegyzetekkel nyílik meg. |
+| J-14 | (v1.15.1) **All iCloud felül:** a Notes mappaválasztójában minden fiók első eleme az *All <fiók>* (pl. *All iCloud*): a fiók összes jegyzete (a törölteké nélkül), legújabb elöl, mint a Notes appban. Alapból ez van kiválasztva (frissítéskor egyszer erre vált); itt létrehozott jegyzet a fiók alapértelmezett mappájába kerül. |
 
 ## 4l. Gyorsbillentyűk (v0.23)
 
@@ -822,6 +826,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-31 | (v1.13.8, hiba, D-7 javítása) **Az AI usage karika a pillben marad:** *Pill* módban a jobb oldali AI usage karika kisebb, hogy a pill fekete részén belül maradjon, ne lógjon túl rajta fent és lent. |
 | D-32 | (v1.14.2) **Egy természetes zöld minden zöld gombon:** a Join (naptár, notch melletti jelző, Wings), a Tools Start (stopper, pomodoro) és a hívás Answer gombja ugyanazt a zöldet kapja: természetes levélzöld, elég sötét ahhoz, hogy a fehér felirat jól olvasható legyen rajta. Az állapotjelző zöldek (pipa, töltés, szünet) maradnak. |
 | D-33 | (v1.15.0, hiba) **Kifér a Design választó:** a *Settings › Appearance* és a bemutató Design választója kis méretű szegmensekkel jelenik meg, így mind a négy design (a Black is) kifér, levágás nélkül. |
+| D-34 | (v1.15.1, D-33 módosítása) **Faltól falig Design választó:** a *Settings › Appearance* és a bemutató Design választója egyenlő szegmensekből áll, amelyek a sort teljes szélességben kitöltik (bal oldali rés nélkül); a címke fölötte áll. Új design esetén automatikusan alkalmazkodik. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -939,6 +944,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | CB-7 | Beállítások: a két gyorsbillentyű, a megtartott elemek száma (5–100, alapból 25), kizárt appok. |
 | CB-8 | (v0.99) A **Saved** fülön a sorok húzással **átrendezhetők** (a sor bárhol megfogható, a többi menet közben arrébb csúszik); a sorrend megmarad, és a ⌥⇧V lista is így áll. Keresés közben nincs átrendezés. |
 | CB-9 | (v0.100) **Akadásmentes átrendezés (CB-8 javítása):** a húzott sor egyenletesen követi az egeret, a többi sor sima csúszással ad helyet; a sorok helyét a lista sorrendjéből számolja (nem a késve frissülő mért helyekből), így a sor nem ugrál oda-vissza. Ha a húzás megszakad (pl. a notch bezárul), a sor a helyére áll. |
+| CB-10 | (v1.15.1) **Elnevezhető mentett elemek:** a *Saved* lista elemei elnevezhetők (a kurzor ikon vagy jobb klikk › *Name…*; üres név törli). A név az elem fölött vékonyan és halványan jelenik meg, a választóban (⌥V) is; a keresés a névben is keres. |
 
 ## 4z. Fájltálca (v0.42)
 
@@ -969,6 +975,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | FT-14 | (v0.45) A tálca beállításai **saját *Tray* fülre** kerültek (eddig a Clipboard fülön voltak): lejárat (FT-6) és **Show in Finder** gomb, ami megnyitja a Wingmate tálcamappáját. |
 | FT-15 | (v0.104) **Letöltések a tálcába:** a **Letöltések** mappában elkészült fájl (PV-57 szerint felismerve) automatikusan a Tray tetejére kerül (hivatkozásként, a fájl a Letöltésekben marad). *Settings › Tray*: **Keep downloads in the tray** kapcsoló (alap: be) és külön lejárat a letöltésekre: **Downloads leave the tray** (Never, 1, 3, 7, 14, 30 nap; alap: **3 nap**); a kézzel betett fájlokra továbbra is FT-6 érvényes. Lejáratkor csak a tálcából kerül ki, a fájl nem törlődik. A lejáratot a futó app óránként is ellenőrzi. Ha a Tray modul ki van kapcsolva, nem tesz semmit. |
 | FT-16 | **Akadásmentes Tray (javítás):** a Tray fülének fájllistája (tálca, csatolt mappa, Screenshots) a háttérben olvasódik be, és csak akkor frissül, ha a fül, a tálca tartalma vagy a figyelt mappa változik, nem minden újrarajzoláskor; a tálca fájljainak helye (könyvjelzője) egyszer oldódik fel, a fájlikonok gyorsítótárból jönnek. Így a modulra váltás és a sok letöltés sem lassítja a notch-ot. |
+| FT-17 | (v1.15.1) **Szolidabb teljes név:** a Tray elemre vitt egérre megjelenő teljes fájlnév kártyája halvány hajszálkeretet és lágyabb árnyékot kap, mint az app többi kártyája. |
 
 ## 4zz. Google Chat a notchban, API nélkül (v0.42)
 
@@ -1025,6 +1032,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | GW-30 | (v0.107) **Vissza a Kezdőlapra:** a háttérben elküldött Google Chat válasz megerősítése után a Wingmate a webappot a háttérben visszaviszi a **Kezdőlapra** (*Home*). Így a megnyitva hagyott beszélgetés nem jelöli olvasottnak az oda közben érkező üzeneteket, és a Kezdőlap-lista (GW-21) újra olvasható. Ha a Kezdőlap gomb nem található, a napló jelzi („Home not found”). |
 | GW-31 | (v0.107) **Gyorsabb válasz (GW-9 módosítása):** a beírás és a küldés gomb megnyomása egyetlen bejárásból megy; a beszélgetés állapotát a már meglévő olvasásból veszi; a várakozás 100 ms-onként néz rá (250 helyett). A *Sent* rögtön a küldés gomb megnyomása után megjelenik; a megérkezést a Wingmate a háttérben ellenőrzi (legfeljebb 5 mp), és ha az üzenet nem jelent meg, a notch alatt értesítés jön („Not sent? It didn't show up in Google Chat: check there.”). A napló lépésenként írja az időket. |
 | GW-32 | (v1.7.4) **Feladó csoportos beszélgetésben:** a webappból betöltött üzenetek a küldőfejlécből (GW-20) a feladó nevét is megkapják. Ha a feladó nem a kártya címe (csoport, space), minden más feladótól jövő üzenetsor előtt félkövéren ott a neve („Gergő: …”), így látszik, ki írta, nem csak a csoport neve. Közvetlen üzenetben (a feladó a cím) nincs előtag. |
+| GW-33 | (v1.15.1) **Követett témaszál a chat nevével:** ha a Google Chat értesítés egy követett témaszálból jön és a címe nem egy beszélgetés neve, a kártya a webapp listájából ismert chat vagy csoport nevét kapja címnek (a címben szereplő leghosszabb ismert név). |
 
 ## 4ä. AI modul: Claude és ChatGPT (v0.42)
 
@@ -1403,6 +1411,8 @@ Négy kis funkció egy helyen: egy új **Tools** modul (*Timer | Stopwatch | Pom
 | TM-21 | **Stopper a notch mellett (TM-13 módosítása):** a *Show beside the notch* alapból **be**; a stopper futás közben és megállítva is látszik (amíg nincs nullázva), így hoverről nullázható. |
 | TM-22 | (v1.2) **Tools a Pomodoro méretére (felülírja TM-18 „+70 pt”-ját):** a Tools alapmagassága a felső sor + annyi, amennyi a Pomodoro fülnek kell a választóval (120 pt-os kör, pöttyök, gombok, alsó margó), alul üres sáv nélkül; a többi fül ebbe fér (görget, ha kell). |
 | TM-23 | (v1.14.2, hiba, TM-18 javítása) **A pomodoro kör kifér:** a pomodoro kör vonala a kör keretén belül fut, így alapméretű modulban sem vágja le a modul teteje. |
+| TM-24 | (v1.15.1, D-32 módosítása) **Kék Start:** a stopper és a pomodoro Start gombja a Join gomb kékjét kapja. |
+| TM-25 | (v1.15.1) **Pomodoro leállítása X-szel:** a pomodoro oldalán és a notch melletti lenyíló vezérlőben egy X teljesen leállítja a pomodorot (vissza az elejére, eltűnik a notch mellől); a korábbi Reset helyén. |
 
 ### Gyorskapcsolók
 
@@ -1708,6 +1718,10 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | CS-8 | **Kapcsolható követés:** *Settings › General › AI usage*: „Follow Claude Code sessions at the indicator” (CS-6, alapból be) és „Drop down when a new session starts” (CS-7, alapból be; csak az előzővel együtt működik). Kikapcsolva a karika hoverje csak a limiteket mutatja, illetve új munkamenetre nem nyílik le. |
 | CS-9 | (hiba, CS-3 bővítése) **Minden app munkamenete látszik:** a hookok mellett a Wingmate ~10 mp-enként megkeresi a gépen futó Claude Code folyamatokat (`claude`, a VS Code / Cursor bővítményé és a Claude app *Code* fülének beépített példánya is), és mindegyikhez azt az appot, amelyben fut (a szülőfolyamatok közül a legkülső `.app`: Terminal, iTerm, VS Code, Cursor, Claude…), a projektet a munkakönyvtárából. Amelyikről még nem jött hookesemény (pl. a Wingmate újraindítása előtt indult, vagy csendben áll), *Ready* sorként jelenik meg a saját app ikonjával; az első hookeseményénél a hookos sor váltja fel (azonos app és projekt). A folyamat kilépésekor a sora eltűnik; *Remove*-val eltüntetve nem jön vissza, amíg a folyamat fut. A Wingmate saját chatje nem jelenik meg. A hookból érkező segédfolyamat-azonosító (pl. `….helper`, a Claude app beépített `com.anthropic.claude-code`-ja) a gazda-app azonosítójára fordul, így az ikon és a kattintás (CS-2) a valódi appot hozza. A sima Claude-chat és a virtuális gépben futó Cowork nem Claude Code munkamenet, ezek nem látszanak. |
 | BP-22 | (B-10f módosítása) **Beeper-csevegés a Chats fülön:** a Beeper jelvény hover-listájában egy csevegésre kattintva a notch a **Chats** fülön nyílik (nem a Beeper fülön, ahol nyitott csevegőlistánál nem látszott a kártya), és ott **annak a csevegésnek a kártyája kinyitva**, a válaszmező gépelhető. A kiemelt hálózatok jelvénye továbbra is a saját fülére nyit (BP-15). |
+| BP-23 | (v1.15.1, hiba) **Éles chatlista:** a kinyitott chatlista szélessége egész pont, így a szövegei nem homályosak; az előnézet és az idő kissé világosabb. |
+| BP-24 | (v1.15.1) **Keret nélküli csengő:** a beszélgetés jobb felső sarkában a csengő sima ikon, keret nélkül; hoverre ugyanazt a kiemelést kapja, mint a többi gomb, kattintásra natív menü nyílik. |
+| BP-25 | (v1.15.1, BP-3b módosítása) **Csak a hálózat jele:** Messenger, WhatsApp és Viber esetén a képen csak a hálózat jele látszik (színes buborék fehér jellel), app-ikon keret és karika nélkül. A Viber is megkapja a sajátját. |
+| BP-26 | (v1.15.1) **Halvány emoji sáv:** az üzenetre vitt egérre megjelenő gyors reakciók egy alig látható kapszulában állnak, a popover kerete nélkül; a teljes emojiválasztó marad. |
 | E-34 | (hiba, E-32 javítása) **Stabil küldés:** küldéskor a válaszmező **azonnal kiürül** és fókuszban marad (nem tiltódik le küldés közben), így az elküldött szöveg **nem jelölődik ki**, a notch nem engedi el a billentyűzetet és **nem ugrik**; ha a küldés nem sikerül, a szöveg visszakerül. A notch alatt nyitott kártya mérete nem változik: az üzenetek alulról felfelé állnak, az új buborék alul jelenik meg és **feljebb tolja a korábbiakat**. |
 | E-35 | (hiba, E-30 javítása) **Az alsó jelzésnek is van X-e:** ha két ragadós jelzés áll egymás alatt a notch alatt (E-30), a korábbi, alsó kompakt sorában is ott a kis X (mint a felsőn, CN-5b), és csak azt az egyet tünteti el; a felső marad. A What's new alsó sorának nincs X-e (a *Got it*-tel megy, WN-7), a visszaszámlálásosnak sem (SL-4). *Beside the notch* módban változatlan. |
 | E-36 | (v1.10.4) **Rámutatva marad:** a magától eltűnő felugrók (új értesítés a notch alatt vagy mellett, eszköz-felugró, képernyőkép-felugró, időzített jelzések, pl. időzítő, időjárás, letöltés) **nem tűnnek el, amíg az egér rajtuk van**, akkor sem, ha az idejük lejárt. Az egér elvitele után **legkorábban 3 mp** múlva mennek (ha a saját idejükből több van hátra, addig maradnak). Swipe-pal és X-szel továbbra is azonnal eltüntethetők. |
@@ -1903,6 +1917,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.15.1** | Teszt build: faltól falig Design választó (D-34), keret nélküli piros AI figyelmeztetés (CL-18), piros hétvége a napsorban, nagyító a fülek sorában (K-28, K-29), éles Beeper lista, keret nélküli csengő és hálózati jelek, halvány emoji sáv (BP-23…BP-26), Google Chat témaszál a chat nevével (GW-33), szolidabb Tray név (FT-17), All iCloud (J-14), elnevezhető mentett elemek (CB-10), kék Start és pomodoro X (TM-24, TM-25) |
 | **v1.15.0** | Publikus kiadás: az 1.14.1…1.14.5 tesztverziók összes újdonsága: automatikus összegek a számológépben (SZ-19…SZ-35), Blur, Redact, nagyító, ablakos és visszavonható képszerkesztő (SH-17…SH-35), saját accent szín Hex mezővel, olvasható világos accent (D-17g…D-17i), egységes zöld és kék gombok (D-32, K-27), Help Open gombokkal (AI-37, AI-38), munkamenet-nevek (CS-15), heti keret a hoveren (CL-16), szabad menüsor (B-18), azonnali swipe (AS-24), feladat részletei a notchban (R-31, R-32), lehúzható alsó értesítés (E-37), valamint kiférő Design választó (D-33) és bármilyen accenten látható piros AI usage figyelmeztetés (CL-17) |
 | **v1.14.5** | Teszt build: munkamenet neve a Sessions fülön (CS-15), feladat részletei csak akkorák, amekkora kell (R-32), Hex mező és helyben maradó karika az accent választóban, olvasható szöveg világos accenttel (D-17h, D-17i), képszerkesztő az utolsó eszközzel és a képhez igazodó notch (SH-34, SH-35), Open gomb a súgó válaszai alatt és vissza a súgóhoz (AI-37, AI-38), egyforma kék Join (K-27) |
 | **v1.14.4** | Teszt build: saját accent szín a notchnak RGB-választóval (D-17g), az alsó értesítés is lehúzható (E-37), képszerkesztő: teli színkör, működő visszavonás és ⌘Z (kivágásra is), nincs üres sáv az ablak tetején, Enter a színpanelen (SH-30…SH-33), a feladat részletei a teljes notchban (R-31) |

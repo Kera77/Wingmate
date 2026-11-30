@@ -262,7 +262,8 @@ final class NotificationService {
                 DiagnosticsLog.append("notification-records", "#\(record.id) app=\(record.appIdentifier) unparsed")
                 continue
             }
-            let notification = attribute(parsed)
+            // A followed thread's notification shows its chat's or group's name (spec GW-33).
+            let notification = withChatName(attribute(parsed))
             // Only the default browser's notifications are watched (spec E-2g).
             let otherBrowser = WebNotificationSource.isFromOtherBrowser(record.appIdentifier, defaultBrowser: defaultBrowser)
             let enabled = !otherBrowser && isEnabled(catalog.app(for: notification.appIdentifier))

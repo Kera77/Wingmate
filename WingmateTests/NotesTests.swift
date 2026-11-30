@@ -91,6 +91,10 @@ struct NotesStoreTests {
     @Test func defaultFolderAndGrouping() {
         #expect(NotesStore.defaultFolder(in: folders)?.id == "f2")
         #expect(NotesStore.defaultFolder(in: [folders[0]])?.id == "f1")
+        // All iCloud wins when Notes lists it (spec J-14).
+        let all = NotesFolder(id: "all:iCloud", name: "All iCloud", account: "iCloud")
+        #expect(NotesStore.defaultFolder(in: [all] + folders)?.id == "all:iCloud")
+        #expect(all.isAll && !folders[0].isAll)
         let store = makeStore()
         store.setLoadedState(folders: folders, notes: [], selection: .draft, text: "")
         #expect(store.foldersByAccount.map(\.account) == ["iCloud", "On My Mac"])

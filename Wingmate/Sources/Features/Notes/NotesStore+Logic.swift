@@ -16,7 +16,9 @@ extension NotesStore {
 
     /// The account's default "Notes" folder, otherwise the first one.
     nonisolated static func defaultFolder(in folders: [NotesFolder]) -> NotesFolder? {
-        folders.first { ["Notes", "Jegyzetek"].contains($0.name) } ?? folders.first
+        // All iCloud first, like Notes' own sidebar (spec J-14).
+        folders.first { $0.isAll && $0.account == "iCloud" } ?? folders.first(where: \.isAll)
+            ?? folders.first { ["Notes", "Jegyzetek"].contains($0.name) } ?? folders.first
     }
 
     nonisolated static func readOnlyReason(for detail: NoteDetail) -> String? {

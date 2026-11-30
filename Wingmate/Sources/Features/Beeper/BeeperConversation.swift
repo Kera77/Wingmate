@@ -91,6 +91,8 @@ struct BeeperConversation: View {
         .onHover { inside in
             if inside { hovered = message.id } else if hovered == message.id { hovered = nil }
         }
+        // The hovered row's quick reactions lie over the rows above it (spec BP-26).
+        .zIndex(hovered == message.id ? 1 : 0)
         .contextMenu { menu(message) }
     }
 
@@ -293,7 +295,20 @@ struct BeeperReactionButton: View {
             }
             closeIfLeft()
         }
-        .popover(item: $panel, arrowEdge: .bottom) { shown in
+        // The quick reactions sit over the button in a faint capsule, not a popover's frame (spec BP-26).
+        .overlay(alignment: .bottom) {
+            if panel == .quick {
+                popoverContent(.quick)
+                    .fixedSize()
+                    .offset(y: -22)
+                    .onHover { inside in
+                        hover.overPopover = inside
+                        closeIfLeft()
+                    }
+                    .transition(.opacity)
+            }
+        }
+        .popover(item: Binding(get: { panel == .all ? panel : nil }, set: { panel = $0 }), arrowEdge: .bottom) { shown in
             popoverContent(shown)
                 .onHover { inside in
                     hover.overPopover = inside
@@ -329,7 +344,11 @@ struct BeeperReactionButton: View {
                 }
                 .buttonStyle(.notch)
             }
-            .padding(8)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(Capsule(style: .continuous).fill(.ultraThinMaterial))
+            .background(Capsule(style: .continuous).fill(Color.black.opacity(0.35)))
+            .overlay(Capsule(style: .continuous).strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5))
         case .all:
             EmojiGrid { emoji in
                 react(emoji)

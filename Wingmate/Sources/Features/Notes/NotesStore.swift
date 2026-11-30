@@ -58,6 +58,7 @@ final class NotesStore {
 
     private enum Key {
         static let folder = "notesFolder"
+        static let allFolderShown = "notesAllFolderShown"
         static let note = "notesNote"
         static let draft = "notesDraft"
         static let draftHTML = "notesDraftHTML"
@@ -117,6 +118,12 @@ final class NotesStore {
             folders = loaded
             lastRefresh = Date()
             access = .ready
+            // Once, on the update that brings it: All iCloud instead of the Notes folder (spec J-14).
+            let movedToAll = defaults.bool(forKey: Key.allFolderShown)
+            if !movedToAll, loaded.contains(where: \.isAll) {
+                defaults.set(true, forKey: Key.allFolderShown)
+                selectedFolderID = nil
+            }
             if selectedFolderID == nil || !loaded.contains(where: { $0.id == selectedFolderID }) {
                 selectedFolderID = Self.defaultFolder(in: loaded)?.id
                 defaults.set(selectedFolderID, forKey: Key.folder)

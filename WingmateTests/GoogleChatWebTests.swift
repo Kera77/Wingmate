@@ -58,6 +58,19 @@ struct GoogleChatWebTests {
         #expect(GoogleChatWebService.match("Nobody", in: conversations) == nil)
     }
 
+    @Test func followedThreadShowsItsChatName() {
+        let conversations = [
+            ChatWebConversation(id: "dm/a", name: "Jane Doe", isUnread: true),
+            ChatWebConversation(id: "space/c", name: "Design", isUnread: false),
+            ChatWebConversation(id: "space/d", name: "Design Review", isUnread: false)
+        ]
+        // A title that names a conversation stays as it is.
+        #expect(GoogleChatWebService.chatName(forTitle: "Jane Doe", in: conversations) == nil)
+        // A thread's title naming its space among other words: the longest name found.
+        #expect(GoogleChatWebService.chatName(forTitle: "New reply in a thread · Design Review", in: conversations) == "Design Review")
+        #expect(GoogleChatWebService.chatName(forTitle: "Launch plan", in: conversations) == nil)
+    }
+
     @Test func readOnlyOnceSeenUnreadOrAfterGrace() {
         let now = Date()
         let read = ChatWebConversation(id: "dm/a", name: "A", isUnread: false)

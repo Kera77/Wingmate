@@ -34,8 +34,15 @@ extension NotchView {
                     Spacer(minLength: 8)
                     // The System's Options beside its tabs, no header row of its own (spec SY-13).
                     if feature == .stats { StatsOptionsMenu(options: stats.options) }
+                    // The full calendar button in line with the Calendar | Weather tabs (spec K-29).
+                    if feature == .calendar, !model.isLarge, calendar.access == .granted {
+                        CalendarIconButton(symbol: "arrow.up.left.and.arrow.down.right", help: "Full calendar") {
+                            withAnimation(NotchController.animation) { model.setCalendarLarge(true) }
+                        }
+                    }
                 }
                 modulePage(for: feature)
+                    .environment(\.calendarExpandInHeader, feature == .calendar)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     // A merged module's tabs slide like the Notifications' (spec D-29).
                     .tabContent(feature)

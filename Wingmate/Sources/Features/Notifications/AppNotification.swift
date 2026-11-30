@@ -25,6 +25,17 @@ struct AppNotification: Identifiable, Equatable, Sendable {
         return copy
     }
 
+    /// The same notification under another title: a Google Chat thread's notification names its
+    /// chat or group (spec GW-33).
+    func with(title newTitle: String) -> AppNotification {
+        var copy = AppNotification(
+            id: id, appIdentifier: appIdentifier, title: newTitle,
+            subtitle: subtitle, body: body, date: date, site: site, link: link
+        )
+        copy.sourceIdentifier = sourceIdentifier
+        return copy
+    }
+
     /// The same notification under another id (spec E-13b: kept after its record left).
     func with(id newID: Int64) -> AppNotification {
         var copy = AppNotification(

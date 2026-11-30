@@ -4,6 +4,9 @@ struct NotesFolder: Decodable, Identifiable, Equatable, Sendable {
     let id: String
     let name: String
     let account: String
+
+    /// "All iCloud": every note of the account, always on top (spec J-14).
+    var isAll: Bool { id.hasPrefix("all:") }
 }
 
 struct NoteSummary: Decodable, Identifiable, Equatable, Sendable {
@@ -75,7 +78,7 @@ struct NotesBridge: Sendable {
     }
 
     func notes(inFolder folderID: String) async throws -> [NoteSummary] {
-        try await run(Scripts.notes, [folderID], as: [NoteSummary].self)
+        try await run(Scripts.notes, [folderID] + Array(Self.trashFolderNames), as: [NoteSummary].self)
             .sorted { $0.modified > $1.modified }
     }
 
@@ -140,6 +143,7 @@ enum Scripts {
         const accountName = account.name();
         const ids = account.folders.id();
         const names = account.folders.name();
+        out.push({ id: 'all:' + accountName, name: 'All ' + accountName, account: accountName });
         for (let i = 0; i < ids.length; i++) out.push({ id: ids[i], name: names[i], account: accountName });
       });
       return JSON.stringify(out);
@@ -148,12 +152,24 @@ enum Scripts {
 
     static let notes = """
     function run(argv) {
-      const folder = Application('Notes').folders.byId(argv[0]);
-      const ids = folder.notes.id();
-      const names = folder.notes.name();
-      const dates = folder.notes.modificationDate();
+      const Notes = Application('Notes');
       const out = [];
-      for (let i = 0; i < ids.length; i++) out.push({ id: ids[i], name: names[i], modified: dates[i].getTime() });
+      const add = function (folder) {
+        const ids = folder.notes.id();
+        const names = folder.notes.name();
+        const dates = folder.notes.modificationDate();
+        for (let i = 0; i < ids.length; i++) out.push({ id: ids[i], name: names[i], modified: dates[i].getTime() });
+      };
+      if (argv[0].indexOf('all:') === 0) {
+        // Every note of the account but the trash's, newest first, like All iCloud in Notes.
+        const trash = argv.slice(1);
+        Notes.accounts.byName(argv[0].slice(4)).folders().forEach(function (folder) {
+          if (trash.indexOf(folder.name()) < 0) add(folder);
+        });
+        out.sort(function (a, b) { return b.modified - a.modified; });
+      } else {
+        add(Notes.folders.byId(argv[0]));
+      }
       return JSON.stringify(out);
     }
     """
@@ -190,7 +206,11 @@ enum Scripts {
     function run(argv) {
       const Notes = Application('Notes');
       const note = Notes.Note({ body: argv[1] });
-      Notes.folders.byId(argv[0]).notes.push(note);
+      // In All <account>: the account's default folder, as Notes does.
+      const folder = argv[0].indexOf('all:') === 0
+        ? Notes.accounts.byName(argv[0].slice(4)).defaultFolder()
+        : Notes.folders.byId(argv[0]);
+      folder.notes.push(note);
       return JSON.stringify({ id: note.id(), name: note.name(), modified: note.modificationDate().getTime() });
     }
     """

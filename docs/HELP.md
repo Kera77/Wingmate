@@ -67,11 +67,12 @@ calculator, the world clock, or a tile that runs a command.
   System Settings › Internet Accounts). It only reads; it never creates events.
 - The day strip at the top: click a day or swipe over the strip with two fingers to step through the
   days. The picked day is the largest, the days beside it slightly smaller, the rest smaller still.
-  Today is blue. Opening the notch always shows today.
+  Today is blue; a picked weekend day stays red, only brighter. Opening the notch always shows today.
 - Below it a timeline of the day and the day's events; finished ones are dimmed. Meetings with a
   Zoom, Google Meet, Teams or Webex link get a blue Join button (the same everywhere in Wingmate), which opens the meeting in your
   current browser.
-- The icon at the strip's end opens the month view with an agenda for the next two weeks.
+- The enlarge icon opens the month view with an agenda for the next two weeks. With Weather as a tab
+  it sits in the row of the Calendar and Weather tabs, otherwise at the strip's end.
 - Before a meeting a countdown waits beside the closed notch; hover it for the name and Join.
   Settings › Calendar sets the countdown and how many minutes before it starts.
 - Calendar access is granted in Settings › Calendar.
@@ -122,7 +123,7 @@ turned off under Settings › Modules › Calculator. With the Liquid glass desi
 sums are lighter so they stay readable.
 
 ### Notes
-Your Apple Notes in the notch: pick a folder and a note on the left, or write a draft and save it to
+Your Apple Notes in the notch: All iCloud, always on top, lists every note like in Notes; or pick a folder and a note on the left, or write a draft and save it to
 Notes. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.
 
 ### Reminders
@@ -182,6 +183,8 @@ the low battery limit per device is in Settings › Notifications.
 ### Clipboard
 Everything you copy, text and images, kept across restarts. Click an item to paste it, the star
 saves it. ⌥V pastes the last copy, hold it to choose one; ⌥⇧V opens the starred list from any app.
+A saved item can get a name (the cursor icon or right-click › Name…), shown small and faint above it;
+search finds names too.
 Apps to skip and the number of items are in Settings › Clipboard.
 
 ### Tray
@@ -212,8 +215,9 @@ Cancel.
 
 ### Tools
 Timers (type 12, 1:30 or 1h 15m; up to five at once beside the closed notch, hover for Pause, +1 min
-and ×), a stopwatch with laps, and a pomodoro. Lengths, sounds and Shortcuts to run are in
-Settings › Tools.
+and ×), a stopwatch with laps, and a pomodoro. Start is the same blue as Join. A running pomodoro
+has an × on its page and in the controls that open when you hover it beside the notch: it stops the
+pomodoro for good. Lengths, sounds and Shortcuts to run are in Settings › Tools.
 
 ### Music
 Controls Spotify: play, skip, shuffle, repeat, the progress bar, Spotify's volume and the Mac's sound

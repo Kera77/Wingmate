@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-11-30
+
+### Added
+- Clipboard: saved items can be named (cursor icon or right-click › Name…); the name shows thin and
+  faint above the item, in the ⌥V picker too, and search finds it (CB-10).
+- Notes: All iCloud (All <account>) on top of the folder menu lists every note, newest first, and is
+  picked once on this update (J-14).
+- Pomodoro: an × on its page and in the hover controls beside the notch stops it for good (TM-25).
+- Google Chat: a followed thread's notification shows its chat's or group's name (GW-33).
+- The Clipboard, Notes, Tools and Calendar tips, the user guide and What's new describe these.
+
+### Changed
+- Design picker: equal segments from edge to edge, no gap on the left, ready for more designs (D-34).
+- AI usage above 90 %: plain red again, no capsule or rim; on a red or orange glass a much lighter red (CL-18).
+- Calendar: no line where a month starts; the full calendar button sits in the Calendar | Weather tab row (K-29).
+- Beeper: the bell is a plain icon with the usual hover; Messenger, WhatsApp and Viber show only their
+  mark, no frame (Viber gets its own); the quick reactions sit in a faint capsule (BP-24…BP-26).
+- Stopwatch and pomodoro Start are the Join blue (TM-24).
+- Tray: the full name on hover has a faint hairline and a softer shadow (FT-17).
+
+### Fixed
+- Calendar: a picked weekend day stays red, brightening like today's blue, instead of turning white (K-28).
+- Beeper: the open chat list's text is sharp again (BP-23).
+
 ## [1.15.0] - 2026-11-30
 
 Public release: everything from the 1.14.1…1.14.5 test builds, plus two fixes.
