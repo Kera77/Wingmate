@@ -29,7 +29,9 @@ numbers. A test checks this.
   onto it and that side opens.
 - Design: Settings › Appearance › Design picks the look of the open notch (for example Liquid glass).
   Rounded notch, Round only the sides with something shown, Hide the notch over full-screen apps,
-  Crisp look and the accent colour in the glass are there too.
+  Crisp look and the accent colour in the glass are there too. The glass uses your Mac's accent
+  colour; under Accent colour, Choose… lets you pick the notch's own colour on a colour field or with
+  the Red, Green and Blue sliders, and Reset to Default goes back to the Mac's colour.
 - Displays without a notch get a notch-like panel at the top too (Settings › Appearance).
 - Haptic feedback on the trackpad can be turned off in Settings › General. The trackpad only taps
   for what you did on it: with a mouse or a Magic Mouse it stays still.
@@ -81,7 +83,8 @@ place, and the morning forecast at the first unlock, in Settings › Calendar �
 - Everything that arrived, grouped by app and sender; click one to open its app. Swipe a
   notification up or click × to dismiss it, right-click to snooze it.
 - New ones drop down under the notch; you can reply or dismiss them right there. A swipe down on the
-  closed notch can open the notifications (Settings › General).
+  closed notch can open the notifications (Settings › General). When two notifications hang under
+  the notch, swipe down on the one you want: the lower one opens its own messages.
 - Settings › Notifications: which apps show, pop-up or not, name only or with the message, Allow
   during Focus, Hide native macOS banners, how long they stay. Reading notifications needs Full Disk
   Access, shown there with a button.
@@ -123,7 +126,7 @@ Notes. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L
 
 ### Reminders
 Your Apple Reminders as a to-do list. Click New task at the end of a list and type; “tomorrow 9” sets
-the date. Click the circle to complete a task, the i for its details. An overdue task waits under the
+the date. Click the circle to complete a task, the i for its details, which open in the whole notch, made larger. An overdue task waits under the
 closed notch until you complete it, dismiss it or click Later; swipe it up to hide it for 30 minutes.
 The tasks counter beside the notch turns orange an hour before a task is due (Settings › General ›
 Tasks).
@@ -188,8 +191,10 @@ to open the editor (in the notch, or in its window), swipe up to put it away.
 Modes, screen recording with the Mac's sound or the microphone, and the editor tools are in
 Settings › Screenshots.
 
-In the editor the colour button is the ring in a thin rainbow, in the colour you drew with; it offers eight colours, your last five own colours and More Colours…,
-which opens the colour panel (any colour, opacity, picking a colour from the screen). Blur hides an
+In the editor the colour button is a filled circle in the colour you drew with; it offers eight colours, your last five own colours and More Colours…,
+which opens the colour panel (any colour, opacity, picking a colour from the screen; Return keeps
+the colour and closes it). The back and forward arrows, or Command-Z and Shift-Command-Z, undo and
+redo your last change, a crop too, which brings back the whole shot. Blur hides an
 area for good: the original pixels are not kept in the saved file or on the clipboard; the width
 buttons set how strong it is. Redact reads the text on the shot on your Mac, without the internet,
 and blurs e-mail addresses, phone and card numbers, IBANs, IP addresses and token-like strings;

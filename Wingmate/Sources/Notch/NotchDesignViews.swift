@@ -134,6 +134,8 @@ struct DesignBackground<S: Shape>: View {
     var isPeek = false
     /// The trial crisp look (spec D-18), read here so the panel follows the switch at once.
     @AppStorage(AppleStyle.crispKey) private var crisp = true
+    /// The notch's own accent colour, "#RRGGBB"; empty: the system's (spec D-17g).
+    @AppStorage(AccentColorPicker.key) private var accentHex = ""
     /// The accent colour set in macOS, followed live (spec D-17b).
     private let systemAccent = SystemAccent.shared
 
@@ -197,7 +199,7 @@ struct DesignBackground<S: Shape>: View {
                 let accent = GlassFill<S>.accent(blend: true, strength: accentStrength)
                 GlassFill(
                     shape: shape, tint: glassTint,
-                    accent: glassAccent ? systemAccent.color : nil,
+                    accent: glassAccent ? (AccentColorPicker.color(accentHex) ?? systemAccent.color) : nil,
                     accentShare: accent.share, accentWash: accent.wash
                 )
                     .opacity(glass ? open : 0)

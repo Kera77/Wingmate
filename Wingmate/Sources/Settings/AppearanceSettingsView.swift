@@ -29,6 +29,9 @@ struct AppearanceSettingsView: View {
                     range: AppSettings.glassAccentStrengthRange, step: 0.05
                 ) { "\(Int(($0 * 100).rounded())) %" }
                 .disabled(settings.design == .black || !settings.glassAccent)
+                // The notch's own accent colour, the system's by default (spec D-17g).
+                AccentColorPicker()
+                    .disabled(settings.design == .black || !settings.glassAccent)
                 // Trial (spec D-18): deeper clear glass over a full blur, lighter fills, stronger text.
                 Toggle("Crisp look", isOn: $crispLook)
                 Toggle("Resize modules from the bottom right corner", isOn: $settings.resizableModules)

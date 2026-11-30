@@ -212,6 +212,12 @@ struct NotchGeometry: Equatable, Sendable {
     }
 
     /// Notes and Reminders: tall like the full calendar, but narrower (spec J-1, R-2).
+    /// A task's details in the notch: as wide as the large notch, taller than a module, never
+    /// taller than the display allows (spec R-31).
+    var reminderEditorSize: CGSize {
+        CGSize(width: largeSize.width, height: min(560, maxModuleSize.height))
+    }
+
     var mediumSize: CGSize {
         let width = min(max(720, expandedSize.width), largeSize.width)
         return CGSize(width: width, height: Self.largeHeight)

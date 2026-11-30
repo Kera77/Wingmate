@@ -299,6 +299,26 @@ extension NotchController {
     }
 }
 
+// MARK: - A task's details in the whole notch (spec R-31)
+
+extension NotchController {
+    /// The Beeper list and a task's details change the module's size (spec BP-1d, R-31).
+    func observeModuleSizes(_ services: AppServices) {
+        observeBeeperList(services.beeper)
+        observeReminderEditing(services.reminders)
+    }
+
+    /// The "i" of a task opens its details: the notch grows around them, and back after Done or Cancel.
+    func observeReminderEditing(_ reminders: RemindersStore) {
+        model.isEditingReminder = reminders.editingID != nil
+        reminderEditObserver = observeChanges { [reminders] in _ = reminders.editingID } onChange: { [weak self, reminders] in
+            let editing = reminders.editingID != nil
+            guard let self, self.model.isEditingReminder != editing else { return }
+            withAnimation(Self.animation) { self.model.isEditingReminder = editing }
+        }
+    }
+}
+
 // MARK: - Tray preview (spec FT-8b)
 
 extension NotchController {

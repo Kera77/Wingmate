@@ -197,11 +197,11 @@ final class NotchViewModel {
 
     /// The clipboard's items while its shortcut is held (spec CB-3).
     private(set) var isShowingClipboardPicker = false
-    /// Files are being dragged over the notch (spec FT-1).
     /// Mission Control is showing: no hover opening (spec N-19).
     var isHiddenForMissionControl = false
     /// The Beeper tab's chat list is open: only then does it need the wide panel (spec BP-1d).
     var beeperListOpen = true
+    var isEditingReminder = false // A task's details fill a larger notch (spec R-31).
 
     /// The screen is shared or recorded: nothing appears by itself (spec N-21).
     var isScreenShared = false
