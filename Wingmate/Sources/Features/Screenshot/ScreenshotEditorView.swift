@@ -69,6 +69,27 @@ extension ScreenshotEditorView {
     }
 }
 
+/// The editor's room in the notch (spec SH-35), kept in step with `layout` and `EditorToolbar`.
+enum EditorToolbarMetrics {
+    static let sideMargin: CGFloat = 14
+    static let bottomMargin: CGFloat = 12
+    /// The gap above the toolbar, the toolbar (30) and the gap under it.
+    static let toolbarBlock: CGFloat = 8 + 30 + 8
+    /// A tiny shot still leaves room to draw around.
+    static let minShotHeight: CGFloat = 120
+
+    /// The toolbar's width: 28 pt buttons with 4 pt gaps, the dividers, the colour, the width
+    /// picker, undo and redo, Close and Done, and a little air.
+    static func width(tools: [EditorTool]) -> CGFloat {
+        let actions = tools.filter(\.isAction).count
+        let drawing = tools.count - actions
+        let dividers = (actions > 0 ? 1 : 0) + 2
+        let items = tools.count + dividers + 1 + 1 + 1 + 2 + 2 // colour, width, spacer, undo/redo, Close/Done
+        let fixed: CGFloat = 28 + 84 + 8 + 56 + 46 + 52 // colour, width picker, spacer, undo+redo, Close, Done
+        return CGFloat(actions + drawing) * 28 + CGFloat(dividers) * 9 + fixed + CGFloat(items - 1) * 4 + 16
+    }
+}
+
 /// An empty part of the editor window's title bar: dragging it moves the window (spec SH-28).
 private struct WindowDragArea: NSViewRepresentable {
     final class DragView: NSView {

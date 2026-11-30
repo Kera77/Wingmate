@@ -30,8 +30,9 @@ numbers. A test checks this.
 - Design: Settings › Appearance › Design picks the look of the open notch (for example Liquid glass).
   Rounded notch, Round only the sides with something shown, Hide the notch over full-screen apps,
   Crisp look and the accent colour in the glass are there too. The glass uses your Mac's accent
-  colour; under Accent colour, Choose… lets you pick the notch's own colour on a colour field or with
-  the Red, Green and Blue sliders, and Reset to Default goes back to the Mac's colour.
+  colour; under Accent colour, Choose… lets you pick the notch's own colour on a colour field or type
+  it in the Hex field (for example #1E90FF), and Reset to Default goes back to the Mac's colour.
+  A very light colour is dimmed in the glass, so the white text stays readable.
 - Displays without a notch get a notch-like panel at the top too (Settings › Appearance).
 - Haptic feedback on the trackpad can be turned off in Settings › General. The trackpad only taps
   for what you did on it: with a mouse or a Magic Mouse it stays still.
@@ -68,7 +69,7 @@ calculator, the world clock, or a tile that runs a command.
   days. The picked day is the largest, the days beside it slightly smaller, the rest smaller still.
   Today is blue. Opening the notch always shows today.
 - Below it a timeline of the day and the day's events; finished ones are dimmed. Meetings with a
-  Zoom, Google Meet, Teams or Webex link get a green Join button, which opens the meeting in your
+  Zoom, Google Meet, Teams or Webex link get a blue Join button (the same everywhere in Wingmate), which opens the meeting in your
   current browser.
 - The icon at the strip's end opens the month view with an agenda for the next two weeks.
 - Before a meeting a countdown waits beside the closed notch; hover it for the name and Join.
@@ -126,7 +127,7 @@ Notes. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L
 
 ### Reminders
 Your Apple Reminders as a to-do list. Click New task at the end of a list and type; “tomorrow 9” sets
-the date. Click the circle to complete a task, the i for its details, which open in the whole notch, made larger. An overdue task waits under the
+the date. Click the circle to complete a task, the i for its details, which open in the notch, grown just as large as the details need. An overdue task waits under the
 closed notch until you complete it, dismiss it or click Later; swipe it up to hide it for 30 minutes.
 The tasks counter beside the notch turns orange an hour before a task is due (Settings › General ›
 Tasks).
@@ -147,6 +148,9 @@ Tasks).
   questions about how Wingmate works, with the service and model chosen in the header. The i is
   blue while the help shows; click it again to go back to a new chat. It is not
   available when ChatGPT is set to chatgpt.com.
+- When a Help answer names a setting or a module, a blue Open button under it takes you there
+  (for example Open Settings › Appearance or Open Calendar). There a Wingmate Help button
+  (top left of the module, or under the settings' list) brings you back to the conversation.
 - Without Claude or ChatGPT, Wingmate Help still works: Browse the guide (also Search the guide
   under an answer that failed) shows this guide with a search field. Nothing is sent anywhere. With
   no AI on the Mac the guide opens by itself.
@@ -160,7 +164,8 @@ limit: how much is used and when it resets. A second Claude account can be added
 Settings › General › AI usage accounts.
 
 ### Claude Code sessions
-A tab of the AI module: every Claude Code session, newest on top, with what it is doing now. Click
+A tab of the AI module: every Claude Code session, newest on top, with its project, the name the
+session got (as in the "Claude finished" line) and what it is doing now. Click
 one to bring its window forward. Settings › General has Tell me when Claude Code finishes a task,
 Tell me when Claude Code asks a question and Tell me when Codex (ChatGPT) finishes.
 The "Claude finished" line under the notch stays until you type into that session again; then it
@@ -191,7 +196,8 @@ to open the editor (in the notch, or in its window), swipe up to put it away.
 Modes, screen recording with the Mac's sound or the microphone, and the editor tools are in
 Settings › Screenshots.
 
-In the editor the colour button is a filled circle in the colour you drew with; it offers eight colours, your last five own colours and More Colours…,
+The editor starts with the tool you used last. In the notch it grows only as large as the shot
+(and at least as wide as its toolbar). In the editor the colour button is a filled circle in the colour you drew with; it offers eight colours, your last five own colours and More Colours…,
 which opens the colour panel (any colour, opacity, picking a colour from the screen; Return keeps
 the colour and closes it). The back and forward arrows, or Command-Z and Shift-Command-Z, undo and
 redo your last change, a crop too, which brings back the whole shot. Blur hides an

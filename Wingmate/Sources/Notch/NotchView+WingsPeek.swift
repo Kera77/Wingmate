@@ -181,7 +181,7 @@ extension NotchView {
             let status = CalendarAgenda.status(of: event, now: context.date, leadTime: calendar.leadTime)
             HStack(spacing: 6) {
                 if event.meetingURL != nil {
-                    WingButton(title: "Join", symbol: "video.fill", prominent: true) { joinedMeeting(event) }
+                    JoinButton { joinedMeeting(event) }
                 }
                 Text(IndicatorLayout.meetingTimeText(event, phase: status.phase == .ongoing ? "in progress" : "starting"))
                     .font(.notch(size: 11))

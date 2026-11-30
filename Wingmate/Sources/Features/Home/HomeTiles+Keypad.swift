@@ -172,16 +172,7 @@ struct DaysTileContent: View {
                 .lineLimit(1)
             Spacer(minLength: 4)
             if event.meetingURL != nil {
-                Button { calendar.join(event) } label: {
-                    Label("Join", systemImage: "video.fill")
-                        .font(.notch(size: 10, weight: .semibold))
-                        .padding(.horizontal, 7)
-                        .frame(height: 17)
-                        .background(Capsule().fill(Theme.blue))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.white)
+                JoinButton { calendar.join(event) }
             }
         }
         .frame(height: 18)

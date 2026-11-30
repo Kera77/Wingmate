@@ -34,6 +34,7 @@ extension NotchController {
         setHoveredIndicator(nil)
         setHoveredBadge(nil)
         if !model.isExpanded { expand() }
+        editor.displayScale = panel.backingScaleFactor
         withAnimation(Self.animation) { model.setEditor(editor, closesNotch: fromPeek || !model.isExpanded) }
         // The editor types text and takes ⌘Z: the panel needs the keyboard.
         panel.allowsKey = true

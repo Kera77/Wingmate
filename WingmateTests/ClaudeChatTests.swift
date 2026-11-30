@@ -190,4 +190,28 @@ struct ClaudeChatTests {
         let favorites = ClaudeChatService.favorites(in: [chat])
         #expect(favorites.map(\.message.text) == ["new", "old"])
     }
+
+    @Test func helpAnswersLinkThePlacesTheyName() {
+        let answer = "Turn it on in **Settings › Appearance › Accent colour**, then open the Calendar module. "
+            + "See also Settings › Menu bar and Settings › General."
+        #expect(HelpLink.links(in: answer) == [.settings(.appearance), .module(.calendar)])
+        #expect(HelpLink.links(in: "Nyisd meg a Calendar modult.") == [.module(.calendar)])
+        #expect(HelpLink.links(in: "Settings › Menu bar › Spacers") == [.settings(.menuBar)])
+        #expect(HelpLink.links(in: "Ask the AI module.").isEmpty)
+        #expect(HelpLink.links(in: "Settings › Nowhere").isEmpty)
+    }
+
+    @Test func theWayBackIsForgottenElsewhere() {
+        let back = HelpReturn()
+        back.went(to: .module(.calendar)) {}
+        back.moved(to: .calendar)
+        #expect(back.link == .module(.calendar))
+        back.moved(to: .notes)
+        #expect(back.link == nil)
+        back.went(to: .settings(.general), inWindow: true) {}
+        back.settingsClosed(window: false)
+        #expect(back.link == .settings(.general))
+        back.settingsClosed(window: true)
+        #expect(back.link == nil)
+    }
 }

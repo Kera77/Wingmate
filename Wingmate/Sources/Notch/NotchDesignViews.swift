@@ -199,7 +199,8 @@ struct DesignBackground<S: Shape>: View {
                 let accent = GlassFill<S>.accent(blend: true, strength: accentStrength)
                 GlassFill(
                     shape: shape, tint: glassTint,
-                    accent: glassAccent ? (AccentColorPicker.color(accentHex) ?? systemAccent.color) : nil,
+                    // A light accent is dimmed so white text stays readable (spec D-17i).
+                    accent: glassAccent ? AccentContrast.readable(AccentColorPicker.color(accentHex) ?? systemAccent.color) : nil,
                     accentShare: accent.share, accentWash: accent.wash
                 )
                     .opacity(glass ? open : 0)

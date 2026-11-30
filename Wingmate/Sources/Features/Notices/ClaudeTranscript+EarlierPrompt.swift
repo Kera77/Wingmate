@@ -41,6 +41,20 @@ extension ClaudeTranscript {
         return nil
     }
 
+    /// The session's name from its transcript file: the end first, and only with `deep` further back
+    /// (the AI-given name is written early in a long session) (spec CS-15).
+    static func sessionName(ofFileAt path: String, deep: Bool) -> String? {
+        guard let handle = FileHandle(forReadingAtPath: path) else { return nil }
+        defer { try? handle.close() }
+        let size = (try? handle.seekToEnd()) ?? 0
+        let tailStart = size > UInt64(tailLength) ? size - UInt64(tailLength) : 0
+        try? handle.seek(toOffset: tailStart)
+        let data = (try? handle.readToEnd()) ?? Data()
+        let text = wholeLines(in: data, cutAtStart: tailStart > 0, cutAtEnd: false)
+        if let name = sessionName(in: text) { return name }
+        return deep ? earlier(in: handle, tailStart: tailStart, tail: data, find: sessionName(in:)) : nil
+    }
+
     /// Where the first whole line of a piece starts.
     fileprivate static func lineStart(in data: Data) -> Int? {
         data.firstIndex(of: 0x0A).map { data.distance(from: data.startIndex, to: $0) + 1 }

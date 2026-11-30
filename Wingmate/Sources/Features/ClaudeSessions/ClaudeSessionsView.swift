@@ -88,7 +88,17 @@ struct ClaudeSessionRow: View {
                         .font(.notch(size: 12, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
+                        .layoutPriority(1)
+                    if let name = session.name {
+                        // The session's own name, as in the "Claude finished" row (spec CS-15).
+                        Text(name)
+                            .font(.notch(size: 12))
+                            .foregroundStyle(Color.white.level(0.75))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
                     ClaudeSessionStateCapsule(state: session.state)
+                        .fixedSize()
                     Spacer(minLength: 4)
                     TimelineView(.everyMinute) { context in
                         Text(Self.elapsed(since: session.since, now: context.date))

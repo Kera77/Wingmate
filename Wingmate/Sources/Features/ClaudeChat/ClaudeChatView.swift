@@ -164,6 +164,7 @@ struct ClaudeChatView: View {
                                 let isLast = message.id == chat.messages.last?.id
                                 ChatBubble(
                                     message: message, isWriting: service.workingID == chat.id && isLast, provider: chat.service,
+                                    isHelp: chat.isHelp == true,
                                     searchGuide: chat.isHelp == true ? { [service] in
                                         // No answer from the AI: the guide, searched for the question (spec AI-31).
                                         let question = chat.messages.last { $0.role == .user }?.text ?? ""
@@ -309,12 +310,14 @@ private struct ChatBubble: View, Equatable {
     let message: ChatMessage
     let isWriting: Bool
     var provider = AIProvider.claude
+    /// A Wingmate Help answer: buttons to the places it names (spec AI-37).
+    var isHelp = false
     var searchGuide: (() -> Void)?
     var toggleFavorite: (() -> Void)?
 
     /// Redrawn only when its own message changed (spec AI-18); the action does not count.
     nonisolated static func == (lhs: ChatBubble, rhs: ChatBubble) -> Bool {
-        lhs.message == rhs.message && lhs.isWriting == rhs.isWriting && lhs.provider == rhs.provider
+        lhs.message == rhs.message && lhs.isWriting == rhs.isWriting && lhs.provider == rhs.provider && lhs.isHelp == rhs.isHelp
     }
 
     var body: some View {
@@ -343,6 +346,9 @@ private struct ChatBubble: View, Equatable {
                                 .buttonStyle(.notch)
                                 .font(.notch(size: 12, weight: .medium))
                                 .foregroundStyle(Color.white.level(0.85))
+                        }
+                        if isHelp, !isWriting, !message.isError {
+                            HelpLinkButtons(links: HelpLink.links(in: message.text))
                         }
                         if !isWriting, !message.isError {
                             AIAnswerActions(text: message.text, isFavorite: message.isFavorite == true, toggleFavorite: toggleFavorite)

@@ -104,6 +104,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let manager = NotchManager(services: services) { [weak self] in
             self?.settingsWindow.show()
         }
+        // The Help's way back from the settings window (spec AI-38).
+        HelpReturn.shared.closeSettingsWindow = { [weak self] in self?.settingsWindow.close() }
         manager.start()
         notchManager = manager
         startWatchingNotch(manager)

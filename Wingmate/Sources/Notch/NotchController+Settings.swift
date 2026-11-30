@@ -306,15 +306,25 @@ extension NotchController {
     func observeModuleSizes(_ services: AppServices) {
         observeBeeperList(services.beeper)
         observeReminderEditing(services.reminders)
+        model.requestHelpLink = { [weak self] in self?.openHelpLink($0) }
     }
 
     /// The "i" of a task opens its details: the notch grows around them, and back after Done or Cancel.
     func observeReminderEditing(_ reminders: RemindersStore) {
         model.isEditingReminder = reminders.editingID != nil
-        reminderEditObserver = observeChanges { [reminders] in _ = reminders.editingID } onChange: { [weak self, reminders] in
+        model.reminderEditorContentHeight = reminders.editorContentHeight
+        reminderEditObserver = observeChanges { [reminders] in
+            _ = reminders.editingID
+            _ = reminders.editorContentHeight
+        } onChange: { [weak self, reminders] in
             let editing = reminders.editingID != nil
-            guard let self, self.model.isEditingReminder != editing else { return }
-            withAnimation(Self.animation) { self.model.isEditingReminder = editing }
+            let height = reminders.editorContentHeight
+            guard let self, self.model.isEditingReminder != editing || self.model.reminderEditorContentHeight != height else { return }
+            // The notch follows the fields as they grow (a date's calendar opens) (spec R-32).
+            withAnimation(Self.animation) {
+                self.model.isEditingReminder = editing
+                self.model.reminderEditorContentHeight = height
+            }
         }
     }
 }

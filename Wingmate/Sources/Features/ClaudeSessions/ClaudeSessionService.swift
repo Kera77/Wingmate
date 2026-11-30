@@ -50,6 +50,10 @@ struct ClaudeSession: Equatable, Identifiable, Sendable {
 
     let id: String
     var project: String
+    /// The name Claude Code (or you) gave the session, as in the "Claude finished" row (spec CS-15).
+    var name: String?
+    /// The whole transcript was searched once for the name, so later only its end is read.
+    var searchedName = false
     var app: String?
     var state: State
     /// Since when it is in this state.
@@ -127,6 +131,9 @@ final class ClaudeSessionService {
             return
         }
         put(session)
+        if [.prompt, .stop].contains(event.kind), let transcript = session.transcript {
+            refreshName(of: session.id, transcript: transcript, deep: !session.searchedName)
+        }
         if session.state == .working { followActivity() }
     }
 
@@ -352,6 +359,17 @@ final class ClaudeSessionService {
                 if let project = summary.project { session.project = project }
                 if !summary.pending.isEmpty { session.state = .background }
             }
+        }
+    }
+
+    /// The session's name, as soon as Claude Code has given it one (spec CS-15).
+    private func refreshName(of id: String, transcript: String, deep: Bool) {
+        Task { [weak self] in
+            let name = await Task.detached(priority: .utility) { ClaudeTranscript.sessionName(ofFileAt: transcript, deep: deep) }.value
+            // In place: a name found late does not move the row to the top.
+            guard let self, let index = self.sessions.firstIndex(where: { $0.id == id }) else { return }
+            if deep { self.sessions[index].searchedName = true }
+            if let name, self.sessions[index].name != name { self.sessions[index].name = name }
         }
     }
 

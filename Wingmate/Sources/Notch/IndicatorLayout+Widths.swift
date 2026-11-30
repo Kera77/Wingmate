@@ -39,7 +39,7 @@ extension IndicatorLayout {
     static func meetingUnfoldWidth(for event: CalendarEvent) -> CGFloat {
         let title = min(textWidth(event.title, size: 12, weight: .semibold), 200)
         let time = textWidth(meetingTimeText(event, phase: "in progress"), size: 11, weight: .regular)
-        let join: CGFloat = event.meetingURL != nil ? 44 + 6 : 0
+        let join: CGFloat = event.meetingURL != nil ? 54 + 6 : 0
         return 6 + title + 6 + time + 6 + join + 15 + 6
     }
 

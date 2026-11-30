@@ -115,7 +115,7 @@ private struct CompactEventRow: View {
             }
             Spacer(minLength: 8)
             if event.meetingURL != nil {
-                JoinButton(style: .filled, action: join)
+                JoinButton(action: join)
             }
         }
         .opacity(event.hasEnded(at: now) ? 0.45 : 1)

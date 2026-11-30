@@ -90,7 +90,7 @@ struct ScreenshotTests {
         context.fill(CGRect(x: 0, y: 0, width: 200, height: 100))
         let image = try #require(context.makeImage())
         #expect(ScreenshotFiles.save(image, to: url))
-        let editor = try #require(ScreenshotEditor(url: url, tools: EditorTool.allCases))
+        let editor = try #require(ScreenshotEditor(url: url, tools: EditorTool.allCases, defaults: defaults()))
         // Never the real clipboard: a test once replaced the owner's copy with its blue picture.
         editor.pasteboard = NSPasteboard(name: NSPasteboard.Name("WingmateTests"))
         editor.tool = .counter
@@ -106,7 +106,7 @@ struct ScreenshotTests {
         editor.endDrag(at: CGPoint(x: 110, y: 60), start: CGPoint(x: 10, y: 10))
         #expect(editor.crop == CGRect(x: 10, y: 10, width: 100, height: 50))
         #expect(editor.save())
-        let saved = try #require(ScreenshotEditor(url: url, tools: EditorTool.allCases))
+        let saved = try #require(ScreenshotEditor(url: url, tools: EditorTool.allCases, defaults: defaults()))
         #expect(saved.image.width == 100 && saved.image.height == 50)
     }
 
@@ -143,5 +143,20 @@ struct ScreenshotTests {
         // Top-left origin: the area's top edge, 982 − 351.3 points down from the top.
         #expect(abs(rect.minY - (982 - 351.3)) < 0.5)
         #expect(ScreenRecorder.sourceRect(CGRect(x: 0, y: 0, width: 4, height: 4), screen: screen, scale: 2) == nil)
+    }
+
+    @Test func theToolUsedLastIsTheFirstNextTime() {
+        let tools: [EditorTool] = [.copy, .arrow, .text, .crop]
+        #expect(ScreenshotEditor.firstTool(among: tools, last: "text") == .text)
+        #expect(ScreenshotEditor.firstTool(among: tools, last: "pixelate") == .arrow)
+        #expect(ScreenshotEditor.firstTool(among: tools, last: "copy") == .arrow)
+        #expect(ScreenshotEditor.firstTool(among: tools, last: nil) == .arrow)
+    }
+
+    @Test func theToolbarGrowsWithItsTools() {
+        let few = EditorToolbarMetrics.width(tools: [.arrow])
+        let all = EditorToolbarMetrics.width(tools: EditorTool.allCases)
+        #expect(all > few)
+        #expect(all - few == CGFloat(EditorTool.allCases.count - 1) * 32 + 13)
     }
 }

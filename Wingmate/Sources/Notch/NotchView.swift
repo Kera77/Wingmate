@@ -278,6 +278,7 @@ struct NotchView: View {
         .environment(\.notchDesign, settings.design)
         .environment(\.pinNotch) { [model] in model.holdsForTyping = true }
         .environment(\.closeNotch) { [model] in model.requestCollapse() }
+        .environment(\.openHelpLink) { [model] link in model.requestHelpLink(link) }
         .environment(\.takeKeyboard) { [model] in model.requestKeyboard() }
         .modifier(AppleStyleRoot())
     }
@@ -309,8 +310,7 @@ struct NotchView: View {
                     .transition(.opacity)
             } else {
                 // Never taller than its room, so it cannot push the top row up (spec N-26).
-                pagesOrTile
-                    .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                pagesWithHelpChip
                     .overlay(alignment: .bottom) {
                         FirstUseTipView(
                             feature: model.currentFeature, notificationsTab: model.notificationsTab,

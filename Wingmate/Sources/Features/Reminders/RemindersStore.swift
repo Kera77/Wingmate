@@ -34,6 +34,8 @@ final class RemindersStore {
     }
     /// The reminder whose details are open (spec R-14).
     var editingID: String?
+    /// How tall the open details' fields are, so the notch grows only as much as they need (spec R-32).
+    var editorContentHeight: CGFloat = 0
     private(set) var now = Date()
 
     var selectedListID: String? {
