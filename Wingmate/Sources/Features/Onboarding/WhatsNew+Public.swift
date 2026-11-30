@@ -195,4 +195,57 @@ extension WhatsNew {
                          text: "Opening the AI again right after closing it by its shortcut no longer greys the module out.")
         ])
     ]
+
+    static let publicSections1140: [WhatsNewSection] = [
+        WhatsNewSection(title: "Wingmate Help", symbol: "info.circle", items: [
+            WhatsNewItem(symbol: "info.circle", title: "Ask how Wingmate works",
+                         text: "The i in the AI header and before the gear answers with your own Claude or ChatGPT."),
+            WhatsNewItem(symbol: "book", title: "Help without AI",
+                         text: "Browse the guide searches the user guide on your Mac; nothing is sent anywhere."),
+            WhatsNewItem(symbol: "arrow.left", title: "Unfolds when you point",
+                         text: "Point at the i to see what it does; click it again to go back to a new chat.")
+        ]),
+        WhatsNewSection(title: "Claude finished", symbol: "checkmark.circle", items: [
+            WhatsNewItem(symbol: "checkmark.circle", title: "Tidies itself",
+                         text: "It goes when you type into that session again."),
+            WhatsNewItem(symbol: "text.bubble", title: "Session and answer",
+                         text: "Swiped down it shows the session's name and the answer, unfolding under the notch.")
+        ]),
+        WhatsNewSection(title: "Backup and Keep Awake", symbol: "square.and.arrow.up.on.square", items: [
+            WhatsNewItem(symbol: "square.and.arrow.up.on.square", title: "Export and import settings",
+                         text: "Settings › General › Backup saves your settings to a file and brings them back, also on another Mac."),
+            WhatsNewItem(symbol: "arrow.clockwise", title: "Restart Keep Awake",
+                         text: "Hover the cup beside the notch: Restart starts the same length over, Stop turns it off.")
+        ]),
+        WhatsNewSection(title: "Calendar", symbol: "calendar", items: [
+            WhatsNewItem(symbol: "calendar", title: "Today in the middle",
+                         text: "Coming back to the Calendar puts today in the middle, and the days beside it step down in size."),
+            WhatsNewItem(symbol: "video", title: "Calmer Join",
+                         text: "The Join button is a darker, calmer green.")
+        ]),
+        WhatsNewSection(title: "Smoother", symbol: "slider.horizontal.3", items: [
+            WhatsNewItem(symbol: "rectangle.2.swap", title: "Calmer module jumps",
+                         text: "Jumping to a module further away fades straight to it, without the old one sliding past."),
+            WhatsNewItem(symbol: "capsule", title: "Tabs that move alike",
+                         text: "Every row of tabs now changes its content like the Notifications' tabs."),
+            WhatsNewItem(symbol: "cursorarrow.rays", title: "Hover in the button's shape",
+                         text: "Pointing at a button highlights its own shape, and the module icons no longer touch the selected one.")
+        ]),
+        WhatsNewSection(title: "Quicker", symbol: "bolt", items: [
+            WhatsNewItem(symbol: "rectangle.stack", title: "Instant window switcher",
+                         text: "A quick swipe switches at once, even after the Mac sat idle for a while."),
+            WhatsNewItem(symbol: "chevron.down", title: "Snappier drop-downs",
+                         text: "The lists beside the notch drop down as quickly as the badges' lists, shadow and all."),
+            WhatsNewItem(symbol: "hand.point.up.left", title: "Taps only from the trackpad",
+                         text: "The trackpad taps only for what you did on it, not for a mouse or a Magic Mouse.")
+        ]),
+        WhatsNewSection(title: "Notch", symbol: "rectangle.topthird.inset.filled", items: [
+            WhatsNewItem(symbol: "capsule", title: "Pill fixes",
+                         text: "With the Pill style, the ⌃Space bar shows all its buttons and the AI usage ring stays inside."),
+            WhatsNewItem(symbol: "macwindow", title: "No grey module on quick reopen",
+                         text: "Opening and closing the notch quickly always shows the module's content."),
+            WhatsNewItem(symbol: "rectangle.righthalf.inset.filled", title: "Steady top row",
+                         text: "Switching to a smaller module no longer leaves a gap among the buttons beside the notch.")
+        ])
+    ]
 }
