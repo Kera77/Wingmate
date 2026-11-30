@@ -185,6 +185,7 @@ extension NotchIndicatorView {
                             .monospacedDigit()
                             .foregroundStyle(Self.color(for: limit.level))
                             .lineLimit(1)
+                            .usageWarning(limit.level)
                     }
                     .frame(height: 16)
                 }

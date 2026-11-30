@@ -230,11 +230,7 @@ enum WingFormat {
     }
 
     static func color(_ level: UsageLevel) -> Color {
-        switch level {
-        case .normal: .white
-        case .high: .orange
-        case .critical: .red
-        }
+        UsageLevelStyle.color(level, normal: .white)
     }
 }
 

@@ -248,4 +248,52 @@ extension WhatsNew {
                          text: "Switching to a smaller module no longer leaves a gap among the buttons beside the notch.")
         ])
     ]
+
+    /// 1.15.0: what 1.14.1…1.14.5 brought, with the fixes made for it.
+    static let publicSections1150: [WhatsNewSection] = [
+        WhatsNewSection(title: "Calculator", symbol: "sum", items: [
+            WhatsNewItem(symbol: "sum", title: "Sums by itself",
+                         text: "Lines in a row get their sum on the empty line below; +20 goes on from the line above, ans reuses it."),
+            WhatsNewItem(symbol: "eye", title: "Results on glass",
+                         text: "With the glass designs the results and sums are lighter, so they stand out.")
+        ]),
+        WhatsNewSection(title: "Screenshots", symbol: "camera.viewfinder", items: [
+            WhatsNewItem(symbol: "eye.slash", title: "Blur and Redact",
+                         text: "Blur hides anything for good; Redact finds e-mails, phone and card numbers on the shot and blurs them."),
+            WhatsNewItem(symbol: "plus.magnifyingglass", title: "Magnifier and any colour",
+                         text: "A round loupe enlarges a detail; More Colours… picks any colour and the last five stay at hand."),
+            WhatsNewItem(symbol: "macwindow", title: "Editor in a window",
+                         text: "Settings › Screenshots opens the editor in a macOS-style window you move to any display."),
+            WhatsNewItem(symbol: "arrow.uturn.backward", title: "Click to edit, ⌘Z to undo",
+                         text: "Click or swipe down the new shot to edit it; undo works for every change, a crop too.")
+        ]),
+        WhatsNewSection(title: "Appearance", symbol: "paintpalette", items: [
+            WhatsNewItem(symbol: "paintpalette", title: "Your own accent colour",
+                         text: "Settings › Appearance › Accent colour: pick one or type its hex; light ones are dimmed in the glass."),
+            WhatsNewItem(symbol: "video.fill", title: "Calmer buttons",
+                         text: "Every Join is the same blue button; Start and Answer share one natural green."),
+            WhatsNewItem(symbol: "rectangle.split.3x1", title: "Design picker fits",
+                         text: "All four designs fit in the Design picker, Black too.")
+        ]),
+        WhatsNewSection(title: "AI and sessions", symbol: "sparkles", items: [
+            WhatsNewItem(symbol: "info.circle", title: "Help takes you there",
+                         text: "Help answers get Open buttons to the setting or module; a Wingmate Help chip brings you back."),
+            WhatsNewItem(symbol: "terminal", title: "Session names",
+                         text: "The Sessions tab shows the name each Claude Code session got."),
+            WhatsNewItem(symbol: "gauge.with.needle", title: "Weekly limit on hover",
+                         text: "Hovering the session ring beside the notch shows your weekly limit too."),
+            WhatsNewItem(symbol: "exclamationmark.triangle", title: "A warning you can see",
+                         text: "Above 90% the usage shows in red on a dark capsule, readable with any accent colour.")
+        ]),
+        WhatsNewSection(title: "Notch", symbol: "rectangle.topthird.inset.filled", items: [
+            WhatsNewItem(symbol: "menubar.rectangle", title: "Menu bar stays clear",
+                         text: "If something beside the notch would cover the menu bar, a short white line stands there; hover it."),
+            WhatsNewItem(symbol: "hand.draw", title: "Swipes at once",
+                         text: "The window switcher reacts at once to the first swipe, even after a long break."),
+            WhatsNewItem(symbol: "info.circle", title: "Task details in the notch",
+                         text: "A task's i opens its details in the notch, only as large as they need."),
+            WhatsNewItem(symbol: "bell", title: "Swipe down the lower notification",
+                         text: "With two notifications under the notch, the lower one opens with a swipe down too.")
+        ])
+    ]
 }

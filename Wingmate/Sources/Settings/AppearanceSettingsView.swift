@@ -13,6 +13,8 @@ struct AppearanceSettingsView: View {
                     ForEach(NotchDesign.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                // Small segments, so all four designs fit, Black too (spec D-33).
+                .controlSize(.small)
                 // The old black look for notifications under the notch (spec D-28).
                 Toggle("Black notifications under the notch", isOn: Bindable(NotificationLook.shared).black)
                 SettingsSlider(

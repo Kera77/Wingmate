@@ -65,6 +65,7 @@ struct AITileContent: View {
                 Text(title).font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
                 Spacer()
                 Text(limit.map { "\(Int($0.utilization.rounded()))%" } ?? "—").font(.notch(size: 11, weight: .semibold)).monospacedDigit()
+                    .usageWarning(limit?.level ?? .normal)
             }
             StatsBar(fraction: share, color: Self.color(limit))
             if let reset = limit?.resetsAt {
