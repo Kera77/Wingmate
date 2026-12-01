@@ -33,6 +33,7 @@ final class NotchController {
     let stats: StatsService
     let screenshots: ScreenshotService
     private var chatObserver: ChangeObservation?
+    var tasksObserver: ChangeObservation?
     private var spaceObserver: NSObjectProtocol?
     var gatherTask: Task<Void, Never>?
     var gatherStarted: Date?
@@ -57,7 +58,7 @@ final class NotchController {
     private var localMonitor: Any?
     var settingsObserver: ChangeObservation?
     var beeperListObserver: ChangeObservation?, reminderEditObserver: ChangeObservation?
-    private var hoverTimer: Timer?
+    var hoverTimer: Timer?
     var fullScreenWatch: WindowListMonitor.Token?
     private var closeTask: Task<Void, Never>?
     private var graceUntil: Date?
@@ -282,18 +283,6 @@ final class NotchController {
         closeTask = nil
     }
 
-    /// While open, poll the pointer: mouse-moved events aren't reliably delivered to a
-    /// non-key panel, and polling only runs while the panel is open.
-    func startHoverTimer() {
-        guard hoverTimer == nil else { return }
-        hoverTimer = RepeatingTimer.start(every: 0.05) { [weak self] in self?.pointerMoved() }
-    }
-
-    func stopHoverTimer() {
-        hoverTimer?.invalidate()
-        hoverTimer = nil
-    }
-
     // MARK: - Local events
 
     private func handleLocal(_ event: NSEvent) -> Bool {
@@ -371,6 +360,7 @@ extension NotchController {
         } onChange: { [weak self] in
             self?.callChanged()
         }
+        tasksObserver = observeChanges { [tasks] in _ = tasks.shown } onChange: { [weak self] in self?.tasksChanged() }
         observeModel()
     }
 
@@ -385,6 +375,7 @@ extension NotchController {
         model.onLargeChange = { _ in }
         callObserver = nil
         chatObserver = nil
+        tasksObserver = nil
         if let spaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver) }
         spaceObserver = nil
         settingsObserver = nil

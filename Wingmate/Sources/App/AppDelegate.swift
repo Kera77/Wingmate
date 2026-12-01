@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PowerMonitor.shared.start()
         services.calendar.start()
         // The sticky notice stands under a notification instead of hiding behind it (spec E-28).
-        services.notifications.stickyNotice = { [weak notices = services.notices] in notices?.notice }
+        services.notices.connect(services.notifications)
         services.notifications.start()
         // Loads the open count for the menu bar icon if access was granted before; never prompts.
         services.reminders.start()

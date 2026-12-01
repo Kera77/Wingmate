@@ -134,7 +134,8 @@ Your Apple Reminders as a to-do list. Click New task at the end of a list and ty
 the date. Click the circle to complete a task, the i for its details, which open in the notch, grown just as large as the details need. An overdue task waits under the
 closed notch until you complete it, dismiss it or click Later; swipe it up to hide it for 30 minutes.
 The tasks counter beside the notch turns orange an hour before a task is due (Settings › General ›
-Tasks).
+Tasks). Hover it to see the tasks and tick them off right there; when you tick the last one of today,
+the list moves on to your other open tasks, or closes if none are left.
 
 ### AI
 - Ask Claude or ChatGPT without leaving the app you are in. The header picks the service, the model,
@@ -179,9 +180,12 @@ Tell me when Claude Code asks a question and Tell me when Codex (ChatGPT) finish
 The "Claude finished" line under the notch stays until you type into that session again; then it
 goes by itself (this needs Tell me when Claude Code asks a question on). Swipe down on it with two
 fingers to see the session's name and the first lines of Claude's last answer.
+When the Claude app itself asks for your approval or an answer, a "Claude needs you" or "Claude asks"
+line always appears under the notch, even during a Focus; it goes when you switch to the Claude app.
 
 ### System and Batteries
-CPU, memory, network, disk and battery, with the busiest processes; click × twice to quit one.
+CPU, memory, network, disk and battery, with the busiest processes (sorted by memory, or by CPU with
+the switch above them); click × twice to quit one.
 Clean on the Disk card opens the Cleaner: leftovers of removed apps, caches, removing an app with its
 files, and files over 500 MB, all to the Trash. Options picks what shows beside the closed notch and
 which warnings you get. The Batteries tab lists your Mac and connected devices with their charge;

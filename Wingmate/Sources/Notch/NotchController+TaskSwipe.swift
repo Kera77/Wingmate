@@ -41,3 +41,14 @@ extension NotchController {
         return taskListSwipe.isHorizontalGesture && (phase != .none || !event.momentumPhase.isEmpty)
     }
 }
+
+extension NotchController {
+    /// The last task was checked off in the counter's list (only the tasks list holds its height,
+    /// spec R-30): the list folds away smoothly, and the icon that moves into the counter's place
+    /// does not drop its details down (spec R-33).
+    func tasksChanged() {
+        guard model.heldLabelHeight != nil, tasks.shown == nil else { return }
+        suppressIndicatorHover = true
+        setHoveredIndicator(nil)
+    }
+}

@@ -24,7 +24,7 @@ final class StatsService {
     private(set) var downloadHistory: [Double] = []
     private(set) var uploadHistory: [Double] = []
     private(set) var processes: [ProcessUsage] = []
-    var sortsByMemory = false { didSet { if oldValue != sortsByMemory { rankProcesses() } } }
+    var sortsByMemory = true { didSet { if oldValue != sortsByMemory { rankProcesses() } } }
     /// What shows beside the notch and the alerts: its own object, so its menu is not rebuilt
     /// with every reading (spec SY-7, SY-9).
     let options: StatsOptions

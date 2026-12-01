@@ -323,6 +323,24 @@ extension WhatsNew {
         ])
     ]
 
+    /// 1.18.0: smooth task ticks, memory first, readable badge lists, the Claude app always asks under the notch.
+    static let publicSections1180: [WhatsNewSection] = [
+        WhatsNewSection(title: "Claude", symbol: "questionmark.bubble", items: [
+            WhatsNewItem(symbol: "hand.raised", title: "Claude app needs you",
+                         text: "When the Claude app asks for approval or an answer, it always shows under the notch until you go to it.")
+        ]),
+        WhatsNewSection(title: "Tasks and stats", symbol: "checklist", items: [
+            WhatsNewItem(symbol: "checkmark.circle", title: "Smooth ticks",
+                         text: "A ticked task fades once, and the list closes or moves to your other tasks without jumping."),
+            WhatsNewItem(symbol: "memorychip", title: "Memory first",
+                         text: "Top processes are sorted by memory by default; CPU is one click away.")
+        ]),
+        WhatsNewSection(title: "Appearance", symbol: "paintpalette", items: [
+            WhatsNewItem(symbol: "app.badge", title: "Readable badge lists",
+                         text: "A badge's list under the notch keeps full glass in Liquid glass, so its text stays readable.")
+        ])
+    ]
+
     /// 1.17.0: what 1.16.1 brought, with Claude Code's sign-in renewed by Wingmate.
     static let publicSections1170: [WhatsNewSection] = [
         WhatsNewSection(title: "AI usage", symbol: "gauge.with.dots.needle.67percent", items: [

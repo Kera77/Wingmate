@@ -58,7 +58,9 @@ struct StatsTileContent: View {
         VStack(alignment: .leading, spacing: 3) {
             Text("Top processes").font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
             ForEach(Array(stats.processes.prefix(size.lines))) { process in
-                TileRow(text: process.name, note: StatsFormat.percent(process.cpu)) { EmptyView() }
+                // The value the System module sorts by: memory by default (spec SY-15).
+                let note = stats.sortsByMemory ? StatsFormat.bytes(Double(process.memory)) : StatsFormat.percent(process.cpu)
+                TileRow(text: process.name, note: note) { EmptyView() }
             }
             Spacer(minLength: 0)
         }
