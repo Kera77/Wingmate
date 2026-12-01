@@ -65,6 +65,8 @@ struct HomeFeatureView: View {
     @State private var dragOffset = CGSize.zero
     /// The tile whose corner is dragged, and the size it would take (spec HT-65).
     @State private var resizing: (tile: HomeTile, size: TileSize)?
+    /// How far the corner is dragged: the tile follows it smoothly (spec HT-81).
+    @State private var resizeDrag = CGSize.zero
     /// A tile dragged out of the drawer: its size and where the pointer is (spec HT-63).
     @State private var incoming: IncomingTile?
     /// The grid's frame in the arrange space and its cell step, for a drawer drop.
@@ -143,7 +145,8 @@ struct HomeFeatureView: View {
         let step = cell + HomeLayout.gap
         return ZStack(alignment: .topLeading) {
             if arrange.isArranging { emptyCells(rows: layout.rows, columns: layout.columns, step: step) }
-            if let target = dropTarget(placements: layout.placements, step: step) ?? incomingTarget(step: step) {
+            if let target = dropTarget(placements: layout.placements, step: step) ?? incomingTarget(step: step)
+                ?? resizeTarget(placements: layout.placements) {
                 // Where the dragged tile would land (spec HT-44, HT-63).
                 RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
                     .strokeBorder(Color.white.level(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
@@ -166,12 +169,14 @@ struct HomeFeatureView: View {
         let isDragged = dragged == placement.tile
         let resized = resizing?.tile == placement.tile ? resizing?.size : nil
         let size = resized ?? placement.size
+        let frame = resized == nil ? CGSize(width: span(size.columns, step), height: span(size.rows, step))
+            : liveSize(placement, step: step)
         return HomeTileCard(
             tile: placement.tile, viewportSpace: Self.space, isArranging: arrange.isArranging,
             isFlashed: flashed == placement.tile, open: { open($0, nil, $1) },
             content: { HomeTileContent(tile: placement.tile, services: services, size: size) }
         )
-        .frame(width: span(size.columns, step), height: span(size.rows, step))
+        .frame(width: frame.width, height: frame.height)
         .overlay(alignment: .topLeading) {
             if arrange.isArranging {
                 TileRemoveButton(tile: placement.tile) { withAnimation(Motion.spring) { tiles.remove(placement.tile) } }
@@ -259,15 +264,20 @@ extension HomeFeatureView {
         return TilePlacement(tile: dragged, row: spot.row - origin.top, column: spot.column + origin.shift, size: placement.size)
     }
 
-    /// The corner drag: the nearest allowed size follows the pointer; it is kept on release (spec HT-65).
+    /// The corner drag: the tile follows the pointer smoothly, between its smallest and largest
+    /// size; a dashed frame shows the nearest allowed size, which it springs to on release
+    /// (spec HT-65, HT-81).
     private func resizeGesture(_ placement: TilePlacement, step: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 2)
+        DragGesture(minimumDistance: 2, coordinateSpace: .named(Self.arrangeSpace))
             .onChanged { value in
                 let rows = (CGFloat(placement.size.rows) * step + value.translation.height) / max(step, 1)
                 let columns = (CGFloat(placement.size.columns) * step + value.translation.width) / max(step, 1)
                 let size = placement.tile.nearestSize(rows: Double(rows), columns: Double(columns))
-                if resizing?.size != size || resizing?.tile != placement.tile {
-                    withAnimation(Motion.quick) { resizing = (placement.tile, size) }
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    resizeDrag = value.translation
+                    if resizing?.size != size || resizing?.tile != placement.tile { resizing = (placement.tile, size) }
                 }
             }
             .onEnded { _ in
@@ -275,8 +285,28 @@ extension HomeFeatureView {
                 withAnimation(Motion.spring) {
                     tiles.resize(resizing.tile, to: resizing.size)
                     self.resizing = nil
+                    resizeDrag = .zero
                 }
             }
+    }
+
+    /// The resized tile's size under the pointer, kept within its smallest and largest size.
+    private func liveSize(_ placement: TilePlacement, step: CGFloat) -> CGSize {
+        let sizes = placement.tile.sizes
+        let rows = (sizes.map(\.rows).min() ?? 1, sizes.map(\.rows).max() ?? 1)
+        let columns = (sizes.map(\.columns).min() ?? 1, sizes.map(\.columns).max() ?? 1)
+        let width = span(placement.size.columns, step) + resizeDrag.width
+        let height = span(placement.size.rows, step) + resizeDrag.height
+        return CGSize(
+            width: min(max(width, span(columns.0, step)), span(columns.1, step)),
+            height: min(max(height, span(rows.0, step)), span(rows.1, step))
+        )
+    }
+
+    /// The size the resized tile takes on release, as a dashed frame (spec HT-81).
+    private func resizeTarget(placements: [TilePlacement]) -> TilePlacement? {
+        guard let resizing, let placement = placements.first(where: { $0.tile == resizing.tile }) else { return nil }
+        return TilePlacement(tile: resizing.tile, row: placement.row, column: placement.column, size: resizing.size)
     }
 }
 
@@ -321,32 +351,6 @@ extension HomeFeatureView {
                 .position(incoming.location)
                 .opacity(0.9)
                 .allowsHitTesting(false)
-        }
-    }
-}
-
-/// The clock and date: the Home without tiles (spec HT-1).
-struct HomeClockView: View {
-    var showsHint = false
-
-    var body: some View {
-        TimelineView(.everyMinute) { context in
-            VStack(spacing: 4) {
-                Text(context.date, format: .dateTime.hour().minute())
-                    .font(.notch(size: 46, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                Text(context.date, format: .dateTime.weekday(.wide).month(.wide).day())
-                    .font(.notch(size: 14, weight: .medium))
-                    .foregroundStyle(.secondary)
-                if showsHint {
-                    Text("Right-click › Add Tiles")
-                        .font(.notch(size: 11))
-                        .foregroundStyle(.tertiary)
-                        .padding(.top, 6)
-                }
-            }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }

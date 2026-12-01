@@ -11,7 +11,18 @@ private struct TakeKeyboardKey: EnvironmentKey {
     static let defaultValue: @MainActor @Sendable () -> Void = {}
 }
 
+/// A reply field holds the open notch while the pointer is on it; once the pointer leaves, it
+/// closes after 5 seconds, unless the pointer comes back (spec E-41).
+private struct HoldForReplyKey: EnvironmentKey {
+    static let defaultValue: @MainActor @Sendable () -> Void = {}
+}
+
 extension EnvironmentValues {
+    var holdForReply: @MainActor @Sendable () -> Void {
+        get { self[HoldForReplyKey.self] }
+        set { self[HoldForReplyKey.self] = newValue }
+    }
+
     var takeKeyboard: @MainActor @Sendable () -> Void {
         get { self[TakeKeyboardKey.self] }
         set { self[TakeKeyboardKey.self] = newValue }
@@ -20,5 +31,13 @@ extension EnvironmentValues {
     var pinNotch: @MainActor @Sendable () -> Void {
         get { self[PinNotchKey.self] }
         set { self[PinNotchKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// Typing pins the open notch (spec E-11c); a reply holds it until 5 s after the pointer left (spec E-41).
+    func notchHolds(_ model: NotchViewModel) -> some View {
+        environment(\.pinNotch) { [model] in model.holdsForTyping = true }
+            .environment(\.holdForReply) { [model] in model.holdsForReply = true }
     }
 }

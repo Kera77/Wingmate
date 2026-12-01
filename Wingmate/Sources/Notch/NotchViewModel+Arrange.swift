@@ -10,10 +10,20 @@ extension NotchViewModel {
         if currentFeature == .notifications, !isShowingNotifications, !isShowingSettings, let needed = ChatFit.shared.neededHeight {
             size.height = min(max(size.height, needed), geometry.maxModuleSize.height)
         }
-        if currentFeature == .home, isTileDrawerOpen, !isLarge, !isShowingOverlayPage, !isShowingSettings {
+        let showsHome = currentFeature == .home && !isLarge && !isShowingOverlayPage && !isShowingSettings
+        // Arranging: one row more than the Home's size, for the free row to drop into (spec HT-79).
+        if showsHome, isArrangingHome {
+            size.height = min(size.height + arrangeRowHeight(width: size.width), geometry.maxModuleSize.height)
+        }
+        if showsHome, isTileDrawerOpen {
             size.height = min(size.height + tileDrawerHeight, geometry.maxModuleSize.height)
         }
         return size
+    }
+
+    /// One row of the five-column grid arranging shows at this panel width (spec HT-79).
+    func arrangeRowHeight(width: CGFloat) -> CGFloat {
+        HomeLayout.cell(width: width - 2 * HomeLayout.sidePadding, columns: HomeLayout.columns) + HomeLayout.gap
     }
 
     /// The tile drawer's height under the Home (spec HT-61).

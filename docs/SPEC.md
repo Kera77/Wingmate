@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.19.1 elfogadva** · Utolsó módosítás: 2026-12-01
+> Állapot: **v1.19.2 elfogadva** · Utolsó módosítás: 2026-12-01
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1855,6 +1855,9 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | AK-9 | **Kimenet:** a futás kimenete (`-o` ideiglenes fájlba) ha szöveg, a modul alján egy sávban látszik (legfeljebb 3 sor) **Copy** gombbal és X-szel; ha kép, PDF vagy más fájl, a **Tray**-be kerül (TR), a sáv ezt írja ki. |
 | AK-11 | **Home csempe:** *Shortcuts* (1×2) a kitűzött, ennek híján a legutóbb futtatott parancsokból legfeljebb négyet mutat; kattintásra fut, a csempe többi része a modult nyitja. |
 | AK-12 | **Legutóbb futtatott:** keresés nélkül, az *All* nézetben a rács fölött *Recent* sor a legutóbbi (legfeljebb 4) parancsból; minden csempén a legutóbbi futás ideje („2 min ago”). A futások ideje megmarad. |
+| AK-13 | (v1.19.2) **Egy parancs a Tools között:** a Shortcuts modulban a csempe jobbklikk menüjében *Add to Tools* (ha már van egy: *Put in Tools instead of …*, a kitett parancsnál *Remove from Tools*). Egyszerre csak egy parancs lehet a Tools gyorskapcsolói között: az újabb a régi helyére kerül. A Tools-ban akció-csempeként áll (a parancs nevével, a Shortcuts ikonjával), kattintásra fut (AK-2), alatta „Running…”, „Done” vagy „Failed”. Áthúzható, elrejthető, és a *Settings › Tools* listájában saját gyorsbillentyűt kaphat, mint a többi gyorskapcsoló (QT-4, QT-8). Jobbklikk › *Remove from Tools* leveszi. Ha a parancsot a Shortcuts appban átnevezik, a név követi; ha törlik, a csempe eltűnik. |
+| AK-14 | (v1.19.2) **Egy parancs a Home csempén:** a *Shortcuts* csempe 1×1-es méretben is felrakható. Jobbklikk › *Show Shortcut*: *Pinned and Recent* (az eddigi, AK-11) vagy egy kiválasztott parancs; kiválasztott parancsnál a csempe csak azt mutatja, a csempét kitöltő, nagyobb gombként, bármely méretben. 1×1-ben választás nélkül a legelső kitűzött vagy legutóbb futtatott parancs látszik. |
+| AK-15 | (v1.19.2, hiba) **Új parancs a Home csempén is:** a Home *Shortcuts* csempéje a parancsok listáját nem csak induláskor olvassa: ha a lista egy percnél régebbi, a csempe megjelenésekor újraolvassa (a Shortcuts modul továbbra is nyitáskor és percenként). Ok: egy újonnan létrehozott parancs a modul megnyitásáig nem volt ismert, így a csempén sem lehetett kiválasztani. A csempe alapból továbbra is a kitűzött, ennek híján a legutóbb futtatott parancsokat mutatja (AK-11), ezért egy még nem futtatott, ki nem tűzött új parancs ott csak AK-14 szerint kiválasztva jelenik meg. |
 
 ## 4ő-U. Keep Awake (caffeine) gomb a felső sorban (v1.11.1, v1.12.0)
 
@@ -1935,6 +1938,9 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | HT-76 | **Reminders lapozás:** az *Upcoming* és a *Today* csempe két sor magasan két lapos: a határidős emlékeztetők és a kiválasztott lista feladatai (Tasks), mint a modul két oszlopa; a csempe fölött vízszintes swipe lapoz, pöttyök mutatják a lapot. |
 | HT-77 | **Files csempe mappája:** jobbklikk › *Show Folder*: Tray, Downloads, Screenshots vagy bármely csatolt mappa; a csempe annak legújabb fájljait mutatja (1×1: 1, 1×2: 4, 2×2: 8). A választás megmarad. |
 | HT-78 | **Devices csempe a Mackel:** a Batteries › Devices csempén a Mac is szerepel, elsőként. |
+| HT-79 | (v1.19.2, HT-64 és HT-65 módosítása) **Arrange közben is méretezhető notch, egy sorral nagyobb:** Arrange módban a Home a saját (átméretezett) méretén marad, nem ugrik a legkisebbre, és a modul jobb alsó sarkának íve (RS-1) itt is méretez; a csempék saját sarka a csempét méretezi. Arrange közben a notch alapból **egy csempesorral magasabb** (a szabad sor, ahová húzni lehet), a fiók (HT-61) ehhez adódik hozzá. A méretezés a hozzáadott sor és fiók nélküli méretből indul, így húzáskor nem ugrik. |
+| HT-80 | (v1.19.2, HT-39 módosítása) **Szélesebbre is húzható Home:** a Home modul a sarkával szélességben is növelhető, nem csak lefelé; legalább annyira széles, amennyit a csempéi kívánnak. A szélesebb Home csempéi arányosan nagyobbak. |
+| HT-81 | (v1.19.2, hiba, HT-65 javítása) **Folyamatos csempe-méretezés:** a csempe sarkát húzva a csempe folyamatosan követi a mutatót (a legkisebb és legnagyobb mérete között), nem ugrál méretről méretre; szaggatott keret mutatja, melyik megengedett méretre áll be, és elengedéskor rugósan arra igazodik. |
 
 ### Hibák
 
@@ -1943,6 +1949,11 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | E-39 | (hiba) **A beszélgetés kifér:** ha egy csevegés kártyája kattintásra vagy jelvényből nyílik meg (Chats, Google Chat, értesítések, Beeper hálózati fül, Teams), a notch magassága úgy áll be, hogy a kártya teteje (a küldő neve) felül legyen, az egész szál és alul a válaszmező kiférjen. Csak nő, legfeljebb a modulok legnagyobb méretéig; efölött a lista görget. Válasz után a notch pontosan az elküldött üzenet magasságával nő. Bezárva visszaáll. |
 | E-40 | **Beszélgetés lefelé swipe-pal a jelvényen:** a csukott notch melletti jelvényen (vagy lenyílt listájának egy küldőjén) két ujjas lefelé swipe (Magic Mouse: pöccintés) megnyitja a beszélgetést: a jelvényen a legfrissebbet, a küldőn azét, E-39 szerinti magassággal, a válaszmezőben a gépeléssel. Ha a lenyíló lista görgethető, fölötte a swipe görget. |
 | QT-16 | (hiba, QT-8 javítása) **Áthúzás bármerre:** a Tools csempéi húzáskor követik a mutatót bármely irányban (átlósan is), és elengedéskor a mutató alatti (vagy a hézagban a legközelebbi) csempe helyére kerülnek. |
+| QT-17 | (v1.19.2, hiba, QT-16 javítása) **Nem fagy be húzáskor:** a Tools csempéjének áthúzása nem fagyasztja le az alkalmazást. Ok: a húzott csempe helyét a saját eltolásán belül mérte, így a mért hely és az eltolás egymást kergette (végtelen újrarajzolás). A hely mérése az eltoláson kívül történik. |
+| E-41 | (v1.19.2, E-11c módosítása) **Válasz közben 5 mp után becsukódik:** ha egy csevegésre (értesítés, Beeper, Teams kártya, emoji-választó) válasz írása közben az egér elhagyja a notchot, a lenyílt notch **5 másodperc múlva** becsukódik, hacsak az egér addig vissza nem tér (akkor marad). A notchon kívüli kattintás továbbra is azonnal csukja (E-21). A Home csempék beviteli mezői és a beállítások maradnak, ahogy eddig. |
+| GM-18 | (v1.19.2, hiba, GM-7 kiegészítése) **A Mail jelvénye is mutatja a leveleket:** Apple Mail forrásnál (GM-12) a Mail app jelvényére mutatva a lenyíló lista a megjelenített fiókok olvasatlan leveleit mutatja (feladó, tárgy), ugyanazt, amit az Értesítések modul; akkor is, ha a Notification Centerben már nincs értesítésük. Ha a Mailből nincs olvasatlan levél, a lista a Notification Center értesítéseiből jön, mint eddig. Ok: a lista csak a Gmail jelvényére használta a Mail leveleit, a Mail jelvényére a Notification Centert, ezért a jelvény számot mutatott, a lista üres volt. |
+| K-30 | (v1.19.2, K-15 módosítása) **Hónapnév csak ott, ahol kell:** a hónap első napja alatt a hónap rövid neve csak akkor áll, ha a napsor bal oldalán **más** hónap neve olvasható; ha a bal oldalon már ez a hónap áll (pl. „December”, és december 1. látszik), a nap alatt nincs „Dec”. |
+| AI-39 | (v1.19.2) **Sablonok gomb kiemelés nélkül:** az AI modul fejlécének sablon-gombja (előre beállított promptok) hoverre nem kap háttér-kiemelést; csak az ikon színe lesz kicsit erősebb. |
 
 ## 5. Nyitott kérdések
 
@@ -1990,6 +2001,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.19.2** | Teszt build: Mail jelvény listája a Mailből (GM-18), válasz közben 5 mp után csukódik (E-41), hónapnév csak más hónapnál (K-30), sablongomb kiemelés nélkül (AI-39), egy parancs a Tools-ban és a Home csempén, új parancs a csempén (AK-13…AK-15), Arrange közben méretezhető és szélesebb Home, folyamatos csempe-méretezés (HT-79…HT-81), nem fagy a Tools áthúzás (QT-17) |
 | **v1.19.1** | Teszt build: csempék a notchból kereshető fiókkal, átméretezés Arrange módban, egy csempe több mérettel (HT-58…HT-72), Planner, AI apps, lapozó Reminders, Files mappaválasztó, Devices a Mackel (HT-73…HT-78), valutaváltás MNB-árfolyamon (SZ-36…SZ-44), a beszélgetés kifér (E-39), beszélgetés swipe-pal a jelvényről (E-40), Tools áthúzás bármerre (QT-16) |
 | **v1.19.0** | Publikus kiadás: az 1.18.1–1.18.3 teszt buildek újdonságai: az aktív AI fogyasztása, AI-nkénti pin, két kör (CL-20, CL-21), a Claude app és a VS Code kérdései egyszerre (CQ-9), egymást fedő ablakoknál nem vált a fókusz (F-20), válasz lefelé swipe-pal (E-38), a rögzítés a modullal megy (SC-15), azonnali gyorsbillentyű (SC-16), nincs Info modul (M-27), Apple Notes formájú ikon (M-28, M-29), Tray hover és kihúzás bárhová (FT-19, FT-20), valódi Beeper logók (BP-28) |
 | **v1.18.3** | Teszt build: tálcából kihúzás böngészőbe és Gmailbe is (FT-20), azonnali modulnyitás a gyorsbillentyű felengedésekor (SC-16), Apple Notes formájú Notes ikon (M-29), valódi hálózati logók a Beeperben (BP-28) |

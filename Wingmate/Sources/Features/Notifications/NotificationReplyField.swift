@@ -19,7 +19,7 @@ struct NotificationReplyField: View {
 
     @State private var text = ""
     @FocusState private var isFocused: Bool
-    @Environment(\.pinNotch) private var pinNotch
+    @Environment(\.holdForReply) private var holdForReply
     @Environment(\.takeKeyboard) private var takeKeyboard
     /// Focused by itself, not by a click: the chat counts as opened only once typing starts (spec E-27).
     @State private var focusedBySelf = false
@@ -75,7 +75,7 @@ struct NotificationReplyField: View {
             // Clicking into the field pins the notch, so it does not close while typing.
             .onChange(of: isFocused) { _, focused in
                 if focused {
-                    pinNotch()
+                    holdForReply()
                     if !focusedBySelf { service.replyFieldFocused(target) }
                 } else {
                     focusedBySelf = false

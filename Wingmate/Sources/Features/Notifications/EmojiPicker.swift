@@ -8,14 +8,14 @@ struct EmojiButton: View {
 
     @State private var isOpen = false
     @State private var hover = HoverIntent()
-    @Environment(\.pinNotch) private var pinNotch
+    @Environment(\.holdForReply) private var holdForReply
 
     var body: some View {
         Button {
             isOpen.toggle()
             // Opened by a click: it stays until the next click (spec E-18b).
             hover.openedByHover = false
-            if isOpen { pinNotch() }
+            if isOpen { holdForReply() }
         } label: {
             Image(systemName: "face.smiling")
                 .font(.notch(size: size))

@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+## [1.19.2] - 2026-12-01
+
+Test build.
+
+### Added
+- Shortcuts: right-click a shortcut › Add to Tools puts it among the quick toggles, one at a time; a
+  click runs it, it can get a hotkey and be removed with a right-click (AK-13). The Home Shortcuts tile
+  can be 1×1 and show one shortcut picked with right-click › Show Shortcut (AK-14).
+- Home: Arrange keeps the Home's size, one row taller, and its corner still resizes it (HT-79); the
+  Home can be made wider too (HT-80).
+
+### Changed
+- Chats: while a reply is typed the notch closes 5 seconds after the pointer leaves it (E-41).
+- Calendar: no month name under the 1st when the same month is written on the left (K-30).
+- AI: the templates button has no hover highlight, only a brighter icon (AI-39).
+
+### Fixed
+- Tools: dragging a quick toggle tile froze the app (QT-17).
+- Badges: Mail's badge list shows the unread messages from Mail (GM-18).
+- Home: resizing a tile follows the pointer smoothly (HT-81); the Shortcuts tile reads new shortcuts (AK-15).
+
+Shortcuts tip, user guide and What's new updated.
+
 ## [1.19.1] - 2026-12-01
 
 Test build.

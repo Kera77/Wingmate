@@ -71,7 +71,7 @@ final class QuickToggleService {
             states[.nightShift] = wanted
         case .hideDock:
             setDockHiding(wanted)
-        case .lockScreen, .displaySleep, .emptyTrash, .ejectDisks:
+        case .lockScreen, .displaySleep, .emptyTrash, .ejectDisks, .shortcut:
             break
         case .followMouse, .keyboardLock, .pinNotch, .ipad, .spencer, .cleaner, .focus, .settings:
             // Run by the notch's tiles (spec QT-13).
@@ -95,6 +95,8 @@ final class QuickToggleService {
             let count = Disks.ejectAll()
             if count == 0 { show("No disks", on: .ejectDisks, for: 2) }
             return count > 0
+        case .shortcut:
+            return AppleShortcutsStore.shared.runToolsShortcut()
         default:
             return false
         }

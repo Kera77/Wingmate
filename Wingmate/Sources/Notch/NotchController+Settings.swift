@@ -40,9 +40,11 @@ extension NotchController {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.stopWatchingClicksOutsideSettings()
-                guard self.model.holdsForSettings || self.model.holdsForTyping, self.model.isExpanded else { return }
+                let held = self.model.holdsForSettings || self.model.holdsForTyping || self.model.holdsForReply
+                guard held, self.model.isExpanded else { return }
                 self.model.holdsForSettings = false
                 self.model.holdsForTyping = false
+                self.model.holdsForReply = false
                 if !self.model.isPinned { self.collapse() }
             }
         }

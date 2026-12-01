@@ -203,7 +203,7 @@ final class NotchController {
         // The window is larger than the visible panel: let clicks around the panel through.
         panel.ignoresMouseEvents = !isInside
         if isInside { isHeldOpen = false }
-        if model.isHeldByClick { watchClicksOutsideSettings() }
+        if model.isHeldByClick || model.holdsForReply { watchClicksOutsideSettings() }
         if isInside || isHeldOpen || model.keepsOpen {
             graceUntil = nil
             cancelClose()
@@ -264,7 +264,9 @@ final class NotchController {
 
     private func scheduleClose() {
         guard closeTask == nil else { return }
-        let delay = model.isPreview ? min(settings.closeDelay, 0.1) : settings.closeDelay
+        // A reply being typed waits 5 s for the pointer to come back (spec E-41).
+        let delay = model.holdsForReply ? max(Self.replyCloseDelay, settings.closeDelay)
+            : model.isPreview ? min(settings.closeDelay, 0.1) : settings.closeDelay
         closeTask = Task { [weak self] in
             if delay > 0 {
                 try? await Task.sleep(for: .seconds(delay))
@@ -277,6 +279,8 @@ final class NotchController {
             }
         }
     }
+
+    static let replyCloseDelay: TimeInterval = 5
 
     private func cancelClose() {
         closeTask?.cancel()

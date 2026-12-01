@@ -127,7 +127,7 @@ private struct QuickToggleSettingsSection: View {
                             if shown { settings.hiddenToggles.remove(toggle) } else { settings.hiddenToggles.insert(toggle) }
                         }
                     )) {
-                        Label(toggle.title, systemImage: toggle.symbol(isOn: false))
+                        Label(toggle.shownTitle, systemImage: toggle.symbol(isOn: false))
                     }
                     Spacer()
                     // The notch's own controls have no global shortcut (spec QT-13).

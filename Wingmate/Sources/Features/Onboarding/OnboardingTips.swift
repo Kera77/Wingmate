@@ -101,7 +101,7 @@ enum OnboardingTips {
         "music": "Controls Spotify: play, skip, shuffle, repeat, and drag the progress bar. Below are Spotify's "
             + "volume and the Mac's sound output; the eye menu hides the cover beside the notch while paused.",
         "appleShortcuts": "Click a tile to run the shortcut; type to search and Return runs the first. Right-click "
-            + "to edit it in Shortcuts, pin it to the top or hide it. Text it hands back shows below with Copy, files go "
+            + "to edit it in Shortcuts, pin it to the top, hide it or add it to Tools. Text it hands back shows below with Copy, files go "
             + "to the Tray. + makes a new shortcut.",
         "terminal": "A real shell that keeps running when the notch closes. ⌘T opens a tab, ⌘W closes it, and a "
             + "dropped file pastes its path. The header button opens the folder in Terminal.",

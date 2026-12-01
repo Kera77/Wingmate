@@ -89,7 +89,8 @@ struct ResizeCorner: View {
     private var drag: some Gesture {
         DragGesture(minimumDistance: 1, coordinateSpace: .global)
             .onChanged { value in
-                let start = startSize ?? model.openSize
+                // Without the room added on top (the tile drawer, arranging's free row, spec HT-79).
+                let start = startSize ?? model.resizeBase
                 if startSize == nil {
                     startSize = start
                     isShown = true

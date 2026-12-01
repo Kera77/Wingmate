@@ -8,8 +8,14 @@ extension NotchViewModel {
     var canResize: Bool {
         settings.resizableModules && isExpanded && !isPreview && !isShowingSettings && !isShowingToggles && !isShowingNotifications
             && !isShowingOverlayPage && !isEditingReminder && ModuleSizes.resizable.contains(currentFeature)
-            // While arranging, the tiles' own corners resize (spec HT-65).
-            && !(currentFeature == .home && isArrangingHome)
+            // While arranging the Home keeps its size and can be resized too; the tiles' own corners
+            // resize the tiles (spec HT-65, HT-79).
+    }
+
+    /// The size a resize starts from: without the room added on top (the drawer, the free row of
+    /// arranging), which `fitted` adds again (spec HT-79).
+    var resizeBase: CGSize {
+        canResize ? (resizingSize ?? savedModuleSize ?? normalOpenSize) : normalOpenSize
     }
 
     /// The full calendar and the large notes and reminders keep a size of their own (spec RS-3);
@@ -40,10 +46,11 @@ extension NotchViewModel {
         homeWidth(ModuleSizes.clamped(size, min: normalOpenSize, max: geometry.maxModuleSize))
     }
 
-    /// The Home's width follows its tiles; only its height is resized (spec HT-39).
+    /// The Home is at least as wide as its tiles need (spec HT-39); wider when resized so
+    /// (spec HT-80).
     private func homeWidth(_ size: CGSize) -> CGSize {
         guard sizedFeature == .home, !isLarge else { return size }
-        return CGSize(width: homeSize.width, height: size.height)
+        return CGSize(width: max(size.width, homeSize.width), height: size.height)
     }
 
     /// Follows the drag of the resize handle, without animation.

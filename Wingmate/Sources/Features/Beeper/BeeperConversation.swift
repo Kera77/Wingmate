@@ -275,13 +275,13 @@ struct BeeperReactionButton: View {
 
     @State private var panel: Panel?
     @State private var hover = HoverIntent()
-    @Environment(\.pinNotch) private var pinNotch
+    @Environment(\.holdForReply) private var holdForReply
 
     var body: some View {
         Button {
             panel = .all
             hover.openedByHover = false
-            pinNotch()
+            holdForReply()
         } label: {
             Image(systemName: "face.smiling").font(.notch(size: 11))
                 .brightensOnHover()
