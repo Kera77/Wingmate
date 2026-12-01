@@ -178,12 +178,12 @@ extension NotchView {
 
     // MARK: AI usage (spec PV-43)
 
-    /// The AI chosen in the module: its logo and name; the chat tab's own AI there (spec PV-50).
+    /// The AI chosen in the module: its session counter, no logo; the chat tab's own AI there (spec PV-50, CL-21).
     private var aiWingLeft: some View {
         AIWing(usage: claudeUsage, chat: chat, isChat: model.currentFeature == .claudeChat, side: .left)
     }
 
-    /// That AI's current session (spec PV-50).
+    /// That AI's weekly limit (spec PV-50, CL-21).
     var usageSessionWing: some View {
         AIWing(usage: claudeUsage, chat: chat, isChat: model.currentFeature == .claudeChat, side: .right)
     }

@@ -14,7 +14,11 @@ struct UsageLimit: Identifiable, Equatable, Sendable {
     var level: UsageLevel { UsageLevel(utilization: utilization) }
 
     /// The weekly (7 day) limit: shown in the session's hover, not in its ring (spec CL-16).
-    var isWeekly: Bool { id.hasSuffix("seven_day") || title.hasPrefix("Weekly") }
+    /// Claude's 7 day limit, or ChatGPT's weekly window ("ChatGPT · week") (spec CL-20).
+    var isWeekly: Bool { id.hasSuffix("seven_day") || title.hasPrefix("Weekly") || title.hasSuffix("· week") }
+
+    /// ChatGPT's limits come from Codex's logs with a "gpt_" id (spec AI-6).
+    var isChatGPT: Bool { id.hasPrefix("gpt_") }
 }
 
 enum UsageLevel: Equatable, Sendable {

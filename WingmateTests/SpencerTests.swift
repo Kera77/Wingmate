@@ -64,6 +64,27 @@ struct SpencerTests {
         #expect(fourth.second == claude)
     }
 
+    /// Spec CQ-9: the Claude app's and VS Code's questions both stay; the one with buttons keeps the full row.
+    @Test func questionsFromTwoAppsStayTogether() {
+        let date = Date()
+        let reply = ClaudeReplyRequest(replyPath: "/tmp/x", kind: .permission, choices: ["Allow", "Deny"])
+        let vsCode = StickyNotice(
+            title: "Claude needs you", detail: "", date: date, isQuestion: true, appIdentifier: "com.microsoft.VSCode", reply: reply
+        )
+        let app = StickyNotice(
+            title: "Claude asks", detail: "", date: date, isQuestion: true, appIdentifier: ClaudeAppQuestion.appIdentifier
+        )
+        let stack = NoticeService.stacked(top: vsCode, second: nil, new: app)
+        #expect(stack.top == vsCode && stack.second == app)
+        let plainVSCode = StickyNotice(
+            title: "Claude needs you", detail: "", date: date, isQuestion: true, appIdentifier: "com.microsoft.VSCode"
+        )
+        let reverse = NoticeService.stacked(top: app, second: nil, new: plainVSCode)
+        #expect(reverse.top == plainVSCode && reverse.second == app)
+        let finished = StickyNotice(title: "Claude finished", detail: "", date: date)
+        #expect(NoticeService.stacked(top: app, second: nil, new: finished).second == nil)
+    }
+
     @MainActor @Test func dismissingTheTopNoticeMovesTheOtherUp() {
         let notices = NoticeService()
         let claude = StickyNotice(title: "Claude finished", detail: "", date: Date())

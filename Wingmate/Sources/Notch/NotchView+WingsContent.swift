@@ -323,7 +323,8 @@ struct WingsAppIcon: View {
     }
 }
 
-/// The AI wings: the AI chosen in the module at the left, its session at the right (spec PV-50).
+/// The AI wings: the chosen AI's session counter at the left, no logo; its weekly limit at the
+/// right (spec PV-50, CL-21).
 struct AIWing: View {
     enum Side { case left, right }
 
@@ -343,12 +344,22 @@ struct AIWing: View {
     var body: some View {
         switch side {
         case .left:
-            HStack(spacing: 6) {
-                AIProviderLogo(provider: provider)
-                WingText(provider.title, bold: true)
-            }
-        case .right:
             session
+        case .right:
+            if let weekly {
+                WingText("Week \(Int(weekly.utilization.rounded()))%", dim: true)
+                    .monospacedDigit()
+            } else {
+                WingText(provider.title, dim: true)
+            }
+        }
+    }
+
+    /// The weekly limit of the same AI.
+    private var weekly: UsageLimit? {
+        switch provider {
+        case .claude: usage.limits.first(where: \.isWeekly)
+        case .chatgpt: usage.gptLimits.first(where: \.isWeekly)
         }
     }
 
@@ -375,24 +386,6 @@ struct AIWing: View {
         } else {
             WingLabel(symbol: "gauge.with.dots.needle.50percent", text: "No usage loaded")
                 .onAppear { if provider == .chatgpt { usage.refreshChatGPT() } }
-        }
-    }
-}
-
-/// Claude's mark, or the ChatGPT app's icon.
-struct AIProviderLogo: View {
-    let provider: AIProvider
-
-    var body: some View {
-        switch provider {
-        case .claude:
-            BrandGlyphView(glyph: .claude, size: 14)
-        case .chatgpt:
-            if let icon = BadgeIconCache.appIcon(bundleID: "com.openai.chat") ?? BadgeIconCache.appIcon(bundleID: "com.openai.codex") {
-                Image(nsImage: icon).resizable().frame(width: 16, height: 16)
-            } else {
-                WingSymbol("bubble.left.and.text.bubble.right")
-            }
         }
     }
 }

@@ -207,7 +207,7 @@ struct ClaudeUsageTests {
         let service = ClaudeUsageService(settings: AppSettings(defaults: defaults)) { _, _ in }
         service.setLoadedState([UsageLimit(id: "session", title: "Session (5 hr)", utilization: 20, resetsAt: nil)])
         #expect(service.notchLimits == nil)
-        service.toggleSessionPinned()
+        service.togglePinned(.claude)
         #expect(service.notchLimits?.map(\.utilization) == [20])
         service.dismissIndicator()
         #expect(!service.isSessionPinned)

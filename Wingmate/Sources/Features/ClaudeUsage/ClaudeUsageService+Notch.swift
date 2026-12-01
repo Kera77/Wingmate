@@ -1,0 +1,126 @@
+import Foundation
+
+/// Which AI's usage stands beside the notch: the one in use, or the ones pinned (spec CL-20).
+extension ClaudeUsageService {
+    /// Claude becomes the AI in use while a Claude Code session works (spec CL-20).
+    func start(following sessions: ClaudeSessionService) {
+        claudeCodeBusy = { sessions.isBusy() }
+        start()
+    }
+
+    /// Claude's session nearest its limit (spec CL-13).
+    var claudeNearest: UsageLimit? { sessions.max { $0.utilization < $1.utilization } }
+
+    /// ChatGPT's five-hour window, never its weekly one (spec CL-20).
+    var gptSession: UsageLimit? {
+        gptLimits.filter { !$0.isWeekly }.max { $0.utilization < $1.utilization }
+    }
+
+    func session(of provider: AIProvider) -> UsageLimit? {
+        provider == .claude ? claudeNearest : gptSession
+    }
+
+    /// The AI with a running session: Claude Code at work or Claude's usage growing, Codex writing
+    /// its log (spec CL-20).
+    func isActive(_ provider: AIProvider, now: Date = Date()) -> Bool {
+        switch provider {
+        case .claude: claudeCodeBusy() || accounts.contains { isConsuming($0.id, now: now) }
+        case .chatgpt: gptActivity.map { now.timeIntervalSince($0) < Self.consumingWindow } ?? false
+        }
+    }
+
+    func isPinned(_ provider: AIProvider) -> Bool {
+        provider == .claude ? settings.claudeSessionPinned : gptSessionPinned
+    }
+
+    /// The AIs beside the notch (spec CL-20): a pinned one always; otherwise from 70 %, not after
+    /// its X, and only the AI in use (any of them while none is).
+    func shownAIs(now: Date = Date()) -> [AIProvider] {
+        let active = AIProvider.allCases.filter { isActive($0, now: now) }
+        return AIProvider.allCases.filter { provider in
+            guard let session = session(of: provider) else { return false }
+            if isPinned(provider) { return true }
+            guard active.isEmpty || active.contains(provider) else { return false }
+            return session.utilization >= UsageAlerts.threshold && !isDismissed(session)
+        }
+    }
+
+    func isDismissed(_ limit: UsageLimit) -> Bool {
+        (dismissedIndicator ?? "").split(separator: "\n").contains { UsageAlerts.isDismissed(limit, marker: String($0)) }
+    }
+
+    /// What the notch shows (spec CL-6, CL-20): each shown AI's session, a ring each. With several
+    /// accounts the hover lists every running Claude session by name (spec CL-13); with both AIs
+    /// Claude's is named too.
+    var notchLimits: [UsageLimit]? {
+        guard settings.isEnabled(.claudeUsage), settings.claudeRingVisible else { return nil }
+        let shown = shownAIs()
+        guard !shown.isEmpty else { return nil }
+        return shown.flatMap { sessionLimits(of: $0, named: shown.count > 1) }
+    }
+
+    func sessionLimits(of provider: AIProvider, named: Bool) -> [UsageLimit] {
+        guard provider == .claude else { return gptSession.map { [$0] } ?? [] }
+        guard let nearest = claudeNearest else { return [] }
+        guard hasSeveralAccounts else { return [named ? Self.named(nearest, "Claude") : nearest] }
+        let others = sessions.filter { $0.id != nearest.id && $0.utilization > 0 }
+            .sorted { $0.utilization > $1.utilization }
+        return [nearest] + others
+    }
+
+    static func named(_ limit: UsageLimit, _ name: String) -> UsageLimit {
+        UsageLimit(id: limit.id, title: limit.title, utilization: limit.utilization, resetsAt: limit.resetsAt, account: name)
+    }
+
+    /// While Claude Code sessions dropped the usage down (spec CS-7) Claude's ring shows below 70 %
+    /// and after its X too; without usage data it shows empty, for the sessions.
+    /// The shown AIs' weekly limits come after them, for the hover only (spec CL-16, CL-20).
+    func notchLimits(sessionsPopup: Bool) -> [UsageLimit]? {
+        if let limits = notchLimits { return limits + weeklies(for: Set(limits.map { $0.isChatGPT ? AIProvider.chatgpt : .claude })) }
+        guard sessionsPopup, settings.isEnabled(.claudeUsage), settings.claudeRingVisible else { return nil }
+        return (claudeNearest.map { [$0] } ?? []) + weeklies(for: [.claude])
+    }
+
+    /// Every account's weekly (7 day) limit, named when there are several, and ChatGPT's
+    /// weekly window (spec CL-16, CL-20).
+    func weeklies(for shown: Set<AIProvider>) -> [UsageLimit] {
+        var result: [UsageLimit] = []
+        if shown.contains(.claude) {
+            result += accounts.compactMap { account in
+                guard let entry = usage[account.id], entry.state == .loaded,
+                      var weekly = entry.limits.first(where: { $0.id == "seven_day" || $0.title.hasPrefix("Weekly") })
+                else { return nil }
+                if hasSeveralAccounts {
+                    weekly = UsageLimit(
+                        id: account.id + "|" + weekly.id, title: weekly.title, utilization: weekly.utilization,
+                        resetsAt: weekly.resetsAt, account: account.name
+                    )
+                } else if shown.count > 1 {
+                    weekly = Self.named(weekly, "Claude")
+                }
+                return weekly
+            }
+        }
+        if shown.contains(.chatgpt), let weekly = gptLimits.first(where: \.isWeekly) { result.append(weekly) }
+        return result
+    }
+
+    /// Any AI pinned beside the notch (spec CL-6b, CL-20).
+    var isSessionPinned: Bool { isPinned(.claude) || isPinned(.chatgpt) }
+
+    /// Pins or unpins the AI whose tab is open in the AI Usage view (spec CL-20).
+    func togglePinned(_ provider: AIProvider) {
+        if provider == .claude { settings.claudeSessionPinned.toggle() } else { gptSessionPinned.toggle() }
+    }
+
+    /// Hides the notch indicator until each shown session reaches its next 10 % (or resets),
+    /// and unpins them (spec CL-6, CL-20).
+    func dismissIndicator() {
+        let shown = shownAIs()
+        settings.claudeSessionPinned = false
+        gptSessionPinned = false
+        let markers = shown.compactMap { session(of: $0) }.map(UsageAlerts.dismissMarker(for:))
+        guard !markers.isEmpty else { return }
+        dismissedIndicator = markers.joined(separator: "\n")
+    }
+}

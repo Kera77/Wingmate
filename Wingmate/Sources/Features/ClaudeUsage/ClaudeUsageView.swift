@@ -40,25 +40,27 @@ struct ClaudeUsageView: View {
     private var headerControls: some View {
         let isChatGPT = provider == AIProvider.chatgpt.rawValue
         let updated = isChatGPT ? service.gptUpdated : service.lastUpdated
+        // Each AI has its own pin: the one whose tab is open (spec CL-20).
+        let shownAI: AIProvider = isChatGPT ? .chatgpt : .claude
+        let pinned = service.isPinned(shownAI)
         return HStack(spacing: 8) {
             if let updated {
                 Text("Updated \(updated.formatted(date: .omitted, time: .shortened))")
                     .font(.notch(size: 10))
                     .foregroundStyle(Color.white.level(0.35))
             }
-            Button(action: service.toggleSessionPinned) {
-                Label(service.isSessionPinned ? "At notch" : "Show at notch",
-                      systemImage: service.isSessionPinned ? "pin.fill" : "pin")
+            Button { service.togglePinned(shownAI) } label: {
+                Label(pinned ? "At notch" : "Show at notch", systemImage: pinned ? "pin.fill" : "pin")
                     .font(.notch(size: 10, weight: .semibold))
-                    .foregroundStyle(service.isSessionPinned ? Color.white : Color.white.level(0.6))
+                    .foregroundStyle(pinned ? Color.white : Color.white.level(0.6))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(Color.white.level(service.isSessionPinned ? 0.2 : 0.08)))
+                    .background(Capsule().fill(Color.white.level(pinned ? 0.2 : 0.08)))
             }
             .buttonStyle(.notch)
             .notchHover(.capsule)
-            .help("Keep the usage next to the notch, also below 70%")
-            .accessibilityLabel("Keep the usage next to the notch")
+            .help("Keep \(shownAI.title)'s usage next to the notch, also below 70%")
+            .accessibilityLabel("Keep \(shownAI.title)'s usage next to the notch")
             Button {
                 isChatGPT ? service.refreshChatGPT() : service.refresh()
             } label: {

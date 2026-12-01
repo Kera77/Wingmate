@@ -163,7 +163,11 @@ the list moves on to your other open tasks, or closes if none are left.
 
 ### AI Usage
 The Usage tab of the AI module shows how much of your Claude or ChatGPT limits is used and when they
-reset. Show at notch keeps the ring beside the closed notch; above 70% it shows there by itself.
+reset. The ring beside the closed notch follows the AI you are using: Claude while a Claude Code
+session works, ChatGPT while Codex does; above 70% it shows there by itself. Show at notch keeps
+the ring there for the AI whose tab is open, Claude and ChatGPT each on their own. When both are in
+use or pinned, two rings stand side by side, Claude's first. In Wings, the AI tab shows the session's
+percentage on the left and the weekly limit on the right.
 Hover the ring to see your running Claude Code sessions and, beside the session, your weekly
 limit: how much is used and when it resets. A second Claude account can be added in
 Settings › General › AI usage accounts.
@@ -182,6 +186,8 @@ goes by itself (this needs Tell me when Claude Code asks a question on). Swipe d
 fingers to see the session's name and the first lines of Claude's last answer.
 When the Claude app itself asks for your approval or an answer, a "Claude needs you" or "Claude asks"
 line always appears under the notch, even during a Focus; it goes when you switch to the Claude app.
+If Claude Code in another app (such as VS Code) asks at the same time, both lines stay, one under
+the other; the one with buttons stays on top.
 
 ### System and Batteries
 CPU, memory, network, disk and battery, with the busiest processes (sorted by memory, or by CPU with
@@ -255,7 +261,8 @@ Version, display and notch details.
 - Incoming calls show in the notch (Settings › General › Incoming calls in the notch).
 - App badges: unread counts of chosen apps beside the notch (Settings › App badges).
 - Focus follows mouse: the window under the pointer gets the keyboard, without raising it
-  (Settings › Focus).
+  (Settings › Focus). A window that lies behind the one you are typing in and overlaps it does not
+  take the keyboard; click it to switch.
 - Window switcher: switch windows with the keyboard or a swipe, with previews (Settings › Switcher).
   A quick swipe switches at once, also after the Mac has been idle for a long time.
 - Menu bar: spaces between the menu bar icons and a menu bar colour (Settings › Menu bar).

@@ -98,14 +98,14 @@ struct ClaudeChatTests {
         #expect(ClaudeChatService(file: file).chats.isEmpty)
     }
 
-    /// Spec CC-4: the working dots share the Claude icon with the usage ring.
+    /// Spec CC-4, CL-21: the working dots keep the Claude icon; the usage ring has none.
     @Test func workingIsShownBesideTheNotch() {
         let items = IndicatorItem.items(meetings: [], usage: nil, working: true)
         #expect(items == [.working])
         #expect(IndicatorItem.iconSlots(for: items) == [0])
         let limit = UsageLimit(id: "five_hour", title: "Session", utilization: 80, resetsAt: nil)
         let both = IndicatorItem.items(meetings: [], usage: [limit], working: true)
-        #expect(IndicatorItem.iconSlots(for: both) == [0])
+        #expect(IndicatorItem.iconSlots(for: both) == both.indices.filter { both[$0] == .working })
         #expect(IndicatorItem.items(meetings: [], usage: nil).isEmpty)
     }
 
