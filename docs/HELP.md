@@ -9,7 +9,9 @@ numbers. A test checks this.
 
 - Move the pointer up to the notch to open it; no click is needed. Move away and it closes after
   a short delay (Settings › General › Close delay).
-- The lock in the top row keeps the notch open until you click it again.
+- The lock in the top row keeps the notch open until you click it again. A module set to Pin with
+  its shortcut (Settings › Modules) pins the notch only while it shows: move to another module and
+  the pin goes by itself.
 - Settings open from the gear at the right of the top row. Settings › Appearance › Open settings
   chooses between the notch and a separate window.
 - Every module has its own page in the open notch. The top row has an icon for every module: click
@@ -90,6 +92,8 @@ place, and the morning forecast at the first unlock, in Settings › Calendar �
 - New ones drop down under the notch; you can reply or dismiss them right there. A swipe down on the
   closed notch can open the notifications (Settings › General). When two notifications hang under
   the notch, swipe down on the one you want: the lower one opens its own messages.
+- When a chat's card has opened by hover (Beeper, Google Chat or any app you can reply to), a swipe
+  down on the card puts the typing into its reply field, like a click on a message.
 - Settings › Notifications: which apps show, pop-up or not, name only or with the message, Allow
   during Focus, Hide native macOS banners, how long they stay. Reading notifications needs Full Disk
   Access, shown there with a button.
@@ -206,7 +210,7 @@ Apps to skip and the number of items are in Settings › Clipboard.
 
 ### Tray
 Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into any
-app (⌥ moves), press Space for Quick Look. The + adds a folder as its own tab; right-click a tab to
+app (⌥ moves), press Space for Quick Look on the file under the pointer, whose icon grows. The + adds a folder as its own tab; right-click a tab to
 change its colour. Downloads can land here too; how long files stay is in Settings › Tray.
 
 ### Screenshots
@@ -248,9 +252,6 @@ the first. Right-click to edit, pin or hide one; + makes a new one.
 ### Terminal
 A real shell that keeps running when the notch closes. ⌘T opens a tab, ⌘W closes it, a dropped file
 pastes its path. The header button opens the folder in Terminal.
-
-### Info
-Version, display and notch details.
 
 ## More features
 

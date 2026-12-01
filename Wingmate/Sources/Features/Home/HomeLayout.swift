@@ -17,7 +17,7 @@ struct HomeSlot: Hashable, Sendable {
 
     init?(saved: String) {
         let parts = saved.split(separator: "@")
-        guard parts.count == 2, let tile = HomeTile(rawValue: String(parts[0])) else { return nil }
+        guard parts.count == 2, let tile = HomeTile(saved: String(parts[0])) else { return nil }
         let place = parts[1].split(separator: ",").compactMap { Int($0) }
         guard place.count == 2, place[0] >= 0, place[1] >= 0 else { return nil }
         self.init(tile: tile, row: place[0], column: min(place[1], HomeLayout.columns - 1))

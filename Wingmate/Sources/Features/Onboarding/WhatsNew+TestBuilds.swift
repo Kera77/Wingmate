@@ -3,6 +3,14 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.18.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.18.2", items: [
+            WhatsNewItem(symbol: "arrowshape.turn.up.left", title: "Reply with a swipe down",
+                         text: "On a chat card opened by hover, swipe down and type: the reply field takes it."),
+            WhatsNewItem(symbol: "lock.open", title: "Pin goes with its module",
+                         text: "A module that pinned the notch lets go when you move to another module."),
+            WhatsNewItem(symbol: "text.rectangle", title: "Cleaner icons",
+                         text: "Notes has an outlined icon like the others again; the Tray hover has no grey box, and Info is gone.")
+        ]),
         WhatsNewRelease(version: "1.18.1", items: [
             WhatsNewItem(symbol: "gauge.with.dots.needle.50percent", title: "Usage of the AI you use",
                          text: "The ring beside the notch follows Claude or ChatGPT, whichever is working; both show as two rings."),

@@ -11,7 +11,7 @@ extension NotchController {
         if isShowing(feature) {
             // Already open by hover: the shortcut pins it instead of closing it (spec SC-2).
             if pinned, !model.isPinned {
-                model.isPinned = true
+                model.pin(by: feature)
             } else {
                 collapse()
             }
@@ -39,7 +39,7 @@ extension NotchController {
         openFully()
         withAnimation(Self.animation) { model.select(feature, remember: false, exact: true) }
         if pinned {
-            model.isPinned = true
+            model.pin(by: feature)
         } else {
             // The pointer is elsewhere: don't close before it has been on the panel.
             isHeldOpen = true

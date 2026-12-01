@@ -14,7 +14,6 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
     case battery
     case clipboard
     case tray
-    case info
     case music
     case stats
     case terminal
@@ -38,7 +37,6 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
         case .battery: "Batteries"
         case .clipboard: "Clipboard"
         case .tray: "Tray"
-        case .info: "Info"
         case .music: "Music"
         case .stats: "System"
         case .terminal: "Terminal"
@@ -54,7 +52,7 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
         case .calendar: "calendar"
         case .notifications: "bell.fill"
         case .calculator: "plus.forwardslash.minus"
-        case .notes: "note.text"
+        case .notes: "text.rectangle"
         case .reminders: "checklist"
         case .claudeUsage: "gauge.with.dots.needle.67percent"
         case .claudeChat: "sparkles"
@@ -62,7 +60,6 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
         case .battery: "battery.75percent"
         case .clipboard: "doc.on.clipboard"
         case .tray: "tray.full"
-        case .info: "info.circle.fill"
         case .music: "music.note"
         case .stats: "chart.bar.xaxis"
         case .terminal: "apple.terminal"

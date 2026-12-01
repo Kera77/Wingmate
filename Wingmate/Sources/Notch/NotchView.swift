@@ -204,7 +204,7 @@ struct NotchView: View {
                         canReply: model.notificationsCanReply,
                         notchHeight: geometry.notchSize.height,
                         close: closeNotifications,
-                        clearAll: clearNotifications
+                        clearAll: clearNotifications, replyRequest: model.replyFocusRequest
                     )
                     .frame(width: model.openSize.width, height: model.openSize.height)
                     .transition(Self.contentTransition)
