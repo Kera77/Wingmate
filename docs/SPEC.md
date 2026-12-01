@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.18.3 elfogadva** · Utolsó módosítás: 2026-12-01
+> Állapot: **v1.19.0 elfogadva** · Utolsó módosítás: 2026-12-01
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1940,6 +1940,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.19.0** | Publikus kiadás: az 1.18.1–1.18.3 teszt buildek újdonságai: az aktív AI fogyasztása, AI-nkénti pin, két kör (CL-20, CL-21), a Claude app és a VS Code kérdései egyszerre (CQ-9), egymást fedő ablakoknál nem vált a fókusz (F-20), válasz lefelé swipe-pal (E-38), a rögzítés a modullal megy (SC-15), azonnali gyorsbillentyű (SC-16), nincs Info modul (M-27), Apple Notes formájú ikon (M-28, M-29), Tray hover és kihúzás bárhová (FT-19, FT-20), valódi Beeper logók (BP-28) |
 | **v1.18.3** | Teszt build: tálcából kihúzás böngészőbe és Gmailbe is (FT-20), azonnali modulnyitás a gyorsbillentyű felengedésekor (SC-16), Apple Notes formájú Notes ikon (M-29), valódi hálózati logók a Beeperben (BP-28) |
 | **v1.18.2** | Teszt build: válasz lefelé swipe-pal a hoverre nyílt csevegőkártyán (E-38), a modul rögzítése a modullal megy (SC-15), nincs Info modul (M-27), körvonalas Notes ikon (M-28), szürke kiemelés nélküli Tray hover (FT-19) |
 | **v1.18.1** | Teszt build: az aktív AI fogyasztása a notch mellett, AI-nkénti pin, két kör ha mindkettő fut (CL-20), ikon nélküli usage és AI Wings (CL-21), a Claude app és a VS Code kérdései egyszerre (CQ-9), egymást fedő ablakoknál nem vált a fókusz (F-20) |
