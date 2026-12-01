@@ -3,6 +3,16 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.19.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.19.2", items: [
+            WhatsNewItem(symbol: "square.stack.3d.up.fill", title: "A shortcut in Tools",
+                         text: "Right-click a shortcut › Add to Tools; on the Home, the Shortcuts tile can show just one."),
+            WhatsNewItem(symbol: "arrow.up.left.and.arrow.down.right", title: "Smoother arranging",
+                         text: "Arrange Home keeps its size, one row taller, and resizes wider too; tiles follow their corner."),
+            WhatsNewItem(symbol: "envelope.fill", title: "Mail badge list",
+                         text: "Pointing at Mail's badge lists its unread messages."),
+            WhatsNewItem(symbol: "bubble.left.fill", title: "Replies close by themselves",
+                         text: "Typing a reply, the notch closes 5 seconds after the pointer leaves it.")
+        ]),
         WhatsNewRelease(version: "1.19.1", items: [
             WhatsNewItem(symbol: "square.grid.2x2", title: "Tiles from the notch",
                          text: "Right-click the Home › Add Tiles: a searchable drawer opens under it; "

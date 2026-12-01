@@ -195,7 +195,7 @@ private struct TeamsReplyField: View {
     @State private var isSending = false
     @State private var failed = false
     @FocusState private var isFocused: Bool
-    @Environment(\.pinNotch) private var pinNotch
+    @Environment(\.holdForReply) private var holdForReply
     @Environment(\.takeKeyboard) private var takeKeyboard
 
     var body: some View {
@@ -210,7 +210,7 @@ private struct TeamsReplyField: View {
                     .focused($isFocused)
                     .onSubmit(send)
                     .disabled(isSending)
-                    .onChange(of: isFocused) { _, focused in if focused { pinNotch() } }
+                    .onChange(of: isFocused) { _, focused in if focused { holdForReply() } }
                     .simultaneousGesture(TapGesture().onEnded { takeKeyboard() })
                 Button(action: send) {
                     Group {

@@ -65,6 +65,9 @@ struct HomeTileMenuItems: View {
         if tile == .trayFiles {
             TrayTileSourceMenu(tray: services.tray, settings: tiles)
         }
+        if tile == .shortcuts {
+            ShortcutsTileMenu(store: .shared)
+        }
         if tile.sizes.count > 1 {
             Menu("Size") {
                 ForEach(tile.sizes, id: \.self) { size in

@@ -70,7 +70,10 @@ it with every tile by module and a search field (try "cpu", "rain" or "chatgpt")
 the Home, or click its +. Each tile has one to three sizes; pick one with the size buttons in the
 drawer, from a tile's right-click Size menu, or in Arrange Home by dragging the white corner of a
 tile. In Arrange Home the minus at a tile's corner removes it; Done ends arranging. The Files tile's
-right-click menu picks its folder (Tray, Downloads, Screenshots or an attached folder). The Planner
+right-click menu picks its folder (Tray, Downloads, Screenshots or an attached folder). While
+arranging, the Home is one row taller for the free row, and its corner still resizes it, wider too;
+a tile follows its corner smoothly and settles on the nearest size when you let go. The Shortcuts
+tile can be 1×1; its right-click Show Shortcut menu puts one chosen shortcut on it, large. The Planner
 tile is a small Calendar: pick a day in the month, its meetings show beside it. On the two-row
 Upcoming and Today tiles a sideways swipe switches to the tasks of your list. The AI apps tile shows
 the session and the week of Claude and ChatGPT. Settings › Modules › Home has the same tiles, Back
@@ -99,6 +102,10 @@ place, and the morning forecast at the first unlock, in Settings › Calendar �
 ### Notifications
 - Everything that arrived, grouped by app and sender; click one to open its app. Swipe a
   notification up or click × to dismiss it, right-click to snooze it.
+- While you type a reply the notch stays open; if the pointer leaves it, it closes after 5 seconds
+  unless the pointer comes back.
+- With Apple Mail as the mail source, pointing at Mail's badge lists the unread messages, the same as
+  the Notifications module.
 - New ones drop down under the notch; you can reply or dismiss them right there. A swipe down on the
   closed notch can open the notifications (Settings › General). When two notifications hang under
   the notch, swipe down on the one you want: the lower one opens its own messages.
@@ -258,7 +265,8 @@ Timers (type 12, 1:30 or 1h 15m; up to five at once beside the closed notch, hov
 and ×), a stopwatch with laps, and a pomodoro. Start is the same blue as Join. A running pomodoro
 has an × on its page and in the controls that open when you hover it beside the notch: it stops the
 pomodoro for good. Lengths, sounds and Shortcuts to run are in Settings › Tools. Quick toggle tiles
-follow the pointer when dragged, in any direction, and land where you let go.
+follow the pointer when dragged, in any direction, and land where you let go. One shortcut from the
+Shortcuts module can sit among them (right-click it there › Add to Tools); a click runs it.
 
 ### Music
 Controls Spotify: play, skip, shuffle, repeat, the progress bar, Spotify's volume and the Mac's sound
@@ -267,7 +275,7 @@ paused.
 
 ### Shortcuts
 Your shortcuts from the Shortcuts app as tiles: click one to run it, type to search and Return runs
-the first. Right-click to edit, pin or hide one; + makes a new one.
+the first. Right-click to edit, pin or hide one, or Add to Tools (one at a time); + makes a new one.
 
 ### Terminal
 A real shell that keeps running when the notch closes. ⌘T opens a tab, ⌘W closes it, a dropped file

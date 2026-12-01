@@ -24,10 +24,13 @@ struct TogglesTabView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 86, maximum: 140), spacing: 10, alignment: .top)], spacing: 10) {
                 ForEach(settings.shownToggles.filter { !$0.isNotchControl || controls != nil }) { toggle in
                     tile(toggle)
-                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[toggle] = $0 }
                         .offset(dragged == toggle ? followOffset(toggle) : .zero)
                         .opacity(dragged == toggle ? 0.85 : 1)
                         .scaleEffect(dragged == toggle ? 1.06 : 1)
+                        // Measured outside the offset: its place in the grid, not where it is dragged.
+                        // Inside it the measure moved with the offset and the two chased each other,
+                        // freezing the app (spec QT-17).
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[toggle] = $0 }
                         .zIndex(dragged == toggle ? 1 : 0)
                         .gesture(reorder(toggle))
                 }
@@ -50,7 +53,7 @@ struct TogglesTabView: View {
                 .foregroundStyle(isOn ? Color.white : Color.white.opacity(needsSetup ? 0.35 : 0.85))
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(isOn && !toggle.isAction ? Theme.blue : Theme.fill))
-            Text(toggle.title)
+            Text(toggle.shownTitle)
                 .font(.notch(size: 10, weight: .medium))
                 .foregroundStyle(.white.opacity(needsSetup ? 0.4 : 0.8))
                 .multilineTextAlignment(.center)
@@ -70,9 +73,11 @@ struct TogglesTabView: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { press(toggle, needsSetup: needsSetup) }
-        .help(needsSetup ? "Choose its two Shortcuts in Settings › Tools › Quick toggles" : "\(toggle.title) (drag to reorder)")
+        .help(needsSetup ? "Choose its two Shortcuts in Settings › Tools › Quick toggles" : "\(toggle.shownTitle) (drag to reorder)")
         .contextMenu {
             if toggle == .keepAwake { KeepAwakeMenuItems(keepAwake: .shared) }
+            // The shortcut put here from the Shortcuts module (spec AK-13).
+            if toggle == .shortcut { Button("Remove from Tools") { AppleShortcutsStore.shared.setToolsShortcut(nil) } }
         }
     }
 
@@ -132,9 +137,22 @@ struct TogglesTabView: View {
         toggle == .emptyTrash && toggles.notes[toggle] == QuickToggleService.clickAgain
     }
 
+    /// The shortcut's run: running, done or failed, as on its tile in the module (spec AK-2, AK-13).
+    private static func shortcutNote() -> String? {
+        let store = AppleShortcutsStore.shared
+        guard let id = store.toolsShortcut?.id else { return nil }
+        switch store.states[id] {
+        case .running: return "Running…"
+        case .done: return "Done"
+        case .failed: return "Failed"
+        case nil: return nil
+        }
+    }
+
     private func detail(_ toggle: QuickToggle, needsSetup: Bool) -> String? {
         if needsSetup { return "Set up in Settings" }
         if let note = toggles.notes[toggle] { return note }
+        if toggle == .shortcut { return Self.shortcutNote() }
         guard toggle == .keepAwake, toggles.isOn(.keepAwake) else { return nil }
         if toggles.keepAwakeUntilTimerEnds { return "Until a timer ends" }
         if let until = toggles.keepAwakeUntil { return "Until \(until.formatted(date: .omitted, time: .shortened))" }

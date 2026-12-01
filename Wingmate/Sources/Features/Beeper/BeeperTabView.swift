@@ -14,7 +14,7 @@ struct BeeperComposer: View {
     @State private var file: URL?
     @State private var isSending = false
     @FocusState private var isFocused: Bool
-    @Environment(\.pinNotch) private var pinNotch
+    @Environment(\.holdForReply) private var holdForReply
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -38,7 +38,7 @@ struct BeeperComposer: View {
                     .focused($isFocused)
                     .onSubmit(send)
                     .onChange(of: isFocused) { _, focused in if focused {
-                        pinNotch()
+                        holdForReply()
                         // Read in Beeper only once the reply field is clicked (spec UM-3b).
                         service.markRead(chat.id)
                     } }

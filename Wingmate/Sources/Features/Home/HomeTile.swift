@@ -157,7 +157,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
         .timer: Info(feature: .tools, title: "Timer", sizes: [.small, .wide], keywords: "időzítő"),
         .stopwatch: Info(feature: .tools, title: "Stopwatch", sizes: [.small, .wide], keywords: "stopper"),
         .pomodoro: Info(feature: .tools, title: "Pomodoro", sizes: [.small, .wide], keywords: "focus"),
-        .shortcuts: Info(feature: .appleShortcuts, title: "Shortcuts", sizes: [.wide, .large], keywords: "run"),
+        .shortcuts: Info(feature: .appleShortcuts, title: "Shortcuts", sizes: [.wide, .large, .small], keywords: "run"),
         .quickToggles: Info(feature: .tools, title: "Quick toggles", sizes: [.wide, .large], keywords: "switches"),
         .keepAwake: Info(feature: .tools, title: "Keep Awake", sizes: [.small, .wide], keywords: "caffeine sleep"),
         .version: Info(feature: .home, title: "Version", sizes: [.small], keywords: "wingmate")

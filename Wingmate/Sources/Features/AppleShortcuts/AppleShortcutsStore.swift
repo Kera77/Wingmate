@@ -43,6 +43,11 @@ final class AppleShortcutsStore {
     private(set) var lastRuns: [String: Date]
     private(set) var pinned: [String]
     private(set) var hidden: Set<String>
+    /// The one shortcut put among the Tools (spec AK-13); kept with its name, so the tile shows
+    /// it before the list is read.
+    private(set) var toolsShortcut: AppleShortcut?
+    /// The one shortcut the Home's Shortcuts tile shows instead of the pinned and recent ones (spec AK-14).
+    private(set) var tileShortcut: AppleShortcut?
     var output: ShortcutOutput?
     /// The hidden ones in place of the others, to show them again (spec AK-8).
     var showsHidden = false
@@ -55,12 +60,16 @@ final class AppleShortcutsStore {
     @ObservationIgnored var keepFile: (URL) -> Void = { _ in }
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var loading = false
+    /// When the list was last read: the Home tile reads it again when older (spec AK-15).
+    @ObservationIgnored private(set) var lastRead = Date.distantPast
 
     private enum Keys {
         static let pinned = "appleShortcuts.pinned"
         static let hidden = "appleShortcuts.hidden"
         static let lastRuns = "appleShortcuts.lastRuns"
         static let folder = "appleShortcuts.folder"
+        static let tools = "appleShortcuts.tools"
+        static let tile = "appleShortcuts.tile"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -70,6 +79,49 @@ final class AppleShortcutsStore {
         lastRuns = (defaults.dictionary(forKey: Keys.lastRuns) as? [String: Double] ?? [:])
             .mapValues { Date(timeIntervalSince1970: $0) }
         folder = defaults.string(forKey: Keys.folder) ?? ""
+        toolsShortcut = Self.stored(defaults.stringArray(forKey: Keys.tools))
+        tileShortcut = Self.stored(defaults.stringArray(forKey: Keys.tile))
+    }
+
+    private static func stored(_ pair: [String]?) -> AppleShortcut? {
+        guard let pair, pair.count == 2 else { return nil }
+        return AppleShortcut(id: pair[0], name: pair[1])
+    }
+
+    // MARK: - One shortcut in the Tools and on the Home tile (spec AK-13, AK-14)
+
+    /// Only one: a new one takes the place of the one before; nil takes it out.
+    func setToolsShortcut(_ shortcut: AppleShortcut?) {
+        toolsShortcut = shortcut
+        defaults.set(shortcut.map { [$0.id, $0.name] }, forKey: Keys.tools)
+        DiagnosticsLog.append("apple-shortcuts", shortcut == nil ? "tools shortcut removed" : "tools shortcut set")
+    }
+
+    func setTileShortcut(_ shortcut: AppleShortcut?) {
+        tileShortcut = shortcut
+        defaults.set(shortcut.map { [$0.id, $0.name] }, forKey: Keys.tile)
+    }
+
+    func isToolsShortcut(_ shortcut: AppleShortcut) -> Bool { toolsShortcut?.id == shortcut.id }
+
+    /// Renamed in the Shortcuts app: the kept name follows; deleted there: it goes (spec AK-13).
+    private func followRenames() {
+        if let kept = toolsShortcut {
+            let now = shortcuts.first { $0.id == kept.id }
+            if now?.name != kept.name { setToolsShortcut(now) }
+        }
+        if let kept = tileShortcut {
+            let now = shortcuts.first { $0.id == kept.id }
+            if now?.name != kept.name { setTileShortcut(now) }
+        }
+    }
+
+    /// The Tools' shortcut tile was clicked: it runs (spec AK-13).
+    @discardableResult
+    func runToolsShortcut() -> Bool {
+        guard let toolsShortcut else { return false }
+        run(toolsShortcut)
+        return true
     }
 
     // MARK: - Listing
@@ -88,6 +140,8 @@ final class AppleShortcutsStore {
         folders = list.folders
         folderMembers = list.members
         if !folder.isEmpty, !folders.contains(folder) { folder = "" }
+        followRenames()
+        lastRead = Date()
         isLoaded = true
     }
 
@@ -147,6 +201,9 @@ final class AppleShortcutsStore {
     }
 
     /// The Home tile's shortcuts: the pinned ones, else the last run (spec AK-11).
+    /// The list is older than a minute: a new shortcut shows on the Home tile too (spec AK-15).
+    var isStale: Bool { Date().timeIntervalSince(lastRead) > 60 }
+
     func favourites(limit: Int = 4) -> [AppleShortcut] {
         let pins = pinned.compactMap { id in shortcuts.first { $0.id == id } }
         return Array((pins.isEmpty ? recent(limit: limit) : pins).prefix(limit))

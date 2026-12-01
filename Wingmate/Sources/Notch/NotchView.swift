@@ -276,7 +276,7 @@ struct NotchView: View {
         .animation(NotchController.animation, value: settings.externalStyle)
         .environment(\.colorScheme, .dark)
         .environment(\.notchDesign, settings.design)
-        .environment(\.pinNotch) { [model] in model.holdsForTyping = true }
+        .notchHolds(model)
         .environment(\.closeNotch) { [model] in model.requestCollapse() }
         .environment(\.openHelpLink) { [model] link in model.requestHelpLink(link) }
         .environment(\.takeKeyboard) { [model] in model.requestKeyboard() }

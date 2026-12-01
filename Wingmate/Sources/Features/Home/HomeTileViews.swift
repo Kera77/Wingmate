@@ -194,3 +194,29 @@ struct HomeTileContent: View {
         }
     }
 }
+
+/// The clock and date: the Home without tiles (spec HT-1).
+struct HomeClockView: View {
+    var showsHint = false
+
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            VStack(spacing: 4) {
+                Text(context.date, format: .dateTime.hour().minute())
+                    .font(.notch(size: 46, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                Text(context.date, format: .dateTime.weekday(.wide).month(.wide).day())
+                    .font(.notch(size: 14, weight: .medium))
+                    .foregroundStyle(.secondary)
+                if showsHint {
+                    Text("Right-click › Add Tiles")
+                        .font(.notch(size: 11))
+                        .foregroundStyle(.tertiary)
+                        .padding(.top, 6)
+                }
+            }
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}

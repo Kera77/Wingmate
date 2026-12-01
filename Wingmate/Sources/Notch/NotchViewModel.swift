@@ -59,6 +59,8 @@ final class NotchViewModel {
     /// A click into a reply or text field keeps the panel open when the pointer leaves, until
     /// the next click outside it (spec E-21); the lock (isPinned) stays until it is released.
     @ObservationIgnored var holdsForTyping = false
+    /// A reply being typed: the panel closes 5 s after the pointer left it (spec E-41).
+    @ObservationIgnored var holdsForReply = false
     /// A tray file's Quick Look is open: the notch stays whatever the pointer does (spec FT-8b).
     @ObservationIgnored var holdsForPreview = false
     /// Countdown beside the closed notch under the pointer (spec K-8d).
@@ -243,7 +245,7 @@ final class NotchViewModel {
 
     /// Size of the panel while it is open: the module's resized size, or its normal one.
     var openSize: CGSize {
-        let size = fitted(canResize ? (resizingSize ?? savedModuleSize ?? normalOpenSize) : normalOpenSize)
+        let size = fitted(resizeBase)
         return isClipboardInline ? CGSize(width: size.width, height: size.height + Self.inlinePickerHeight) : size
     }
 
@@ -271,6 +273,7 @@ final class NotchViewModel {
             if settings.visitingFeature != nil { settings.visitingFeature = nil }
             holdsForSettings = false
             holdsForTyping = false
+            holdsForReply = false
             isArrangingHome = false
             isTileDrawerOpen = false
             holdsForPreview = false

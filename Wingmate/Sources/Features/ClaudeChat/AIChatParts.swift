@@ -17,6 +17,7 @@ extension EnvironmentValues {
 /// templates, continuing in Terminal.
 struct AIChatHeader: View {
     var service: ClaudeChatService
+    @State private var templatesHovered = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -132,12 +133,16 @@ struct AIChatHeader: View {
             Button("Save the Question as a Template") { service.saveTemplate() }
                 .disabled(service.draft.trimmingCharacters(in: .whitespaces).isEmpty)
         } label: {
-            Image(systemName: "text.badge.star").foregroundStyle(Color.white.level(0.65))
+            // No highlight behind it: the icon only brightens on hover (spec AI-39).
+            Image(systemName: "text.badge.star").foregroundStyle(Color.white.level(templatesHovered ? 0.9 : 0.65))
         }
         .menuStyle(.button)
         .buttonStyle(.notch)
+        .notchHover(.custom)
         .menuIndicator(.hidden)
         .fixedSize()
+        .onHover { templatesHovered = $0 }
+        .animation(Motion.hover, value: templatesHovered)
         .help("Templates")
         .accessibilityLabel("Templates")
     }

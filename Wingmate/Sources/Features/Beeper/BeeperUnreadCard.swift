@@ -17,7 +17,7 @@ struct BeeperUnreadCard: View {
     @State private var isSending = false
     @State private var hovered: String?
     @FocusState private var isFocused: Bool
-    @Environment(\.pinNotch) private var pinNotch
+    @Environment(\.holdForReply) private var holdForReply
     @Environment(\.takeKeyboard) private var takeKeyboard
     /// Focused by itself after a click on the card: read only once typing starts (spec E-27, UM-3b).
     @State private var focusedBySelf = false
@@ -192,7 +192,7 @@ struct BeeperUnreadCard: View {
                     .background(RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous).fill(Color.white.level(0.1)))
                     .onChange(of: isFocused) { _, focused in
                         if focused {
-                            pinNotch()
+                            holdForReply()
                             if !focusedBySelf { engage() }
                         } else {
                             focusedBySelf = false

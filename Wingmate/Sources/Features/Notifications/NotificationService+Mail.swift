@@ -31,10 +31,21 @@ extension NotificationService {
         app.name.lowercased().contains("gmail") && app.bundleID.lowercased() != MailService.mailBundleID
     }
 
-    /// The Gmail badge's hover list: Mail's unread Gmail messages (spec GM-7).
+    /// The Gmail badge's hover list: Mail's unread Gmail messages (spec GM-7); Mail's own badge
+    /// lists the unread messages of every shown account, the same the Notifications module shows,
+    /// even when Notification Center no longer holds them (spec GM-18). nil: Notification Center's.
     func mailBadgeRows(for app: BadgeApp) -> [BadgeNotificationRow]? {
-        guard mail.isActive, mail.state == .reading, Self.isGmailApp(app) else { return nil }
-        let messages = mail.shownAccounts.filter(\.isGmail).flatMap(\.messages).sorted { $0.date > $1.date }
+        guard mail.isActive, mail.state == .reading else { return nil }
+        let accounts: [MailAccount]
+        if Self.isGmailApp(app) {
+            accounts = mail.shownAccounts.filter(\.isGmail)
+        } else if app.bundleID.lowercased() == MailService.mailBundleID {
+            accounts = mail.shownAccounts
+        } else {
+            return nil
+        }
+        let messages = accounts.flatMap(\.messages).sorted { $0.date > $1.date }
+        if messages.isEmpty, !Self.isGmailApp(app) { return nil }
         return messages.enumerated().map { index, message in
             BadgeNotificationRow(id: -10_000 - Int64(index), sender: message.sender, detail: message.subject, date: message.date)
         }

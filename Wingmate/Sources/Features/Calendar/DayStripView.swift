@@ -72,7 +72,8 @@ struct DayStripView: View {
                         isToday: day == today,
                         isSelected: day == selectedDay,
                         distance: DayCell.distance(from: selectedDay, to: day),
-                        hasEvents: (counts[day] ?? 0) > 0
+                        hasEvents: (counts[day] ?? 0) > 0,
+                        shownMonth: selectedDay
                     )
                     .id(day)
                     .onTapGesture {
@@ -124,12 +125,21 @@ struct DayCell: View {
     /// Days from the picked day: the size steps down beside it (spec K-22).
     var distance = 0
     let hasEvents: Bool
+    /// A day of the month written on the left: its month's start needs no name under it (spec K-30).
+    var shownMonth: Date?
 
     /// Only the picked day is large and bright; today stays blue but dim when another day is
     /// picked, so going back to it shows (spec K-21).
     private var isHighlighted: Bool { isSelected }
 
     private var isFirstOfMonth: Bool { Calendar.current.component(.day, from: day) == 1 }
+
+    /// Only a month other than the one on the left is named under its first day (spec K-30).
+    private var namesMonth: Bool {
+        guard isFirstOfMonth else { return false }
+        guard let shownMonth else { return true }
+        return !Calendar.current.isDate(day, equalTo: shownMonth, toGranularity: .month)
+    }
 
     private var color: Color {
         if isToday { return isSelected ? CalendarStyle.accent : CalendarStyle.accent.opacity(0.6) }
@@ -153,7 +163,7 @@ struct DayCell: View {
                 .fill(hasEvents ? CalendarStyle.accent : .clear)
                 .frame(width: 4, height: 4)
             // Where a new month starts (spec K-15).
-            Text(isFirstOfMonth ? day.formatted(.dateTime.month(.abbreviated)) : " ")
+            Text(namesMonth ? day.formatted(.dateTime.month(.abbreviated)) : " ")
                 .font(.notch(size: 8, weight: .bold))
                 .foregroundStyle(Color.white.level(0.55))
                 .frame(height: 10)

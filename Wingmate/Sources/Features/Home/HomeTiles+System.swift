@@ -174,7 +174,7 @@ struct ToolTileContent: View {
         case .quickToggles: TogglesTileContent(toggles: .shared, settings: .shared, onlyKeepAwake: false, size: size)
         case .keepAwake: TogglesTileContent(toggles: .shared, settings: .shared, onlyKeepAwake: true, size: size)
         case .cleaner: CleanerTileContent(service: .shared, isWide: size.columns > 1)
-        case .shortcuts: ShortcutsTileContent(store: .shared, rows: size.rows)
+        case .shortcuts: ShortcutsTileContent(store: .shared, rows: size.rows, columns: size.columns)
         default: TileValueView(title: "Wingmate", value: AppInfo.version, detail: "Version")
         }
     }
@@ -339,10 +339,10 @@ private struct TogglesTileContent: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.white)
-                    .accessibilityLabel(toggle.title)
+                    .accessibilityLabel(toggle.shownTitle)
                     .overlay(alignment: .bottom) {
                         if size.rows > 1 {
-                            Text(toggle.title).font(.notch(size: 8)).foregroundStyle(.secondary).lineLimit(1).fixedSize().offset(y: 12)
+                            Text(toggle.shownTitle).font(.notch(size: 8)).foregroundStyle(.secondary).lineLimit(1).fixedSize().offset(y: 12)
                         }
                     }
                 }

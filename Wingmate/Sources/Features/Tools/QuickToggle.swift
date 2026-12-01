@@ -23,6 +23,8 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
     case cleaner
     case focus
     case settings
+    /// The one Apple shortcut put among the Tools (spec AK-13).
+    case shortcut
 
     var id: String { rawValue }
 
@@ -46,7 +48,13 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
         case .cleaner: "Cleaner"
         case .focus: "Focus"
         case .settings: "Settings"
+        case .shortcut: "Shortcut"
         }
+    }
+
+    /// The shortcut tile shows its shortcut's name (spec AK-13).
+    @MainActor var shownTitle: String {
+        self == .shortcut ? AppleShortcutsStore.shared.toolsShortcut?.name ?? title : title
     }
 
     func symbol(isOn: Bool) -> String {
@@ -62,7 +70,8 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
         .nightShift: "sun.horizon.fill", .lockScreen: "lock.fill", .hideDock: "dock.rectangle", .displaySleep: "display",
         .emptyTrash: "trash.fill", .ejectDisks: "eject.fill", .followMouse: "arrow.up.square.fill",
         .keyboardLock: "keyboard.fill", .ipad: "ipad.landscape", .spencer: "rectangle.3.group.fill",
-        .cleaner: CleanerGlyph.symbol, .focus: "moon.circle.fill", .settings: "gearshape.fill"
+        .cleaner: CleanerGlyph.symbol, .focus: "moon.circle.fill", .settings: "gearshape.fill",
+        .shortcut: "square.stack.3d.up.fill"
     ]
 
     /// The text a HUD announcement writes after a shortcut (spec HA-2).
@@ -74,12 +83,13 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
         case .displaySleep: "Display sleeping"
         case .emptyTrash: isOn ? "Emptying the Trash" : "Press again to empty the Trash"
         case .ejectDisks: isOn ? "Ejecting disks" : "No disks to eject"
+        case .shortcut: "Shortcut started"
         default: "\(title) \(isOn ? "on" : "off")"
         }
     }
 
     /// Actions, not switches: no blue "on" state (spec QT-7).
-    var isAction: Bool { [.lockScreen, .displaySleep, .emptyTrash, .ejectDisks, .spencer, .cleaner, .settings].contains(self) }
+    var isAction: Bool { [.lockScreen, .displaySleep, .emptyTrash, .ejectDisks, .spencer, .cleaner, .settings, .shortcut].contains(self) }
 
     /// The top-row controls: they act on the notch, so only its tiles run them, without a
     /// global shortcut (spec QT-13).
@@ -96,6 +106,8 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .nightShift: NightShift.isAvailable
         case .spencer: SpencerService.shared.isInstalled
+        // Only once a shortcut is put among the Tools (spec AK-13).
+        case .shortcut: AppleShortcutsStore.shared.toolsShortcut != nil
         default: true
         }
     }

@@ -139,6 +139,15 @@ struct AppleShortcutsFeatureView: View {
         Divider()
         Button(store.isPinned(shortcut) ? "Unpin" : "Pin to top") { store.setPinned(shortcut, !store.isPinned(shortcut)) }
         Button(store.isHidden(shortcut) ? "Show" : "Hide") { store.setHidden(shortcut, !store.isHidden(shortcut)) }
+        Divider()
+        // One shortcut among the Tools: a new one takes the old one's place (spec AK-13).
+        if store.isToolsShortcut(shortcut) {
+            Button("Remove from Tools") { store.setToolsShortcut(nil) }
+        } else {
+            Button(store.toolsShortcut == nil ? "Add to Tools" : "Put in Tools instead of \(store.toolsShortcut?.name ?? "")") {
+                store.setToolsShortcut(shortcut)
+            }
+        }
     }
 
     private var emptyState: some View {
@@ -260,39 +269,54 @@ struct ShortcutTile: View {
     }
 }
 
-/// The Home's Shortcuts tile: up to four pinned or last run shortcuts (spec AK-11).
+/// The Home's Shortcuts tile: up to four pinned or last run shortcuts (spec AK-11), or the one
+/// picked with a right-click, large; 1×1 shows one (spec AK-14).
 struct ShortcutsTileContent: View {
     var store: AppleShortcutsStore
     /// Two rows tall: two rows of shortcuts (spec HT-58).
     var rows = 1
+    var columns = 2
+
+    private var shortcuts: [AppleShortcut] {
+        if let one = store.tileShortcut { return [one] }
+        if columns < 2 { return Array(store.favourites(limit: 1)) }
+        return store.favourites(limit: rows > 1 ? 8 : 4)
+    }
 
     var body: some View {
-        let shortcuts = store.favourites(limit: rows > 1 ? 8 : 4)
+        let shortcuts = shortcuts
         Group {
             if shortcuts.isEmpty {
                 TileEmptyView(title: "Shortcuts", text: store.isLoaded ? "Pin a shortcut" : "Loading…")
+            } else if shortcuts.count == 1, let one = shortcuts.first {
+                // One shortcut fills the tile (spec AK-14).
+                button(one, large: true)
             } else {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: min(shortcuts.count, 4)), spacing: 6) {
-                    ForEach(shortcuts) { shortcut in
-                        Button { store.run(shortcut) } label: {
-                            VStack(spacing: 3) {
-                                Image(systemName: icon(for: shortcut)).font(.notch(size: 13, weight: .semibold))
-                                Text(shortcut.name).font(.notch(size: 9, weight: .medium)).lineLimit(2).multilineTextAlignment(.center)
-                            }
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
-                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(ShortcutTile.color(for: shortcut.name).opacity(0.55)))
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.notch)
-                        .notchHover(.rounded(8))
-                        .accessibilityLabel("Run \(shortcut.name)")
-                    }
+                    ForEach(shortcuts) { button($0, large: false) }
                 }
             }
         }
-        .task { if !store.isLoaded { await store.refresh() } }
+        // Read again when older than a minute: a shortcut made since shows (spec AK-15).
+        .task { if !store.isLoaded || store.isStale { await store.refresh() } }
+    }
+
+    private func button(_ shortcut: AppleShortcut, large: Bool) -> some View {
+        Button { store.run(shortcut) } label: {
+            VStack(spacing: large ? 5 : 3) {
+                Image(systemName: icon(for: shortcut)).font(.notch(size: large ? 20 : 13, weight: .semibold))
+                Text(shortcut.name).font(.notch(size: large ? 11 : 9, weight: .medium)).lineLimit(2).multilineTextAlignment(.center)
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(ShortcutTile.color(for: shortcut.name).opacity(0.55)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.notch)
+        .notchHover(.rounded(8))
+        .accessibilityLabel("Run \(shortcut.name)")
     }
 
     private func icon(for shortcut: AppleShortcut) -> String {
@@ -301,6 +325,27 @@ struct ShortcutsTileContent: View {
         case .done: "checkmark"
         case .failed: "exclamationmark.triangle.fill"
         case nil: "play.fill"
+        }
+    }
+}
+
+/// The Home Shortcuts tile's right-click menu: one shortcut, or the pinned and recent ones (spec AK-14).
+struct ShortcutsTileMenu: View {
+    var store: AppleShortcutsStore
+
+    var body: some View {
+        Menu("Show Shortcut") {
+            Toggle("Pinned and Recent", isOn: Binding(
+                get: { store.tileShortcut == nil },
+                set: { if $0 { store.setTileShortcut(nil) } }
+            ))
+            Divider()
+            ForEach(store.shortcuts.filter { !store.isHidden($0) }) { shortcut in
+                Toggle(shortcut.name, isOn: Binding(
+                    get: { store.tileShortcut?.id == shortcut.id },
+                    set: { if $0 { store.setTileShortcut(shortcut) } }
+                ))
+            }
         }
     }
 }
