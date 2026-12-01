@@ -35,6 +35,11 @@ struct StickyNotice: Equatable, Sendable {
     /// The Claude Code session that finished: its next prompt takes the notice away (spec CN-19).
     var sessionID: String?
 
+    /// Both wait for an answer, each in its own app (spec CQ-9).
+    func asksElsewhere(than other: StickyNotice) -> Bool {
+        isQuestion && other.isQuestion && appIdentifier != other.appIdentifier
+    }
+
     /// A swipe down has something to show (spec CN-20).
     var hasDetails: Bool { sessionName != nil || answer != nil }
 

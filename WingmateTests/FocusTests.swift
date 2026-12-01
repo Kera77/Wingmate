@@ -32,4 +32,17 @@ struct FocusTests {
         #expect(!FocusRules.hasOpenMenu(in: [panel], ownPID: 42))
         #expect(!FocusRules.hasOpenMenu(in: [menu], ownPID: 7))
     }
+
+    /// Spec F-20: a window behind the focused one that it overlaps gets no keys from the pointer;
+    /// one in front, or side by side, does.
+    @Test func noSwitchToAWindowHalfHiddenBehindTheFocusedOne() {
+        let front = ScreenWindow(id: 1, pid: 10, bounds: CGRect(x: 0, y: 0, width: 800, height: 600), layer: 0, alpha: 1)
+        let behind = ScreenWindow(id: 2, pid: 11, bounds: CGRect(x: 400, y: 100, width: 800, height: 600), layer: 0, alpha: 1)
+        let beside = ScreenWindow(id: 3, pid: 12, bounds: CGRect(x: 790, y: 0, width: 400, height: 600), layer: 0, alpha: 1)
+        let windows = [front, behind, beside]
+        #expect(FocusRules.isCoveredByFocused(target: behind, focusedWindow: 1, in: windows))
+        #expect(!FocusRules.isCoveredByFocused(target: front, focusedWindow: 2, in: windows))
+        #expect(!FocusRules.isCoveredByFocused(target: beside, focusedWindow: 1, in: windows))
+        #expect(!FocusRules.isCoveredByFocused(target: behind, focusedWindow: nil, in: windows))
+    }
 }

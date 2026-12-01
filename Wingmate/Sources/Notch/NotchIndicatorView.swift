@@ -198,8 +198,11 @@ struct NotchIndicatorView: View {
                 .foregroundStyle(color)
         case .battery(let device, _):
             BatteryDeviceIcon(kind: device.kind, size: 14)
-        case .usage, .working:
-            // Always white (spec CL-6); the ring carries the level's colour.
+        case .usage:
+            // No icon: the rings are enough (spec CL-21).
+            EmptyView()
+        case .working:
+            // Always white (spec CL-6).
             BrandGlyphView(glyph: .claude, size: 16)
         case .music(let glance):
             // Next to the notch on the left (spec MU-2).
@@ -231,11 +234,11 @@ struct NotchIndicatorView: View {
         case .meeting(let event, let unfolded):
             meetingCapsule(item, event: event, unfolded: unfolded, now: now)
         case .usage(let limits, let unfolded, _):
-            let used = limits.filter { !$0.isWeekly }.map(\.utilization).max() ?? 0
+            let rings = usageRings(IndicatorItem.usageRings(limits))
             if unfolded {
-                unfoldedUsage(item, limits: limits, ring: usageRing(used: used), now: now)
+                unfoldedUsage(item, limits: limits, ring: rings, now: now)
             } else {
-                usageRing(used: used)
+                rings
             }
         case .working:
             WorkingDots()
@@ -254,11 +257,16 @@ struct NotchIndicatorView: View {
         }
     }
 
-    /// How much of the fullest limit is used, as a ring filling clockwise from the top; no text.
-    private func usageRing(used: Double) -> some View {
-        let color = Self.color(for: UsageLevel(utilization: used))
-        return LevelRing(fraction: used / 100, color: color, label: LevelRing.label(for: used / 100), diameter: ringDiameter)
-            .frame(width: IndicatorLayout.ringSlotWidth, height: ringDiameter)
+    /// One ring per AI shown, side by side (spec CL-20).
+    private func usageRings(_ used: [Double]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(used.enumerated()), id: \.offset) { index, value in
+                let color = Self.color(for: UsageLevel(utilization: value))
+                LevelRing(fraction: value / 100, color: color, label: LevelRing.label(for: value / 100), diameter: ringDiameter)
+                    .frame(width: index == 0 ? IndicatorLayout.ringSlotWidth : IndicatorLayout.extraRingWidth, height: ringDiameter)
+            }
+        }
+        .frame(width: IndicatorLayout.ringsWidth(used.count), alignment: .leading)
     }
 
     /// Not animated: an animation on the outline would also delay the capsule when it moves.

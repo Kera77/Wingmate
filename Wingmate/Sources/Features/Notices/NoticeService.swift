@@ -58,10 +58,17 @@ final class NoticeService {
         top: StickyNotice?, second: StickyNotice?, new: StickyNotice
     ) -> (top: StickyNotice, second: StickyNotice?) {
         var earlier = [top, second].compactMap { $0 }.filter { $0.download == nil }
-        if new.whatsNew == nil { earlier.removeAll { $0.whatsNew == nil && $0.source == new.source } }
+        // Questions from different apps (the Claude app and VS Code) both stay (spec CQ-9).
+        if new.whatsNew == nil {
+            earlier.removeAll { $0.whatsNew == nil && $0.source == new.source && !$0.asksElsewhere(than: new) }
+        }
         if new.whatsNew != nil { earlier.removeAll { $0.whatsNew != nil } }
-        // What's new outlasts the others under the new one.
-        let kept = earlier.first { $0.whatsNew != nil } ?? earlier.first
+        // A question answered with the notch's buttons keeps the full row (spec CQ-9).
+        if new.reply == nil, new.whatsNew == nil, let asking = earlier.first(where: { $0.reply != nil }) {
+            return (asking, new)
+        }
+        // What's new outlasts the others under the new one, then a waiting question.
+        let kept = earlier.first { $0.whatsNew != nil } ?? earlier.first(where: \.isQuestion) ?? earlier.first
         return (new, kept)
     }
 

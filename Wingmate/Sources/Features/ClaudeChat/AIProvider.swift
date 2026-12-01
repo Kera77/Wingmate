@@ -128,6 +128,16 @@ enum CodexUsage {
         return []
     }
 
+    /// When Codex last wrote a session log: ChatGPT is in use (spec CL-20).
+    nonisolated static func lastWritten() -> Date? {
+        let sessions = CodexCLI.home.appendingPathComponent("sessions")
+        let keys: [URLResourceKey] = [.contentModificationDateKey]
+        guard let enumerator = FileManager.default.enumerator(at: sessions, includingPropertiesForKeys: keys) else { return nil }
+        return enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "jsonl" }
+            .compactMap { try? $0.resourceValues(forKeys: Set(keys)).contentModificationDate }
+            .max()
+    }
+
     nonisolated static func limits(fromLine line: String) -> [UsageLimit]? {
         guard let data = line.data(using: .utf8),
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],

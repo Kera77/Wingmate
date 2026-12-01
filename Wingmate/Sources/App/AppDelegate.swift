@@ -79,7 +79,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Loads the open count for the menu bar icon if access was granted before; never prompts.
         services.reminders.start()
         focusFollowsMouse.start()
-        services.claudeUsage.start()
+        // A Claude Code session at work makes Claude the AI in use (spec CL-20).
+        services.claudeUsage.start(following: services.notices.sessions)
         // Sessions in every app, also the ones that sent no hook event yet (spec CS-9).
         services.notices.sessions.startScanning()
         services.hud.start()

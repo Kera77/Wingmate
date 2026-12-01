@@ -58,25 +58,23 @@ struct IndicatorLayoutTests {
         }
     }
 
-    /// Spec CL-6: the Claude usage sits after the meetings, with its own icon on the left.
+    /// Spec CL-6, CL-21: the Claude usage sits after the meetings, with no icon on the left.
     @Test func claudeUsageHasItsOwnIconAndCapsule() {
         let event = CalendarEvent(id: "m", title: "M", start: Date(), end: Date().addingTimeInterval(600),
                                   isAllDay: false, color: .fallback, meetingURL: nil)
         let usage = [UsageLimit(id: "five_hour", title: "Session", utilization: 72, resetsAt: nil)]
         let items = IndicatorItem.items(meetings: [event, event], usage: usage)
         #expect(items.count == 3)
-        #expect(IndicatorItem.iconSlots(for: items) == [0, 2])
+        #expect(IndicatorItem.iconSlots(for: items) == [0])
 
         let layout = IndicatorLayout(items: items)
-        #expect(layout.leftWidth == 2 * IndicatorLayout.iconWidth + IndicatorLayout.spacing + 2 * IndicatorLayout.padding)
-        let claudeIcon = CGPoint(x: layout.iconCenter(1, notchRect: notchRect), y: notchRect.midY)
-        #expect(layout.slot(at: claudeIcon, notchRect: notchRect) == 2)
+        #expect(layout.leftWidth == IndicatorLayout.iconWidth + 2 * IndicatorLayout.padding)
         let meetingIcon = CGPoint(x: layout.iconCenter(0, notchRect: notchRect), y: notchRect.midY)
         #expect(layout.slot(at: meetingIcon, notchRect: notchRect) == 0)
         #expect(layout.slot(at: CGPoint(x: layout.center(of: 2, notchRect: notchRect), y: notchRect.midY), notchRect: notchRect) == 2)
 
         let onlyUsage = IndicatorItem.items(meetings: [], usage: usage)
-        #expect(IndicatorItem.iconSlots(for: onlyUsage) == [0])
+        #expect(IndicatorItem.iconSlots(for: onlyUsage).isEmpty)
         #expect(onlyUsage[0].labelHeight > IndicatorLayout.labelHeight - 1)
     }
 

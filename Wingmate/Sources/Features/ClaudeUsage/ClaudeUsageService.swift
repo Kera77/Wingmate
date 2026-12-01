@@ -31,10 +31,10 @@ final class ClaudeUsageService {
     var isSigningIn = false
 
     /// ChatGPT's limits, from Codex's logs (spec AI-6).
-    private(set) var gptLimits: [UsageLimit] = []
+    var gptLimits: [UsageLimit] = []
     private(set) var gptUpdated: Date?
     /// "limit key|10 % step" of the fullest limit when its notch indicator was hidden (spec CL-6).
-    private var dismissedIndicator: String? {
+    var dismissedIndicator: String? {
         didSet { settings.defaults.set(dismissedIndicator, forKey: Self.dismissedKey) }
     }
 
@@ -53,7 +53,7 @@ final class ClaudeUsageService {
     private static let refreshInterval: TimeInterval = 5 * 60
     private static let minimumInterval: TimeInterval = 60
     /// A session that grew within this time counts as being used (spec CL-12).
-    private static let consumingWindow: TimeInterval = 12 * 60
+    static let consumingWindow: TimeInterval = 12 * 60
     static let alertStateKey = "claudeUsageAlertState"
     private static let dismissedKey = "claudeIndicatorDismissed"
     static let accountsKey = "claudeUsageAccounts"
@@ -64,6 +64,7 @@ final class ClaudeUsageService {
         self.settings = settings
         self.notify = notify
         dismissedIndicator = settings.defaults.string(forKey: Self.dismissedKey)
+        gptSessionPinned = settings.defaults.bool(forKey: Self.gptPinnedKey)
         let saved = settings.defaults.data(forKey: Self.accountsKey)
             .flatMap { try? JSONDecoder().decode([ClaudeAccount].self, from: $0) } ?? []
         let claudeCode = saved.first(where: \.isClaudeCode) ?? .claudeCode
@@ -106,7 +107,7 @@ final class ClaudeUsageService {
     var session: UsageLimit? { shown.session }
 
     /// Every account's session, named when there are several (spec CL-13).
-    private var sessions: [UsageLimit] {
+    var sessions: [UsageLimit] {
         accounts.compactMap { account in
             guard let entry = usage[account.id], entry.state == .loaded, var session = entry.session else { return nil }
             if hasSeveralAccounts {
@@ -119,66 +120,15 @@ final class ClaudeUsageService {
         }
     }
 
-    /// Claude's sessions or ChatGPT's fullest limit, whichever is nearest its limit (spec AI-6, CL-13).
-    private var nearest: UsageLimit? {
-        (sessions + [gptLimits.max { $0.utilization < $1.utilization }].compactMap { $0 })
-            .max { $0.utilization < $1.utilization }
+    /// ChatGPT's session pinned beside the notch, separately from Claude's (spec CL-20).
+    var gptSessionPinned = false {
+        didSet { settings.defaults.set(gptSessionPinned, forKey: Self.gptPinnedKey) }
     }
-
-    /// What the notch shows (spec CL-6): only sessions, only from 70 %, and not while hidden with
-    /// the X. With several accounts the hover lists every running session by name (spec CL-13).
-    var notchLimits: [UsageLimit]? {
-        guard settings.isEnabled(.claudeUsage), settings.claudeRingVisible, let nearest else { return nil }
-        // Pinned with the button in the AI Usage view: always shown (spec CL-6b).
-        if !settings.claudeSessionPinned {
-            guard nearest.utilization >= UsageAlerts.threshold,
-                  !UsageAlerts.isDismissed(nearest, marker: dismissedIndicator)
-            else { return nil }
-        }
-        guard hasSeveralAccounts else { return [nearest] }
-        let others = sessions.filter { $0.id != nearest.id && $0.utilization > 0 }
-            .sorted { $0.utilization > $1.utilization }
-        return [nearest] + others
-    }
-
-    /// While Claude Code sessions dropped the usage down (spec CS-7) the ring shows below 70 %
-    /// and after its X too; without usage data it shows empty, for the sessions.
-    /// The weekly limits come after them, for the hover only (spec CL-16).
-    func notchLimits(sessionsPopup: Bool) -> [UsageLimit]? {
-        if let limits = notchLimits { return limits + weeklies }
-        guard sessionsPopup, settings.isEnabled(.claudeUsage), settings.claudeRingVisible else { return nil }
-        return (nearest.map { [$0] } ?? []) + weeklies
-    }
-
-    /// Every account's weekly (7 day) limit, named when there are several (spec CL-16).
-    private var weeklies: [UsageLimit] {
-        accounts.compactMap { account in
-            guard let entry = usage[account.id], entry.state == .loaded,
-                  var weekly = entry.limits.first(where: { $0.id == "seven_day" || $0.title.hasPrefix("Weekly") })
-            else { return nil }
-            if hasSeveralAccounts {
-                weekly = UsageLimit(
-                    id: account.id + "|" + weekly.id, title: weekly.title, utilization: weekly.utilization,
-                    resetsAt: weekly.resetsAt, account: account.name
-                )
-            }
-            return weekly
-        }
-    }
-
-    var isSessionPinned: Bool { settings.claudeSessionPinned }
-
-    /// Shows or hides the session beside the notch regardless of the 70 % threshold.
-    func toggleSessionPinned() {
-        settings.claudeSessionPinned.toggle()
-    }
-
-    /// Hides the notch indicator until the nearest limit reaches its next 10 % (or resets).
-    func dismissIndicator() {
-        settings.claudeSessionPinned = false
-        guard let nearest else { return }
-        dismissedIndicator = UsageAlerts.dismissMarker(for: nearest)
-    }
+    static let gptPinnedKey = "gptSessionPinned"
+    /// A Claude Code session is working or waiting (set by the app, spec CL-20).
+    @ObservationIgnored var claudeCodeBusy: () -> Bool = { false }
+    /// When Codex last wrote its log: ChatGPT is in use (spec CL-20).
+    var gptActivity: Date?
 
     /// The limit shown by the menu bar ring: the session, otherwise the fullest one.
     var primary: UsageLimit? {
@@ -276,8 +226,9 @@ final class ClaudeUsageService {
     /// ChatGPT's limits from the newest Codex log (spec AI-6).
     func refreshChatGPT() {
         Task { [weak self] in
-            let found = await Task.detached { CodexUsage.read() }.value
+            let (found, written) = await Task.detached { (CodexUsage.read(), CodexUsage.lastWritten()) }.value
             if self?.gptLimits != found { self?.gptLimits = found }
+            if self?.gptActivity != written { self?.gptActivity = written }
             self?.gptUpdated = Date()
         }
     }

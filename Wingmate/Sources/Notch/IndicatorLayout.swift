@@ -75,7 +75,8 @@ enum IndicatorItem: Identifiable, Equatable {
         case .meeting(let event, let unfolded):
             IndicatorLayout.slotWidth + (unfolded ? IndicatorLayout.meetingUnfoldWidth(for: event) : 0)
         case .usage(let limits, let unfolded, _):
-            IndicatorLayout.ringSlotWidth + (unfolded ? IndicatorLayout.usageUnfoldWidth(for: limits) : 0)
+            IndicatorLayout.ringsWidth(IndicatorItem.usageRings(limits).count)
+                + (unfolded ? IndicatorLayout.usageUnfoldWidth(for: limits) : 0)
         case .working: IndicatorLayout.ringSlotWidth
         case .battery(let device, let unfolded):
             IndicatorLayout.batterySlotWidth + (unfolded ? IndicatorLayout.batteryUnfoldWidth(for: device) : 0)
@@ -152,7 +153,8 @@ enum IndicatorItem: Identifiable, Equatable {
         // The cover sits next to the notch (spec MU-2).
         if let music = items.firstIndex(where: { if case .music = $0 { true } else { false } }) { slots.append(music) }
         if let meeting = items.firstIndex(where: { if case .meeting = $0 { true } else { false } }) { slots.append(meeting) }
-        if let claude = items.firstIndex(where: \.isClaude) { slots.append(claude) }
+        // The usage has no icon, only rings (spec CL-21).
+        if let working = items.firstIndex(where: { if case .working = $0 { true } else { false } }) { slots.append(working) }
         // Every low device has its own icon.
         slots += items.indices.filter { items[$0].isBattery }
         return slots

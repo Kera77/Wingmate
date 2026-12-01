@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-01
+
+Test build.
+
+### Changed
+- AI usage: the ring beside the notch follows the AI in use (Claude while a Claude Code session works
+  or Claude's session grows, ChatGPT while Codex writes its log), and ChatGPT's weekly limit no longer
+  stands in for its session. Show at notch pins the AI whose tab is open, Claude and ChatGPT each on
+  their own; with both shown, two rings stand side by side and the hover lists both sessions and
+  weekly limits (CL-20).
+- The usage has no Claude icon left of the notch any more, only its rings; the AI Wings show the
+  session counter on the left and the weekly limit on the right, without logo and name (CL-21).
+- Claude app and VS Code: questions and approvals from both stay under the notch at the same time, the
+  one with buttons on top (CQ-9).
+
+### Fixed
+- Focus follows mouse: a window behind the focused one that overlaps it (e.g. VS Code and the Claude
+  app on top of each other) no longer takes the keyboard when the pointer rests on it; click to
+  switch (F-20).
+
+User guide and What's new updated.
+
 ## [1.18.0] - 2026-12-01
 
 Public release.

@@ -85,3 +85,12 @@ enum ClaudeSessionActivity {
         return nil
     }
 }
+
+extension ClaudeSessionService {
+    /// A session is working or waiting, or had an event within 12 minutes (spec CL-20).
+    func isBusy(now: Date = Date()) -> Bool {
+        sessions.contains { session in
+            [.working, .asks, .needsYou, .background].contains(session.state) || now.timeIntervalSince(session.lastEvent) < 12 * 60
+        }
+    }
+}

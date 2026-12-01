@@ -97,6 +97,22 @@ enum FocusRules {
         return target.bounds.width >= minimumSwitchSize.width && target.bounds.height >= minimumSwitchSize.height
     }
 
+    /// The target lies behind the focused window and the two overlap: switching without raising
+    /// would send the typing into a window half hidden under the one in front, so only a click
+    /// switches between them (spec F-20). `windows` is front to back.
+    static func isCoveredByFocused(target: ScreenWindow, focusedWindow: CGWindowID?, in windows: [ScreenWindow]) -> Bool {
+        guard let focusedWindow, focusedWindow != target.id,
+              let focusedIndex = windows.firstIndex(where: { $0.id == focusedWindow }),
+              let targetIndex = windows.firstIndex(where: { $0.id == target.id }),
+              focusedIndex < targetIndex
+        else { return false }
+        let overlap = windows[focusedIndex].bounds.intersection(target.bounds)
+        return !overlap.isNull && overlap.width >= minimumOverlap && overlap.height >= minimumOverlap
+    }
+
+    /// Windows touching by a few points (side by side) do not count as overlapping (spec F-20).
+    static let minimumOverlap: CGFloat = 40
+
     /// The active app's focused window keeps the focus unless it is a normal window: a standard
     /// one or a large floating one, so focus can leave Ardia's mini window again (spec F-14c).
     static func focusedKeepsFocus(subrole: String, size: CGSize) -> Bool {

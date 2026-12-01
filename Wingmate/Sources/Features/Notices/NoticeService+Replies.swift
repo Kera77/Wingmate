@@ -78,11 +78,13 @@ extension NoticeService {
         ) { [weak self] note in
             let app = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier
             MainActor.assumeIsolated {
-                guard let self, let app, let shown = self.notice, shown.appIdentifier == app else { return }
-                if shown.reply != nil {
+                guard let self, let app else { return }
+                if let shown = self.notice, shown.appIdentifier == app, shown.reply != nil {
                     self.withdrawButtons(pass: true)
-                } else if shown.isQuestion, app == ClaudeAppQuestion.appIdentifier {
-                    // Answered in the Claude app itself (spec CQ-8).
+                }
+                // Answered in the Claude app itself, on top or in the row under it (spec CQ-8, CQ-9).
+                for shown in [self.notice, self.second].compactMap({ $0 })
+                where shown.isQuestion && shown.reply == nil && shown.appIdentifier == app && app == ClaudeAppQuestion.appIdentifier {
                     self.remove(shown)
                 }
             }

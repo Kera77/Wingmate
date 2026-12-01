@@ -116,9 +116,28 @@ extension IndicatorLayout {
     static let toolsControlSpacing: CGFloat = 4
 }
 
-// MARK: - The usage's reset (spec PV-58)
+// MARK: - The usage's rings and reset (spec CL-20, PV-58)
+
+extension IndicatorLayout {
+    /// A ring per AI shown (spec CL-20).
+    static func ringsWidth(_ count: Int) -> CGFloat {
+        ringSlotWidth + CGFloat(max(count - 1, 0)) * extraRingWidth
+    }
+
+    /// A ring (`LevelRing.size`) and a gap.
+    static let extraRingWidth: CGFloat = 30
+}
 
 extension IndicatorItem {
+    /// The fullest session of each AI shown, Claude's first: one ring each (spec CL-20).
+    static func usageRings(_ limits: [UsageLimit]) -> [Double] {
+        let sessions = limits.filter { !$0.isWeekly }
+        let claude = sessions.filter { !$0.isChatGPT }.map(\.utilization).max()
+        let gpt = sessions.filter(\.isChatGPT).map(\.utilization).max()
+        let rings = [claude, gpt].compactMap { $0 }
+        return rings.isEmpty ? [0] : rings
+    }
+
     /// "Resets today 14:30" of the fullest limit, beside the ring (spec PV-58).
     static func usageResetText(_ limits: [UsageLimit], now: Date = Date()) -> String {
         let nearest = limits.filter { !$0.isWeekly }.max { $0.utilization < $1.utilization }

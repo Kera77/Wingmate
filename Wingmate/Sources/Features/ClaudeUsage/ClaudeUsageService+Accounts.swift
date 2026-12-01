@@ -124,6 +124,12 @@ extension ClaudeUsageService {
         usage[shownID] = AccountUsage(state: .loaded, limits: limits, lastUpdated: updated)
     }
 
+    /// ChatGPT's limits and Codex's last log write without reading the logs (tests).
+    func setChatGPT(_ limits: [UsageLimit], written: Date?) {
+        gptLimits = limits
+        gptActivity = written
+    }
+
     /// Adds an account and its usage without signing in (tests).
     func setLoadedState(_ limits: [UsageLimit], account: ClaudeAccount, previous: [UsageLimit]? = nil) {
         if !accounts.contains(where: { $0.id == account.id }) { accounts.append(account) }

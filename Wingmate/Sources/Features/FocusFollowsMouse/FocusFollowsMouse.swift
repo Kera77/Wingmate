@@ -90,6 +90,10 @@ final class FocusFollowsMouse {
             attempts.reset()
             return
         }
+        if !reassert, FocusRules.isCoveredByFocused(target: target, focusedWindow: focusedWindow, in: windows) {
+            logSkip("the window is behind the focused one and overlaps it")
+            return
+        }
         guard attempts.shouldTry(target.id) else {
             logSkip("the window did not keep the focus twice; waiting for another window")
             return
