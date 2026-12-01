@@ -59,6 +59,13 @@ extension NotchView {
             HomeFeatureView(
                 tiles: .shared, services: homeTileServices,
                 isActive: model.isExpanded && !model.isPreview && model.currentFeature == .home && model.tileOpening == nil,
+                arrange: HomeArrangeActions(
+                    isArranging: model.isArrangingHome, isDrawerOpen: model.isTileDrawerOpen,
+                    drawerHeight: model.tileDrawerHeight, order: model.settings.featureOrder,
+                    start: { [model] drawer in withAnimation(NotchController.animation) { model.startArranging(drawer: drawer) } },
+                    stop: { [model] in withAnimation(NotchController.animation) { model.stopArranging() } },
+                    setDrawer: { [model] open in withAnimation(NotchController.animation) { model.setTileDrawerOpen(open) } }
+                ),
                 open: { [model] tile, part, anchor in
                     withAnimation(Motion.spring) { model.openTile(tile, part: part, anchor: anchor) }
                 }

@@ -240,6 +240,28 @@ extension NotchController {
     }
 }
 
+// MARK: - A chat from its badge with a swipe down (spec E-40)
+
+extension NotchController {
+    /// Over a hovered badge or a sender in its drop-down a swipe down opens that conversation,
+    /// sized to fit and ready to answer (spec E-39, E-40); nil when not over one. A drop-down that
+    /// scrolls keeps its scrolling under the pointer.
+    func handleBadgeChatSwipe(_ event: NSEvent) -> Bool? {
+        guard let id = model.hoveredBadge, let badge = badges.visible.first(where: { $0.id == id }) else { return nil }
+        let rows = notifications.badgeListRows(for: badge, beeper: beeper)
+        guard !rows.isEmpty else { return nil }
+        let sender = BadgeRowHover.sender
+        if sender != nil, IndicatorLayout.badgeContentHeight(rows: rows) > IndicatorLayout.badgeDropdownHeight(rows: rows) { return nil }
+        guard revealDirection(of: event) == .open else { return nil }
+        let row = rows.first { $0.sender == sender } ?? rows[0]
+        Haptics.perform(.open, settings: settings)
+        BadgeRowHover.sender = nil
+        openChat(from: badge, row: row)
+        DiagnosticsLog.append("notch", "badge chat opened by a swipe down")
+        return true
+    }
+}
+
 // MARK: - Mission Control (spec N-19)
 
 extension NotchController {

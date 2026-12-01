@@ -264,6 +264,7 @@ extension NotchController {
     func handleCollapsedScroll(_ event: NSEvent) -> Bool {
         if handleWingsPeekScroll(event) || handlePeekSwipe(event) { return true }
         guard notifications.peek == nil, !callIsShown, !model.isExpanded else { return false }
+        if let handled = handleBadgeChatSwipe(event) { return handled }
         let items = IndicatorItem.items(
             meetings: calendar.indicatorEvents, usage: claudeUsage.notchLimits(sessionsPopup: notices.sessions.popupShown),
             sessions: ClaudeSessionSettings.shared.listsSessions ? notices.sessions.running() : [], working: chat.isWorking,

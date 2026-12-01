@@ -13,6 +13,23 @@ struct TileSize: Hashable, Sendable {
     static let tallLarge = TileSize(rows: 3, columns: 2)
     /// One row across the five columns (spec HT-43).
     static let strip = TileSize(rows: 1, columns: 5)
+    /// The Planner, like the Calendar module (spec HT-73).
+    static let planner = TileSize(rows: 2, columns: 4)
+    static let full = TileSize(rows: 3, columns: 5)
+
+    /// Saved after a tile's place: `2x3` (spec HT-59).
+    var saved: String { "\(rows)x\(columns)" }
+
+    init(rows: Int, columns: Int) {
+        self.rows = rows
+        self.columns = columns
+    }
+
+    init?(saved: String) {
+        let parts = saved.split(separator: "x").compactMap { Int($0) }
+        guard parts.count == 2, parts[0] > 0, parts[1] > 0 else { return nil }
+        self.init(rows: parts[0], columns: parts[1])
+    }
 
     var label: String { "\(rows)×\(columns)" }
 }
@@ -20,17 +37,14 @@ struct TileSize: Hashable, Sendable {
 /// A tile the Home can show (spec HT-14). The raw value is the saved id, `module.tile` (spec HT-15).
 enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     case clock = "home.clock"
-    case clockWide = "home.clockWide"
     case worldClock = "home.worldClock"
     case today = "home.today"
     case month = "calendar.month"
     case nextEvent = "calendar.nextEvent"
-    case nextEventWide = "calendar.nextEventWide"
     case week = "calendar.week"
-    case agendaTall = "calendar.agendaTall"
     case agenda = "calendar.agenda"
-    case calendarWide = "calendar.calendarWide"
-    case calendarTall = "calendar.calendarTall"
+    case calendarView = "calendar.calendarWide"
+    case planner = "calendar.planner"
     case days = "calendar.days"
     case weatherNow = "weather.now"
     case hourly = "weather.hourly"
@@ -38,7 +52,6 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     case rain = "weather.rain"
     case unread = "notifications.unread"
     case latest = "notifications.latest"
-    case latestLarge = "notifications.latestLarge"
     case mail = "notifications.mail"
     case remindersOpen = "reminders.open"
     case upcoming = "reminders.upcoming"
@@ -52,6 +65,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     case fiveHour = "claudeUsage.fiveHour"
     case weekly = "claudeUsage.weekly"
     case limits = "claudeUsage.limits"
+    case aiApps = "claudeUsage.apps"
     case chat = "claudeChat.chat"
     case ask = "claudeChat.ask"
     case claudeSessions = "claudeSessions.list"
@@ -60,12 +74,8 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     case devices = "battery.devices"
     case lastCopied = "clipboard.last"
     case recentClips = "clipboard.recent"
-    case recentClipsTall = "clipboard.recentTall"
     case trayFiles = "tray.files"
-    case trayFilesWide = "tray.filesWide"
     case nowPlaying = "music.nowPlaying"
-    case nowPlayingWide = "music.nowPlayingWide"
-    case nowPlayingLarge = "music.nowPlayingLarge"
     case cpu = "stats.cpu"
     case memory = "stats.memory"
     case swap = "stats.swap"
@@ -88,82 +98,101 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     private struct Info: Sendable {
         let feature: FeatureID
         let title: String
-        let size: TileSize
+        /// The sizes it can take, its default first (spec HT-58).
+        let sizes: [TileSize]
+        /// Words the notch's tile drawer finds it by, besides its and its module's names (spec HT-63).
+        var keywords = ""
     }
 
     private static let info: [HomeTile: Info] = [
-        .clock: Info(feature: .home, title: "Clock", size: .small),
-        .clockWide: Info(feature: .home, title: "Clock", size: .wide),
-        .worldClock: Info(feature: .home, title: "World clock", size: .small),
-        .today: Info(feature: .home, title: "Today", size: .large),
-        .month: Info(feature: .calendar, title: "Month", size: .wide),
-        .nextEvent: Info(feature: .calendar, title: "Next event", size: .small),
-        .nextEventWide: Info(feature: .calendar, title: "Next event", size: .wide),
-        .week: Info(feature: .calendar, title: "Week", size: .wide),
-        .agendaTall: Info(feature: .calendar, title: "Agenda", size: .tall),
-        .agenda: Info(feature: .calendar, title: "Agenda", size: .large),
-        .calendarWide: Info(feature: .calendar, title: "Calendar", size: .wideLarge),
-        .calendarTall: Info(feature: .calendar, title: "Calendar", size: .tallLarge),
-        .days: Info(feature: .calendar, title: "Days", size: .strip),
-        .weatherNow: Info(feature: .weather, title: "Now", size: .small),
-        .hourly: Info(feature: .weather, title: "Hourly", size: .wide),
-        .fiveDays: Info(feature: .weather, title: "5 days", size: .large),
-        .rain: Info(feature: .weather, title: "Rain", size: .small),
-        .unread: Info(feature: .notifications, title: "Unread", size: .small),
-        .latest: Info(feature: .notifications, title: "Latest", size: .wide),
-        .latestLarge: Info(feature: .notifications, title: "Latest", size: .large),
-        .mail: Info(feature: .notifications, title: "Mail", size: .small),
-        .remindersOpen: Info(feature: .reminders, title: "Open", size: .small),
-        .upcoming: Info(feature: .reminders, title: "Upcoming", size: .wide),
-        .remindersToday: Info(feature: .reminders, title: "Today", size: .large),
-        .latestNote: Info(feature: .notes, title: "Latest note", size: .wide),
-        .todos: Info(feature: .notes, title: "To-dos", size: .tall),
-        .quickNote: Info(feature: .notes, title: "Quick note", size: .wide),
-        .lastResult: Info(feature: .calculator, title: "Last result", size: .small),
-        .keypad: Info(feature: .calculator, title: "Calculator", size: .large),
-        .notepad: Info(feature: .calculator, title: "Notepad", size: .wide),
-        .fiveHour: Info(feature: .claudeUsage, title: "5-hour", size: .small),
-        .weekly: Info(feature: .claudeUsage, title: "Weekly", size: .small),
-        .limits: Info(feature: .claudeUsage, title: "Limits", size: .wide),
-        .chat: Info(feature: .claudeChat, title: "Chat", size: .wide),
-        .ask: Info(feature: .claudeChat, title: "Ask", size: .wide),
-        .claudeSessions: Info(feature: .claudeSessions, title: "Sessions", size: .wide),
-        .cleaner: Info(feature: .stats, title: "Cleaner", size: .small),
-        .batteryMac: Info(feature: .battery, title: "Mac", size: .small),
-        .devices: Info(feature: .battery, title: "Devices", size: .wide),
-        .lastCopied: Info(feature: .clipboard, title: "Last copied", size: .small),
-        .recentClips: Info(feature: .clipboard, title: "Recent", size: .wide),
-        .recentClipsTall: Info(feature: .clipboard, title: "Recent", size: .tall),
-        .trayFiles: Info(feature: .tray, title: "Files", size: .small),
-        .trayFilesWide: Info(feature: .tray, title: "Files", size: .wide),
-        .nowPlaying: Info(feature: .music, title: "Now playing", size: .small),
-        .nowPlayingWide: Info(feature: .music, title: "Now playing", size: .wide),
-        .nowPlayingLarge: Info(feature: .music, title: "Now playing", size: .large),
-        .cpu: Info(feature: .stats, title: "CPU", size: .small),
-        .memory: Info(feature: .stats, title: "Memory", size: .small),
-        .swap: Info(feature: .stats, title: "Swap", size: .small),
-        .network: Info(feature: .stats, title: "Network", size: .small),
-        .disk: Info(feature: .stats, title: "Disk", size: .small),
-        .macBattery: Info(feature: .stats, title: "Battery", size: .small),
-        .topProcesses: Info(feature: .stats, title: "Top processes", size: .tall),
-        .terminal: Info(feature: .terminal, title: "Terminal", size: .wide),
-        .run: Info(feature: .terminal, title: "Run", size: .small),
-        .timer: Info(feature: .tools, title: "Timer", size: .small),
-        .stopwatch: Info(feature: .tools, title: "Stopwatch", size: .small),
-        .pomodoro: Info(feature: .tools, title: "Pomodoro", size: .small),
-        .shortcuts: Info(feature: .appleShortcuts, title: "Shortcuts", size: .wide),
-        .quickToggles: Info(feature: .tools, title: "Quick toggles", size: .wide),
-        .keepAwake: Info(feature: .tools, title: "Keep Awake", size: .small),
-        .version: Info(feature: .home, title: "Version", size: .small)
+        .clock: Info(feature: .home, title: "Clock", sizes: [.small, .wide, .large], keywords: "time date óra"),
+        .worldClock: Info(feature: .home, title: "World clock", sizes: [.small, .wide], keywords: "time zone city"),
+        .today: Info(feature: .home, title: "Today", sizes: [.large, .wideLarge], keywords: "summary overview ma"),
+        .month: Info(feature: .calendar, title: "Month", sizes: [.wide, .large], keywords: "naptár hónap"),
+        .nextEvent: Info(feature: .calendar, title: "Next event", sizes: [.small, .wide, .large], keywords: "meeting join"),
+        .week: Info(feature: .calendar, title: "Week", sizes: [.wide, .wideLarge], keywords: "hét"),
+        .agenda: Info(feature: .calendar, title: "Agenda", sizes: [.large, .tall, .tallLarge], keywords: "events today meetings"),
+        .calendarView: Info(feature: .calendar, title: "Calendar", sizes: [.wideLarge, .tallLarge], keywords: "month events"),
+        .planner: Info(feature: .calendar, title: "Planner", sizes: [.planner, .full], keywords: "calendar module meetings day picker"),
+        .days: Info(feature: .calendar, title: "Days", sizes: [.strip], keywords: "day strip meetings"),
+        .weatherNow: Info(feature: .weather, title: "Now", sizes: [.small, .wide, .large], keywords: "temperature időjárás"),
+        .hourly: Info(feature: .weather, title: "Hourly", sizes: [.wide, .wideLarge], keywords: "hours forecast"),
+        .fiveDays: Info(feature: .weather, title: "5 days", sizes: [.large, .tall], keywords: "forecast week"),
+        .rain: Info(feature: .weather, title: "Rain", sizes: [.small, .wide], keywords: "eső umbrella"),
+        .unread: Info(feature: .notifications, title: "Unread", sizes: [.small, .wide], keywords: "badges apps"),
+        .latest: Info(feature: .notifications, title: "Latest", sizes: [.wide, .large, .tallLarge], keywords: "messages chats"),
+        .mail: Info(feature: .notifications, title: "Mail", sizes: [.small, .wide], keywords: "gmail email levél"),
+        .remindersOpen: Info(feature: .reminders, title: "Open", sizes: [.small, .wide], keywords: "tasks to-do feladat"),
+        .upcoming: Info(feature: .reminders, title: "Upcoming", sizes: [.wide, .large], keywords: "tasks due feladat"),
+        .remindersToday: Info(feature: .reminders, title: "Today", sizes: [.large, .tall], keywords: "tasks due feladat"),
+        .latestNote: Info(feature: .notes, title: "Latest note", sizes: [.wide, .large], keywords: "jegyzet"),
+        .todos: Info(feature: .notes, title: "To-dos", sizes: [.tall, .large], keywords: "checklist"),
+        .quickNote: Info(feature: .notes, title: "Quick note", sizes: [.wide, .large], keywords: "scratchpad write"),
+        .lastResult: Info(feature: .calculator, title: "Last result", sizes: [.small, .wide], keywords: "számológép"),
+        .keypad: Info(feature: .calculator, title: "Calculator", sizes: [.large, .tallLarge], keywords: "keypad számológép"),
+        .notepad: Info(feature: .calculator, title: "Notepad", sizes: [.wide, .large, .wideLarge], keywords: "currency számológép"),
+        .fiveHour: Info(feature: .claudeUsage, title: "5-hour", sizes: [.small, .wide], keywords: "session limit claude"),
+        .weekly: Info(feature: .claudeUsage, title: "Weekly", sizes: [.small, .wide], keywords: "limit claude"),
+        .limits: Info(feature: .claudeUsage, title: "Limits", sizes: [.wide, .large], keywords: "session weekly claude"),
+        .aiApps: Info(feature: .claudeUsage, title: "AI apps", sizes: [.wide, .large], keywords: "claude chatgpt session weekly limit"),
+        .chat: Info(feature: .claudeChat, title: "Chat", sizes: [.wide, .large], keywords: "claude chatgpt"),
+        .ask: Info(feature: .claudeChat, title: "Ask", sizes: [.wide, .large], keywords: "claude chatgpt question"),
+        .claudeSessions: Info(feature: .claudeSessions, title: "Sessions", sizes: [.wide, .tall, .large], keywords: "claude code"),
+        .cleaner: Info(feature: .stats, title: "Cleaner", sizes: [.small, .wide], keywords: "disk space"),
+        .batteryMac: Info(feature: .battery, title: "Mac", sizes: [.small, .wide], keywords: "battery akkumulátor"),
+        .devices: Info(feature: .battery, title: "Devices", sizes: [.wide, .large], keywords: "battery airpods mouse"),
+        .lastCopied: Info(feature: .clipboard, title: "Last copied", sizes: [.small, .wide], keywords: "vágólap"),
+        .recentClips: Info(feature: .clipboard, title: "Recent", sizes: [.wide, .tall, .large], keywords: "vágólap history"),
+        .trayFiles: Info(feature: .tray, title: "Files", sizes: [.small, .wide, .large], keywords: "downloads screenshots folder"),
+        .nowPlaying: Info(feature: .music, title: "Now playing", sizes: [.small, .wide, .large], keywords: "spotify song zene"),
+        .cpu: Info(feature: .stats, title: "CPU", sizes: [.small, .wide], keywords: "processor"),
+        .memory: Info(feature: .stats, title: "Memory", sizes: [.small, .wide], keywords: "ram"),
+        .swap: Info(feature: .stats, title: "Swap", sizes: [.small, .wide], keywords: "memory"),
+        .network: Info(feature: .stats, title: "Network", sizes: [.small, .wide], keywords: "download upload speed"),
+        .disk: Info(feature: .stats, title: "Disk", sizes: [.small, .wide], keywords: "storage space"),
+        .macBattery: Info(feature: .stats, title: "Battery", sizes: [.small, .wide], keywords: "charge"),
+        .topProcesses: Info(feature: .stats, title: "Top processes", sizes: [.tall, .large], keywords: "apps cpu memory"),
+        .terminal: Info(feature: .terminal, title: "Terminal", sizes: [.wide, .large], keywords: "shell"),
+        .run: Info(feature: .terminal, title: "Run", sizes: [.small, .wide], keywords: "command"),
+        .timer: Info(feature: .tools, title: "Timer", sizes: [.small, .wide], keywords: "időzítő"),
+        .stopwatch: Info(feature: .tools, title: "Stopwatch", sizes: [.small, .wide], keywords: "stopper"),
+        .pomodoro: Info(feature: .tools, title: "Pomodoro", sizes: [.small, .wide], keywords: "focus"),
+        .shortcuts: Info(feature: .appleShortcuts, title: "Shortcuts", sizes: [.wide, .large], keywords: "run"),
+        .quickToggles: Info(feature: .tools, title: "Quick toggles", sizes: [.wide, .large], keywords: "switches"),
+        .keepAwake: Info(feature: .tools, title: "Keep Awake", sizes: [.small, .wide], keywords: "caffeine sleep"),
+        .version: Info(feature: .home, title: "Version", sizes: [.small], keywords: "wingmate")
     ]
 
     /// The module the tile opens (spec HT-11); the Home's own tiles open nothing.
     var feature: FeatureID { Self.info[self]?.feature ?? .home }
     var title: String { Self.info[self]?.title ?? rawValue }
-    var size: TileSize { Self.info[self]?.size ?? .small }
+    /// The sizes it can take (spec HT-58); the first is its default.
+    var sizes: [TileSize] { Self.info[self]?.sizes ?? [.small] }
+    /// Its default size (spec HT-58).
+    var size: TileSize { sizes[0] }
+    var keywords: String { Self.info[self]?.keywords ?? "" }
+
+    /// The allowed size nearest to `rows` × `columns`, for the corner drag (spec HT-65).
+    func nearestSize(rows: Double, columns: Double) -> TileSize {
+        sizes.min { lhs, rhs in
+            let left = pow(Double(lhs.rows) - rows, 2) + pow(Double(lhs.columns) - columns, 2)
+            let right = pow(Double(rhs.rows) - rows, 2) + pow(Double(rhs.columns) - columns, 2)
+            return left < right
+        } ?? size
+    }
+
+    /// Finds it by its name, its module's name or its keywords (spec HT-63); an empty search finds all.
+    func matches(_ search: String) -> Bool {
+        let words = search.lowercased().split(separator: " ").map(String.init)
+        guard !words.isEmpty else { return true }
+        let haystack = [title, feature.title, keywords].joined(separator: " ").lowercased()
+        return words.allSatisfy { haystack.contains($0) }
+    }
 
     /// The first launch's tiles and Reset to default (spec HT-17).
-    static let defaults: [HomeTile] = [.clockWide, .nextEvent, .weatherNow, .remindersOpen, .fiveHour, .nowPlayingWide]
+    static let defaults: [HomeTile] = [.clock, .nextEvent, .weatherNow, .remindersOpen, .fiveHour, .nowPlaying]
+    /// The defaults' sizes where they are not the first one (spec HT-71).
+    static let defaultSizes: [HomeTile: TileSize] = [.clock: .wide, .nowPlaying: .wide]
 
     /// Tiles with a text field: the Home then takes the keyboard (spec HT-28).
     static let withFields: Set<HomeTile> = [.quickNote, .ask, .notepad]
@@ -174,8 +203,25 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     /// Saved ids back to tiles: unknown ones and repeats are left out (spec HT-15, HT-23).
     /// A saved id, also from before the Info module went (spec M-27).
     init?(saved id: String) {
-        self.init(rawValue: id == "info.version" ? Self.version.rawValue : id)
+        if let old = Self.legacy[id] {
+            self = old.tile
+        } else {
+            self.init(rawValue: id == "info.version" ? Self.version.rawValue : id)
+        }
     }
+
+    /// The size variants saved before v1.20, as a family and a size (spec HT-59).
+    static let legacy: [String: (tile: HomeTile, size: TileSize)] = [
+        "home.clockWide": (.clock, .wide),
+        "calendar.nextEventWide": (.nextEvent, .wide),
+        "calendar.agendaTall": (.agenda, .tall),
+        "calendar.calendarTall": (.calendarView, .tallLarge),
+        "notifications.latestLarge": (.latest, .large),
+        "clipboard.recentTall": (.recentClips, .tall),
+        "tray.filesWide": (.trayFiles, .wide),
+        "music.nowPlayingWide": (.nowPlaying, .wide),
+        "music.nowPlayingLarge": (.nowPlaying, .large)
+    ]
 
     static func decode(_ ids: [String]) -> [HomeTile] {
         var tiles: [HomeTile] = []

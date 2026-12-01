@@ -266,6 +266,9 @@ struct BeeperUnreadCards: View {
                 openInTab: { open(chat) },
                 focusRequest: focusedChat == chat.id ? focusToken : 0
             )
+            // Opened by a click or a badge: the notch fits the whole conversation (spec E-39).
+            .fitsChat(id: "b" + chat.id, isOpen: expanded == chat.id)
+            .id("b" + chat.id)
         }
         .onAppear { openRequested() }
         .onChange(of: beeper.cardRequest) { _, _ in openRequested() }
@@ -310,6 +313,7 @@ struct BeeperNetworkTab: View {
                 .padding(.horizontal, 12)
             }
             .scrollIndicators(.never)
+            .chatFitList()
         }
     }
 }

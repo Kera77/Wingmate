@@ -24,7 +24,7 @@ struct HomeTilesTests {
     // MARK: - Grid (spec HT-38, HT-39)
 
     @Test func tilesKeepTheirPlaceAndPushWhatTheyCover() {
-        var slots = HomeLayout.slots(from: [.cpu, .memory, .clockWide, .swap])
+        var slots = HomeLayout.slots(from: [.cpu, .memory, .clock, .swap], sizes: [.clock: .wide])
         // In five columns everything fits the first row, in order.
         #expect(slots.map(\.column) == [0, 1, 2, 4])
         #expect(slots.allSatisfy { $0.row == 0 })
@@ -32,8 +32,8 @@ struct HomeTilesTests {
         slots = HomeLayout.put(.disk, row: 1, column: 4, in: slots)
         #expect(slots.first { $0.tile == .disk } == HomeSlot(tile: .disk, row: 1, column: 4))
         // A wide tile dropped on the last column is kept inside the grid; the tile it covers moves on.
-        slots = HomeLayout.put(.nowPlayingWide, row: 1, column: 4, in: slots)
-        #expect(slots.first { $0.tile == .nowPlayingWide } == HomeSlot(tile: .nowPlayingWide, row: 1, column: 3))
+        slots = HomeLayout.put(.nowPlaying, row: 1, column: 4, size: .wide, in: slots)
+        #expect(slots.first { $0.tile == .nowPlaying } == HomeSlot(tile: .nowPlaying, row: 1, column: 3, size: .wide))
         #expect(slots.first { $0.tile == .disk } == HomeSlot(tile: .disk, row: 2, column: 0))
     }
 
@@ -44,7 +44,7 @@ struct HomeTilesTests {
         // Empty rows above and columns left are left out; two columns are centred in three.
         #expect(narrow.placements.map(\.row) == [0, 0])
         #expect(narrow.placements.map(\.column) == [0, 1])
-        let wide = HomeLayout.shown(two + [HomeSlot(tile: .clockWide, row: 3, column: 3)])
+        let wide = HomeLayout.shown(two + [HomeSlot(tile: .clock, row: 3, column: 3, size: .wide)])
         #expect(wide.columns == 4)
         let normal: CGFloat = 560
         #expect(abs(HomeLayout.panelWidth(columns: 5, normalWidth: normal) - normal) < 0.01)
@@ -56,6 +56,7 @@ struct HomeTilesTests {
         defaults.set(["stats.cpu", "home.clockWide"], forKey: "home.tiles")
         let settings = HomeTileSettings(defaults: defaults)
         #expect(settings.slots.map(\.column) == [0, 1])
+        #expect(settings.size(of: .clock) == .wide)
         #expect(HomeSlot(saved: "stats.cpu@2,9") == HomeSlot(tile: .cpu, row: 2, column: 4))
         #expect(HomeSlot(saved: "gone.tile@0,0") == nil)
     }
@@ -190,8 +191,9 @@ struct HomeTilesTests {
     }
 
     @Test func everySizeIsUsedAndFitsTheGrid() {
-        let sizes = Set(HomeTile.allCases.map(\.size))
-        #expect(sizes == [.small, .wide, .tall, .large, .wideLarge, .tallLarge, .strip])
+        let sizes = Set(HomeTile.allCases.flatMap(\.sizes))
+        #expect(sizes == [.small, .wide, .tall, .large, .wideLarge, .tallLarge, .strip, .planner, .full])
+        #expect(HomeTile.allCases.allSatisfy { $0.sizes.allSatisfy { $0.columns <= HomeLayout.columns } })
         let placements = HomeLayout.placements(HomeLayout.slots(from: HomeTile.allCases))
         #expect(placements.count == HomeTile.allCases.count)
         #expect(placements.allSatisfy { $0.column + $0.size.columns <= HomeLayout.columns })

@@ -29,9 +29,11 @@ struct HomeTilesGrid: View {
             if isOverGrid { cells(rows: rows) }
             ForEach(placements, id: \.tile) { placement in
                 let tile = placement.tile
-                PreviewTile(tile: tile, isLifted: dragged == tile && !isOverGrid) {
+                PreviewTile(tile: tile, isLifted: dragged == tile && !isOverGrid, size: placement.size, resize: { size in
+                    withAnimation(Motion.quick) { tiles.resize(tile, to: size) }
+                }, remove: {
                     withAnimation(Motion.quick) { tiles.remove(tile) }
-                }
+                })
                 .frame(width: span(placement.size.columns), height: span(placement.size.rows))
                 .offset(x: Self.step * CGFloat(placement.column), y: Self.step * CGFloat(placement.row))
                 .onDrag {
@@ -40,7 +42,7 @@ struct HomeTilesGrid: View {
                 }
             }
             if let target, let tile = dragged {
-                let footprint = HomeLayout.footprint(of: tile, at: target)
+                let footprint = HomeLayout.footprint(of: tile, at: target, size: tiles.size(of: tile))
                 let shape = RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
                 shape.strokeBorder(Color.accentColor, lineWidth: 2)
                     .background(shape.fill(Color.accentColor.opacity(0.18)))

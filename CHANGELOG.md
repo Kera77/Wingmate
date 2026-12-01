@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+## [1.19.1] - 2026-12-01
+
+Test build.
+
+### Added
+- Home: right-click the Home › Add Tiles opens a drawer under it with every tile by module, a search
+  field (names, modules, keywords), live previews and size buttons; drag a tile in, click + or
+  double-click (HT-60…HT-63). Arrange Home: dashed tiles, a minus to remove, a white corner to resize
+  to the nearest allowed size, Done (HT-64…HT-68).
+- Home: one tile per function with one to three sizes, each with its own layout (HT-58); old size
+  variants are moved over with their size (HT-59). Settings › Modules › Home lists every size and has
+  a Size menu (HT-69).
+- New tiles: Planner (a small Calendar module, 2×4 and 3×5, HT-73) and AI apps (Claude and ChatGPT
+  session and week, HT-75). Upcoming and Today page to the list's tasks with a swipe (HT-76); Files
+  shows any folder (HT-77); Devices lists the Mac too (HT-78).
+- Calculator: currencies at the MNB's daily rate, the ECB's as fallback: `10 huf to eur`, `€10 in huf`,
+  `10 eur` alone in forints; variables keep their currency, sums convert; rate and date in the
+  tooltip, orange when offline; Settings › Modules › Calculator › Update now (SZ-36…SZ-44).
+- Chats: a swipe down on a chat badge (or a sender in its list) opens that conversation (E-40).
+
+### Fixed
+- Chats: an opened conversation makes the notch tall enough for the whole thread with the name on
+  top and the reply field at the bottom; a sent reply grows it by its height (E-39).
+- Tools: quick toggle tiles follow the pointer in any direction and land under it (QT-16).
+
+Onboarding tips (Home, Calculator), the Home's description, the user guide and What's new updated.
+
 ## [1.19.0] - 2026-12-01
 
 Public release: everything from the 1.18.1, 1.18.2 and 1.18.3 test builds (CL-20, CL-21, CQ-9, F-20,

@@ -59,12 +59,15 @@ struct TeamsTabView: View {
                     TeamsChatCard(teams: teams, chat: chat, isOpen: openChat == chat.id, isRecent: unread.isEmpty) {
                         withAnimation(Motion.quick) { openChat = openChat == chat.id ? nil : chat.id }
                     }
+                    // The notch fits the whole conversation (spec E-39).
+                    .fitsChat(id: "t" + chat.id, isOpen: openChat == chat.id)
                 }
             }
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
         }
         .scrollIndicators(.never)
+        .chatFitList()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }

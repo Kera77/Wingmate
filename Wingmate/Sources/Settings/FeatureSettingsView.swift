@@ -196,6 +196,7 @@ private struct FeatureRow<Music: View>: View {
                 Toggle("Auto-sum blocks", isOn: $autoSum)
                     .disabled(!isOn)
                     .help("Lines in a row get their sum (Σ) on the empty line below them")
+                CurrencyRatesRow(service: .shared)
             }
         }
         .font(.callout)

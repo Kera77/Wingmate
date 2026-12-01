@@ -19,89 +19,195 @@ struct HomeTileServices {
     let music: MusicService
 }
 
+/// The grid as the notch shows it.
+struct ShownGrid {
+    let placements: [TilePlacement]
+    let columns: Int
+    let rows: Int
+}
+
+/// A tile dragged out of the drawer, at the size picked, and where the pointer is (spec HT-63).
+struct IncomingTile {
+    let tile: HomeTile
+    let size: TileSize
+    let location: CGPoint
+}
+
+/// What the notch does for the Home's arranging (spec HT-60…HT-68).
+struct HomeArrangeActions {
+    var isArranging = false
+    var isDrawerOpen = false
+    var drawerHeight: CGFloat = 0
+    /// The modules' order, for the drawer's groups (spec HT-61).
+    var order: [FeatureID] = FeatureID.allCases
+    var start: @MainActor (Bool) -> Void = { _ in }
+    var stop: @MainActor () -> Void = {}
+    var setDrawer: @MainActor (Bool) -> Void = { _ in }
+}
+
 /// The Home: the chosen tiles in a grid that scrolls, or the clock when there are none (spec HT-1…HT-6, HT-39).
+/// Right-click adds tiles from a drawer under it, or arranges them: move, resize, remove (spec HT-60…HT-68).
 struct HomeFeatureView: View {
     var tiles: HomeTileSettings
     let services: HomeTileServices
     /// The Home is on screen: the tiles read their numbers only then (spec HT-9).
     let isActive: Bool
+    var arrange = HomeArrangeActions()
     /// A tile (or a part of one) clicked, with where it is in the visible Home (spec HT-11, HT-27).
     let open: @MainActor @Sendable (HomeTile, FeatureID?, UnitPoint) -> Void
 
-    private static let space = "homeViewport"
+    static let space = "homeViewport"
+    /// The whole Home with its drawer: a drawer tile is dragged across it (spec HT-63).
+    static let arrangeSpace = "homeArrange"
 
     /// The tile being dragged to another place, and how far (spec HT-44).
     @State private var dragged: HomeTile?
     @State private var dragOffset = CGSize.zero
+    /// The tile whose corner is dragged, and the size it would take (spec HT-65).
+    @State private var resizing: (tile: HomeTile, size: TileSize)?
+    /// A tile dragged out of the drawer: its size and where the pointer is (spec HT-63).
+    @State private var incoming: IncomingTile?
+    /// The grid's frame in the arrange space and its cell step, for a drawer drop.
+    @State private var gridFrame = CGRect.zero
+    @State private var gridStep: CGFloat = 1
+    /// A tile already on the Home, flashed when picked in the drawer (spec HT-62).
+    @State private var flashed: HomeTile?
 
     var body: some View {
-        if tiles.tiles.isEmpty {
-            HomeClockView(showsHint: true)
-        } else {
-            GeometryReader { proxy in
-                ScrollView(.vertical) {
-                    grid(width: proxy.size.width)
+        VStack(spacing: 0) {
+            if arrange.isArranging { HomeArrangeBar(arrange: arrange) }
+            if tiles.tiles.isEmpty, !arrange.isArranging {
+                HomeClockView(showsHint: true)
+            } else {
+                GeometryReader { proxy in
+                    ScrollView(.vertical) {
+                        grid(width: proxy.size.width)
+                    }
+                    .scrollIndicators(.never)
+                    .coordinateSpace(.named(Self.space))
+                    .environment(\.homeViewport, proxy.size)
+                    .environment(\.openTilePart) { [open] tile, part in open(tile, part, .center) }
                 }
-                .scrollIndicators(.never)
-                .coordinateSpace(.named(Self.space))
-                .environment(\.homeViewport, proxy.size)
-                .environment(\.openTilePart) { [open] tile, part in open(tile, part, .center) }
             }
-            .onAppear { visibilityChanged(isActive) }
-            .onChange(of: isActive) { _, active in visibilityChanged(active) }
-            .onDisappear { visibilityChanged(false) }
+            if arrange.isDrawerOpen {
+                HomeTileDrawer(
+                    tiles: tiles, services: services, cell: gridStep - HomeLayout.gap,
+                    drag: { tile, size, location in incoming = location.map { IncomingTile(tile: tile, size: size, location: $0) } },
+                    drop: dropFromDrawer,
+                    flash: flash,
+                    order: arrange.order,
+                    close: { withAnimation(Motion.spring) { arrange.setDrawer(false) } }
+                )
+                .frame(height: arrange.drawerHeight)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
+        .coordinateSpace(.named(Self.arrangeSpace))
+        .overlay(alignment: .topLeading) { incomingGhost }
+        .contentShape(Rectangle())
+        .contextMenu { HomeMenuItems(arrange: arrange) }
+        .onAppear { visibilityChanged(isActive) }
+        .onChange(of: isActive) { _, active in visibilityChanged(active) }
+        .onDisappear { visibilityChanged(false) }
     }
 
     /// The System's readings and the month page follow the Home being shown (spec HT-9, HT-18).
     private func visibilityChanged(_ visible: Bool) {
         let shown = Set(tiles.tiles.map(\.feature))
         services.stats.setTilesVisible(visible && shown.contains(.stats), processes: visible && tiles.contains(.topProcesses))
-        guard visible else { return MonthTilePager.shared.reset() }
+        guard visible else {
+            ReminderTilePager.shared.reset()
+            return MonthTilePager.shared.reset()
+        }
         if shown.contains(.weather) || tiles.contains(.today) { WeatherService.shared.refreshIfStale() }
         if shown.contains(.claudeUsage) { services.usage.refreshIfStale() }
         if shown.contains(.music) { services.music.refresh() }
-        if tiles.contains(.latestNote) { services.notes.refreshLatest() }
+        if tiles.contains(.latestNote) || tiles.contains(.quickNote) { services.notes.refreshLatest() }
+    }
+
+    /// What the grid shows: the saved grid itself while arranging, with a free row below (spec HT-64,
+    /// HT-68); otherwise trimmed and centred (spec HT-39).
+    private var layout: ShownGrid {
+        if arrange.isArranging {
+            let placed = HomeLayout.placements(tiles.slots)
+            return ShownGrid(placements: placed, columns: HomeLayout.columns, rows: HomeLayout.rows(of: placed) + 1)
+        }
+        let shown = HomeLayout.shown(tiles.slots)
+        return ShownGrid(placements: shown.placements, columns: shown.columns, rows: HomeLayout.rows(of: shown.placements))
     }
 
     /// The tiles where they were put, the widest row filling the width (spec HT-38, HT-39).
     private func grid(width: CGFloat) -> some View {
-        let shown = HomeLayout.shown(tiles.slots)
-        let placements = shown.placements
-        let cell = HomeLayout.cell(width: width, columns: shown.columns)
-        let rows = HomeLayout.rows(of: placements)
+        let layout = layout
+        let cell = HomeLayout.cell(width: width, columns: layout.columns)
         let step = cell + HomeLayout.gap
         return ZStack(alignment: .topLeading) {
-            if let target = dropTarget(placements: placements, step: step) {
-                // Where the dragged tile would land (spec HT-44).
+            if arrange.isArranging { emptyCells(rows: layout.rows, columns: layout.columns, step: step) }
+            if let target = dropTarget(placements: layout.placements, step: step) ?? incomingTarget(step: step) {
+                // Where the dragged tile would land (spec HT-44, HT-63).
                 RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
                     .strokeBorder(Color.white.level(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                    .frame(
-                        width: step * CGFloat(target.size.columns) - HomeLayout.gap,
-                        height: step * CGFloat(target.size.rows) - HomeLayout.gap
-                    )
+                    .frame(width: span(target.size.columns, step), height: span(target.size.rows, step))
                     .offset(x: step * CGFloat(target.column), y: step * CGFloat(target.row))
             }
-            ForEach(placements, id: \.tile) { placement in
-                let isDragged = dragged == placement.tile
-                HomeTileCard(
-                    tile: placement.tile, viewportSpace: Self.space, open: { open($0, nil, $1) },
-                    content: { HomeTileContent(tile: placement.tile, services: services, size: placement.size) }
-                )
-                .frame(
-                    width: step * CGFloat(placement.size.columns) - HomeLayout.gap,
-                    height: step * CGFloat(placement.size.rows) - HomeLayout.gap
-                )
-                .offset(x: step * CGFloat(placement.column), y: step * CGFloat(placement.row))
-                .offset(isDragged ? dragOffset : .zero)
-                .scaleEffect(isDragged ? 1.03 : 1)
-                .shadow(color: .black.opacity(isDragged ? 0.35 : 0), radius: 8, y: 3)
-                .zIndex(isDragged ? 1 : 0)
-                .gesture(moveGesture(placement, step: step))
+            ForEach(layout.placements, id: \.tile) { placement in
+                tileView(placement, step: step)
             }
         }
-        .frame(width: width, height: max(step * CGFloat(rows) - HomeLayout.gap, 0), alignment: .topLeading)
-        .animation(Motion.spring, value: placements)
+        .frame(width: width, height: max(step * CGFloat(layout.rows) - HomeLayout.gap, 0), alignment: .topLeading)
+        .animation(Motion.spring, value: layout.placements)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.arrangeSpace)) } action: { gridFrame = $0 }
+        .onChange(of: step, initial: true) { _, new in gridStep = new }
+    }
+
+    private func span(_ count: Int, _ step: CGFloat) -> CGFloat { step * CGFloat(count) - HomeLayout.gap }
+
+    private func tileView(_ placement: TilePlacement, step: CGFloat) -> some View {
+        let isDragged = dragged == placement.tile
+        let resized = resizing?.tile == placement.tile ? resizing?.size : nil
+        let size = resized ?? placement.size
+        return HomeTileCard(
+            tile: placement.tile, viewportSpace: Self.space, isArranging: arrange.isArranging,
+            isFlashed: flashed == placement.tile, open: { open($0, nil, $1) },
+            content: { HomeTileContent(tile: placement.tile, services: services, size: size) }
+        )
+        .frame(width: span(size.columns, step), height: span(size.rows, step))
+        .overlay(alignment: .topLeading) {
+            if arrange.isArranging {
+                TileRemoveButton(tile: placement.tile) { withAnimation(Motion.spring) { tiles.remove(placement.tile) } }
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if arrange.isArranging, placement.tile.sizes.count > 1 {
+                TileResizeHandle()
+                    .gesture(resizeGesture(placement, step: step))
+            }
+        }
+        .contextMenu { HomeTileMenuItems(tile: placement.tile, tiles: tiles, services: services, arrange: arrange) }
+        .offset(x: step * CGFloat(placement.column), y: step * CGFloat(placement.row))
+        .offset(isDragged ? dragOffset : .zero)
+        .scaleEffect(isDragged ? 1.03 : 1)
+        .shadow(color: .black.opacity(isDragged || resized != nil ? 0.35 : 0), radius: 8, y: 3)
+        .zIndex(isDragged || resized != nil ? 1 : 0)
+        .gesture(moveGesture(placement, step: step))
+    }
+
+    /// The free cells while arranging: places to drop into (spec HT-64).
+    private func emptyCells(rows: Int, columns: Int, step: CGFloat) -> some View {
+        ForEach(0..<(rows * columns), id: \.self) { index in
+            RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
+                .fill(Color.white.opacity(0.04))
+                .frame(width: step - HomeLayout.gap, height: step - HomeLayout.gap)
+                .offset(x: step * CGFloat(index % columns), y: step * CGFloat(index / columns))
+        }
+    }
+
+    private func flash(_ tile: HomeTile) {
+        withAnimation(Motion.quick) { flashed = tile }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(900))
+            withAnimation(Motion.quick) { if flashed == tile { flashed = nil } }
+        }
     }
 }
 
@@ -115,8 +221,7 @@ extension HomeFeatureView {
                 dragOffset = value.translation
             }
             .onEnded { value in
-                let cell = shownCell(placement, translation: value.translation, step: step)
-                let spot = HomeLayout.dropCell(of: placement.tile, shownRow: cell.row, shownColumn: cell.column, in: tiles.slots)
+                let spot = landing(placement, translation: value.translation, step: step)
                 withAnimation(Motion.spring) {
                     tiles.put(placement.tile, row: spot.row, column: spot.column)
                     dragged = nil
@@ -124,6 +229,16 @@ extension HomeFeatureView {
                 }
                 DiagnosticsLog.append("home", "moved tile \(placement.tile.rawValue) to \(spot.row),\(spot.column)")
             }
+    }
+
+    /// Where a dragged tile lands in the saved grid: while arranging the grid is shown as saved.
+    private func landing(_ placement: TilePlacement, translation: CGSize, step: CGFloat) -> GridCell {
+        let cell = shownCell(placement, translation: translation, step: step)
+        guard !arrange.isArranging else {
+            let width = min(placement.size.columns, HomeLayout.columns)
+            return GridCell(row: max(cell.row, 0), column: min(max(cell.column, 0), HomeLayout.columns - width))
+        }
+        return HomeLayout.dropCell(of: placement.tile, shownRow: cell.row, shownColumn: cell.column, in: tiles.slots)
     }
 
     /// The shown cell under the dragged tile's top left corner.
@@ -135,12 +250,78 @@ extension HomeFeatureView {
 
     /// The dragged tile's landing place, in the shown grid.
     private func dropTarget(placements: [TilePlacement], step: CGFloat) -> TilePlacement? {
-        guard let dragged, let placement = placements.first(where: { $0.tile == dragged }),
-              let origin = HomeLayout.shownOrigin(HomeLayout.placements(tiles.slots))
-        else { return nil }
-        let cell = shownCell(placement, translation: dragOffset, step: step)
-        let spot = HomeLayout.dropCell(of: dragged, shownRow: cell.row, shownColumn: cell.column, in: tiles.slots)
+        guard let dragged, let placement = placements.first(where: { $0.tile == dragged }) else { return nil }
+        let spot = landing(placement, translation: dragOffset, step: step)
+        guard !arrange.isArranging else {
+            return TilePlacement(tile: dragged, row: spot.row, column: spot.column, size: placement.size)
+        }
+        guard let origin = HomeLayout.shownOrigin(HomeLayout.placements(tiles.slots)) else { return nil }
         return TilePlacement(tile: dragged, row: spot.row - origin.top, column: spot.column + origin.shift, size: placement.size)
+    }
+
+    /// The corner drag: the nearest allowed size follows the pointer; it is kept on release (spec HT-65).
+    private func resizeGesture(_ placement: TilePlacement, step: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 2)
+            .onChanged { value in
+                let rows = (CGFloat(placement.size.rows) * step + value.translation.height) / max(step, 1)
+                let columns = (CGFloat(placement.size.columns) * step + value.translation.width) / max(step, 1)
+                let size = placement.tile.nearestSize(rows: Double(rows), columns: Double(columns))
+                if resizing?.size != size || resizing?.tile != placement.tile {
+                    withAnimation(Motion.quick) { resizing = (placement.tile, size) }
+                }
+            }
+            .onEnded { _ in
+                guard let resizing else { return }
+                withAnimation(Motion.spring) {
+                    tiles.resize(resizing.tile, to: resizing.size)
+                    self.resizing = nil
+                }
+            }
+    }
+}
+
+// MARK: - Dropping a tile from the drawer (spec HT-63)
+
+extension HomeFeatureView {
+    /// The cell under a tile dragged from the drawer, in the grid as saved.
+    private func incomingCell() -> GridCell? {
+        guard let incoming, gridFrame.insetBy(dx: -8, dy: -8).contains(incoming.location) else { return nil }
+        let column = Int(((incoming.location.x - gridFrame.minX) / max(gridStep, 1)).rounded(.down))
+        let row = Int(((incoming.location.y - gridFrame.minY) / max(gridStep, 1)).rounded(.down))
+        let width = min(incoming.size.columns, HomeLayout.columns)
+        return GridCell(row: max(row, 0), column: min(max(column, 0), HomeLayout.columns - width))
+    }
+
+    private func incomingTarget(step: CGFloat) -> TilePlacement? {
+        guard let incoming, let cell = incomingCell() else { return nil }
+        return TilePlacement(tile: incoming.tile, row: cell.row, column: cell.column, size: incoming.size)
+    }
+
+    private func dropFromDrawer(_ tile: HomeTile, _ size: TileSize) {
+        defer { incoming = nil }
+        guard let cell = incomingCell() else { return }
+        withAnimation(Motion.spring) { tiles.put(tile, row: cell.row, column: cell.column, size: size) }
+        DiagnosticsLog.append("home", "added tile \(tile.rawValue) \(size.label) at \(cell.row),\(cell.column)")
+    }
+
+    /// The tile under the pointer while dragged out of the drawer.
+    @ViewBuilder private var incomingGhost: some View {
+        if let incoming {
+            RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
+                .fill(Theme.selectedFill)
+                .overlay(
+                    HStack(spacing: 5) {
+                        Image(symbol: incoming.tile.feature.symbolName)
+                        Text(incoming.tile.title)
+                    }
+                    .font(.notch(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                )
+                .frame(width: 120, height: 44)
+                .position(incoming.location)
+                .opacity(0.9)
+                .allowsHitTesting(false)
+        }
     }
 }
 
@@ -158,7 +339,7 @@ struct HomeClockView: View {
                     .font(.notch(size: 14, weight: .medium))
                     .foregroundStyle(.secondary)
                 if showsHint {
-                    Text("Add tiles in Settings › Modules › Home")
+                    Text("Right-click › Add Tiles")
                         .font(.notch(size: 11))
                         .foregroundStyle(.tertiary)
                         .padding(.top, 6)
@@ -167,37 +348,6 @@ struct HomeClockView: View {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-    }
-}
-
-/// The Month tile's page: months from now, stepped by a swipe over the tile (spec HT-18).
-@MainActor
-@Observable
-final class MonthTilePager {
-    static let shared = MonthTilePager()
-
-    private(set) var offset = 0
-    /// The pointer is over a Month or Calendar tile: a sideways swipe pages it, not the modules.
-    var isHovered = false
-    /// The pointer is over a day strip, the Days tile's or the Calendar's: a sideways swipe steps
-    /// the days (spec HT-43, K-18).
-    var isOverDays = false
-
-    /// One month on or back; false when the pointer is not over the tile.
-    func step(by months: Int) -> Bool {
-        guard isHovered else { return false }
-        offset += months
-        return true
-    }
-
-    func reset() {
-        if offset != 0 { offset = 0 }
-    }
-
-    /// The first day of the shown month.
-    func month(now: Date = Date(), calendar: Calendar = .current) -> Date {
-        let start = calendar.dateInterval(of: .month, for: now)?.start ?? now
-        return calendar.date(byAdding: .month, value: offset, to: start) ?? start
     }
 }
 

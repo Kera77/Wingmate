@@ -16,6 +16,8 @@ struct CalculatorEditor: NSViewRepresentable {
     func makeNSView(context: Context) -> NSScrollView {
         let scrollView = CalculatorTextView.makeScrollView(text: text)
         (scrollView.documentView as? CalculatorTextView)?.delegate = context.coordinator
+        // The day's exchange rates, when a newer publication is due (spec SZ-39).
+        CurrencyRateService.shared.refreshIfStale()
         return scrollView
     }
 
@@ -29,6 +31,12 @@ struct CalculatorEditor: NSViewRepresentable {
             DispatchQueue.main.async { textView.focusForTyping() }
         }
         context.coordinator.wasActive = isActive
+        // New rates: the currency results again (spec SZ-39).
+        let rates = CurrencyRateService.shared.rates
+        if context.coordinator.rates != rates, let textView = scrollView.documentView as? CalculatorTextView {
+            context.coordinator.rates = rates
+            textView.refreshResults()
+        }
         // Another editor (other display, menu bar panel) changed the shared text.
         guard let textView = scrollView.documentView as? CalculatorTextView, textView.string != text else { return }
         textView.string = text
@@ -38,6 +46,7 @@ struct CalculatorEditor: NSViewRepresentable {
     final class Coordinator: NSObject, NSTextViewDelegate {
         var text: Binding<String>
         var wasActive = false
+        var rates: CurrencyRates?
         var onSelection: ((NSRange) -> Void)?
 
         init(text: Binding<String>) {

@@ -5,22 +5,28 @@ struct HomeSlot: Hashable, Sendable {
     let tile: HomeTile
     var row: Int
     var column: Int
+    /// One of the tile's sizes (spec HT-58).
+    var size: TileSize
 
-    /// Saved as `module.tile@row,column` (spec HT-38).
-    var saved: String { "\(tile.rawValue)@\(row),\(column)" }
+    /// Saved as `module.tile@row,column:RxC` (spec HT-38, HT-59).
+    var saved: String { "\(tile.rawValue)@\(row),\(column):\(size.saved)" }
 
-    init(tile: HomeTile, row: Int, column: Int) {
+    init(tile: HomeTile, row: Int, column: Int, size: TileSize? = nil) {
         self.tile = tile
         self.row = row
         self.column = column
+        self.size = size.flatMap { tile.sizes.contains($0) ? $0 : nil } ?? tile.size
     }
 
+    /// Also the forms saved before: no size (the tile's default), or a size variant's own id (spec HT-59).
     init?(saved: String) {
         let parts = saved.split(separator: "@")
         guard parts.count == 2, let tile = HomeTile(saved: String(parts[0])) else { return nil }
-        let place = parts[1].split(separator: ",").compactMap { Int($0) }
+        let placeAndSize = parts[1].split(separator: ":")
+        let place = (placeAndSize.first ?? "").split(separator: ",").compactMap { Int($0) }
         guard place.count == 2, place[0] >= 0, place[1] >= 0 else { return nil }
-        self.init(tile: tile, row: place[0], column: min(place[1], HomeLayout.columns - 1))
+        let size = placeAndSize.count > 1 ? TileSize(saved: String(placeAndSize[1])) : HomeTile.legacy[String(parts[0])]?.size
+        self.init(tile: tile, row: place[0], column: min(place[1], HomeLayout.columns - 1), size: size)
     }
 }
 
@@ -73,9 +79,9 @@ enum HomeLayout {
 
     /// The tile's size within the grid: never wider than five columns, never past its right edge.
     static func placement(of slot: HomeSlot) -> TilePlacement {
-        let width = min(slot.tile.size.columns, columns)
+        let width = min(slot.size.columns, columns)
         let column = min(max(slot.column, 0), columns - width)
-        let size = TileSize(rows: slot.tile.size.rows, columns: width)
+        let size = TileSize(rows: slot.size.rows, columns: width)
         return TilePlacement(tile: slot.tile, row: max(slot.row, 0), column: column, size: size)
     }
 
@@ -111,9 +117,9 @@ enum HomeLayout {
 
     /// Where a tile dragged in the notch lands in the five columns: its shown cell back to the
     /// saved grid, kept inside it (spec HT-44).
-    static func dropCell(of tile: HomeTile, shownRow: Int, shownColumn: Int, in slots: [HomeSlot]) -> GridCell {
+    static func dropCell(of tile: HomeTile, shownRow: Int, shownColumn: Int, in slots: [HomeSlot], size: TileSize? = nil) -> GridCell {
         let origin = shownOrigin(placements(slots)) ?? ShownOrigin(top: 0, shift: 0, columns: columns)
-        let width = min(tile.size.columns, columns)
+        let width = min((size ?? slots.first { $0.tile == tile }?.size ?? tile.size).columns, columns)
         let column = min(max(shownColumn - origin.shift, 0), columns - width)
         return GridCell(row: max(shownRow + origin.top, 0), column: column)
     }
@@ -124,8 +130,8 @@ enum HomeLayout {
     }
 
     /// The cells a tile would cover at `cell`, kept inside the five columns (the editor's target, spec HT-38).
-    static func footprint(of tile: HomeTile, at cell: GridCell) -> TilePlacement {
-        placement(of: HomeSlot(tile: tile, row: cell.row, column: cell.column))
+    static func footprint(of tile: HomeTile, at cell: GridCell, size: TileSize? = nil) -> TilePlacement {
+        placement(of: HomeSlot(tile: tile, row: cell.row, column: cell.column, size: size))
     }
 
     /// The first place, from `start` on in reading order, where `size` fits whole.
@@ -148,26 +154,29 @@ enum HomeLayout {
 
     /// Puts `tile` at a place; the tiles it covers move on to the next free place after where
     /// they were (spec HT-38).
-    static func put(_ tile: HomeTile, row: Int, column: Int, in slots: [HomeSlot]) -> [HomeSlot] {
-        let moved = placement(of: HomeSlot(tile: tile, row: row, column: column))
+    static func put(_ tile: HomeTile, row: Int, column: Int, size: TileSize? = nil, in slots: [HomeSlot]) -> [HomeSlot] {
+        let chosen = size ?? slots.first { $0.tile == tile }?.size
+        let moved = placement(of: HomeSlot(tile: tile, row: row, column: column, size: chosen))
+        let ownSize = HomeSlot(tile: tile, row: 0, column: 0, size: chosen).size
         let covered = Set(cells(row: moved.row, column: moved.column, size: moved.size, width: moved.size.columns))
         var kept = slots.filter { $0.tile != tile }
         let pushed = ordered(kept.filter { !cells(of: [placement(of: $0)]).isDisjoint(with: covered) })
         kept.removeAll { pushed.contains($0) }
-        kept.append(HomeSlot(tile: tile, row: moved.row, column: moved.column))
+        kept.append(HomeSlot(tile: tile, row: moved.row, column: moved.column, size: ownSize))
         for slot in pushed {
-            let spot = firstFree(slot.tile.size, in: kept, from: GridCell(row: slot.row, column: slot.column))
-            kept.append(HomeSlot(tile: slot.tile, row: spot.row, column: spot.column))
+            let spot = firstFree(slot.size, in: kept, from: GridCell(row: slot.row, column: slot.column))
+            kept.append(HomeSlot(tile: slot.tile, row: spot.row, column: spot.column, size: slot.size))
         }
         return kept
     }
 
     /// An ordered list of tiles (saved before v1.7.2) laid out in five columns (spec HT-38).
-    static func slots(from tiles: [HomeTile]) -> [HomeSlot] {
+    static func slots(from tiles: [HomeTile], sizes: [HomeTile: TileSize] = [:]) -> [HomeSlot] {
         var slots: [HomeSlot] = []
         for tile in tiles where !slots.contains(where: { $0.tile == tile }) {
-            let spot = firstFree(tile.size, in: slots)
-            slots.append(HomeSlot(tile: tile, row: spot.row, column: spot.column))
+            let size = HomeSlot(tile: tile, row: 0, column: 0, size: sizes[tile]).size
+            let spot = firstFree(size, in: slots)
+            slots.append(HomeSlot(tile: tile, row: spot.row, column: spot.column, size: size))
         }
         return slots
     }

@@ -11,6 +11,9 @@ struct TogglesTabView: View {
 
     @State private var frames: [QuickToggle: CGRect] = [:]
     @State private var dragged: QuickToggle?
+    /// Where the pointer is while dragging, and where on the tile it grabbed it (spec QT-8, QT-16).
+    @State private var pointer = CGPoint.zero
+    @State private var grab = CGSize.zero
     @State private var lastMove = Date.distantPast
     /// Where the iPad, Spencer and Focus menus drop down (spec QT-14).
     @State private var anchors = Dictionary(uniqueKeysWithValues: QuickToggle.allCases.map { ($0, MenuAnchor()) })
@@ -22,8 +25,10 @@ struct TogglesTabView: View {
                 ForEach(settings.shownToggles.filter { !$0.isNotchControl || controls != nil }) { toggle in
                     tile(toggle)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[toggle] = $0 }
-                        .opacity(dragged == toggle ? 0.45 : 1)
+                        .offset(dragged == toggle ? followOffset(toggle) : .zero)
+                        .opacity(dragged == toggle ? 0.85 : 1)
                         .scaleEffect(dragged == toggle ? 1.06 : 1)
+                        .zIndex(dragged == toggle ? 1 : 0)
                         .gesture(reorder(toggle))
                 }
             }
@@ -82,18 +87,44 @@ struct TogglesTabView: View {
     }
 
     /// Dragging a tile over another one puts it there; the order is the settings' one (spec QT-8).
+    /// The tile follows the pointer in any direction, across too, and on release lands on the
+    /// tile under the pointer, even when the last move waited for the tiles to slide (spec QT-16).
     private func reorder(_ toggle: QuickToggle) -> some Gesture {
         DragGesture(minimumDistance: 6, coordinateSpace: .named(Self.space))
             .onChanged { value in
-                if dragged != toggle { dragged = toggle }
+                if dragged != toggle {
+                    dragged = toggle
+                    let frame = frames[toggle] ?? .zero
+                    grab = CGSize(width: value.startLocation.x - frame.midX, height: value.startLocation.y - frame.midY)
+                }
+                pointer = value.location
                 // A short pause after each move, while the tiles slide, so it does not swing back.
-                guard Date().timeIntervalSince(lastMove) > 0.2,
-                      let target = frames.first(where: { $0.key != toggle && $0.value.contains(value.location) })?.key
-                else { return }
+                guard Date().timeIntervalSince(lastMove) > 0.2, let target = target(at: value.location, for: toggle) else { return }
                 lastMove = Date()
                 withAnimation(Motion.quick) { settings.moveToggle(toggle, onto: target) }
             }
-            .onEnded { _ in dragged = nil }
+            .onEnded { value in
+                if let target = target(at: value.location, for: toggle) {
+                    withAnimation(Motion.quick) { settings.moveToggle(toggle, onto: target) }
+                }
+                withAnimation(Motion.quick) { dragged = nil }
+            }
+    }
+
+    /// The tile under the pointer, or the nearest one when it is in a gap between tiles.
+    private func target(at location: CGPoint, for toggle: QuickToggle) -> QuickToggle? {
+        let others = frames.filter { $0.key != toggle }
+        if let hit = others.first(where: { $0.value.contains(location) }) { return hit.key }
+        let distance = { (frame: CGRect) in hypot(frame.midX - location.x, frame.midY - location.y) }
+        let near = others.min { distance($0.value) < distance($1.value) }
+        guard let near, distance(near.value) < near.value.width * 0.6 else { return nil }
+        return near.key
+    }
+
+    /// The dragged tile under the pointer, wherever its own place has moved to.
+    private func followOffset(_ toggle: QuickToggle) -> CGSize {
+        guard let frame = frames[toggle] else { return .zero }
+        return CGSize(width: pointer.x - grab.width - frame.midX, height: pointer.y - grab.height - frame.midY)
     }
 
     /// Empty Trash waits for its second click: the note is red (spec QT-11).
