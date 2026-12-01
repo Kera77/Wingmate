@@ -282,19 +282,6 @@ final class ClaudeUsageService {
         }
     }
 
-    /// The cached login; read from the keychain only when there is none, or it expired or was refused.
-    private func credential() async -> ClaudeCredential {
-        if let cached = cachedLogin, cached.access != rejectedAccess, cached.expires.map({ $0 > Date() }) ?? true {
-            return .token(cached)
-        }
-        let credential = await Task.detached { ClaudeCredential.read() }.value
-        guard case .token(let login) = credential else { return credential }
-        // Still the refused token: Claude Code has not renewed it meanwhile.
-        if login.access == rejectedAccess { return .expired(login) }
-        cachedLogin = login
-        return credential
-    }
-
     private func handle(data: Data, status: Int, for id: String) throws {
         let shape = ClaudeUsageParser.labels(of: data) + "\n" + ClaudeUsageParser.structure(of: data)
         let source = id == ClaudeAccount.claudeCodeID ? "Claude Code" : "added account"

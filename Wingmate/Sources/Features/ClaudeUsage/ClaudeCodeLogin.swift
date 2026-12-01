@@ -91,6 +91,19 @@ enum ClaudeCredential: Sendable {
 }
 
 extension ClaudeUsageService {
+    /// The cached login; read from the keychain only when there is none, or it expired or was refused.
+    func credential() async -> ClaudeCredential {
+        if let cached = cachedLogin, cached.access != rejectedAccess, cached.expires.map({ $0 > Date() }) ?? true {
+            return .token(cached)
+        }
+        let credential = await Task.detached { ClaudeCredential.read() }.value
+        guard case .token(let login) = credential else { return credential }
+        // Still the refused token: Claude Code has not renewed it meanwhile.
+        if login.access == rejectedAccess { return .expired(login) }
+        cachedLogin = login
+        return credential
+    }
+
     /// Renews Claude Code's expired or refused login with its refresh token and writes it back to
     /// Claude Code's keychain item, so Claude Code goes on with it too (spec CL-19). Nil, with the
     /// state set, when it could not.
