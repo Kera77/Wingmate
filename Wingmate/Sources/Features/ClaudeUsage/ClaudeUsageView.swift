@@ -154,8 +154,19 @@ struct ClaudeUsageView: View {
                         .controlSize(.small)
                 }
             case .signedOut:
-                message("The Claude Code token expired. Use Claude Code once (it renews it), then refresh.",
-                        showsRetry: true)
+                // Renewing Claude Code's login was refused (spec CL-19).
+                VStack(spacing: 10) {
+                    message("Claude Code is signed out. Sign in here to keep seeing your usage, "
+                        + "or type /login in Claude Code, then refresh.")
+                    HStack(spacing: 8) {
+                        Button("Sign in") { service.signIn() }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(service.isSigningIn)
+                        Button("Refresh", action: service.refresh)
+                            .buttonStyle(.bordered)
+                    }
+                    .controlSize(.small)
+                }
             case .failed(let error):
                 message("Couldn't load usage: \(error)", showsRetry: true)
             }

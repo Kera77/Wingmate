@@ -25,7 +25,7 @@ struct ClaudeAccountsSection: View {
         } footer: {
             Text("Add the account of the Claude desktop app (or any other) to see its usage too. It signs in in "
                 + "your browser; Wingmate keeps and renews that sign-in in its own keychain item and never touches "
-                + "Claude Code's or the desktop app's login. With several accounts the AI Usage view shows the one "
+                + "the desktop app's login; Claude Code's login it only renews when it has expired. With several accounts the AI Usage view shows the one "
                 + "in use (Auto) or the one you pick.")
                 .font(.caption)
                 .foregroundStyle(.secondary)

@@ -322,4 +322,18 @@ extension WhatsNew {
                          text: "Design picker from edge to edge, red AI warning without a frame, full calendar in the tab row.")
         ])
     ]
+
+    /// 1.17.0: what 1.16.1 brought, with Claude Code's sign-in renewed by Wingmate.
+    static let publicSections1170: [WhatsNewSection] = [
+        WhatsNewSection(title: "AI usage", symbol: "gauge.with.dots.needle.67percent", items: [
+            WhatsNewItem(symbol: "key", title: "No more expired token",
+                         text: "Wingmate renews Claude Code's sign-in by itself, so your usage shows even after days without Claude Code.")
+        ]),
+        WhatsNewSection(title: "Notch and displays", symbol: "app.badge", items: [
+            WhatsNewItem(symbol: "app.badge", title: "Badges nearest the notch stay",
+                         text: "When badges do not fit, the left icons step aside first, then the far-left badges go behind the +."),
+            WhatsNewItem(symbol: "bell", title: "Spencer after login",
+                         text: "A minute after you log in, the layout for your displays is set; the MacBook alone is recognised too.")
+        ])
+    ]
 }

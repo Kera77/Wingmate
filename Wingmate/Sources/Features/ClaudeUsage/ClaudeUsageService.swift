@@ -12,7 +12,7 @@ final class ClaudeUsageService {
         case loaded
         /// No Claude Code login in the keychain (or access was refused).
         case noCredentials
-        /// The token expired or was rejected; Claude Code renews it when it is used.
+        /// The sign-in ended: renewing it was refused (spec CL-9, CL-19).
         case signedOut
         case failed(String)
     }
@@ -43,8 +43,10 @@ final class ClaudeUsageService {
     @ObservationIgnored private var timer: Poller?
     @ObservationIgnored private var settingsObserver: ChangeObservation?
     @ObservationIgnored private var isRefreshing = false
-    /// Token read from Claude Code's keychain item, with its expiry.
-    @ObservationIgnored private var cachedToken: (token: String, expires: Date?)?
+    /// Claude Code's login read from its keychain item (spec CL-1).
+    @ObservationIgnored var cachedLogin: ClaudeCodeLogin?
+    /// An access token the server refused although it had not expired: renewed next (spec CL-19).
+    @ObservationIgnored var rejectedAccess: String?
     /// Tokens of the added accounts, read from Wingmate's keychain item once.
     @ObservationIgnored var storedTokens: [String: StoredClaudeToken] = [:]
 
@@ -235,18 +237,19 @@ final class ClaudeUsageService {
         }
     }
 
-    private func refresh(_ id: String, endpoint: URL) async {
+    private func refresh(_ id: String, endpoint: URL, retry: Bool = true) async {
         let token: String
         if id == ClaudeAccount.claudeCodeID {
             switch await credential() {
             case .missing:
                 usage[id, default: AccountUsage()].state = .noCredentials
                 return
-            case .expired:
-                usage[id, default: AccountUsage()].state = .signedOut
-                return
-            case .token(let value, _):
+            case .expired(let login):
+                // Renewed with Claude Code's refresh token and written back (spec CL-19).
+                guard let value = await renewClaudeCode(login) else { return }
                 token = value
+            case .token(let login):
+                token = login.access
             }
         } else {
             guard let value = await accountToken(id) else {
@@ -257,6 +260,13 @@ final class ClaudeUsageService {
         }
         do {
             let (data, status) = try await Self.fetch(endpoint, token: token)
+            if retry, id == ClaudeAccount.claudeCodeID, status == 401 {
+                // Refused before its expiry: renew it once right away (spec CL-19).
+                rejectedAccess = token
+                cachedLogin = nil
+                await refresh(id, endpoint: endpoint, retry: false)
+                return
+            }
             try handle(data: data, status: status, for: id)
         } catch {
             usage[id, default: AccountUsage()].state = .failed(error.localizedDescription)
@@ -272,15 +282,16 @@ final class ClaudeUsageService {
         }
     }
 
-    /// The cached token; read from the keychain only when there is none, or it expired or was refused.
+    /// The cached login; read from the keychain only when there is none, or it expired or was refused.
     private func credential() async -> ClaudeCredential {
-        if let cached = cachedToken, cached.expires.map({ $0 > Date() }) ?? true {
-            return .token(cached.token, expires: cached.expires)
+        if let cached = cachedLogin, cached.access != rejectedAccess, cached.expires.map({ $0 > Date() }) ?? true {
+            return .token(cached)
         }
         let credential = await Task.detached { ClaudeCredential.read() }.value
-        if case .token(let token, let expires) = credential {
-            cachedToken = (token, expires)
-        }
+        guard case .token(let login) = credential else { return credential }
+        // Still the refused token: Claude Code has not renewed it meanwhile.
+        if login.access == rejectedAccess { return .expired(login) }
+        cachedLogin = login
         return credential
     }
 
@@ -293,7 +304,7 @@ final class ClaudeUsageService {
             apply(try ClaudeUsageParser.limits(from: data), for: id)
         case 401, 403:
             // Claude Code may have renewed the token meanwhile: read it again next time.
-            if id == ClaudeAccount.claudeCodeID { cachedToken = nil } else { storedTokens[id] = nil }
+            if id == ClaudeAccount.claudeCodeID { cachedLogin = nil } else { storedTokens[id] = nil }
             usage[id, default: AccountUsage()].state = .signedOut
         default:
             usage[id, default: AccountUsage()].state = .failed("HTTP \(status)")

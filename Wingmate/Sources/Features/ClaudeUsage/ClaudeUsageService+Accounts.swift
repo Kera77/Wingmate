@@ -131,37 +131,3 @@ extension ClaudeUsageService {
         apply(limits, for: account.id)
     }
 }
-
-/// Claude Code's login, read from the keychain item it stores (spec CL-1).
-enum ClaudeCredential: Sendable {
-    case token(String, expires: Date?)
-    case expired
-    case missing
-
-    static let service = "Claude Code-credentials"
-
-    /// Read with `/usr/bin/security`, the tool Claude Code itself stores the item with, so the
-    /// item's access list allows it and macOS does not ask for the password. (Reading it through
-    /// the keychain API asked again every time Claude Code renewed its token.)
-    nonisolated static func read() -> ClaudeCredential {
-        // A long limit: macOS may ask the owner about the keychain item first.
-        guard let result = ProcessRunner.run("/usr/bin/security", ["find-generic-password", "-s", service, "-w"], timeout: 120),
-              result.succeeded
-        else { return .missing }
-        let data = result.output
-        let trimmed = String(bytes: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return parse(Data(trimmed.utf8), now: Date())
-    }
-
-    nonisolated static func parse(_ data: Data, now: Date) -> ClaudeCredential {
-        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let oauth = json["claudeAiOauth"] as? [String: Any],
-              let token = oauth["accessToken"] as? String, !token.isEmpty
-        else { return .missing }
-        let expires = ((oauth["expiresAt"] as? NSNumber)?.doubleValue).map { Date(timeIntervalSince1970: $0 / 1000) }
-        if let expires, expires <= now {
-            return .expired
-        }
-        return .token(token, expires: expires)
-    }
-}
