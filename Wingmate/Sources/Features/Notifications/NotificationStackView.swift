@@ -11,6 +11,8 @@ struct NotificationStackView: View {
     var close: () -> Void = {}
     /// Removes every notification and closes the card (spec E-12).
     var clearAll: () -> Void = {}
+    /// Each change puts the typing into the reply field: a swipe down on the card (spec E-38).
+    var replyRequest = 0
 
     /// The reply goes to the newest message's chat.
     private var replyTarget: AppNotification? { notifications.last }
@@ -67,6 +69,7 @@ struct NotificationStackView: View {
                     // Long cards start at the top and scroll down (spec E-23).
                     if let first = notifications.first { proxy.scrollTo(first.id, anchor: .top) }
                 }
+                .onChange(of: replyRequest) { _, _ in if canReply { focusRequest += 1 } }
                 .onChange(of: proxyTarget) { _, target in
                     if let target { withAnimation(Motion.quick) { proxy.scrollTo(target, anchor: .bottom) } }
                 }

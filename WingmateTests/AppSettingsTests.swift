@@ -30,14 +30,14 @@ struct AppSettingsTests {
 
     @Test func lastFeatureIsPersisted() {
         let defaults = makeDefaults()
-        AppSettings(defaults: defaults).lastFeature = .info
-        #expect(AppSettings(defaults: defaults).initialFeature == .info)
+        AppSettings(defaults: defaults).lastFeature = .notes
+        #expect(AppSettings(defaults: defaults).initialFeature == .notes)
     }
 
     @Test func disabledLastFeatureFallsBackToFirstEnabled() {
         let settings = AppSettings(defaults: makeDefaults())
-        settings.lastFeature = .info
-        settings.setEnabled(.info, false)
+        settings.lastFeature = .notes
+        settings.setEnabled(.notes, false)
         #expect(settings.initialFeature == .home)
     }
 
@@ -63,11 +63,11 @@ struct AppSettingsTests {
     /// Users upgrading from a version without a feature get it appended and enabled.
     @Test func newFeatureIsAppendedAndEnabledForExistingUsers() {
         let defaults = makeDefaults()
-        defaults.set(["info", "home"], forKey: "featureOrder")
+        defaults.set(["notes", "home"], forKey: "featureOrder")
         defaults.set(["home"], forKey: "enabledFeatures")
         let settings = AppSettings(defaults: defaults)
-        let added = FeatureID.allCases.filter { $0 != .info && $0 != .home }
-        #expect(settings.featureOrder == [.info, .home] + added)
+        let added = FeatureID.allCases.filter { $0 != .notes && $0 != .home }
+        #expect(settings.featureOrder == [.notes, .home] + added)
         #expect(settings.activeFeatures == [.home] + added)
     }
 
@@ -122,17 +122,17 @@ struct AppSettingsTests {
     /// Spec M-6: reordering in the menu bar keeps disabled features in place.
     @Test func moveActiveFeatureKeepsDisabledInPlace() {
         let settings = AppSettings(defaults: makeDefaults())
-        settings.featureOrder = [.home, .info, .calendar, .notes]
-        settings.setEnabled(.info, false)
+        settings.featureOrder = [.home, .reminders, .calendar, .notes]
+        settings.setEnabled(.reminders, false)
         #expect(settings.activeFeatures.prefix(3) == [.home, .calendar, .notes])
 
         settings.moveActiveFeature(.notes, toActiveIndex: 0)
-        #expect(Array(settings.featureOrder.prefix(4)) == [.notes, .info, .home, .calendar])
+        #expect(Array(settings.featureOrder.prefix(4)) == [.notes, .reminders, .home, .calendar])
         #expect(settings.activeFeatures.prefix(3) == [.notes, .home, .calendar])
 
         settings.moveActiveFeature(.notes, toActiveIndex: 99)
         #expect(settings.activeFeatures.last == .notes)
-        #expect(settings.featureOrder[1] == .info)
+        #expect(settings.featureOrder[1] == .reminders)
     }
 
     @Test func dragTargetIndex() {

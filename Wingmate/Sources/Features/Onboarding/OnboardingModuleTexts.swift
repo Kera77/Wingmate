@@ -47,8 +47,6 @@ enum OnboardingModuleTexts {
             + "The current track also shows beside the closed notch.",
         .home: "Tiles with what matters from your modules: the next event, the clock, CPU and more. "
             + "Click a tile to open its module, drag it to move it; choose the tiles in Settings › Modules › Home. "
-            + "Some tiles work on their own, like the Notepad calculator.",
-        .info: "Version, display and notch details of Wingmate. "
-            + "Useful for troubleshooting."
+            + "Some tiles work on their own, like the Notepad calculator."
     ]
 }

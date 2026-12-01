@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [1.18.2] - 2026-12-01
+
+Test build.
+
+### Added
+- Notifications: on a chat card opened by hover under the notch (Beeper, Google Chat, any app with a
+  reply field), a two-finger swipe down puts the typing into the reply field, like a click (E-38).
+
+### Changed
+- A module that pinned the notch when opened (its Pin setting with a shortcut, Quick shortcuts, the
+  module switcher) releases the pin when you move to another module; a pin set with the lock stays (SC-15).
+- The Info module is gone; the version stays in Settings › About and on the Home's Version tile (M-27).
+
+### Fixed
+- Notes: an outlined icon like the other modules instead of macOS 27's filled, greyer one (M-28).
+- Tray: in the grid the file under the pointer no longer gets a grey box, only its icon grows (FT-19).
+
+User guide, onboarding texts and What's new updated.
+
 ## [1.18.1] - 2026-12-01
 
 Test build.

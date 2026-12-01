@@ -263,7 +263,8 @@ struct TrayFileCell: View {
             .padding(4)
             .background(
                 RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous)
-                    .fill(Color.white.level(isChosen ? 0.16 : 0))
+                    // In the grid the hovered file is the chosen one (spec FT-8c): only its icon grows, no grey (spec FT-19).
+                    .fill(Color.white.level(isChosen && isRow ? 0.16 : 0))
             )
             // A tile shows its whole name while the mouse is over it (spec FT-11c, FT-11d).
             .overlay(alignment: .top) {

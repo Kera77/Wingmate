@@ -6,6 +6,7 @@ extension NotchController {
 
     func handleScroll(_ event: NSEvent) -> Bool {
         if !model.isExpanded { return handleCollapsedScroll(event) }
+        if model.isShowingNotifications { replyOnSwipeDown(event) }
         // The settings scroll on their own; no feature switching there. Over the icons left of the
         // notch and the buttons right of it their row scrolls, no module switch (spec M-24, TS-1).
         let pointer = NSEvent.mouseLocation
@@ -47,6 +48,16 @@ extension NotchController {
             }
         }
         return swipe.isHorizontalGesture && (phase != .none || isMomentum)
+    }
+
+    /// Over a chat card opened by hover a swipe down puts the typing into the reply field, like a
+    /// click on a message (spec E-38). The event goes on, so the messages still scroll.
+    private func replyOnSwipeDown(_ event: NSEvent) {
+        guard model.notificationsCanReply, model.geometry.rect(for: model.openSize).contains(NSEvent.mouseLocation),
+              revealDirection(of: event) == .open
+        else { return }
+        Haptics.perform(.open, settings: settings)
+        model.replyFocusRequest += 1
     }
 
     /// The quick toggles' page closes, back to the module under it (spec QT-6); out of an app in

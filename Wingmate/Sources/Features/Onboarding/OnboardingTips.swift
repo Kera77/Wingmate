@@ -49,7 +49,7 @@ enum OnboardingTips {
             + "Settings › Calendar › Weather, where the morning forecast at the first unlock is set too.",
         "notifications.all": "Everything that arrived, grouped by app and sender; click one to open its app. "
             + "Swipe a notification up or click × to dismiss it, right-click to snooze it. Swipe over the tab row to "
-            + "switch tabs.",
+            + "switch tabs. On a chat card under the notch, swipe down to type a reply.",
         "notifications.chats": "Your unread Beeper and Google Chat conversations as cards. Click a card to read it "
             + "and reply right here; the tick marks a Beeper chat as read.",
         "notifications.beeper": "Beeper's chats on the left, the conversation on the right; the sidebar button hides "
@@ -103,8 +103,6 @@ enum OnboardingTips {
             + "to the Tray. + makes a new shortcut.",
         "terminal": "A real shell that keeps running when the notch closes. ⌘T opens a tab, ⌘W closes it, and a "
             + "dropped file pastes its path. The header button opens the folder in Terminal.",
-        "info": "Version, display and notch details of Wingmate. To report a problem, Settings › About › Copy "
-            + "Diagnostics collects what is needed, without any content.",
         "tools.timer": "Click a preset, or type a time like 12, 1:30 or 1h 15m and press Return; a name is optional. "
             + "Up to five timers run at once beside the closed notch; hover one for Pause, +1 min and ×.",
         "tools.stopwatch": "Start, take laps while it runs, reset when stopped. The fastest lap is green, the slowest "

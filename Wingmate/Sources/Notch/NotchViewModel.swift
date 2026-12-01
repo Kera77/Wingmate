@@ -5,7 +5,7 @@ import SwiftUI
 @Observable
 final class NotchViewModel {
     private(set) var isExpanded = false { didSet { noteOpened() } }
-    private(set) var currentFeature: FeatureID { didSet { noteOpened(); leaveTileIfMoved(); leaveCleanerIfMoved() } }
+    private(set) var currentFeature: FeatureID { didSet { noteOpened(); leaveTileIfMoved(); leaveCleanerIfMoved(); releaseModulePin() } }
     /// The module opened from a Home tile, until it goes back or away (spec HT-11).
     var tileOpening: TileOpening?
     /// The Cleaner shows in place of the Stats (spec TT-8).
@@ -43,7 +43,11 @@ final class NotchViewModel {
     /// The first-launch tour fills the open panel until it ends (spec OB-36).
     var showsTour = false
     /// Lock in the top row: the panel stays open even when the pointer leaves it (spec SZ-8).
-    var isPinned = false
+    var isPinned = false { didSet { if !isPinned { pinnedBy = nil } } }
+    /// The module whose opening pinned the panel (spec SC-2); moving to another releases the pin (spec SC-15).
+    @ObservationIgnored var pinnedBy: FeatureID?
+    /// A swipe down over a hovered chat card puts the typing into its reply field (spec E-38).
+    var replyFocusRequest = 0
     /// The modules of a shortcut chain under the closed notch while it is held (spec SC-5).
     var moduleChoice: ModuleChoice?
     /// The settings keep the panel open until the next click outside it (spec C-6).
@@ -157,21 +161,6 @@ final class NotchViewModel {
         currentFeature = settings.initialFeature
         currentFeature = lastTab(of: settings.hostFeature(of: settings.initialFeature))
     }
-
-    /// The panel needs keyboard focus: for the settings' controls and for typing calculations.
-    var wantsKeyboard: Bool {
-        // The screenshot editor types text and takes ⌘Z and Esc (spec SH-7).
-        if editor != nil { return true }
-        guard !isShowingOverlayPage else { return false }
-        return isExpanded && !isPreview && (isShowingNotifications ? notificationsCanReply
-            : isShowingSettings || Self.typingFeatures.contains(currentFeature)
-                || currentFeature == .home && HomeTileSettings.shared.hasFields)
-    }
-
-    /// Modules that take the keyboard (text fields, Space for Quick Look).
-    private static let typingFeatures: Set<FeatureID> = [
-        .calculator, .notes, .reminders, .notifications, .claudeChat, .clipboard, .tray, .terminal, .appleShortcuts
-    ]
 
     /// The notifications module's tab, kept across launches (spec UM-8).
     var notificationsTab: NotificationsTab = NotchViewModel.storedTab {

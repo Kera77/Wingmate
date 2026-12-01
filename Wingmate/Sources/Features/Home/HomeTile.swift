@@ -81,7 +81,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     case shortcuts = "appleShortcuts.shortcuts"
     case quickToggles = "tools.quickToggles"
     case keepAwake = "tools.keepAwake"
-    case version = "info.version"
+    case version = "home.version"
 
     var id: String { rawValue }
 
@@ -154,7 +154,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
         .shortcuts: Info(feature: .appleShortcuts, title: "Shortcuts", size: .wide),
         .quickToggles: Info(feature: .tools, title: "Quick toggles", size: .wide),
         .keepAwake: Info(feature: .tools, title: "Keep Awake", size: .small),
-        .version: Info(feature: .info, title: "Version", size: .small)
+        .version: Info(feature: .home, title: "Version", size: .small)
     ]
 
     /// The module the tile opens (spec HT-11); the Home's own tiles open nothing.
@@ -172,9 +172,14 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     static let withOptions: Set<HomeTile> = [.worldClock, .run]
 
     /// Saved ids back to tiles: unknown ones and repeats are left out (spec HT-15, HT-23).
+    /// A saved id, also from before the Info module went (spec M-27).
+    init?(saved id: String) {
+        self.init(rawValue: id == "info.version" ? Self.version.rawValue : id)
+    }
+
     static func decode(_ ids: [String]) -> [HomeTile] {
         var tiles: [HomeTile] = []
-        for tile in ids.compactMap(HomeTile.init(rawValue:)) where !tiles.contains(tile) {
+        for tile in ids.compactMap(HomeTile.init(saved:)) where !tiles.contains(tile) {
             tiles.append(tile)
         }
         return tiles
