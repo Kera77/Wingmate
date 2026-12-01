@@ -327,6 +327,13 @@ extension NotchController {
         withAnimation(.easeOut(duration: 0.06)) { model.hidesGlass = true }
         withAnimation(Self.animation) { model.setSwitcher(false) }
         collapse()
+        // Hidden only while the switcher moves: left hidden, a badge's list under the closed notch
+        // had no glass and its text could not be read (spec B-20).
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(0.5))
+            guard let self, !self.model.isShowingSwitcher else { return }
+            self.model.hidesGlass = false
+        }
     }
 
     /// The drop-down's length (`switcherAnimation`) and when the glass starts and fades in, so

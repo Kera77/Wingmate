@@ -1,5 +1,5 @@
-import Foundation
 import Observation
+import SwiftUI
 
 /// What the tasks counter beside the notch shows (spec R-10).
 struct TaskCount: Equatable, Sendable {
@@ -307,7 +307,8 @@ final class TaskIndicator {
                 next?.listRows = (all.first { $0.listID == chosenListID } ?? TaskIndicatorLogic.defaultGroup(all))?.items.count
             }
         }
-        if next != shown { shown = next }
+        // The counter, its list and its going away move smoothly, never in jumps (spec R-33).
+        if next != shown { withAnimation(.smooth(duration: 0.3)) { shown = next } }
         scheduleWake(at: TaskIndicatorLogic.nextChange(items, now: now, later: later, hiddenUntil: hiddenUntil))
     }
 

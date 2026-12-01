@@ -71,8 +71,12 @@ struct TasksDropDown<Dismiss: View>: View {
                     ForEach(items) { task in
                         TaskDropDownRow(task: task) { tasks.complete(task) }
                             .overdueActions(tasks.isOverdueNotice(task) ? tasks : nil, task: task)
+                            .transition(.opacity)
                     }
                 }
+                // A checked-off row fades and the rest close up; today's last one gives way to
+                // the other open tasks the same way (spec R-33).
+                .animation(.smooth(duration: 0.3), value: items.map(\.id))
                 .tabContent(selected?.listID)
             }
             .scrollIndicators(.never)

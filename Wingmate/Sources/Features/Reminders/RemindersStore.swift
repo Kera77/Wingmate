@@ -20,6 +20,8 @@ final class RemindersStore {
     private(set) var recentlyCompleted: [ReminderItem] = []
     /// Checked in the UI, saved a moment later (so the tick can be seen).
     private(set) var completing: Set<String> = []
+    /// Saved as completed: a read that started before the save does not bring them back (spec R-33).
+    @ObservationIgnored private var justCompleted: [String: Date] = [:]
     var errorMessage: String?
     /// What the left column shows (spec R-15); the right one shows `rightSource`.
     var leftSource: ReminderSource {
@@ -198,7 +200,7 @@ final class RemindersStore {
         let predicate = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: nil)
         store.fetchReminders(matching: predicate) { [weak self] reminders in
             let items = (reminders ?? []).map(Self.makeItem)
-            Task { @MainActor in self?.open = items }
+            Task { @MainActor in self?.setOpen(items) }
         }
         fetchCompleted()
     }
@@ -227,14 +229,30 @@ final class RemindersStore {
         Task { [weak self] in
             try? await Task.sleep(for: Self.completionDelay)
             guard let self, self.completing.contains(item.id) else { return }
-            self.setCompleted(item.id, true)
+            // Out of the open list before it stops being "completing", so it never shows again
+            // for a moment while the list is read anew (spec R-33).
+            if self.setCompleted(item.id, true) {
+                self.justCompleted[item.id] = Date()
+                self.open.removeAll { $0.id == item.id }
+            }
             self.completing.remove(item.id)
         }
     }
 
+    /// The freshly read open reminders, without the ones just completed: a read that started
+    /// before their save would still list them (spec R-33).
+    private func setOpen(_ items: [ReminderItem]) {
+        let now = Date()
+        justCompleted = justCompleted.filter { now.timeIntervalSince($0.value) < Self.completedGrace }
+        open = justCompleted.isEmpty ? items : items.filter { justCompleted[$0.id] == nil }
+    }
+
+    private static let completedGrace: TimeInterval = 5
+
     /// Unticks: a pending tick is cancelled, a completed reminder is reopened.
     func uncomplete(_ item: ReminderItem) {
         if completing.remove(item.id) != nil { return }
+        justCompleted[item.id] = nil
         if item.isCompleted { setCompleted(item.id, false) }
     }
 
@@ -274,16 +292,21 @@ final class RemindersStore {
         }
     }
 
-    private func setCompleted(_ id: String, _ completed: Bool) {
-        guard let reminder = store.calendarItem(withIdentifier: id) as? EKReminder else { return }
+    /// - Returns: whether it was saved.
+    @discardableResult
+    private func setCompleted(_ id: String, _ completed: Bool) -> Bool {
+        guard let reminder = store.calendarItem(withIdentifier: id) as? EKReminder else { return false }
         reminder.isCompleted = completed
+        var saved = false
         do {
             try store.save(reminder, commit: true)
             errorMessage = nil
+            saved = true
         } catch {
             errorMessage = "Couldn't save: \(error.localizedDescription)"
         }
         reload()
+        return saved
     }
 }
 

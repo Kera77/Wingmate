@@ -61,6 +61,8 @@ final class NotificationService {
     @ObservationIgnored var secondDeadline: Date?
     /// The sticky notice under the closed notch, set by the app (spec E-28).
     @ObservationIgnored var stickyNotice: () -> StickyNotice? = { nil }
+    /// Puts the Claude app's waiting notification under the notch as a notice (spec CQ-8).
+    @ObservationIgnored var claudeAppWaits: (StickyNotice) -> Void = { _ in }
     /// The notch panels whose pointer rests on the peek beside the notch (spec PV-39).
     @ObservationIgnored var peekHolders: Set<ObjectIdentifier> = []
     /// A newer notification that waits until the pointer leaves the shown one (spec PV-39).
@@ -253,6 +255,7 @@ final class NotificationService {
 
     func handle(_ records: [NotificationRecord]) {
         var incoming: [AppNotification] = []
+        var asking: Set<Int64> = []
         let defaultBrowser = records.isEmpty ? nil : ActiveBrowser.defaultBundleID()
         for record in records {
             lastSeenID = max(lastSeenID, record.id)
@@ -275,6 +278,12 @@ final class NotificationService {
                     + "as=\(notification.appIdentifier) shown=\(enabled)\(otherBrowser ? " (not the default browser)" : "") "
                     + "fields=\(NotificationParser.keySummary(of: record.data))"
             )
+            // The Claude app waits for an answer: always under the notch, not as a passing peek (spec CQ-8).
+            if let title = ClaudeAppQuestion.title(for: notification, now: Date()) {
+                DiagnosticsLog.append("claude-hook", "claude app waits: \(title)")
+                claudeAppWaits(ClaudeAppQuestion.notice(for: notification, title: title))
+                asking.insert(notification.id)
+            }
             if enabled {
                 incoming.append(notification)
                 if hidesBanner(for: notification.appIdentifier) { bannerDismisser.dismiss(notification) }
@@ -293,7 +302,7 @@ final class NotificationService {
         unseen.removeAll(where: replaced)
         recent = Array((incoming.reversed() + recent).prefix(Self.historyLimit))
         unseen = Array((unseen + incoming).suffix(Self.unseenLimit))
-        showPeek(newest)
+        if !asking.contains(newest.id) { showPeek(newest) }
     }
 
     func showPeekAgain(_ notification: AppNotification) {

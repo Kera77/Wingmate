@@ -143,8 +143,9 @@ extension NotchView {
     private var designFill: some View {
         DesignBackground(
             design: settings.design, shape: shape, isOpen: showsDesign, layer: layer,
-            // The panel's opacity is for the open panel only (spec D-25).
-            openOpacity: showsPeekDesign ? 1 : settings.panelOpacity,
+            // The panel's opacity is for the open panel only (spec D-25): a drop-down under the
+            // closed notch (a badge's list, a counter's) keeps full glass, readable (spec B-20).
+            openOpacity: showsPeekDesign || !model.isExpanded ? 1 : settings.panelOpacity,
             topRow: showsPeekDesign ? geometry.notchSize.height
                 : settings.design == .split ? geometry.blackRowHeight : geometry.menuBarHeight,
             glassTint: wallpaperTone.tint(for: geometry.screenFrame),

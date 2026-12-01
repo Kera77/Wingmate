@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-01
+
+Public release.
+
+### Changed
+- System: Top processes are sorted by memory by default, and the switch reads Memory | CPU; the Home
+  Top processes tile shows the value it is sorted by (SY-15). The user guide and What's new mention it.
+- Claude app: when the Claude desktop app's own notification asks for an approval or an answer, it no
+  longer passes by as a pop-up: a "Claude needs you" / "Claude asks" line stands under the notch, also
+  during a Focus and with the app's notifications off in Wingmate, until the Claude app comes forward
+  or it is swiped away (CQ-8). User guide and What's new updated.
+
+### Fixed
+- Tasks counter: a ticked task no longer disappears, comes back for a moment and disappears again; it
+  fades once and the rows close up. Ticking today's last task moves the list smoothly to the other open
+  tasks, or the list folds away without the neighbouring icon's details jumping in (R-33).
+- A badge's list under the closed notch was see-through and hard to read in Liquid glass: drop-downs
+  under the closed notch keep full glass (the panel opacity is for the open panel), and the glass is no
+  longer left hidden after the window switcher closed (B-20).
+
 ## [1.17.0] - 2026-12-01
 
 Public release: everything from the 1.16.1 test build, plus the fix below.

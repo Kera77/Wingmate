@@ -25,3 +25,19 @@ extension NotchController {
         return image
     }
 }
+
+// MARK: - Hover polling
+
+extension NotchController {
+    /// While open, poll the pointer: mouse-moved events aren't reliably delivered to a
+    /// non-key panel, and polling only runs while the panel is open.
+    func startHoverTimer() {
+        guard hoverTimer == nil else { return }
+        hoverTimer = RepeatingTimer.start(every: 0.05) { [weak self] in self?.pointerMoved() }
+    }
+
+    func stopHoverTimer() {
+        hoverTimer?.invalidate()
+        hoverTimer = nil
+    }
+}

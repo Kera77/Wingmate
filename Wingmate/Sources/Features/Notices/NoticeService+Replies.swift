@@ -55,6 +55,22 @@ extension NoticeService {
     }
 
     /// The app Claude Code runs in came forward: it asks there (spec CQ-6).
+    /// The notifications see the notice standing (spec E-28) and hand over the Claude app's
+    /// waiting notifications (spec CQ-8).
+    func connect(_ notifications: NotificationService) {
+        notifications.stickyNotice = { [weak self] in self?.notice }
+        notifications.claudeAppWaits = { [weak self] in self?.showClaudeAppQuestion($0) }
+    }
+
+    /// The Claude app's own waiting notification (spec CQ-8): it stands until the Claude app comes
+    /// forward (where it is answered) or it is swiped away. A question from the hooks already
+    /// standing for the same app is not covered.
+    func showClaudeAppQuestion(_ question: StickyNotice) {
+        if let shown = notice, shown.isQuestion, shown.appIdentifier == question.appIdentifier, shown.reply != nil { return }
+        show(question)
+        watchActivation()
+    }
+
     func watchActivation() {
         guard activationObserver == nil else { return }
         activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -62,8 +78,13 @@ extension NoticeService {
         ) { [weak self] note in
             let app = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier
             MainActor.assumeIsolated {
-                guard let self, let app, self.notice?.reply != nil, self.notice?.appIdentifier == app else { return }
-                self.withdrawButtons(pass: true)
+                guard let self, let app, let shown = self.notice, shown.appIdentifier == app else { return }
+                if shown.reply != nil {
+                    self.withdrawButtons(pass: true)
+                } else if shown.isQuestion, app == ClaudeAppQuestion.appIdentifier {
+                    // Answered in the Claude app itself (spec CQ-8).
+                    self.remove(shown)
+                }
             }
         }
     }

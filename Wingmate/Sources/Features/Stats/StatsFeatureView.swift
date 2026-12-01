@@ -143,8 +143,9 @@ struct StatsProcessList: View {
                 Text("Top processes").font(.notch(size: 11, weight: .semibold)).foregroundStyle(Color.white.level(0.6))
                 Spacer()
                 Picker("Sort", selection: $service.sortsByMemory) {
-                    Text("CPU").tag(false)
+                    // Memory first and the default (spec SY-15).
                     Text("Memory").tag(true)
+                    Text("CPU").tag(false)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
