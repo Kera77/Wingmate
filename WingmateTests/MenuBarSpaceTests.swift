@@ -52,18 +52,29 @@ struct MenuBarSpaceTests {
         let all = ["a", "b", "c", "d"].map(badge)
         let items = [IndicatorItem.working]
         let full = IndicatorLayout(items: items, badges: all).leftWidth
+        let withoutIcons = IndicatorLayout(items: items, badges: all, hidesIcons: true).leftWidth
 
         #expect(BadgeFit.make(badges: all, items: items, room: nil, unfolded: false) == BadgeFit(shown: all, hidden: 0))
         #expect(BadgeFit.make(badges: all, items: items, room: full, unfolded: false).hidden == 0)
+        #expect(BadgeFit.make(badges: all, items: items, room: full, unfolded: false).hidesIcons == false)
 
-        let tight = BadgeFit.make(badges: all, items: items, room: full - 1, unfolded: false)
+        // The left icons go first (spec B-19).
+        let iconless = BadgeFit.make(badges: all, items: items, room: withoutIcons, unfolded: false)
+        #expect(iconless == BadgeFit(shown: all, hidden: 0, hidesIcons: true))
+
+        // Then the badges at the far left go behind the "+"; those nearest the notch stay.
+        let tight = BadgeFit.make(badges: all, items: items, room: withoutIcons - 1, unfolded: false)
         #expect(tight.hidden > 0)
-        #expect(tight.shown + Array(all.dropFirst(tight.shown.count)) == all)
-        #expect(IndicatorLayout(items: items, badges: tight.shown, overflow: true).leftWidth <= full - 1)
-        // Hovering the "+" shows them all.
-        #expect(BadgeFit.make(badges: all, items: items, room: full - 1, unfolded: true).hidden == 0)
+        #expect(tight.hidesIcons)
+        #expect(Array(all.prefix(tight.hidden)) + tight.shown == all)
+        #expect(tight.shown.last == all.last)
+        #expect(IndicatorLayout(items: items, badges: tight.shown, overflow: true, hidesIcons: true).leftWidth <= withoutIcons - 1)
+        // Hovering the "+" shows them all, the icons too.
+        #expect(BadgeFit.make(badges: all, items: items, room: withoutIcons - 1, unfolded: true) == BadgeFit(shown: all, hidden: 0))
         // No room at all: only the "+".
-        #expect(BadgeFit.make(badges: all, items: items, room: 0, unfolded: false) == BadgeFit(shown: [], hidden: 4))
+        #expect(BadgeFit.make(badges: all, items: items, room: 0, unfolded: false) == BadgeFit(shown: [], hidden: 4, hidesIcons: true))
+        // No badges: the icons stay (the side folds instead, spec B-18).
+        #expect(BadgeFit.make(badges: [], items: items, room: 0, unfolded: false).hidesIcons == false)
     }
 
     @Test func thePlusSitsLeftOfTheBadges() {

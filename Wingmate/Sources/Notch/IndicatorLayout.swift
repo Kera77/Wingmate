@@ -272,8 +272,9 @@ struct IndicatorLayout: Equatable {
         self.overflowWidth = overflow ? Self.overflowChipWidth : 0
     }
 
-    init(items: [IndicatorItem], badges: [BadgeItem] = [], overflow: Bool = false) {
-        let slots = IndicatorItem.iconSlots(for: items)
+    /// `hidesIcons`: no icons left of the notch, the badges need the room (spec B-19).
+    init(items: [IndicatorItem], badges: [BadgeItem] = [], overflow: Bool = false, hidesIcons: Bool = false) {
+        let slots = hidesIcons ? [] : IndicatorItem.iconSlots(for: items)
         self.init(
             slotWidths: items.map(\.slotWidth), iconSlots: slots, iconWidths: slots.map { items[$0].iconWidth },
             badgeWidths: badges.map(\.width), overflow: overflow

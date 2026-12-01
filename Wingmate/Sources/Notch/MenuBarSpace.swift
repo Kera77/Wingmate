@@ -119,23 +119,28 @@ enum MenuBarSpace {
     }
 }
 
-/// How many badges fit, and how many wait behind the "+" (spec B-8).
+/// How many badges fit, and how many wait behind the "+" (spec B-8, B-19).
 struct BadgeFit: Equatable {
     let shown: [BadgeItem]
     let hidden: Int
+    /// The icons left of the notch make room for the badges (spec B-19).
+    var hidesIcons = false
 
-    /// All badges if they fit in `room` (or when unfolded); otherwise the first ones that fit
-    /// together with the "+".
+    /// All badges if they fit in `room` (or when unfolded). Otherwise the left icons go first; if
+    /// the badges still do not fit, those nearest the notch stay and the rest wait behind the "+".
     static func make(badges: [BadgeItem], items: [IndicatorItem], room: CGFloat?, unfolded: Bool) -> BadgeFit {
-        guard let room, !unfolded,
+        guard let room, !unfolded, !badges.isEmpty,
               IndicatorLayout(items: items, badges: badges).leftWidth > room
         else { return BadgeFit(shown: badges, hidden: 0) }
+        if IndicatorLayout(items: items, badges: badges, hidesIcons: true).leftWidth <= room {
+            return BadgeFit(shown: badges, hidden: 0, hidesIcons: true)
+        }
         for count in stride(from: badges.count - 1, through: 0, by: -1) {
-            let shown = Array(badges.prefix(count))
-            if IndicatorLayout(items: items, badges: shown, overflow: true).leftWidth <= room {
-                return BadgeFit(shown: shown, hidden: badges.count - count)
+            let shown = Array(badges.suffix(count))
+            if IndicatorLayout(items: items, badges: shown, overflow: true, hidesIcons: true).leftWidth <= room {
+                return BadgeFit(shown: shown, hidden: badges.count - count, hidesIcons: true)
             }
         }
-        return BadgeFit(shown: [], hidden: badges.count)
+        return BadgeFit(shown: [], hidden: badges.count, hidesIcons: true)
     }
 }

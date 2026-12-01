@@ -12,6 +12,8 @@ struct NotchIndicatorView: View {
     var badges: [BadgeItem] = []
     /// Badges behind the "+" (spec B-8).
     var hiddenBadges = 0
+    /// No icons left of the notch: the badges need the room (spec B-19).
+    var hidesIcons = false
     var hoveredBadge: String?
     /// Written under the row while no indicator's details are open (spec CN-1).
     var notice: StickyNotice?
@@ -79,7 +81,7 @@ struct NotchIndicatorView: View {
     var folds = SideFolds.none
 
     private var layout: IndicatorLayout {
-        var layout = IndicatorLayout(items: items, badges: badges, overflow: hiddenBadges > 0)
+        var layout = IndicatorLayout(items: items, badges: badges, overflow: hiddenBadges > 0, hidesIcons: hidesIcons)
         layout.folds = folds
         return layout
     }

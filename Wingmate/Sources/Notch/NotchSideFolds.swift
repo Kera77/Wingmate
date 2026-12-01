@@ -101,7 +101,7 @@ extension NotchViewModel {
     /// The closed notch's row with the badges that fit, each side folded to a white line if it
     /// would still cover the menu bar (spec B-8, B-18).
     func foldedLayout(items: [IndicatorItem], fit: BadgeFit) -> IndicatorLayout {
-        var layout = IndicatorLayout(items: items, badges: fit.shown, overflow: fit.hidden > 0)
+        var layout = IndicatorLayout(items: items, badges: fit.shown, overflow: fit.hidden > 0, hidesIcons: fit.hidesIcons)
         layout.folds = SideFolds.make(
             layout: layout, leftRoom: badgeRoom, rightRoom: rightRoom, leftUnfolded: badgesUnfolded, rightUnfolded: rightUnfolded
         )

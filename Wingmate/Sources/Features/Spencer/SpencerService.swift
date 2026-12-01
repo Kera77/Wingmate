@@ -14,6 +14,10 @@ final class SpencerService {
     static let countdown: TimeInterval = 10
     /// Displays come one after the other: the setup is read once they rest (spec SL-3).
     static let settle: TimeInterval = 3
+    /// After login the displays are read again this much later and the layout set (spec SL-15).
+    static let loginDelay: TimeInterval = 60
+    /// Wingmate counts as started at login when Finder started this recently, or the Mac did.
+    static let loginWindow: TimeInterval = 300
     /// Launching the layout's apps can take a while.
     static let restoreTimeout: TimeInterval = 120
 
@@ -34,6 +38,9 @@ final class SpencerService {
     @ObservationIgnored private weak var notices: NoticeService?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var settling: Task<Void, Never>?
+    @ObservationIgnored private var loginCheck: Task<Void, Never>?
+    /// Reads of a setup whose displays had no UUID yet, in a row (spec SL-14).
+    @ObservationIgnored private var unknownReads = 0
     @ObservationIgnored private var pending: (notice: StickyNotice, task: Task<Void, Never>)?
     @ObservationIgnored private let defaults: UserDefaults
     /// The last restore, so a display flicker right after it does not offer the same layout again.
@@ -81,7 +88,42 @@ final class SpencerService {
             }
         ]
         if isInstalled { refresh() }
-        DiagnosticsLog.append("spencer", "started: installed=\(isInstalled) displays=\(setup?.count ?? 0) auto=\(autoSwitch)")
+        DiagnosticsLog.append("spencer", "started: installed=\(isInstalled) \(Self.describe(setup)) auto=\(autoSwitch)")
+        if Self.startedAtLogin() { scheduleLoginCheck() }
+    }
+
+    // MARK: - Login (spec SL-15)
+
+    /// Finder starts with the login session; a Mac that just booted counts too.
+    private static func startedAtLogin() -> Bool {
+        if ProcessInfo.processInfo.systemUptime < loginWindow { return true }
+        guard let finder = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first,
+              let launched = finder.launchDate
+        else { return false }
+        return Date().timeIntervalSince(launched) < loginWindow
+    }
+
+    /// A minute after login: the displays again, and their layout even if the setup did not change.
+    private func scheduleLoginCheck() {
+        loginCheck?.cancel()
+        loginCheck = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.loginDelay))
+            guard !Task.isCancelled, let self else { return }
+            isInstalled = FileManager.default.isExecutableFile(atPath: Self.toolPath)
+            let now = DisplaySetup.current()
+            setup = now
+            DiagnosticsLog.append("spencer", "login check: \(Self.describe(now))")
+            guard now.isKnown, pending == nil else { return }
+            refresh()
+            await loadLayoutDisplays()
+            decide(for: now)
+        }
+    }
+
+    /// For the log: how many displays, how many built in, whether their UUIDs are known.
+    private static func describe(_ setup: DisplaySetup?) -> String {
+        guard let setup else { return "displays=0" }
+        return "displays=\(setup.count) builtin=\(setup.builtin.count) known=\(setup.isKnown)"
     }
 
     // MARK: - Displays (spec SL-3, SL-4)
@@ -97,7 +139,16 @@ final class SpencerService {
 
     private func evaluate() {
         let now = DisplaySetup.current()
-        guard now.key != setup?.key else { return }
+        // Just after login the displays may have no UUID yet: look again shortly (spec SL-14).
+        if !now.isKnown, unknownReads < 5 {
+            unknownReads += 1
+            DiagnosticsLog.append("spencer", "displays not known yet: \(Self.describe(now))")
+            setup = now
+            displaysChanged()
+            return
+        }
+        unknownReads = 0
+        guard now.key != setup?.key || setup?.isKnown == false else { return }
         setup = now
         cancelPending()
         isInstalled = FileManager.default.isExecutableFile(atPath: Self.toolPath)
@@ -179,6 +230,7 @@ final class SpencerService {
     func refresh() {
         isInstalled = FileManager.default.isExecutableFile(atPath: Self.toolPath)
         setup = DisplaySetup.current()
+        if setup?.isKnown == false { DiagnosticsLog.append("spencer", "menu: \(Self.describe(setup))") }
         guard isInstalled else { return }
         Task { await loadLayoutDisplays() }
         Task {

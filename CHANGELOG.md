@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [1.16.1] - 2026-12-01
+
+### Changed
+- Badges beside the notch: when they do not fit on the left, the left icons (meeting, Claude, recording…)
+  make room first; if the badges still do not fit, those nearest the notch stay and the far-left ones go
+  behind the "‹ +N" (it was the other way round). Hovering shows everything again; dragging a badge
+  puts it in the right place with some hidden (B-19).
+- Spencer: a minute after login Wingmate reads the connected displays again and switches to their
+  layout (with the usual countdown) even if nothing changed since launch (SL-15).
+- The user guide and What's new describe these.
+
+### Fixed
+- Spencer: after starting the Mac with only the MacBook's display, the setup was not recognised and every
+  layout in the menu was greyed out. Displays are now read from the window server's active list, a setup
+  whose display IDs are not ready yet is read again, and the Layouts menu is never all grey (SL-14).
+
 ## [1.16.0] - 2026-12-01
 
 Public release: everything from the 1.15.1 test build, plus the changes below.

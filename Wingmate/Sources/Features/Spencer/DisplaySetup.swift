@@ -55,18 +55,35 @@ struct DisplaySetup: Equatable, Sendable {
         return isSidecar(display.name) ? 2 : 1
     }
 
-    /// The displays connected now.
+    /// The displays connected now, from the window server's active list: right after login
+    /// `NSScreen.screens` can still be stale (spec SL-14).
     @MainActor
     static func current() -> DisplaySetup {
-        make(NSScreen.screens.compactMap { screen in
+        let names = Dictionary(NSScreen.screens.compactMap { screen -> (CGDirectDisplayID, String)? in
             guard let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else { return nil }
-            let id = CGDirectDisplayID(number.uint32Value)
+            return (CGDirectDisplayID(number.uint32Value), screen.localizedName)
+        }) { first, _ in first }
+        return make(activeDisplays().map { id in
+            let builtin = CGDisplayIsBuiltin(id) != 0
             return DisplayInfo(
                 vendor: CGDisplayVendorNumber(id), model: CGDisplayModelNumber(id), serial: CGDisplaySerialNumber(id),
-                name: screen.localizedName, isBuiltin: CGDisplayIsBuiltin(id) != 0, uuid: uuid(of: id)
+                name: names[id] ?? (builtin ? "Built-in Display" : "Display \(CGDisplayModelNumber(id))"),
+                isBuiltin: builtin, uuid: uuid(of: id)
             )
         })
     }
+
+    /// The active displays; a mirrored set counts once.
+    private static func activeDisplays() -> [CGDirectDisplayID] {
+        var count: UInt32 = 0
+        guard CGGetActiveDisplayList(0, nil, &count) == .success, count > 0 else { return [] }
+        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+        guard CGGetActiveDisplayList(count, &ids, &count) == .success else { return [] }
+        return ids.prefix(Int(count)).filter { CGDisplayMirrorsDisplay($0) == kCGNullDirectDisplay }
+    }
+
+    /// Every display has its UUID: before that (just after login) the setup is not known yet (spec SL-14).
+    var isKnown: Bool { count > 0 && uuids.count == count }
 
     private static func uuid(of id: CGDirectDisplayID) -> String {
         guard let uuid = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue(),
