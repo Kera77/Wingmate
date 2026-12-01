@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-01
+
+Public release: everything from the 1.18.1, 1.18.2 and 1.18.3 test builds (CL-20, CL-21, CQ-9, F-20,
+E-38, SC-15, M-27, M-28, FT-19, FT-20, SC-16, M-29, BP-28), with no further code changes.
+What's new merges the test builds into one 1.19.0 page.
+
 ## [1.18.3] - 2026-12-01
 
 Test build.
