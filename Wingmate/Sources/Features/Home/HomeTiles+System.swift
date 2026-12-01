@@ -6,7 +6,64 @@ struct StatsTileContent: View {
     var stats: StatsService
     let size: TileSize
 
+    /// The single readings take a second column when wide (spec HT-58).
+    private static let readings: Set<HomeTile> = [.cpu, .memory, .swap, .network, .disk, .macBattery]
+
     var body: some View {
+        if size.columns > 1, Self.readings.contains(tile) {
+            HStack(alignment: .bottom, spacing: 12) {
+                reading.frame(maxWidth: .infinity, alignment: .leading)
+                wideExtra.frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            reading
+        }
+    }
+
+    /// What the second column shows (spec HT-58).
+    @ViewBuilder private var wideExtra: some View {
+        let snapshot = stats.snapshot
+        switch tile {
+        case .cpu:
+            StatsSparkline(values: stats.cpuHistory, top: 1, color: Theme.blue).frame(height: 40)
+        case .network:
+            VStack(spacing: 4) {
+                StatsSparkline(values: stats.downloadHistory, top: max(stats.downloadHistory.max() ?? 1, 1), color: Theme.blue)
+                StatsSparkline(values: stats.uploadHistory, top: max(stats.uploadHistory.max() ?? 1, 1), color: Theme.green)
+            }
+            .frame(height: 40)
+        case .memory, .swap:
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Swap " + (snapshot.memory.map { StatsFormat.bytes(Double($0.swapUsed)) } ?? "—")).font(.notch(size: 10.5))
+                Text("Pressure " + Self.pressureName(snapshot.memory?.pressure))
+                    .font(.notch(size: 10.5))
+                    .foregroundStyle(Self.pressureColor(snapshot.memory?.pressure))
+                Text(snapshot.memory.map { "\(StatsFormat.bytes(Double($0.used))) of \(StatsFormat.bytes(Double($0.total)))" } ?? "")
+                    .font(.notch(size: 10)).foregroundStyle(.secondary)
+            }
+        case .disk:
+            if let disk = snapshot.disk {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("of " + StatsFormat.bytes(Double(disk.total))).font(.notch(size: 10.5))
+                    Text(StatsFormat.bytes(Double(disk.total - disk.free)) + " used").font(.notch(size: 10)).foregroundStyle(.secondary)
+                }
+            }
+        default:
+            if let battery = snapshot.battery, let left = battery.minutesLeft {
+                TileValueView(title: battery.isCharging ? "Until full" : "Left", value: StatsFormat.minutes(left))
+            }
+        }
+    }
+
+    static func pressureName(_ pressure: Int?) -> String {
+        switch pressure ?? 1 {
+        case 4...: "Critical"
+        case 2...: "Warning"
+        default: "Normal"
+        }
+    }
+
+    @ViewBuilder private var reading: some View {
         let snapshot = stats.snapshot
         switch tile {
         case .cpu:
@@ -58,8 +115,10 @@ struct StatsTileContent: View {
         VStack(alignment: .leading, spacing: 3) {
             Text("Top processes").font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
             ForEach(Array(stats.processes.prefix(size.lines))) { process in
-                // The value the System module sorts by: memory by default (spec SY-15).
-                let note = stats.sortsByMemory ? StatsFormat.bytes(Double(process.memory)) : StatsFormat.percent(process.cpu)
+                // The value the System module sorts by: memory by default (spec SY-15); wide: both (spec HT-58).
+                let note = size.columns > 1
+                    ? StatsFormat.percent(process.cpu) + "  " + StatsFormat.bytes(Double(process.memory))
+                    : stats.sortsByMemory ? StatsFormat.bytes(Double(process.memory)) : StatsFormat.percent(process.cpu)
                 TileRow(text: process.name, note: note) { EmptyView() }
             }
             Spacer(minLength: 0)
@@ -110,12 +169,12 @@ struct ToolTileContent: View {
     var body: some View {
         switch tile {
         case .terminal: terminal
-        case .run: RunTileContent(settings: .shared) { openPart(.run, .terminal) }
-        case .timer, .stopwatch, .pomodoro: ClockToolTileContent(tile: tile, tools: .shared)
-        case .quickToggles: TogglesTileContent(toggles: .shared, settings: .shared, onlyKeepAwake: false)
-        case .keepAwake: TogglesTileContent(toggles: .shared, settings: .shared, onlyKeepAwake: true)
-        case .cleaner: CleanerTileContent(service: .shared)
-        case .shortcuts: ShortcutsTileContent(store: .shared)
+        case .run: RunTileContent(settings: .shared, isWide: size.columns > 1) { openPart(.run, .terminal) }
+        case .timer, .stopwatch, .pomodoro: ClockToolTileContent(tile: tile, tools: .shared, isWide: size.columns > 1)
+        case .quickToggles: TogglesTileContent(toggles: .shared, settings: .shared, onlyKeepAwake: false, size: size)
+        case .keepAwake: TogglesTileContent(toggles: .shared, settings: .shared, onlyKeepAwake: true, size: size)
+        case .cleaner: CleanerTileContent(service: .shared, isWide: size.columns > 1)
+        case .shortcuts: ShortcutsTileContent(store: .shared, rows: size.rows)
         default: TileValueView(title: "Wingmate", value: AppInfo.version, detail: "Version")
         }
     }
@@ -127,13 +186,22 @@ struct ToolTileContent: View {
             Text(store.sessions.isEmpty ? "Click to open a shell" : TerminalWing.tabs(store.sessions.count))
                 .font(.notch(size: 10))
                 .foregroundStyle(.secondary)
+            // Large: every tab by its title (spec HT-58).
+            if size.rows > 1 {
+                ForEach(Array(store.sessions.prefix(7).enumerated()), id: \.offset) { _, session in
+                    TileRow(text: session.title) { Image(systemName: "terminal").font(.system(size: 9)) }
+                }
+                Spacer(minLength: 0)
+            }
         }
+        .frame(maxHeight: .infinity, alignment: size.rows > 1 ? .top : .bottom)
     }
 }
 
 /// Runs the command set in the settings in the Terminal (spec HT-29).
 private struct RunTileContent: View {
     var settings: HomeTileSettings
+    var isWide = false
     let openTerminal: () -> Void
 
     var body: some View {
@@ -142,7 +210,9 @@ private struct RunTileContent: View {
             TileEmptyView(title: "Run", text: "Set a command in Settings › Modules › Home")
         } else {
             HStack(alignment: .bottom) {
-                TileValueView(title: "Run", value: settings.runName.isEmpty ? command : settings.runName)
+                // Wide: the command under its name (spec HT-58).
+                TileValueView(title: "Run", value: settings.runName.isEmpty ? command : settings.runName,
+                              detail: isWide && !settings.runName.isEmpty ? command : nil)
                 Spacer(minLength: 2)
                 TileButton(symbol: "play.fill", help: "Run \(command) in the Terminal") { run(command) }
             }
@@ -161,14 +231,25 @@ private struct RunTileContent: View {
 private struct ClockToolTileContent: View {
     let tile: HomeTile
     var tools: ToolsService
+    var isWide = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             HStack(alignment: .bottom) {
                 TileValueView(title: title, value: value(at: context.date), detail: detail, color: color)
                 Spacer(minLength: 2)
+                // Wide: a stop or reset button too (spec HT-58).
+                if isWide { TileButton(symbol: "stop.fill", help: "Reset", action: reset) }
                 TileButton(symbol: isRunning ? "pause.fill" : "play.fill", help: isRunning ? "Pause" : "Start", action: startOrPause)
             }
+        }
+    }
+
+    private func reset() {
+        switch tile {
+        case .timer: if let timer = tools.timers.first { tools.cancel(timer.id) }
+        case .stopwatch: tools.resetStopwatch()
+        default: tools.resetPomodoro()
         }
     }
 
@@ -231,16 +312,22 @@ private struct TogglesTileContent: View {
     var toggles: QuickToggleService
     var settings: ToolsSettings
     let onlyKeepAwake: Bool
+    var size: TileSize = .wide
 
     /// Empty Trash, Eject Disks and Lock Screen stay in the Tools module, where they ask first.
     private static let skipped: Set<QuickToggle> = [.emptyTrash, .ejectDisks, .lockScreen]
 
     var body: some View {
         let allowed = settings.shownToggles.filter { !Self.skipped.contains($0) }
-        let shown: [QuickToggle] = onlyKeepAwake ? [.keepAwake] : Array(allowed.prefix(5))
+        // Large: two rows of toggles, each with its name (spec HT-58).
+        let shown: [QuickToggle] = onlyKeepAwake ? [.keepAwake] : Array(allowed.prefix(size.rows > 1 ? 10 : 5))
         VStack(alignment: .leading, spacing: 4) {
             Text(onlyKeepAwake ? "Keep Awake" : "Quick toggles").font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
-            HStack(spacing: 6) {
+            if onlyKeepAwake, size.columns > 1 {
+                Text(keepAwakeState).font(.notch(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(size.rows > 1 ? 44 : 30), spacing: 6), count: min(max(shown.count, 1), 5)),
+                      alignment: .leading, spacing: 8) {
                 ForEach(shown) { toggle in
                     let isOn = toggles.isOn(toggle)
                     Button { _ = toggles.toggle(toggle) } label: {
@@ -253,8 +340,19 @@ private struct TogglesTileContent: View {
                     .buttonStyle(.plain)
                     .foregroundStyle(.white)
                     .accessibilityLabel(toggle.title)
+                    .overlay(alignment: .bottom) {
+                        if size.rows > 1 {
+                            Text(toggle.title).font(.notch(size: 8)).foregroundStyle(.secondary).lineLimit(1).fixedSize().offset(y: 12)
+                        }
+                    }
                 }
             }
         }
+    }
+
+    private var keepAwakeState: String {
+        guard toggles.isOn(.keepAwake) else { return "Off" }
+        if let until = toggles.keepAwakeUntil { return "On until " + until.formatted(date: .omitted, time: .shortened) }
+        return "On"
     }
 }

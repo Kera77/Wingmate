@@ -86,6 +86,8 @@ extension NotchController {
             if model.currentFeature == .tray, tray.isOverTabs, tray.step(by: offset) { return true }
             // The Home's month tile pages the months (spec HT-18).
             if model.currentFeature == .home, model.tileOpening == nil, MonthTilePager.shared.step(by: offset) { return true }
+            // A Reminders tile two rows tall pages between the due ones and the tasks (spec HT-76).
+            if model.currentFeature == .home, model.tileOpening == nil, ReminderTilePager.shared.step(by: offset) { return true }
             // Any other module's tab picker (spec S-6).
             return HoveredTabs.shared.step(by: offset)
         }

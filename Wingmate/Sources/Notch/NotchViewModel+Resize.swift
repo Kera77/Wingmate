@@ -8,6 +8,8 @@ extension NotchViewModel {
     var canResize: Bool {
         settings.resizableModules && isExpanded && !isPreview && !isShowingSettings && !isShowingToggles && !isShowingNotifications
             && !isShowingOverlayPage && !isEditingReminder && ModuleSizes.resizable.contains(currentFeature)
+            // While arranging, the tiles' own corners resize (spec HT-65).
+            && !(currentFeature == .home && isArrangingHome)
     }
 
     /// The full calendar and the large notes and reminders keep a size of their own (spec RS-3);
@@ -136,7 +138,8 @@ extension NotchViewModel {
 
     /// As wide as the widest row of tiles, at least three columns (spec HT-39).
     var homeSize: CGSize {
-        let columns = HomeLayout.shown(HomeTileSettings.shared.slots).columns
+        // While arranging, the normal five columns: room to drag into (spec HT-68).
+        let columns = isArrangingHome ? HomeLayout.columns : HomeLayout.shown(HomeTileSettings.shared.slots).columns
         let width = HomeLayout.panelWidth(columns: columns, normalWidth: geometry.expandedSize.width)
         return CGSize(width: width, height: geometry.expandedSize.height)
     }

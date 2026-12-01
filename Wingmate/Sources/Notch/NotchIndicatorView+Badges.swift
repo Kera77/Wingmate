@@ -1,5 +1,11 @@
 import SwiftUI
 
+/// The sender line under the pointer in a badge's drop-down (spec E-40).
+@MainActor
+enum BadgeRowHover {
+    static var sender: String?
+}
+
 /// The notifications of a hovered badge's app, dropping down under the row (spec B-10). A line
 /// opens that chat in the notch, ready to answer (spec B-10f); without any, Open starts the app.
 struct BadgeDropdown: View {
@@ -61,6 +67,14 @@ struct BadgeDropdown: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.notch)
+                            // The sender under the pointer: a swipe down opens their chat (spec E-40).
+                            .onHover { inside in
+                                if inside {
+                                    BadgeRowHover.sender = group.sender
+                                } else if BadgeRowHover.sender == group.sender {
+                                    BadgeRowHover.sender = nil
+                                }
+                            }
                         }
                     }
                     .padding(.top, 4)

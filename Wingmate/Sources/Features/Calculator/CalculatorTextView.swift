@@ -12,6 +12,9 @@ struct CalculatorResultRow {
     var block: CalculatorSheet.Block?
     /// The line's index, which names a Σ for the Option-click average (spec SZ-28).
     var line = 0
+    /// A currency result's rate, for its tooltip; stale: shown orange (spec SZ-40, SZ-41).
+    var note: String?
+    var isStale = false
 }
 
 /// Plain text editor of the calculator notepad. The results live in `resultsView`, a column
@@ -123,7 +126,8 @@ final class CalculatorTextView: EditingTextView {
             }
             baseline += origin.y
             rows.append(CalculatorResultRow(
-                text: shown, lineRect: lineRect.offsetBy(dx: origin.x, dy: origin.y), baseline: baseline, block: block, line: index
+                text: shown, lineRect: lineRect.offsetBy(dx: origin.x, dy: origin.y), baseline: baseline, block: block, line: index,
+                note: block == nil ? line.note : nil, isStale: block == nil && line.isStale
             ))
         }
         return rows
@@ -171,7 +175,7 @@ final class CalculatorTextView: EditingTextView {
         enclosingScrollView?.reflectScrolledClipView(clip)
     }
 
-    private func refreshResults() {
+    func refreshResults() {
         resultsView.needsDisplay = true
         window?.invalidateCursorRects(for: resultsView)
     }
@@ -228,7 +232,8 @@ final class CalculatorResultsView: NSView, NSViewToolTipOwner {
     override func draw(_ dirtyRect: NSRect) {
         for (row, band) in rows() where band.intersects(dirtyRect) {
             let isCopied = copiedLineY == band.minY
-            let color = row.block == nil ? Self.resultColor(onGlass: onGlass) : Self.sumColor(onGlass: onGlass)
+            let color = row.isStale ? NSColor.systemOrange
+                : row.block == nil ? Self.resultColor(onGlass: onGlass) : Self.sumColor(onGlass: onGlass)
             let attributes: [NSAttributedString.Key: Any] = [
                 .font: NSFont.monospacedDigitSystemFont(ofSize: isCopied ? 12 : 14, weight: .semibold),
                 .foregroundColor: isCopied ? NSColor.white.withAlphaComponent(0.8) : color
@@ -276,6 +281,8 @@ final class CalculatorResultsView: NSView, NSViewToolTipOwner {
             if let block = row.block, !block.isChain {
                 let tag = addToolTip(band, owner: self, userData: nil)
                 tooltips[tag] = block.statistics + "\n⌥-click: sum ⇄ average"
+            } else if let note = row.note {
+                tooltips[addToolTip(band, owner: self, userData: nil)] = note
             }
         }
     }
@@ -305,6 +312,8 @@ final class CalculatorResultsView: NSView, NSViewToolTipOwner {
 
     /// The number as shown, without the thousands separators: "1 524,5" → "1524,5".
     static func clipboardText(for result: String) -> String {
+        // A currency result goes without its code (spec SZ-40).
         result.replacingOccurrences(of: "\u{00A0}", with: "")
+            .replacingOccurrences(of: #"\s[A-Z]{3}$"#, with: "", options: .regularExpression)
     }
 }

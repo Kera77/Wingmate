@@ -39,7 +39,8 @@ enum OnboardingTips {
 
     private static let texts: [String: String] = [
         "home": "Click a tile (or spread two fingers over it) to open its module; pinch to come back (or swipe down, "
-            + "Settings › Modules › Home › Back to Home). Drag a tile to move it, here or in Settings › Modules › Home. "
+            + "Settings › Modules › Home › Back to Home). Drag a tile to move it. Right-click the Home › Add Tiles; "
+            + "in Arrange Home drag a tile's corner to resize it. "
             + "On the Notepad tile you type calculations as in the Calculator.",
         "calendar": "Click a day in the strip or swipe over it to see that day; Join opens the meeting link. "
             + "The icon beside the Calendar and Weather tabs (or at the strip's end) opens the month view. "
@@ -64,7 +65,8 @@ enum OnboardingTips {
         "notifications.mail": "Unread mail from the inboxes of your Apple Mail accounts, grouped by account. Click a "
             + "message to open it in Gmail or Mail; pick the accounts in Settings › Chats.",
         "calculator": "Type a calculation on each line; the result shows on the right, click it to copy. Variables "
-            + "(price = 1200), units (5 km in mi) and percentages work too; lines in a row get their Σ on the empty "
+            + "(price = 1200), units (5 km in mi), currencies (10 eur to huf) and percentages work too; "
+            + "lines in a row get their Σ on the empty "
             + "line below, and +20 goes on from the line above.",
         "notes": "Your Apple Notes: All iCloud on top lists every note, "
             + "or pick a folder and a note on the left, or write a draft and save it to Notes. "

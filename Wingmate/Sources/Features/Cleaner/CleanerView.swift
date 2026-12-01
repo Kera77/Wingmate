@@ -195,12 +195,15 @@ struct CleanButton: View {
 /// The Home tile: what the last scan found (spec TT-7).
 struct CleanerTileContent: View {
     let service: CleanerService
+    var isWide = false
 
     var body: some View {
         TileValueView(
             title: "Cleaner",
             value: service.hasScanned ? CleanerService.format(service.cleanable) : "Scan",
-            detail: service.hasScanned ? "to clean" : "Free up space"
+            // Wide: what it is, in words (spec HT-58).
+            detail: service.hasScanned ? (isWide ? "of caches and leftovers to clean" : "to clean")
+                : (isWide ? "Find caches and leftovers to free up space" : "Free up space")
         )
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .topTrailing) { CleanButton(tile: .cleaner) }

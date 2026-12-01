@@ -46,7 +46,7 @@ enum OnboardingModuleTexts {
         .music: "Play, pause and skip what Spotify plays, with the cover and the track. "
             + "The current track also shows beside the closed notch.",
         .home: "Tiles with what matters from your modules: the next event, the clock, CPU and more. "
-            + "Click a tile to open its module, drag it to move it; choose the tiles in Settings › Modules › Home. "
+            + "Click a tile to open its module, drag it to move it; right-click the Home › Add Tiles to add more and resize them. "
             + "Some tiles work on their own, like the Notepad calculator."
     ]
 }

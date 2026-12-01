@@ -26,7 +26,9 @@ numbers. A test checks this.
   (Settings › Modules › Module switcher). Resting the pointer at the notch's bottom edge can show the
   modules too, and resting on an icon can open its module.
 - The closed notch shows what matters beside it: meeting countdowns, timers, the AI usage ring, the
-  tasks counter, app badges, the current song, low batteries and small notices. It never covers the
+  tasks counter, app badges, the current song, low batteries and small notices. Swipe down with two
+  fingers on a chat app's badge (or on a sender in its list) to open that conversation, ready to
+  answer. It never covers the
   menu bar: if a side does not fit, only a short white line stands beside the notch; move the pointer
   onto it and that side opens.
 - When the app badges do not fit left of the notch, the icons there (meeting, Claude…) step aside for
@@ -63,9 +65,17 @@ also get a menu bar icon and its own keyboard shortcut there.
 
 ### Home
 Tiles with what matters from your modules: the next event, the clock, CPU and more. Click a tile to
-open its module, drag it to move it. Choose and arrange the tiles in Settings › Modules › Home,
-where Back to Home and Reset to default are too. Some tiles work on their own, like the Notepad
-calculator, the world clock, or a tile that runs a command.
+open its module, drag it to move it. Right-click the Home and choose Add Tiles: a drawer opens under
+it with every tile by module and a search field (try "cpu", "rain" or "chatgpt"). Drag a tile onto
+the Home, or click its +. Each tile has one to three sizes; pick one with the size buttons in the
+drawer, from a tile's right-click Size menu, or in Arrange Home by dragging the white corner of a
+tile. In Arrange Home the minus at a tile's corner removes it; Done ends arranging. The Files tile's
+right-click menu picks its folder (Tray, Downloads, Screenshots or an attached folder). The Planner
+tile is a small Calendar: pick a day in the month, its meetings show beside it. On the two-row
+Upcoming and Today tiles a sideways swipe switches to the tasks of your list. The AI apps tile shows
+the session and the week of Claude and ChatGPT. Settings › Modules › Home has the same tiles, Back
+to Home and Reset to default. Some tiles work on their own, like the Notepad calculator, the world
+clock, or a tile that runs a command.
 
 ### Calendar
 - Reads all calendars of the macOS Calendar app (iCloud, and Google if the account is added in
@@ -100,7 +110,9 @@ place, and the morning forecast at the first unlock, in Settings › Calendar �
 - Black notifications under the notch and small notices beside the notch are in Settings › Appearance.
 
 ### Chats: Beeper, Google Chat, Teams, Mail
-- Unread Beeper and Google Chat conversations as cards; click one to read it and reply here.
+- Unread Beeper and Google Chat conversations as cards; click one to read it and reply here. An
+  opened conversation makes the notch tall enough for all of it, with the name on top and the
+  reply field at the bottom; each reply you send adds its own height.
 - Beeper: chats on the left, the conversation on the right; hover a message to react or reply, drop a
   file to send it. Highlighted networks get their own tab and badge (Settings › Chats).
 - Google Chat: unread messages, read from their notifications or from the Google Chat web app
@@ -115,6 +127,13 @@ place, and the morning forecast at the first unlock, in Settings › Calendar �
 Type a calculation on each line; the result shows on the right, click it to copy. Variables
 (price = 1200), units (5 km in mi), percentages and total work too. Copy a number anywhere and the
 notch can open here with it.
+
+Currencies convert at the day's official rate of the Hungarian National Bank (the European Central
+Bank's if it does not answer): 10 huf to eur, €10 in huf, 10 eur + 5 usd -> huf. Without a target a
+sum shows in forints, a forint sum in euros. A variable keeps its currency (rent = 450 eur).
+Point at a result for the rate and its date; orange means the newest rate could not be fetched
+(offline). Clicking a result copies only the number. Settings › Modules › Calculator shows where the
+rates come from and has Update now.
 
 Lines in a row form a block; an empty line ends it. A block with at least two results gets its sum
 in green on the empty line below it (1 340); click it to copy, point at it for the average,
@@ -238,7 +257,8 @@ Cancel.
 Timers (type 12, 1:30 or 1h 15m; up to five at once beside the closed notch, hover for Pause, +1 min
 and ×), a stopwatch with laps, and a pomodoro. Start is the same blue as Join. A running pomodoro
 has an × on its page and in the controls that open when you hover it beside the notch: it stops the
-pomodoro for good. Lengths, sounds and Shortcuts to run are in Settings › Tools.
+pomodoro for good. Lengths, sounds and Shortcuts to run are in Settings › Tools. Quick toggle tiles
+follow the pointer when dragged, in any direction, and land where you let go.
 
 ### Music
 Controls Spotify: play, skip, shuffle, repeat, the progress bar, Spotify's volume and the Mac's sound

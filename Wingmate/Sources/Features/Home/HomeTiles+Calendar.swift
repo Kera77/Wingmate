@@ -8,41 +8,62 @@ struct CalendarTileContent: View {
 
     var body: some View {
         switch tile {
-        case .clock, .clockWide:
-            ClockTileContent(isWide: tile == .clockWide)
+        case .clock:
+            ClockTileContent(size: size)
         case .worldClock:
-            WorldClockTileContent(settings: .shared)
+            WorldClockTileContent(settings: .shared, isWide: size.columns > 1)
         case .today:
-            TodayTileContent(services: services)
+            TodayTileContent(services: services, isWide: size.columns > 2)
         case .month:
             // One row, two columns: the month without empty room (spec HT-52).
             HomeMonthGrid(calendar: services.calendar, pager: .shared, compact: size.rows < 2)
-        case .nextEvent, .nextEventWide:
-            NextEventTileContent(calendar: services.calendar, isWide: tile == .nextEventWide)
+        case .nextEvent:
+            NextEventTileContent(calendar: services.calendar, size: size)
         case .week:
-            WeekTileContent(calendar: services.calendar)
-        case .agendaTall, .agenda:
+            WeekTileContent(calendar: services.calendar, showsEvents: size.rows > 1)
+        case .agenda:
             AgendaTileContent(calendar: services.calendar)
         case .days:
             DaysTileContent(calendar: services.calendar)
+        case .planner:
+            PlannerTileContent(calendar: services.calendar, size: size)
         default:
-            CalendarLargeTileContent(calendar: services.calendar, isWide: tile == .calendarWide)
+            CalendarLargeTileContent(calendar: services.calendar, isWide: size.columns > size.rows)
         }
     }
 }
 
 private struct ClockTileContent: View {
-    let isWide: Bool
+    let size: TileSize
+
+    private var isWide: Bool { size.columns > 1 }
 
     var body: some View {
         TimelineView(.everyMinute) { context in
+            if size.rows > 1 {
+                // Large: a clock face and the date (spec HT-58).
+                VStack(spacing: 6) {
+                    AnalogClockFace(date: context.date).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    Text(context.date, format: .dateTime.weekday(.wide).month(.wide).day())
+                        .font(.notch(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            } else {
+                digital(context.date)
+            }
+        }
+    }
+
+    private func digital(_ date: Date) -> some View {
+        Group {
             VStack(alignment: .leading, spacing: 1) {
-                Text(context.date, format: .dateTime.hour().minute())
+                Text(date, format: .dateTime.hour().minute())
                     .font(.notch(size: isWide ? 34 : 26, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text(context.date, format: isWide ? .dateTime.weekday(.wide).month(.wide).day() : .dateTime.weekday().day())
+                Text(date, format: isWide ? .dateTime.weekday(.wide).month(.wide).day() : .dateTime.weekday().day())
                     .font(.notch(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -54,15 +75,29 @@ private struct ClockTileContent: View {
 /// The time in another zone, and how far it is from here (spec HT-29).
 private struct WorldClockTileContent: View {
     var settings: HomeTileSettings
+    var isWide = false
 
     var body: some View {
         let zone = settings.worldClockTimeZone
         TimelineView(.everyMinute) { context in
-            TileValueView(
-                title: Self.city(of: zone),
-                value: context.date.formatted(Date.FormatStyle(timeZone: zone).hour().minute()),
-                detail: Self.difference(zone, at: context.date)
-            )
+            HStack(alignment: .bottom) {
+                TileValueView(
+                    title: Self.city(of: zone),
+                    value: context.date.formatted(Date.FormatStyle(timeZone: zone).hour().minute()),
+                    detail: Self.difference(zone, at: context.date)
+                )
+                if isWide {
+                    Spacer(minLength: 6)
+                    // Wide: the day there and the time here (spec HT-58).
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(context.date.formatted(Date.FormatStyle(timeZone: zone).weekday(.wide)))
+                            .font(.notch(size: 11, weight: .medium))
+                        Text("Here " + context.date.formatted(date: .omitted, time: .shortened))
+                            .font(.notch(size: 10))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
         }
     }
 
@@ -82,12 +117,16 @@ private struct WorldClockTileContent: View {
 /// The next event, with Join on the wide tile (spec HT-14).
 private struct NextEventTileContent: View {
     var calendar: CalendarService
-    let isWide: Bool
+    let size: TileSize
+
+    private var isWide: Bool { size.columns > 1 }
 
     var body: some View {
         TimelineView(.everyMinute) { context in
             if calendar.access != .granted {
                 TileEmptyView(title: "Calendar", text: "Needs access")
+            } else if size.rows > 1 {
+                nextThree(at: context.date)
             } else if let event = calendar.events(on: context.date).first(where: { !$0.isAllDay && $0.end > context.date }) {
                 HStack(alignment: .bottom) {
                     TileValueView(
@@ -107,6 +146,33 @@ private struct NextEventTileContent: View {
         }
     }
 
+    /// Large: the next three events, Join on each online meeting (spec HT-58).
+    @ViewBuilder
+    private func nextThree(at now: Date) -> some View {
+        let events = Array(calendar.events(on: now).filter { !$0.isAllDay && $0.end > now }.prefix(3))
+        if let first = events.first {
+            VStack(alignment: .leading, spacing: 6) {
+                TileValueView(title: first.title, value: first.start.formatted(date: .omitted, time: .shortened),
+                              detail: Self.countdown(to: first, now: now))
+                ForEach(events.dropFirst()) { event in
+                    HStack(spacing: 6) {
+                        Capsule().fill(event.color.color).frame(width: 3, height: 12)
+                        Text(event.start.formatted(date: .omitted, time: .shortened))
+                            .font(.notch(size: 10, weight: .semibold)).monospacedDigit().foregroundStyle(.secondary)
+                        Text(event.title).font(.notch(size: 11)).lineLimit(1)
+                        Spacer(minLength: 2)
+                        if event.meetingURL != nil { JoinButton { calendar.join(event) } }
+                    }
+                }
+                Spacer(minLength: 0)
+                if first.meetingURL != nil { JoinButton { calendar.join(first) } }
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+        } else {
+            TileEmptyView(title: "Calendar", text: "Nothing more today")
+        }
+    }
+
     static func countdown(to event: CalendarEvent, now: Date) -> String {
         if event.isOngoing(at: now) { return "Now" }
         let minutes = Int((event.start.timeIntervalSince(now) / 60).rounded(.up))
@@ -117,11 +183,13 @@ private struct NextEventTileContent: View {
 /// The week's seven days, a dot under the days with events.
 private struct WeekTileContent: View {
     var calendar: CalendarService
+    /// Two rows tall: each day's first events under it (spec HT-58).
+    var showsEvents = false
 
     var body: some View {
         let days = Self.days(of: Date())
         let today = Calendar.current.startOfDay(for: Date())
-        HStack(spacing: 2) {
+        HStack(alignment: .top, spacing: 2) {
             ForEach(days, id: \.self) { day in
                 VStack(spacing: 2) {
                     Text(day, format: .dateTime.weekday(.narrow))
@@ -131,13 +199,35 @@ private struct WeekTileContent: View {
                         .font(.notch(size: 13, weight: .semibold, design: .rounded))
                         .frame(width: 22, height: 22)
                         .background(Circle().fill(day == today ? Theme.blue : .clear))
-                    Circle()
-                        .fill((calendar.dayCounts[day] ?? 0) > 0 ? Color.white.opacity(0.7) : .clear)
-                        .frame(width: 4, height: 4)
+                    if showsEvents {
+                        dayEvents(day)
+                    } else {
+                        Circle()
+                            .fill((calendar.dayCounts[day] ?? 0) > 0 ? Color.white.opacity(0.7) : .clear)
+                            .frame(width: 4, height: 4)
+                    }
                 }
                 .frame(maxWidth: .infinity)
             }
         }
+    }
+
+    private func dayEvents(_ day: Date) -> some View {
+        let events = calendar.events(on: day)
+        return VStack(alignment: .leading, spacing: 2) {
+            ForEach(events.prefix(4)) { event in
+                Text(event.title)
+                    .font(.notch(size: 8.5, weight: .medium))
+                    .lineLimit(1)
+                    .padding(.horizontal, 3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 3).fill(event.color.color.opacity(0.45)))
+            }
+            if events.count > 4 {
+                Text("+\(events.count - 4)").font(.notch(size: 8)).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.top, 2)
     }
 
     static func days(of date: Date, calendar: Calendar = .current) -> [Date] {
@@ -213,146 +303,5 @@ private struct CalendarLargeTileContent: View {
             HomeMonthGrid(calendar: calendar, pager: .shared, compact: true)
         }
         .layoutPriority(1)
-    }
-}
-
-/// A month: today in blue, a dot under days with events; a swipe over it pages the months (spec HT-18).
-struct HomeMonthGrid: View {
-    var calendar: CalendarService
-    var pager: MonthTilePager
-    let compact: Bool
-
-    var body: some View {
-        if compact {
-            HomeMonthStrip(calendar: calendar, pager: pager)
-        } else {
-            full
-        }
-    }
-
-    @ViewBuilder private var full: some View {
-        let month = pager.month()
-        let days = Self.cells(of: month)
-        let today = Calendar.current.startOfDay(for: Date())
-        let font: CGFloat = compact ? 7.5 : 10
-        VStack(alignment: .leading, spacing: compact ? 1 : 3) {
-            HStack(spacing: 4) {
-                Text(month, format: Self.isThisYear(month) ? .dateTime.month(.wide) : .dateTime.month(.abbreviated).year())
-                    .font(.notch(size: compact ? 9 : 11, weight: .semibold))
-                    .foregroundStyle(pager.offset == 0 ? Theme.red : .white)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                if pager.offset != 0 {
-                    Button("Today") { withAnimation(Motion.quick) { pager.reset() } }
-                        .buttonStyle(.plain)
-                        .font(.notch(size: compact ? 8 : 10, weight: .medium))
-                        .foregroundStyle(Theme.blue)
-                }
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: compact ? 0 : 2) {
-                ForEach(Self.weekdayLetters(), id: \.self) { letter in
-                    Text(letter).font(.notch(size: font - 1, weight: .medium)).foregroundStyle(.secondary)
-                }
-                ForEach(Array(days.enumerated()), id: \.offset) { _, day in
-                    dayCell(day, today: today, font: font)
-                }
-            }
-        }
-        .onHover { pager.isHovered = $0 }
-        .onAppear { calendar.ensureLoaded(month: month) }
-        .onChange(of: pager.offset) { _, _ in calendar.ensureLoaded(month: pager.month()) }
-    }
-
-    @ViewBuilder
-    private func dayCell(_ day: Date?, today: Date, font: CGFloat) -> some View {
-        if let day {
-            let hasEvents = (calendar.dayCounts[day] ?? 0) > 0
-            Text(day, format: .dateTime.day())
-                .font(.notch(size: font, weight: day == today ? .bold : .regular))
-                .monospacedDigit()
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, compact ? 0 : 1)
-                .background(Circle().fill(day == today ? Theme.red : .clear).padding(compact ? -1 : 0))
-                .overlay(alignment: .bottom) {
-                    if hasEvents, !compact {
-                        Circle().fill(Color.white.opacity(0.6)).frame(width: 3, height: 3).offset(y: 3)
-                    }
-                }
-                .opacity(hasEvents || !compact ? 1 : 0.75)
-        } else {
-            Text(" ").font(.notch(size: font))
-        }
-    }
-
-    static func isThisYear(_ date: Date) -> Bool {
-        Calendar.current.isDate(date, equalTo: Date(), toGranularity: .year)
-    }
-
-    /// The month's days in weeks, with empty cells before the first day.
-    static func cells(of month: Date, calendar: Calendar = .current) -> [Date?] {
-        guard let range = calendar.range(of: .day, in: .month, for: month) else { return [] }
-        let weekday = calendar.component(.weekday, from: month)
-        let leading = (weekday - calendar.firstWeekday + 7) % 7
-        let days: [Date?] = range.compactMap { calendar.date(byAdding: .day, value: $0 - 1, to: month) }
-        return Array(repeating: nil, count: leading) + days
-    }
-
-    static func weekdayLetters(calendar: Calendar = .current) -> [String] {
-        let letters = calendar.veryShortStandaloneWeekdaySymbols
-        let first = calendar.firstWeekday - 1
-        // Two days may share a letter: made unique for the grid's ids by a trailing space.
-        return (0..<7).map { letters[(first + $0) % 7] + String(repeating: " ", count: $0) }
-    }
-}
-
-/// The next event, the weather now and the open reminders; each part opens its module (spec HT-27).
-private struct TodayTileContent: View {
-    let services: HomeTileServices
-    @Environment(\.openTilePart) private var openPart
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            part(.calendar, symbol: "calendar", text: nextEvent)
-            part(.weather, symbol: weatherSymbol, text: weather)
-            part(.reminders, symbol: "checklist", text: reminders)
-            Spacer(minLength: 0)
-        }
-        .frame(maxHeight: .infinity, alignment: .top)
-    }
-
-    private func part(_ feature: FeatureID, symbol: String, text: String) -> some View {
-        Button { openPart(.today, feature) } label: {
-            HStack(spacing: 6) {
-                Image(systemName: symbol).font(.system(size: 12)).frame(width: 18)
-                Text(text).font(.notch(size: 12)).lineLimit(2).multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var nextEvent: String {
-        let now = Date()
-        guard services.calendar.access == .granted else { return "Calendar needs access" }
-        guard let event = services.calendar.events(on: now).first(where: { !$0.isAllDay && $0.end > now }) else {
-            return "Nothing more today"
-        }
-        return event.start.formatted(date: .omitted, time: .shortened) + " · " + event.title
-    }
-
-    private var weatherSymbol: String {
-        WeatherService.shared.forecast.map { WeatherCode.symbol($0.now.code, isDay: $0.now.isDay) } ?? "cloud.sun"
-    }
-
-    private var weather: String {
-        guard let forecast = WeatherService.shared.forecast else { return "No weather loaded" }
-        return WeatherService.degrees(forecast.now.temperature) + " · " + WeatherCode.text(forecast.now.code)
-    }
-
-    private var reminders: String {
-        let open = services.reminders.open
-        guard let first = open.first else { return "Nothing open" }
-        return "\(open.count) open · \(first.title)"
     }
 }

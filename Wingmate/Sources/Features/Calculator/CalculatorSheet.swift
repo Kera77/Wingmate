@@ -20,6 +20,9 @@ enum CalculatorSheet {
         var unit: String?
         /// Counts in the block's Σ: a result that is no variable definition (spec SZ-21).
         var counts = false
+        /// The rate a currency result used, for its tooltip (spec SZ-40); stale: offline (spec SZ-41).
+        var note: String?
+        var isStale = false
     }
 
     /// A block with an automatic sum or chain result, shown on the empty line after it (spec SZ-20).
@@ -82,6 +85,8 @@ enum CalculatorSheet {
     // swiftlint:disable:next function_body_length cyclomatic_complexity
     static func analyze(_ lines: [String], autoSum: Bool = true) -> Sheet {
         var variables: [String: Double] = [:]
+        // The currency a variable holds (spec SZ-38).
+        var currencies: [String: String] = [:]
         var output: [Line] = []
         var blocks: [Block] = []
         // The current block (spec SZ-19).
@@ -151,6 +156,18 @@ enum CalculatorSheet {
                 previous = total
                 continue
             }
+            // Currencies at the day's rate (spec SZ-36…SZ-38).
+            let money = percentOf(substitute(substituteMoney(line, known, currencies), known))
+            let prepare: (String) -> String = { percentOf(substitute(substituteMoney($0, known, currencies), known)) }
+            if let assignment = moneyAssignment(in: line, prepare: prepare) {
+                variables[assignment.name] = assignment.value
+                currencies[assignment.name] = assignment.code
+                previous = assignment.value
+                output.append(Line(
+                    result: CurrencyMath.format(assignment.value) + " " + assignment.code, value: assignment.value, unit: assignment.code
+                ))
+                continue
+            }
             if let assignment = assignment(in: line, variables: known) {
                 variables[assignment.name] = assignment.value
                 totalValues.append(assignment.value)
@@ -178,6 +195,15 @@ enum CalculatorSheet {
                     result: CalculatorEngine.format(converted.value) + " " + converted.unit,
                     value: converted.value, unit: converted.unit, counts: true
                 ))
+                continue
+            }
+            if let currencyLine = currencyLine(money) {
+                if let value = currencyLine.value {
+                    running = value
+                    previous = value
+                    totalValues.append(value)
+                }
+                output.append(currencyLine)
                 continue
             }
             let expression = percentOf(substituted)
@@ -218,6 +244,8 @@ enum CalculatorSheet {
     }
 
     static func convert(_ value: Double, from unit: String?, to target: String?) -> Double? {
+        // Currencies at the day's rate (spec SZ-42).
+        if let unit, let target, let converted = CurrencyMath.convert(value, from: unit, to: target) { return converted }
         switch (unit, target) {
         case (nil, nil): return value
         case let (source?, destination?): return UnitConversion.convert(value, from: source, to: destination)
@@ -226,7 +254,8 @@ enum CalculatorSheet {
     }
 
     static func withUnit(_ value: Double, _ unit: String?) -> String {
-        CalculatorEngine.format(value) + (unit.map { " " + $0 } ?? "")
+        if let unit, CurrencyMath.knownCodes.contains(unit) { return CurrencyMath.format(value) + " " + unit }
+        return CalculatorEngine.format(value) + (unit.map { " " + $0 } ?? "")
     }
 
     /// Without the non-breaking thousands spaces, for the clipboard.

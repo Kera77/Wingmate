@@ -10,16 +10,12 @@ struct AITileContent: View {
 
     var body: some View {
         switch tile {
-        case .fiveHour: ring(services.usage.session, title: "5-hour")
-        case .weekly: ring(Self.weekly(in: services.usage.limits), title: "Weekly")
+        case .fiveHour: ring(services.usage.session, title: "5-hour", other: (Self.weekly(in: services.usage.limits), "Weekly"))
+        case .weekly: ring(Self.weekly(in: services.usage.limits), title: "Weekly", other: (services.usage.session, "5-hour"))
         case .limits: limits
+        case .aiApps: AIAppsTileContent(usage: services.usage, isLarge: size.rows > 1)
         case .chat: chat
-        case .ask:
-            QuickFieldTile(title: "Ask \(services.chat.provider.title)", placeholder: "Ask anything…") { question in
-                services.chat.draft = question
-                services.chat.send()
-                openPart(.ask, .claudeChat)
-            }
+        case .ask: ask
         case .claudeSessions: sessions
         case .batteryMac: macBattery
         default: devices
@@ -31,6 +27,14 @@ struct AITileContent: View {
         // The current response names it by its title only, "Weekly (7 day)" (spec HT-48).
         limits.first { $0.id == "seven_day" } ?? limits.first { $0.title.hasPrefix("Weekly") }
             ?? limits.first { $0.id.hasPrefix("seven_day") }
+    }
+
+    /// Wide: the other limit as a bar beside the ring (spec HT-58).
+    private func ring(_ limit: UsageLimit?, title: String, other: (UsageLimit?, String)) -> some View {
+        HStack(spacing: 12) {
+            ring(limit, title: title)
+            if size.columns > 1 { bar(other.0, title: other.1).frame(maxWidth: .infinity) }
+        }
     }
 
     private func ring(_ limit: UsageLimit?, title: String) -> some View {
@@ -51,11 +55,20 @@ struct AITileContent: View {
         }
     }
 
+    /// Large: every limit of the account, not only the two (spec HT-58).
     private var limits: some View {
         VStack(alignment: .leading, spacing: 6) {
             bar(services.usage.session, title: "5-hour")
             bar(Self.weekly(in: services.usage.limits), title: "Weekly")
+            if size.rows > 1 {
+                let shown = Set([services.usage.session?.id, Self.weekly(in: services.usage.limits)?.id].compactMap { $0 })
+                ForEach(services.usage.limits.filter { !shown.contains($0.id) }.prefix(3)) { limit in
+                    bar(limit, title: limit.title)
+                }
+                Spacer(minLength: 0)
+            }
         }
+        .frame(maxHeight: .infinity, alignment: size.rows > 1 ? .top : .center)
     }
 
     private func bar(_ limit: UsageLimit?, title: String) -> some View {
@@ -90,16 +103,32 @@ struct AITileContent: View {
         let last = selected?.messages.last?.text ?? ""
         return VStack(alignment: .leading, spacing: 2) {
             Text(selected?.title ?? "AI").font(.notch(size: 11, weight: .semibold)).lineLimit(1)
-            Text(services.chat.isWorking ? "Working…" : FeaturePreview.line(of: last, fallback: "Ask anything"))
+            // Large: more of the last answer (spec HT-58).
+            Text(services.chat.isWorking ? "Working…"
+                 : size.rows > 1 ? (last.isEmpty ? "Ask anything" : last) : FeaturePreview.line(of: last, fallback: "Ask anything"))
                 .font(.notch(size: 10))
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
+                .lineLimit(size.rows > 1 ? 12 : 2)
         }
+        .frame(maxHeight: .infinity, alignment: size.rows > 1 ? .top : .bottom)
+    }
+
+    private var ask: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            QuickFieldTile(title: "Ask \(services.chat.provider.title)", placeholder: "Ask anything…") { question in
+                services.chat.draft = question
+                services.chat.send()
+                openPart(.ask, .claudeChat)
+            }
+            // Large: the last answer under the field (spec HT-58).
+            if size.rows > 1 { chat }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     /// The two latest Claude Code sessions and their state (spec CS-1).
     private var sessions: some View {
-        let shown = services.sessions.sessions.prefix(2)
+        let shown = services.sessions.sessions.prefix(size.rows > 1 ? size.rows * 4 : 2)
         return VStack(alignment: .leading, spacing: 3) {
             if shown.isEmpty {
                 TileEmptyView(title: "Sessions", text: "No Claude Code sessions")
@@ -115,27 +144,42 @@ struct AITileContent: View {
                     }
                 }
             }
+            if size.rows > 1 { Spacer(minLength: 0) }
         }
+        .frame(maxHeight: .infinity, alignment: size.rows > 1 ? .top : .center)
     }
 
     private var macBattery: some View {
         let mac = services.battery.devices.first { $0.kind == .mac }
-        return TileValueView(
-            title: "Mac", value: mac.map { "\($0.level)%" } ?? "—",
-            detail: mac.map { $0.isCharging ? "Charging" : "On battery" } ?? "No battery",
-            color: (mac?.isLow ?? false) ? Theme.red : (mac?.isCharging ?? false) ? Theme.green : .white
-        )
+        let color: Color = (mac?.isLow ?? false) ? Theme.red : (mac?.isCharging ?? false) ? Theme.green : .white
+        return VStack(alignment: .leading, spacing: 4) {
+            TileValueView(
+                title: "Mac", value: mac.map { "\($0.level)%" } ?? "—",
+                detail: mac.map { $0.isCharging ? "Charging" : "On battery" } ?? "No battery",
+                color: color
+            )
+            // Wide: the level as a bar (spec HT-58).
+            if size.columns > 1, let mac {
+                StatsBar(fraction: Double(mac.level) / 100, color: mac.isLow ? Theme.red : Theme.green)
+            }
+        }
     }
 
+    /// Every device with a battery, the Mac first (spec HT-78); large: a bar for each.
     private var devices: some View {
-        let devices = services.battery.devices.filter { $0.kind != .mac }.prefix(4)
-        return VStack(alignment: .leading, spacing: 3) {
+        let all = services.battery.devices.filter { $0.kind == .mac } + services.battery.devices.filter { $0.kind != .mac }
+        let devices = all.prefix(size.rows > 1 ? 6 : 4)
+        return VStack(alignment: .leading, spacing: size.rows > 1 ? 6 : 3) {
             if devices.isEmpty {
                 TileEmptyView(title: "Devices", text: "No device found")
             }
             ForEach(Array(devices)) { device in
                 TileRow(text: device.name, note: "\(device.level)%") {
                     BatteryDeviceIcon(kind: device.kind, size: 11, color: device.isLow ? Theme.red : .white)
+                }
+                if size.rows > 1 {
+                    let color: Color = device.isLow ? Theme.red : device.isCharging ? Theme.green : .white
+                    StatsBar(fraction: Double(device.level) / 100, color: color)
                 }
             }
             Spacer(minLength: 0)
@@ -152,29 +196,11 @@ struct MediaTileContent: View {
 
     var body: some View {
         if tile.feature == .tray {
-            trayFiles
+            TrayTileContent(tray: services.tray, settings: .shared, size: size)
         } else if let playing = services.music.nowPlaying {
             nowPlaying(playing)
         } else {
             TileEmptyView(title: "Music", text: "Nothing playing")
-        }
-    }
-
-    private var trayFiles: some View {
-        let files = services.tray.trayFiles
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
-                ForEach(Array(files.prefix(size.columns == 1 ? 1 : 4).enumerated()), id: \.offset) { _, file in
-                    Image(nsImage: NSWorkspace.shared.icon(forFile: file.url.path))
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 30, height: 30)
-                }
-            }
-            TileValueView(
-                title: "Tray", value: "\(files.count)",
-                detail: files.isEmpty ? "Drop files on the notch" : files.count == 1 ? "file" : "files"
-            )
         }
     }
 

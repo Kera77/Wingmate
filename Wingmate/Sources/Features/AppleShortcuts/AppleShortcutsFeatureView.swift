@@ -263,14 +263,16 @@ struct ShortcutTile: View {
 /// The Home's Shortcuts tile: up to four pinned or last run shortcuts (spec AK-11).
 struct ShortcutsTileContent: View {
     var store: AppleShortcutsStore
+    /// Two rows tall: two rows of shortcuts (spec HT-58).
+    var rows = 1
 
     var body: some View {
-        let shortcuts = store.favourites()
+        let shortcuts = store.favourites(limit: rows > 1 ? 8 : 4)
         Group {
             if shortcuts.isEmpty {
                 TileEmptyView(title: "Shortcuts", text: store.isLoaded ? "Pin a shortcut" : "Loading…")
             } else {
-                HStack(spacing: 6) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: min(shortcuts.count, 4)), spacing: 6) {
                     ForEach(shortcuts) { shortcut in
                         Button { store.run(shortcut) } label: {
                             VStack(spacing: 3) {
@@ -278,7 +280,7 @@ struct ShortcutsTileContent: View {
                                 Text(shortcut.name).font(.notch(size: 9, weight: .medium)).lineLimit(2).multilineTextAlignment(.center)
                             }
                             .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
                             .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
                                 .fill(ShortcutTile.color(for: shortcut.name).opacity(0.55)))
                             .contentShape(Rectangle())

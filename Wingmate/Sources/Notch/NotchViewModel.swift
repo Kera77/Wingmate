@@ -5,9 +5,13 @@ import SwiftUI
 @Observable
 final class NotchViewModel {
     private(set) var isExpanded = false { didSet { noteOpened() } }
-    private(set) var currentFeature: FeatureID { didSet { noteOpened(); leaveTileIfMoved(); leaveCleanerIfMoved(); releaseModulePin() } }
+    private(set) var currentFeature: FeatureID { didSet { noteOpened(); moduleChanged() } }
     /// The module opened from a Home tile, until it goes back or away (spec HT-11).
     var tileOpening: TileOpening?
+    /// The Home's tiles are being arranged and resized (spec HT-64).
+    var isArrangingHome = false
+    /// The tile drawer is open under the Home (spec HT-61).
+    var isTileDrawerOpen = false
     /// The Cleaner shows in place of the Stats (spec TT-8).
     var showsCleaner = false
     /// The Cleaner was opened from the Stats' Disk card: only then has it a ‹ Stats button (spec TT-33).
@@ -239,7 +243,7 @@ final class NotchViewModel {
 
     /// Size of the panel while it is open: the module's resized size, or its normal one.
     var openSize: CGSize {
-        let size = canResize ? (resizingSize ?? savedModuleSize ?? normalOpenSize) : normalOpenSize
+        let size = fitted(canResize ? (resizingSize ?? savedModuleSize ?? normalOpenSize) : normalOpenSize)
         return isClipboardInline ? CGSize(width: size.width, height: size.height + Self.inlinePickerHeight) : size
     }
 
@@ -267,6 +271,8 @@ final class NotchViewModel {
             if settings.visitingFeature != nil { settings.visitingFeature = nil }
             holdsForSettings = false
             holdsForTyping = false
+            isArrangingHome = false
+            isTileDrawerOpen = false
             holdsForPreview = false
         }
         if !expanded {

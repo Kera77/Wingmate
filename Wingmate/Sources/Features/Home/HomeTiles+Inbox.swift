@@ -9,7 +9,7 @@ struct WeatherTileContent: View {
     var body: some View {
         if let forecast = weather.forecast {
             switch tile {
-            case .hourly: hourly(forecast)
+            case .hourly: hourly(forecast, count: size.rows > 1 ? 12 : 6)
             case .fiveDays: days(forecast)
             case .rain: rain(forecast)
             default: now(forecast)
@@ -19,7 +19,25 @@ struct WeatherTileContent: View {
         }
     }
 
+    /// Wide: now and the next hours; large: now and the next days (spec HT-58).
+    @ViewBuilder
     private func now(_ forecast: WeatherForecast) -> some View {
+        if size.rows > 1 {
+            VStack(alignment: .leading, spacing: 8) {
+                nowValue(forecast)
+                days(forecast, count: 4)
+            }
+        } else if size.columns > 1 {
+            HStack(alignment: .bottom, spacing: 10) {
+                nowValue(forecast)
+                hourly(forecast, count: 4)
+            }
+        } else {
+            nowValue(forecast)
+        }
+    }
+
+    private func nowValue(_ forecast: WeatherForecast) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Image(systemName: WeatherCode.symbol(forecast.now.code, isDay: forecast.now.isDay))
                 .symbolRenderingMode(.multicolor)
@@ -32,9 +50,10 @@ struct WeatherTileContent: View {
         }
     }
 
-    private func hourly(_ forecast: WeatherForecast) -> some View {
-        let hours = forecast.hours.filter { $0.time > Date().addingTimeInterval(-3600) }.prefix(6)
-        return HStack(spacing: 0) {
+    private func hourly(_ forecast: WeatherForecast, count: Int) -> some View {
+        let hours = forecast.hours.filter { $0.time > Date().addingTimeInterval(-3600) }.prefix(count)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: min(count, 6))
+        return LazyVGrid(columns: columns, spacing: 10) {
             ForEach(Array(hours)) { hour in
                 VStack(spacing: 3) {
                     Text(hour.time, format: .dateTime.hour())
@@ -45,25 +64,30 @@ struct WeatherTileContent: View {
                         .font(.system(size: 13))
                     Text(WeatherService.degrees(hour.temperature))
                         .font(.notch(size: 11, weight: .medium))
+                    if count > 6 {
+                        Text("\(hour.rainChance)%").font(.notch(size: 8.5)).foregroundStyle(Theme.blue)
+                    }
                 }
                 .frame(maxWidth: .infinity)
             }
         }
     }
 
-    private func days(_ forecast: WeatherForecast) -> some View {
+    private func days(_ forecast: WeatherForecast, count: Int = 5) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            ForEach(Array(forecast.days.prefix(5))) { day in
+            ForEach(Array(forecast.days.prefix(count))) { day in
                 HStack(spacing: 6) {
                     Text(day.date, format: .dateTime.weekday())
                         .font(.notch(size: 11))
-                        .frame(width: 32, alignment: .leading)
+                        .frame(width: size.columns == 1 ? 26 : 32, alignment: .leading)
                     Image(systemName: WeatherCode.symbol(day.code))
                         .symbolRenderingMode(.multicolor)
                         .font(.system(size: 12))
                         .frame(width: 18)
                     Spacer(minLength: 2)
-                    Text("\(WeatherService.degrees(day.low)) – \(WeatherService.degrees(day.high))")
+                    // One column wide: only the high fits (spec HT-58).
+                    Text(size.columns == 1 ? WeatherService.degrees(day.high)
+                         : "\(WeatherService.degrees(day.low)) – \(WeatherService.degrees(day.high))")
                         .font(.notch(size: 11))
                         .monospacedDigit()
                 }
@@ -75,12 +99,29 @@ struct WeatherTileContent: View {
 
     private func rain(_ forecast: WeatherForecast) -> some View {
         let next = Self.nextRain(in: forecast.hours, now: Date())
-        return TileValueView(
-            title: "Rain",
-            value: next.map { $0.time.formatted(date: .omitted, time: .shortened) } ?? "—",
-            detail: next.map { "\($0.rainChance)% chance" } ?? "No rain soon",
-            color: next == nil ? .white : Theme.blue
-        )
+        return HStack(alignment: .bottom, spacing: 10) {
+            TileValueView(
+                title: "Rain",
+                value: next.map { $0.time.formatted(date: .omitted, time: .shortened) } ?? "—",
+                detail: next.map { "\($0.rainChance)% chance" } ?? "No rain soon",
+                color: next == nil ? .white : Theme.blue
+            )
+            if size.columns > 1 { rainBars(forecast) }
+        }
+    }
+
+    /// Wide: the chance of rain for the next twelve hours as bars (spec HT-58).
+    private func rainBars(_ forecast: WeatherForecast) -> some View {
+        let hours = Array(forecast.hours.filter { $0.time > Date().addingTimeInterval(-3600) }.prefix(12))
+        return HStack(alignment: .bottom, spacing: 2) {
+            ForEach(hours) { hour in
+                RoundedRectangle(cornerRadius: 1.5)
+                    .fill(hour.rainChance >= 50 ? Theme.blue : Color.white.opacity(0.25))
+                    .frame(height: max(2, CGFloat(hour.rainChance) / 100 * 40))
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(height: 40, alignment: .bottom)
     }
 
     /// The first hour in the next twelve with at least a 50% chance of rain.
@@ -98,31 +139,41 @@ struct InboxTileContent: View {
     var body: some View {
         switch tile {
         case .unread: unread
-        case .latest, .latestLarge: latest
+        case .latest: latest
         case .mail: mail
         case .remindersOpen: openReminders
-        default: ReminderListTileContent(store: services.reminders, isToday: tile == .remindersToday, lines: size.lines)
+        default:
+            // Two rows tall: a swipe pages between the due ones and the list's tasks (spec HT-76).
+            ReminderPagesTileContent(store: services.reminders, tile: tile, size: size)
         }
     }
 
     private var unread: some View {
-        let badges = services.badges.visible.prefix(4)
+        let isWide = size.columns > 1
+        let badges = services.badges.visible.prefix(isWide ? 6 : 4)
         return VStack(alignment: .leading, spacing: 4) {
             Text("Unread").font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
             if badges.isEmpty {
                 Text("Nothing unread").font(.notch(size: 11)).foregroundStyle(.secondary)
             }
-            ForEach(Array(badges), id: \.app.bundleID) { badge in
-                HStack(spacing: 4) {
-                    BadgeIconView(icon: badge.app.icon, bundleID: badge.app.bundleID, size: 13)
-                    Text(badge.label).font(.notch(size: 11, weight: .semibold)).monospacedDigit()
+            // Wide: two columns with the apps' names (spec HT-58).
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .leading), count: isWide ? 2 : 1),
+                      alignment: .leading, spacing: 4) {
+                ForEach(Array(badges), id: \.app.bundleID) { badge in
+                    HStack(spacing: 4) {
+                        BadgeIconView(icon: badge.app.icon, bundleID: badge.app.bundleID, size: 13)
+                        Text(badge.label).font(.notch(size: 11, weight: .semibold)).monospacedDigit()
+                        if isWide {
+                            Text(badge.app.name).font(.notch(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
                 }
             }
         }
     }
 
     private var latest: some View {
-        let items = services.notifications.recent.prefix(size.rows == 1 ? 2 : 4)
+        let items = services.notifications.recent.prefix(size.rows == 1 ? 2 : size.rows * 3 - 2)
         return VStack(alignment: .leading, spacing: 4) {
             if items.isEmpty {
                 TileEmptyView(title: "Notifications", text: "No new notifications")
@@ -141,61 +192,40 @@ struct InboxTileContent: View {
 
     private var mail: some View {
         let unread = services.notifications.mail.totalUnread
-        return TileValueView(title: "Mail", value: "\(unread)", detail: unread == 1 ? "unread message" : "unread messages")
+        let newest = services.notifications.mail.shownAccounts.flatMap(\.messages).max { $0.date < $1.date }
+        return HStack(alignment: .bottom, spacing: 10) {
+            TileValueView(title: "Mail", value: "\(unread)", detail: unread == 1 ? "unread message" : "unread messages")
+            // Wide: the newest unread message (spec HT-58).
+            if size.columns > 1, let newest {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(newest.sender).font(.notch(size: 11, weight: .semibold)).lineLimit(1)
+                    Text(newest.subject).font(.notch(size: 10)).foregroundStyle(.secondary).lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 
     private var openReminders: some View {
         let open = services.reminders.open
         let overdue = open.filter { ($0.due ?? .distantFuture) < Date() }.count
-        return TileValueView(
-            title: "Reminders", value: "\(open.count)",
-            detail: overdue > 0 ? "\(overdue) overdue" : open.first?.title ?? "Nothing open",
-            color: overdue > 0 ? Theme.red : .white
-        )
-    }
-}
-
-/// Reminders with a tick to complete them (spec HT-7): the next ones with a due date, or today's.
-private struct ReminderListTileContent: View {
-    var store: RemindersStore
-    let isToday: Bool
-    let lines: Int
-
-    var body: some View {
-        let items = Self.items(store.open, today: isToday, now: Date()).prefix(lines)
-        VStack(alignment: .leading, spacing: 4) {
-            Text(isToday ? "Today" : "Upcoming").font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
-            if items.isEmpty {
-                Text("Nothing due").font(.notch(size: 11)).foregroundStyle(.secondary)
-            }
-            ForEach(Array(items)) { item in
-                TileRow(text: item.title, note: item.due.map { Self.dueText($0, hasTime: item.dueHasTime) }) {
-                    Button { store.complete(item) } label: {
-                        // The list's colour, as in the module (spec HT-50).
-                        Image(systemName: "circle").font(.system(size: 11))
-                            .foregroundStyle(store.list(for: item)?.color.color ?? Theme.blue)
+        return HStack(alignment: .bottom, spacing: 10) {
+            TileValueView(
+                title: "Reminders", value: "\(open.count)",
+                detail: overdue > 0 ? "\(overdue) overdue" : size.columns > 1 ? "open" : open.first?.title ?? "Nothing open",
+                color: overdue > 0 ? Theme.red : .white
+            )
+            // Wide: the first open ones by name (spec HT-58).
+            if size.columns > 1 {
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(Array(open.prefix(3))) { item in
+                        Text(item.title).font(.notch(size: 10.5)).lineLimit(1)
+                            .foregroundStyle((item.due ?? .distantFuture) < Date() ? Theme.red : .white)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Complete \(item.title)")
                 }
-                .foregroundStyle((item.due ?? .distantFuture) < Date() ? Theme.red : .white)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Spacer(minLength: 0)
         }
-        .frame(maxHeight: .infinity, alignment: .top)
-    }
-
-    /// Upcoming: everything with a due date, soonest first. Today: due today or before.
-    static func items(_ open: [ReminderItem], today: Bool, now: Date, calendar: Calendar = .current) -> [ReminderItem] {
-        let dated = open.filter { $0.due != nil }.sorted { ($0.due ?? now) < ($1.due ?? now) }
-        guard today else { return dated }
-        let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
-        return dated.filter { ($0.due ?? end) < end }
-    }
-
-    static func dueText(_ due: Date, hasTime: Bool) -> String {
-        if Calendar.current.isDateInToday(due) { return hasTime ? due.formatted(date: .omitted, time: .shortened) : "Today" }
-        return due.formatted(.dateTime.month(.abbreviated).day())
     }
 }
 
@@ -209,7 +239,13 @@ struct TextTileContent: View {
         switch tile {
         case .latestNote: latestNote
         case .todos: todos
-        case .quickNote: QuickFieldTile(title: "Quick note", placeholder: "Add to the scratchpad…") { services.notes.addToScratchpad($0) }
+        case .quickNote:
+            VStack(alignment: .leading, spacing: 8) {
+                QuickFieldTile(title: "Quick note", placeholder: "Add to the scratchpad…") { services.notes.addToScratchpad($0) }
+                // Large: the latest note under the field (spec HT-58).
+                if size.rows > 1 { latestNote }
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
         case .lastResult: lastResult
         case .keypad: CalculatorKeypadTile()
         case .notepad: CalculatorNotepadTile(store: services.calculator)
@@ -222,11 +258,19 @@ struct TextTileContent: View {
         let note = services.notes.latest
         return VStack(alignment: .leading, spacing: 2) {
             Text(note?.name ?? "Notes").font(.notch(size: 11, weight: .semibold)).lineLimit(1)
-            Text(note.map { FeaturePreview.line(of: $0.text, fallback: "Empty note") } ?? "No note yet")
+            // Two rows tall: the note's first lines, not only one (spec HT-58).
+            Text(note.map { size.rows > 1 ? Self.firstLines(of: $0.text) : FeaturePreview.line(of: $0.text, fallback: "Empty note") }
+                 ?? "No note yet")
                 .font(.notch(size: 10))
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
+                .lineLimit(size.rows > 1 ? size.rows * 6 : 2)
         }
+        .frame(maxHeight: .infinity, alignment: size.rows > 1 ? .top : .bottom)
+    }
+
+    static func firstLines(of text: String) -> String {
+        let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        return lines.isEmpty ? "Empty note" : lines.prefix(14).joined(separator: "\n")
     }
 
     private var todos: some View {
@@ -250,7 +294,8 @@ struct TextTileContent: View {
         let line = FeaturePreview.line(of: services.calculator.text, fallback: "", last: true)
         let result = line.split(separator: "=").last.map { $0.trimmingCharacters(in: .whitespaces) } ?? line
         return HStack(alignment: .bottom) {
-            TileValueView(title: line.isEmpty ? "Calculator" : line, value: result.isEmpty ? "—" : result)
+            TileValueView(title: line.isEmpty ? "Calculator" : line, value: result.isEmpty ? "—" : result,
+                          detail: size.columns > 1 && !line.isEmpty ? "Click the button to copy" : nil)
             if !result.isEmpty {
                 Spacer(minLength: 2)
                 TileButton(symbol: "doc.on.doc", help: "Copy the result") {
@@ -267,15 +312,21 @@ struct TextTileContent: View {
             Text("Last copied").font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
             Text(item.map { $0.kind == .image ? "Image" : $0.text } ?? "Nothing copied yet")
                 .font(.notch(size: 11))
-                .lineLimit(2)
+                .lineLimit(size.columns > 1 ? 3 : 2)
             if let item {
-                TileButton(symbol: "doc.on.doc", help: "Copy again") { services.clipboard.copy(item) }
+                HStack {
+                    TileButton(symbol: "doc.on.doc", help: "Copy again") { services.clipboard.copy(item) }
+                    if size.columns > 1 {
+                        Spacer(minLength: 2)
+                        Text(item.date, style: .relative).font(.notch(size: 9)).foregroundStyle(.secondary)
+                    }
+                }
             }
         }
     }
 
     private var recentClips: some View {
-        let items = services.clipboard.history.prefix(size.rows == 1 ? 3 : 7)
+        let items = services.clipboard.history.prefix(size.rows == 1 ? 3 : size.rows * 4 - 1)
         return VStack(alignment: .leading, spacing: 3) {
             if items.isEmpty {
                 TileEmptyView(title: "Clipboard", text: "Nothing copied yet")

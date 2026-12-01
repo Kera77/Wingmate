@@ -170,22 +170,35 @@ struct NotificationsFeatureView: View {
             if groups.isEmpty, let focus = service.focus {
                 message(symbol: "bell", text: "No unopened notifications from \(focus.appName)")
             }
-            ScrollView(.vertical) {
-                VStack(spacing: 6) {
-                    if service.focus == nil, let leading { leading }
-                    ForEach(groups) { group in
-                        // A single group is open right away.
-                        NotificationGroupRow(
-                            service: service, group: group, isExpanded: expanded == group.id || groups.count == 1,
-                            focusRequest: focusedGroup == group.id ? focusToken : 0
-                        ) {
-                            withAnimation(Motion.quick) { expanded = expanded == group.id ? nil : group.id }
+            ScrollViewReader { proxy in
+                ScrollView(.vertical) {
+                    VStack(spacing: 6) {
+                        if service.focus == nil, let leading { leading }
+                        ForEach(groups) { group in
+                            // A single group is open right away.
+                            NotificationGroupRow(
+                                service: service, group: group, isExpanded: expanded == group.id || groups.count == 1,
+                                focusRequest: focusedGroup == group.id ? focusToken : 0
+                            ) {
+                                withAnimation(Motion.quick) { expanded = expanded == group.id ? nil : group.id }
+                            }
+                            // Opened by a click or a badge: the notch fits the whole conversation (spec E-39).
+                            .fitsChat(id: "n" + group.id, isOpen: expanded == group.id)
+                            .id(group.id)
                         }
                     }
+                    .padding(.vertical, 4)
                 }
-                .padding(.vertical, 4)
+                .scrollIndicators(.never)
+                .chatFitList()
+                // The opened card's sender at the top (spec E-39).
+                .onChange(of: expanded) { _, open in
+                    guard let open else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                        withAnimation(Motion.spring) { proxy.scrollTo(open, anchor: .top) }
+                    }
+                }
             }
-            .scrollIndicators(.never)
         }
     }
 

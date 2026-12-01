@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.19.0 elfogadva** · Utolsó módosítás: 2026-12-01
+> Állapot: **v1.19.1 elfogadva** · Utolsó módosítás: 2026-12-01
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1894,6 +1894,56 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 
 ---
 
+## 4ő-W. Csempék a notchból, méretezhetően; valutaváltás; a chat kifér (v1.19.1)
+
+### Számológép: valutaváltás napi árfolyamon
+
+| # | Követelmény |
+|---|---|
+| SZ-36 | **Valuta (az SZ-14 „Valuta nincs” része megszűnik):** `10 huf to eur`, `100 usd in huf`, `€10 to Ft`, `10€ → huf`. Elválasztó: `to`, `in`, `->`, `→`; kis- és nagybetű mindegy; a vezető nulla nem számít (`010` = 10). Az SZ-11 „Rent 1200*12 eur” példája mostantól valuta (forintban mutatja). |
+| SZ-37 | **Felismert jelölések:** az MNB-lista valutáinak ISO-kódja, valamint `€ euro euró`, `$ dollar`, `£`, `Ft forint`, `zł`, `Kč`, `¥`. A jel a szám előtt és után is állhat; a `$` mindig USD. |
+| SZ-38 | **Számolás valutával:** `(100+20) usd to huf`, `10 eur + 5 usd in huf`, `1200 huf * 3 to eur`. **Célvaluta nélkül** az eredmény forintban jelenik meg, forintos összegnél euróban (`10 eur` → HUF, `1000 Ft` → EUR). A változó megtartja a valutáját (`ár = 120 eur` → „120 EUR”, alatta `ár to huf`). |
+| SZ-39 | **Napi árfolyam:** elsődleges forrás az **MNB hivatalos árfolyama** (`arfolyamok.asmx`, csak HTTP-n érhető el, ezért a `mnb.hu`-ra szűk ATS-kivétel van); ha az MNB nem válaszol, az **ECB** napi referencia-árfolyama (HTTPS). A Wingmate a számológép megnyitásakor (notch, menüsor-panel, Notepad csempe) frissít, ha munkanapon 12:00 (budapesti idő) után a tárolt árfolyam régebbi a mainál; legfeljebb óránként próbálkozik. Az árfolyamot elmenti, offline a legutóbbival számol. A kérésben nincs személyes adat. |
+| SZ-40 | **Eredmény:** a valutakóddal (`0,03 EUR`, `3 864 HUF`), 2 tizedesjeggyel (1 alatt 4-gyel). Kattintásra **csak a szám** kerül a vágólapra. Hover-tooltip: `1 EUR = 386,42 HUF · MNB, Dec 1`. |
+| SZ-41 | **Régi vagy hiányzó árfolyam:** ha a frissebb árfolyam nem jött le (offline), az eredmény **narancs**, a tooltip végén „(offline)”. Ha még soha nem volt árfolyam: „No rate yet”. Ünnepnapon a friss letöltés nem számít réginek. |
+| SZ-42 | **Σ:** a blokk összege az első sor valutájában, átváltva (SZ-20, SZ-23 kiterjesztése). |
+| SZ-43 | *Settings › Modules › Calculator:* „Currency rates: MNB · Dec 1, fetched 12:05” és **Update now** gomb. |
+| SZ-44 | A `calculator.log` csak a letöltés forrását, sikerét és a valuták számát írja, összeget nem. |
+
+### Home: egy funkció, egy csempe, több méret
+
+| # | Követelmény |
+|---|---|
+| HT-58 | **Csempecsalád (HT-2, HT-14 módosítása):** minden funkciónak egy csempéje van 1–3 megengedett mérettel; a katalógusban nincsenek külön méretváltozatok. Minden mérethez saját elrendezés tartozik: 1×1 egy fő adat; 1×2 a fő adat és részletek vagy gombok; 2×1 és 2×2 lista vagy több tétel; 2×3 és 3×2 lista és mellette rács vagy grafikon. **Méretek (az első az alap):** Clock S·W·L (L: analóg óra) · World clock S·W · Today L·2×3 · Version S · Month W·L · Next event S·W·L (L: a következő 3, Join) · Week W·2×3 (napi eseménysorok) · Agenda L·T·3×2 · Calendar 2×3·3×2 · Planner 2×4·3×5 (HT-73) · Days 1×5 · Weather Now S·W·L · Hourly W·2×3 · 5 days L·T · Rain S·W (W: 12 órás csapadéksáv) · Unread S·W · Latest W·L·3×2 · Mail S·W (W: a legfrissebb levél) · Reminders Open S·W · Upcoming W·L · Today L·T · Latest note W·L · To-dos T·L · Quick note W·L · Last result S·W · Calculator L·3×2 · Notepad W·L·2×3 · 5-hour, Weekly S·W (W: a másik keret sávja) · Limits W·L (L: minden keret) · AI apps W·L (HT-75) · Chat, Ask W·L · Sessions W·T·L · Cleaner S·W · Mac S·W · Devices W·L (HT-78) · Last copied S·W · Recent W·T·L · Files S·W·L (HT-77) · Now playing S·W·L · CPU, Memory, Swap, Network, Disk, Battery S·W (W: nagyobb görbe, részletek) · Top processes T·L · Terminal W·L · Run S·W · Timer, Stopwatch, Pomodoro S·W (W: Reset gomb) · Keep Awake S·W · Quick toggles W·L · Shortcuts W·L. (S = 1×1, W = 1×2, T = 2×1, L = 2×2.) |
+| HT-59 | **Mentés és átállás:** `modul.csempe@sor,oszlop:SxO`; méret nélkül az alapméret, a csempe által nem vállalt méret is az alapméretre esik vissza. A régi változat-azonosítók családra és méretre fordulnak (`home.clockWide` → Clock 1×2, `music.nowPlayingLarge` → Now playing 2×2…). Ha egy családból kettő is fent volt, az olvasási sorrendben első marad (napló). |
+| HT-60 | **Jobbklikk a Home-on (C-1 kiegészítése):** csak a Home modulon, a csempéken és a csempék közötti részen: **Add Tiles…**, **Arrange Home** (elrendezés közben **Done Arranging**). A csempe saját menüje ezek előtt: *Size* almenü, *Remove from Home*, a Files csempén *Show Folder* (HT-77). Más modulon nincs ilyen menü. |
+| HT-61 | **Csempefiók:** az *Add Tiles…* bekapcsolja az elrendezést, és a Home alatt a notch lefelé tovább nyílik egy fiókkal: felül keresőmező (rögtön gépelhető), alatta a csempék modulonként, a modulok sorrendjében, fejlécre kattintva becsukható csoportokban. A notch legfeljebb a modulok legnagyobb méretéig nő (RS-2). |
+| HT-62 | **Katalógussor:** élő, kicsinyített előnézet, a csempe neve és méretchipjei (`1×1 · 1×2 · 2×2`). A chip kiválasztja, milyen méretben kerül fel; a már fent lévő csempét átméretezi. A fent lévő csempénél zöld pipa; rákattintva a rácson felvillan. |
+| HT-63 | **Felvétel és keresés:** a sort a rácsra húzva a célkeret mutatja a helyét, elengedve oda kerül (a lefedettek továbbcsúsznak, HT-38); ⊕ vagy dupla kattintás az első szabad helyre teszi. A keresés a csempe és a modul nevében és kulcsszavakban keres (pl. „cpu”, „eső”, „chatgpt”). Esc a keresőben előbb a keresést törli, másodszorra a fiókot zárja. |
+| HT-64 | **Arrange mód:** a Home tetején sáv: „Arrange Home”, **Add Tiles / Hide Tiles** (a fiók), **Done**. A csempék szaggatott keretet kapnak, az üres cellák és alul egy üres sor látszik; a csempe és a gombjai nem reagálnak kattintásra. Kilépés: Done, a jobbklikk-menü, másik modul vagy a notch becsukása. |
+| HT-65 | **Méretezés:** Arrange módban minden többméretű csempe jobb alsó sarkában fehér ív (mint RS-1); húzásra a csempe a mutatóhoz legközelebbi **megengedett** méretre ugrik, a tartalma élőben átvált; elengedve megmarad, az útban lévők továbbcsúsznak. Legfeljebb 5 oszlop. Elrendezés közben a modul saját sarka (RS-1) nem méretez. |
+| HT-66 | **Levétel:** Arrange módban bal felül szürke ⊖ gomb; jobbklikk › *Remove from Home* mindig. |
+| HT-67 | Arrange módon kívül változatlan: kattintásra nyílik a modul (HT-11), húzásra áthelyezhető (HT-44); méret a jobbklikk *Size* almenüjéből. |
+| HT-68 | **Szélesség:** elrendezés közben az alap 5 oszlop és a mentett rács látszik (üres felső sorokkal); Done után újra a csempékhez igazodik (HT-39). |
+| HT-69 | **Beállítások:** a *Settings › Modules › Home* katalógusa családonként, minden méret felsorolva; az előnézetben jobbklikk › *Size*. |
+| HT-70 | **Teszt:** minden csempe megadja a méreteit, mind elfér 5 oszlopban; régi azonosítók átállása, átméretezés és keresés tesztelve. |
+| HT-71 | **Alapkészlet:** Clock 1×2, Next event, Now, Open, 5-hour, Now playing 1×2. |
+| HT-72 | **Onboarding, súgó, napló:** a Home tippje: „Right-click the Home › Add Tiles; in Arrange, drag a tile's corner to resize it.” A `home.log` a felvételt, levételt, átméretezést (azonosító, méret) naplózza. |
+| HT-73 | **Planner csempe (2×4, 3×5):** szinte a Naptár modul: balra havi rács **kis számokkal** napválasztónak (ma piros, kijelölt nap gyűrűvel, pötty az eseményes napokon, lapozás swipe-pal, *Today* gomb), jobbra a kiválasztott nap eseményei (cím, idő, a naptár színe, Join), **legalább 3 látszik**, a lista görgethető. |
+| HT-74 | A meglévő nagyobb naptárcsempék maradnak (Calendar 2×3/3×2, Agenda, Month 2×2, Days). |
+| HT-75 | **AI apps csempe (1×2, 2×2):** AI-onként (Claude, ChatGPT) a session és a heti keret sávja %-kal, a modul színeivel; 2×2-ben a nullázás ideje is. |
+| HT-76 | **Reminders lapozás:** az *Upcoming* és a *Today* csempe két sor magasan két lapos: a határidős emlékeztetők és a kiválasztott lista feladatai (Tasks), mint a modul két oszlopa; a csempe fölött vízszintes swipe lapoz, pöttyök mutatják a lapot. |
+| HT-77 | **Files csempe mappája:** jobbklikk › *Show Folder*: Tray, Downloads, Screenshots vagy bármely csatolt mappa; a csempe annak legújabb fájljait mutatja (1×1: 1, 1×2: 4, 2×2: 8). A választás megmarad. |
+| HT-78 | **Devices csempe a Mackel:** a Batteries › Devices csempén a Mac is szerepel, elsőként. |
+
+### Hibák
+
+| # | Követelmény |
+|---|---|
+| E-39 | (hiba) **A beszélgetés kifér:** ha egy csevegés kártyája kattintásra vagy jelvényből nyílik meg (Chats, Google Chat, értesítések, Beeper hálózati fül, Teams), a notch magassága úgy áll be, hogy a kártya teteje (a küldő neve) felül legyen, az egész szál és alul a válaszmező kiférjen. Csak nő, legfeljebb a modulok legnagyobb méretéig; efölött a lista görget. Válasz után a notch pontosan az elküldött üzenet magasságával nő. Bezárva visszaáll. |
+| E-40 | **Beszélgetés lefelé swipe-pal a jelvényen:** a csukott notch melletti jelvényen (vagy lenyílt listájának egy küldőjén) két ujjas lefelé swipe (Magic Mouse: pöccintés) megnyitja a beszélgetést: a jelvényen a legfrissebbet, a küldőn azét, E-39 szerinti magassággal, a válaszmezőben a gépeléssel. Ha a lenyíló lista görgethető, fölötte a swipe görget. |
+| QT-16 | (hiba, QT-8 javítása) **Áthúzás bármerre:** a Tools csempéi húzáskor követik a mutatót bármely irányban (átlósan is), és elengedéskor a mutató alatti (vagy a hézagban a legközelebbi) csempe helyére kerülnek. |
+
 ## 5. Nyitott kérdések
 
 Jelenleg nincs.
@@ -1940,6 +1990,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.19.1** | Teszt build: csempék a notchból kereshető fiókkal, átméretezés Arrange módban, egy csempe több mérettel (HT-58…HT-72), Planner, AI apps, lapozó Reminders, Files mappaválasztó, Devices a Mackel (HT-73…HT-78), valutaváltás MNB-árfolyamon (SZ-36…SZ-44), a beszélgetés kifér (E-39), beszélgetés swipe-pal a jelvényről (E-40), Tools áthúzás bármerre (QT-16) |
 | **v1.19.0** | Publikus kiadás: az 1.18.1–1.18.3 teszt buildek újdonságai: az aktív AI fogyasztása, AI-nkénti pin, két kör (CL-20, CL-21), a Claude app és a VS Code kérdései egyszerre (CQ-9), egymást fedő ablakoknál nem vált a fókusz (F-20), válasz lefelé swipe-pal (E-38), a rögzítés a modullal megy (SC-15), azonnali gyorsbillentyű (SC-16), nincs Info modul (M-27), Apple Notes formájú ikon (M-28, M-29), Tray hover és kihúzás bárhová (FT-19, FT-20), valódi Beeper logók (BP-28) |
 | **v1.18.3** | Teszt build: tálcából kihúzás böngészőbe és Gmailbe is (FT-20), azonnali modulnyitás a gyorsbillentyű felengedésekor (SC-16), Apple Notes formájú Notes ikon (M-29), valódi hálózati logók a Beeperben (BP-28) |
 | **v1.18.2** | Teszt build: válasz lefelé swipe-pal a hoverre nyílt csevegőkártyán (E-38), a modul rögzítése a modullal megy (SC-15), nincs Info modul (M-27), körvonalas Notes ikon (M-28), szürke kiemelés nélküli Tray hover (FT-19) |

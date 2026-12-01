@@ -4,6 +4,10 @@ import SwiftUI
 struct HomeTileCard<Content: View>: View {
     let tile: HomeTile
     let viewportSpace: String
+    /// Arranging: no click opens, the tile's buttons rest, a dashed edge (spec HT-64).
+    var isArranging = false
+    /// Picked in the drawer while already on the Home (spec HT-62).
+    var isFlashed = false
     let open: (HomeTile, UnitPoint) -> Void
     @ViewBuilder let content: Content
 
@@ -17,17 +21,27 @@ struct HomeTileCard<Content: View>: View {
                 .foregroundStyle(.secondary)
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                .allowsHitTesting(!isArranging)
         }
         .foregroundStyle(.white)
         .padding(10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
-                .fill(isHovered ? Theme.selectedFill : Theme.fill)
+                .fill(isHovered || isFlashed ? Theme.selectedFill : Theme.fill)
         )
+        .overlay {
+            if isArranging || isFlashed {
+                RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
+                    .strokeBorder(
+                        Color.white.opacity(isFlashed ? 0.8 : 0.28),
+                        style: StrokeStyle(lineWidth: isFlashed ? 2 : 1, dash: isFlashed ? [] : [4, 3])
+                    )
+            }
+        }
         .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         .onContinuousHover(coordinateSpace: .named(viewportSpace)) { phase in hoverChanged(phase) }
-        .modifier(TileTap(isOn: !HomeTile.withFields.contains(tile), space: viewportSpace) { location in
+        .modifier(TileTap(isOn: !isArranging && !HomeTile.withFields.contains(tile), space: viewportSpace) { location in
             let anchor = UnitPoint(x: location.x / max(viewport.width, 1), y: location.y / max(viewport.height, 1))
             open(tile, anchor)
         })

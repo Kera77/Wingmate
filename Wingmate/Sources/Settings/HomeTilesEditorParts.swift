@@ -6,6 +6,9 @@ struct PreviewTile: View {
     let tile: HomeTile
     /// Dragged outside the small Home: only the pointer's red minus says it comes off (spec HT-37).
     let isLifted: Bool
+    /// Its size on the Home; the right-click menu picks another (spec HT-69).
+    var size: TileSize = .small
+    var resize: (TileSize) -> Void = { _ in }
     let remove: () -> Void
 
     @State private var isHovered = false
@@ -39,6 +42,16 @@ struct PreviewTile: View {
         }
         .animation(Motion.quick, value: isLifted)
         .onHover { isHovered = $0 }
+        .contextMenu {
+            if tile.sizes.count > 1 {
+                Menu("Size") {
+                    ForEach(tile.sizes, id: \.self) { option in
+                        Toggle(option.label, isOn: Binding(get: { size == option }, set: { if $0 { resize(option) } }))
+                    }
+                }
+            }
+            Button("Remove from Home", action: remove)
+        }
     }
 }
 
@@ -55,8 +68,10 @@ struct CatalogChip: View {
         HStack(spacing: 4) {
             Text(tile.title)
                 .lineLimit(1)
-            Text(tile.size.label)
+            // Every size it can take (spec HT-58, HT-69).
+            Text(tile.sizes.map(\.label).joined(separator: " · "))
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
             Spacer(minLength: 0)
             if isAdded {
                 Image(systemName: "checkmark")
