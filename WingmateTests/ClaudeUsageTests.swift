@@ -106,22 +106,62 @@ struct ClaudeUsageTests {
 
     @Test func credentialParsing() {
         let now = Date(timeIntervalSince1970: 1_000)
-        let valid = #"{"claudeAiOauth":{"accessToken":"abc","expiresAt":2000000}}"#
-        let expired = #"{"claudeAiOauth":{"accessToken":"abc","expiresAt":500000}}"#
-        guard case .token(let token, let expires) = ClaudeCredential.parse(Data(valid.utf8), now: now) else {
+        let valid = #"{"claudeAiOauth":{"accessToken":"abc","refreshToken":"r1","expiresAt":2000000,"scopes":["a","b"]}}"#
+        let expired = #"{"claudeAiOauth":{"accessToken":"abc","refreshToken":"r1","expiresAt":500000}}"#
+        guard case .token(let login) = ClaudeCredential.parse(Data(valid.utf8), now: now) else {
             Issue.record("expected a token")
             return
         }
-        #expect(token == "abc")
-        #expect(expires == Date(timeIntervalSince1970: 2_000))
-        guard case .expired = ClaudeCredential.parse(Data(expired.utf8), now: now) else {
+        #expect(login.access == "abc")
+        #expect(login.refresh == "r1")
+        #expect(login.scopes == ["a", "b"])
+        #expect(login.expires == Date(timeIntervalSince1970: 2_000))
+        guard case .expired(let old) = ClaudeCredential.parse(Data(expired.utf8), now: now) else {
             Issue.record("expected expired")
             return
         }
+        #expect(old.refresh == "r1")
         guard case .missing = ClaudeCredential.parse(Data("{}".utf8), now: now) else {
             Issue.record("expected missing")
             return
         }
+    }
+
+    /// A renewal replaces only the token fields of Claude Code's item (spec CL-19).
+    @Test func renewedClaudeCodeItem() throws {
+        let item = #"{"claudeAiOauth":{"accessToken":"old","refreshToken":"r1","expiresAt":1,"subscriptionType":"max"},"mcpOAuth":{"x":1}}"#
+        let token = StoredClaudeToken(access: "new", refresh: "r2", expiresAt: Date(timeIntervalSince1970: 3_000))
+        let data = try #require(ClaudeCredential.renewedItem(Data(item.utf8), with: token))
+        guard case .token(let login) = ClaudeCredential.parse(data, now: Date(timeIntervalSince1970: 1_000)) else {
+            Issue.record("expected a token")
+            return
+        }
+        #expect(login.access == "new")
+        #expect(login.refresh == "r2")
+        #expect(login.expires == Date(timeIntervalSince1970: 3_000))
+        let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(json["mcpOAuth"] != nil)
+        #expect((json["claudeAiOauth"] as? [String: Any])?["subscriptionType"] as? String == "max")
+        // No new refresh token in the answer: the old one stays.
+        let kept = StoredClaudeToken(access: "new", refresh: "", expiresAt: Date(timeIntervalSince1970: 3_000))
+        let keptData = try #require(ClaudeCredential.renewedItem(Data(item.utf8), with: kept))
+        guard case .token(let keptLogin) = ClaudeCredential.parse(keptData, now: Date(timeIntervalSince1970: 1_000)) else {
+            Issue.record("expected a token")
+            return
+        }
+        #expect(keptLogin.refresh == "r1")
+    }
+
+    @Test func keychainAccountName() {
+        let attributes = """
+        keychain: "/Users/me/Library/Keychains/login.keychain-db"
+        attributes:
+            "acct"<blob>="peter"
+            "svce"<blob>="Claude Code-credentials"
+        """
+        #expect(ClaudeCredential.account(in: attributes) == "peter")
+        #expect(ClaudeCredential.account(in: #"    "acct"<blob>="a\"b""#) == nil)
+        #expect(ClaudeCredential.account(in: "nothing") == nil)
     }
 
     @Test func resetTexts() {

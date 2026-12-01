@@ -19,7 +19,8 @@ enum ProcessRunner {
     /// Blocks the calling thread until the tool ends or the time is up: never call it on the
     /// main thread. Nil when the tool could not be started.
     static func run(
-        _ path: String, _ arguments: [String], timeout: TimeInterval = 20, environment: [String: String]? = nil
+        _ path: String, _ arguments: [String], timeout: TimeInterval = 20, environment: [String: String]? = nil,
+        input: Data? = nil
     ) -> Result? {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: path)
@@ -29,13 +30,21 @@ enum ProcessRunner {
         let errors = Pipe()
         process.standardOutput = output
         process.standardError = errors
-        process.standardInput = FileHandle.nullDevice
+        let inputPipe = input.map { _ in Pipe() }
+        if let inputPipe { process.standardInput = inputPipe } else { process.standardInput = FileHandle.nullDevice }
         let ended = DispatchSemaphore(value: 0)
         process.terminationHandler = { _ in ended.signal() }
         do {
             try process.run()
         } catch {
             return nil
+        }
+        // What the tool reads on stdin (secrets stay out of its arguments, which `ps` shows).
+        if let input, let writer = inputPipe?.fileHandleForWriting {
+            DispatchQueue.global(qos: .utility).async {
+                try? writer.write(contentsOf: input)
+                try? writer.close()
+            }
         }
         // Both outputs are read at once, so a full pipe never stalls the tool.
         let outputBox = DataBox()

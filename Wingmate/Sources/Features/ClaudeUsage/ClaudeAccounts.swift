@@ -108,11 +108,11 @@ enum ClaudeOAuth {
         return SignIn(token: token, suggestedName: suggestedName(from: json))
     }
 
-    /// A new access token with the refresh token; nil when the sign-in was revoked.
-    static func refresh(_ token: StoredClaudeToken) async throws -> StoredClaudeToken? {
-        let body: [String: Any] = [
-            "grant_type": "refresh_token", "refresh_token": token.refresh, "client_id": clientID, "scope": scope
-        ]
+    /// A new access token with the refresh token; nil when the sign-in was revoked. `scope` is
+    /// Claude Code's own when renewing its login (spec CL-19).
+    static func refresh(_ token: StoredClaudeToken, scope: String? = ClaudeOAuth.scope) async throws -> StoredClaudeToken? {
+        var body: [String: Any] = ["grant_type": "refresh_token", "refresh_token": token.refresh, "client_id": clientID]
+        if let scope { body["scope"] = scope }
         do {
             let json = try await post(body)
             guard var renewed = Self.token(from: json) else { return nil }

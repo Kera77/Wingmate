@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.16.1 elfogadva** · Utolsó módosítás: 2026-12-01
+> Állapot: **v1.17.0 elfogadva** · Utolsó módosítás: 2026-12-01
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -477,7 +477,7 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 
 | ID | Követelmény |
 |---|---|
-| CL-1 | **Adatforrás:** a Claude-előfizetés keretei, ugyanonnan, ahonnan a Claude Code `/usage` parancsa olvassa (`api.anthropic.com/api/oauth/usage`), a **Claude Code bejelentkezésével**. A tokent a „Claude Code-credentials” kulcskarika-elemből a `/usr/bin/security` eszközzel olvassa (ugyanazzal, amellyel a Claude Code tárolja), így a macOS nem kér jelszót; a tokent memóriában tartja, és csak lejáratkor vagy elutasításkor olvassa újra. A tokent a Wingmate nem frissíti és nem menti. |
+| CL-1 | **Adatforrás:** a Claude-előfizetés keretei, ugyanonnan, ahonnan a Claude Code `/usage` parancsa olvassa (`api.anthropic.com/api/oauth/usage`), a **Claude Code bejelentkezésével**. A tokent a „Claude Code-credentials” kulcskarika-elemből a `/usr/bin/security` eszközzel olvassa (ugyanazzal, amellyel a Claude Code tárolja), így a macOS nem kér jelszót; a tokent memóriában tartja, és csak lejáratkor vagy elutasításkor olvassa újra. A tokent a Wingmate csak lejáratkor vagy elutasításkor frissíti, lásd CL-19. |
 | CL-2 | Keretek: **Munkamenet (5 óra)**, **Heti (7 nap)**, és a válaszban szereplő **modellenkénti heti keretek** (pl. „Fable limit”, „Opus limit”). |
 | CL-3 | **Nézet** (*AI Usage* funkció a notchban és menüsor-buborék, a mellékelt kép szerint): „AI USAGE” fejléc, frissítés ideje és gombja; keretenként cím, százalék, sáv (70%-tól narancs, 90%-tól piros), alatta „Resets today 14:30”. A keretek listáját a válasz `limits` mezőjéből veszi (Session, Weekly, modellre szűkített heti keret „Fable limit” néven, ha a válasz nem nevezi meg). A notch-panel pont olyan magas, hogy görgetés nélkül minden keret látsszon. |
 | CL-4 | Frissítés 5 percenként (amíg a funkció be van kapcsolva), megnyitáskor ha 1 percnél régebbi, és gombbal. |
@@ -498,6 +498,7 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-16 | (v1.14.2) **Heti keret a session hoverén:** a notch melletti session-kör hovere a session mellett a heti (7 napos) keretet is kiírja (felhasznált %, maradék, mikor nullázódik), több fióknál fiókonként; Wings módban a kinyíló szöveg végén „Week 34%”. A kör és az elrejtés továbbra is csak a sessiont követi. |
 | CL-17 | (v1.15.0, hiba) **Bármilyen accenten olvasható piros figyelmeztetés:** 90% felett a százalék (AI usage modul, a session hover-sora, a Home AI usage csempe) világosabb pirosban, sötét kapszulán, piros kerettel jelenik meg, így piros, narancs vagy bármilyen accentű üvegen is kiválik. A sávok és körök is ezt a világosabb pirosat használják. 90% alatt nincs változás. |
 | CL-18 | (v1.15.1, CL-17 módosítása) **Keret nélküli piros figyelmeztetés:** a 90% feletti százalék ismét sima piros szöveg, kapszula és keret nélkül. Ha az üveg accentje piros vagy narancs (üveg design, bekapcsolt accent), a piros egy jóval világosabb árnyalata jelenik meg, így elválik az üvegtől. A sávok és körök is ezt a pirosat kapják. |
+| CL-19 | (v1.17.0, CL-1 módosítása) **A Claude Code bejelentkezése nem jár le:** ha a „Claude Code-credentials” elemben lévő token lejárt, vagy a szerver elutasítja, a Wingmate a Claude Code **refresh tokenjével maga kér új tokent** (ugyanazzal a kliens-azonosítóval és ugyanazokkal a hozzáférésekkel, amelyekkel a Claude Code), és az újat **visszaírja ugyanabba a kulcskarika-elembe** a `/usr/bin/security` eszközzel, a bejegyzés többi mezőjét változatlanul hagyva, így a Claude Code is az új tokennel fut tovább. Csak a már lejárt (vagy elutasított) tokent újítja, és közvetlenül előtte újraolvassa az elemet (ha közben a Claude Code megújította, azt használja). Hálózati hibánál a következő frissítéskor próbálja újra. Ha a megújítást a szerver elutasítja (a Claude Code bejelentkezése véget ért): „Claude Code is signed out” üzenet, **Sign in** gombbal, amely a CL-8 böngészős bejelentkezését nyitja és a fiókot hozzáadott fiókként veszi fel; mellette a tipp: `claude` és `/login` a Terminálban. A napló (CL-7) a megújítás eredményét is írja, token nélkül. |
 
 ---
 
@@ -1922,6 +1923,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.17.0** | Publikus kiadás: az 1.16.1 teszt build újdonságai (B-19, SL-14, SL-15), valamint a Claude Code bejelentkezését a Wingmate maga újítja meg és visszaírja, így az AI usage lejárt token miatt nem áll le; kijelentkezésnél Sign in gomb (CL-19) |
 | **v1.16.1** | Teszt build: ha a jelvények nem férnek ki, előbb a bal oldali ikonok tűnnek el, majd a notchtól legtávolabbi jelvények kerülnek a „+” mögé (B-19); Spencer: csak a MacBookkal indulva is felismeri a kijelzőt, a menü sosem teljesen szürke (SL-14), bejelentkezés után 1 perccel automatikus elrendezés (SL-15) |
 | **v1.16.0** | Publikus kiadás: az 1.15.1 teszt build összes újdonsága: faltól falig Design választó (D-34), keret nélküli piros AI figyelmeztetés (CL-18), naptár (K-28, K-29), Beeper (BP-23…BP-27), Google Chat témaszál nevek (GW-33), Tray hover (FT-17, FT-18), All iCloud (J-14), elnevezett klipek (CB-10), kék Start és pomodoro X (TM-24, TM-25) |
 | **v1.15.1** | Teszt build: faltól falig Design választó (D-34), keret nélküli piros AI figyelmeztetés (CL-18), piros hétvége a napsorban, nagyító a fülek sorában (K-28, K-29), éles Beeper lista, keret nélküli csengő és hálózati jelek, halvány emoji sáv (BP-23…BP-26), Google Chat témaszál a chat nevével (GW-33), szolidabb Tray név (FT-17), All iCloud (J-14), elnevezhető mentett elemek (CB-10), kék Start és pomodoro X (TM-24, TM-25) |

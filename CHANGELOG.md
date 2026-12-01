@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-01
+
+Public release: everything from the 1.16.1 test build, plus the fix below.
+
+### Fixed
+- AI usage: when Claude Code's sign-in token expired (Claude Code not used for a while), the Usage tab
+  only said "token expired". Wingmate now renews Claude Code's sign-in itself with its refresh token and
+  writes the renewed token back to Claude Code's keychain item (only the token fields change), so Claude
+  Code goes on with it too. A token the server refuses before its expiry is renewed at once. Only when
+  the renewal is refused (Claude Code signed out) does the tab say so, with Sign in (adds the account in
+  Wingmate) and Refresh (CL-19). The user guide, the AI usage accounts note and What's new describe it.
+
 ## [1.16.1] - 2026-12-01
 
 ### Changed
