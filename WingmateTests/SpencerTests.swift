@@ -119,6 +119,10 @@ struct SpencerLayoutDisplayTests {
         #expect(found.available(order, in: setup("two+mac", ["A", "B", "MAC"]), assignments: remembered) == ["2 Monitors"])
         // Nothing fits: the ones with a display here, so the menu is never all grey (SL-12).
         #expect(found.available(order, in: setup("new", ["A", "Z"]), assignments: remembered) == ["2 Monitors"])
+        // No layout has a display here: every layout, never all grey (SL-14).
+        #expect(found.available(order, in: setup("other", ["Q"]), assignments: remembered) == Set(order))
+        // The displays' UUIDs not read yet (just after login): every layout (SL-14).
+        #expect(found.available(order, in: setup("builtin", []), assignments: remembered) == Set(order))
         // Spencer's database unreadable: every layout (SL-8).
         #expect(SpencerLayoutDisplays().available(order, in: setup("builtin", ["MAC"]), assignments: [:]) == Set(order))
     }
@@ -126,5 +130,10 @@ struct SpencerLayoutDisplayTests {
     @Test func aDisplaySetupKeepsTheUUIDs() {
         let builtin = DisplayInfo(vendor: 1, model: 2, serial: 0, name: "Built-in", isBuiltin: true, uuid: "abc")
         #expect(DisplaySetup.make([builtin]).uuids == ["ABC"])
+        #expect(DisplaySetup.make([builtin]).isKnown)
+        // Spec SL-14: a display without its UUID yet, or no display at all, is not known.
+        let early = DisplayInfo(vendor: 1, model: 2, serial: 0, name: "Built-in", isBuiltin: true)
+        #expect(!DisplaySetup.make([early]).isKnown)
+        #expect(!DisplaySetup.make([]).isKnown)
     }
 }

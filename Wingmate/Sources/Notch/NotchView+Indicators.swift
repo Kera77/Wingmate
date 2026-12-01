@@ -36,13 +36,15 @@ extension NotchView {
             hoveredIndex: hoveredIndex,
             badges: badgeFit.shown,
             hiddenBadges: badgeFit.hidden,
+            hidesIcons: badgeFit.hidesIcons,
             hoveredBadge: model.hoveredBadge,
             notice: notice,
             secondNotice: notice == nil || settings.noticesBeside ? nil : notices.second,
             // A click opens the app's notifications in the notch; nothing else (spec B-6c).
             openBadge: showBadgeNotifications,
-            moveBadge: { id, index in
-                withAnimation(Self.quickAnimation) { badges.moveVisible(id, toVisibleIndex: index) }
+            // The badges behind the "+" come first in the order (spec B-19).
+            moveBadge: { [hidden = badgeFit.hidden] id, index in
+                withAnimation(Self.quickAnimation) { badges.moveVisible(id, toVisibleIndex: index + hidden) }
             },
             showBadgeNotifications: { _ in },
             openBadgeChat: openBadgeChat,

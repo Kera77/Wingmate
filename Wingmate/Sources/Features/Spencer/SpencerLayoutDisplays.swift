@@ -44,15 +44,17 @@ struct SpencerLayoutDisplays: Equatable, Sendable {
     /// setup, and the ones that fit its displays unless they are remembered for another setup (that
     /// is where they belong, whatever Spencer saved with them). When none is left, every layout with
     /// one of its displays here (SL-12), so the menu is never all grey.
+    /// If not even those are left (or the displays are not known yet), every layout (spec SL-14).
     func available(_ layouts: [String], in setup: DisplaySetup?, assignments: [String: String]) -> Set<String> {
-        guard let setup else { return Set(layouts) }
+        guard let setup, !setup.uuids.isEmpty else { return Set(layouts) }
         let mine = assignments[setup.key]
         let elsewhere = Set(assignments.filter { $0.key != setup.key }.values).subtracting([mine].compactMap { $0 })
         let strict = layouts.filter { layout in
             layout == mine || (!elsewhere.contains(layout) && fits(layout, connected: setup.uuids, builtin: setup.builtin))
         }
         guard strict.isEmpty else { return Set(strict) }
-        return Set(layouts.filter { isAvailable($0, connected: setup.uuids) })
+        let loose = layouts.filter { isAvailable($0, connected: setup.uuids) }
+        return Set(loose.isEmpty ? layouts : loose)
     }
 
     /// The layout made for these displays and not remembered for another setup, in the menu's order

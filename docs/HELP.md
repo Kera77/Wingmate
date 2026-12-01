@@ -27,6 +27,9 @@ numbers. A test checks this.
   tasks counter, app badges, the current song, low batteries and small notices. It never covers the
   menu bar: if a side does not fit, only a short white line stands beside the notch; move the pointer
   onto it and that side opens.
+- When the app badges do not fit left of the notch, the icons there (meeting, Claude…) step aside for
+  them; if they still do not fit, the badges nearest the notch stay and the rest wait behind "‹ +N".
+  Hover it to see everything.
 - Design: Settings › Appearance › Design picks the look of the open notch (for example Liquid glass).
   Rounded notch, Round only the sides with something shown, Hide the notch over full-screen apps,
   Crisp look and the accent colour in the glass are there too. The glass uses your Mac's accent
@@ -48,7 +51,7 @@ numbers. A test checks this.
 - The i before the gear opens Wingmate Help in the AI module: ask how anything in Wingmate works.
 - The keyboard button locks the keyboard (for cleaning it); click it again to unlock.
 - With Spencer installed, its button switches your window layouts, restores or updates the workspace,
-  and can switch by itself when your displays change.
+  and can switch by itself when your displays change, and a minute after you log in.
 
 ## Modules
 
