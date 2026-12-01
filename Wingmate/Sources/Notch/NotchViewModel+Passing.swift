@@ -50,7 +50,7 @@ struct PassingPage: View {
     var body: some View {
         ZStack {
             VStack(spacing: 8) {
-                Image(systemName: feature.symbolName).font(.system(size: 26, weight: .medium))
+                Image(symbol: feature.symbolName).font(.system(size: 26, weight: .medium))
                 Text(feature.title).font(.notch(size: 12, weight: .semibold))
             }
             .foregroundStyle(.white.opacity(0.45))

@@ -95,7 +95,7 @@ struct FeatureSwitcher: View {
         let isSelected = feature == selected
         let isDragged = feature == dragged
         let color = isSelected || isDragged ? Color.white : Color.white.level(0.7)
-        return Image(systemName: feature.symbolName)
+        return Image(symbol: feature.symbolName)
             .font(.notch(size: 12, weight: .semibold))
             .frame(width: Self.itemWidth, height: 22)
             .foregroundStyle(color)

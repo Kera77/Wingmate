@@ -36,7 +36,7 @@ struct ModuleSwitcherView: View {
     private func entry(_ feature: FeatureID, isSelected: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: AppleStyle.corner(12) * scale, style: .continuous)
         return VStack(spacing: 4) {
-            Image(systemName: feature.symbolName)
+            Image(symbol: feature.symbolName)
                 .font(.system(size: 26 * scale, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(width: 60 * scale, height: 60 * scale)

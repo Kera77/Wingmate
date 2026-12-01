@@ -132,7 +132,7 @@ struct HelpLinkButtons: View {
             HStack(spacing: 6) {
                 ForEach(links, id: \.self) { link in
                     Button { open(link) } label: {
-                        Label(link.title, systemImage: link.symbol)
+                        Label(link.title, symbol: link.symbol)
                             .font(.notch(size: 11, weight: .semibold))
                             .lineLimit(1)
                             .padding(.horizontal, 9)

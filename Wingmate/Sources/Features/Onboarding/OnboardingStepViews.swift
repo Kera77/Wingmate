@@ -24,7 +24,7 @@ struct OnboardingModulesStep: View {
 
     private func row(_ feature: FeatureID) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: feature.symbolName)
+            Image(symbol: feature.symbolName)
                 .font(.system(size: 15))
                 .foregroundStyle(Theme.blue)
                 .frame(width: 22)

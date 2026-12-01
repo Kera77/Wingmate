@@ -52,7 +52,7 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
         case .calendar: "calendar"
         case .notifications: "bell.fill"
         case .calculator: "plus.forwardslash.minus"
-        case .notes: "text.rectangle"
+        case .notes: "wingmate.notes"
         case .reminders: "checklist"
         case .claudeUsage: "gauge.with.dots.needle.67percent"
         case .claudeChat: "sparkles"

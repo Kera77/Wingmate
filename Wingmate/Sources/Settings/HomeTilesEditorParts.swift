@@ -12,7 +12,7 @@ struct PreviewTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Image(systemName: tile.feature.symbolName)
+            Image(symbol: tile.feature.symbolName)
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)

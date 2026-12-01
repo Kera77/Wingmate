@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 
 /// Steps through the modules that share a shortcut while its modifiers are held (spec SC-5…SC-7).
 /// On the closed notch a bar shows the chosen module and letting go opens it; on a panel showing
@@ -26,6 +27,9 @@ final class ModuleChainCycler {
     private var choosing: Choosing?
     private var releaseTimer: Timer?
     private var barTimer: Timer?
+    /// Modifier changes, so letting go opens the module at once (spec SC-16).
+    private var flagMonitors: [Any] = []
+    private var pressedAt = Date()
 
     init(store: ShortcutStore, target: @escaping () -> NotchController?) {
         self.store = store
@@ -59,6 +63,7 @@ final class ModuleChainCycler {
             return
         }
         let live = controller.model.isExpanded && !controller.model.isPreview
+        pressedAt = Date()
         let started = Choosing(
             shortcut: shortcut, modules: modules, index: 0, controller: controller,
             live: live, wasPinned: controller.model.isPinned
@@ -100,6 +105,20 @@ final class ModuleChainCycler {
 
     private func watchRelease(_ modifiers: UInt32) {
         setEscape(true, modifiers)
+        // Letting go is seen from the modifier event itself; the poll below is the fallback (spec SC-16).
+        let check: (NSEvent) -> Void = { [weak self] event in
+            let flags = event.modifierFlags
+            let held = Self.held(modifiers, control: flags.contains(.control), shift: flags.contains(.shift),
+                                 option: flags.contains(.option), command: flags.contains(.command))
+            guard !held else { return }
+            MainActor.assumeIsolated { self?.released() }
+        }
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: check) {
+            flagMonitors.append(global)
+        }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged, handler: { check($0); return $0 }) {
+            flagMonitors.append(local)
+        }
         let timer = Timer(timeInterval: 0.03, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard !KeyShortcut.modifiersHeld(modifiers) else { return }
@@ -110,12 +129,23 @@ final class ModuleChainCycler {
         releaseTimer = timer
     }
 
+    /// Whether all of the shortcut's modifiers are still down.
+    nonisolated static func held(_ modifiers: UInt32, control: Bool, shift: Bool, option: Bool, command: Bool) -> Bool {
+        if modifiers & UInt32(controlKey) != 0, !control { return false }
+        if modifiers & UInt32(shiftKey) != 0, !shift { return false }
+        if modifiers & UInt32(optionKey) != 0, !option { return false }
+        if modifiers & UInt32(cmdKey) != 0, !command { return false }
+        return true
+    }
+
     private func released() {
         guard let current = choosing else { return end() }
         end()
         guard !current.live, let controller = current.controller else { return }
         let module = current.modules[current.index]
         controller.open(module, pinned: store.pinsWhenOpened(module))
+        let waited = Int(Date().timeIntervalSince(pressedAt) * 1000)
+        DiagnosticsLog.append("shortcuts", "chain opened \(module.rawValue) \(waited) ms after the press")
     }
 
     /// Esc: nothing opens (spec SC-5).
@@ -128,6 +158,8 @@ final class ModuleChainCycler {
         releaseTimer = nil
         barTimer?.invalidate()
         barTimer = nil
+        flagMonitors.forEach { NSEvent.removeMonitor($0) }
+        flagMonitors = []
         if choosing != nil { setEscape(false, 0) }
         choosing?.controller?.model.moduleChoice = nil
         choosing = nil

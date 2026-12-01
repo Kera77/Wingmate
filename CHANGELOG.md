@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [1.18.3] - 2026-12-01
+
+Test build.
+
+### Changed
+- Tray: a file dragged out is the file itself, so browsers and web mail (a Gmail attachment) take it
+  too; Finder on the same disk moves it out of the tray, elsewhere it is copied (FT-20).
+- Beeper: Messenger, WhatsApp, Viber and Instagram show their own colour logo as the network badge (BP-28).
+
+### Fixed
+- Quick shortcuts: a quick press opens the module the moment the keys are released (SC-16).
+- Notes: its icon is the shape of Apple's Notes icon (band, dotted line, lines), white like the others (M-29).
+
+User guide and What's new updated.
+
 ## [1.18.2] - 2026-12-01
 
 Test build.

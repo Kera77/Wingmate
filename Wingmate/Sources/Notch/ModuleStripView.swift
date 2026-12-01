@@ -30,7 +30,7 @@ struct ModuleStripView: View {
                 Button {
                     open(feature)
                 } label: {
-                    Image(systemName: feature.symbolName)
+                    Image(symbol: feature.symbolName)
                         .font(.notch(size: 14, weight: .semibold))
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.55), radius: 2, y: 1)

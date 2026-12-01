@@ -210,7 +210,7 @@ Apps to skip and the number of items are in Settings › Clipboard.
 
 ### Tray
 Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into any
-app (⌥ moves), press Space for Quick Look on the file under the pointer, whose icon grows. The + adds a folder as its own tab; right-click a tab to
+app, a browser or web mail such as a Gmail attachment (dropped in a Finder folder on the same disk the file moves out of the tray, anywhere else it is copied), press Space for Quick Look on the file under the pointer, whose icon grows. The + adds a folder as its own tab; right-click a tab to
 change its colour. Downloads can land here too; how long files stay is in Settings › Tray.
 
 ### Screenshots

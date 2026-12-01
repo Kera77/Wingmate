@@ -58,7 +58,7 @@ struct NotchChooserBar: View {
             HStack(spacing: 6) {
                 ForEach(items) { item in
                     VStack(spacing: 5) {
-                        Image(systemName: item.symbol).font(.notch(size: 18, weight: .medium))
+                        Image(symbol: item.symbol).font(.notch(size: 18, weight: .medium))
                         Text(item.title).font(.notch(size: 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(item.id == chosen ? Color.black : Color.white.level(0.75))

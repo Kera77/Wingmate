@@ -85,7 +85,7 @@ final class MenuBarPopoverController: NSObject {
 
     private func updateIcon() {
         guard let button = statusItem?.button, let icon else { return }
-        button.image = icon.image() ?? NSImage(systemSymbolName: feature.symbolName, accessibilityDescription: feature.title)
+        button.image = icon.image() ?? SymbolImage.nsImage(feature.symbolName, description: feature.title)
         button.toolTip = icon.toolTip() ?? feature.title
         // The number is part of the image: draw it again on the new icon.
         shownBadge = nil
@@ -98,7 +98,7 @@ final class MenuBarPopoverController: NSObject {
         let title = badge.value().map { "\($0)" } ?? ""
         guard title != shownBadge else { return }
         shownBadge = title
-        let base = icon?.image() ?? NSImage(systemSymbolName: feature.symbolName, accessibilityDescription: feature.title)
+        let base = icon?.image() ?? SymbolImage.nsImage(feature.symbolName, description: feature.title)
         button.title = ""
         button.image = base.map { BadgeImage.make(icon: $0, text: title) }
     }
@@ -110,7 +110,7 @@ final class MenuBarPopoverController: NSObject {
         if enabled, statusItem == nil {
             let length = badge == nil ? NSStatusItem.squareLength : NSStatusItem.variableLength
             let item = NSStatusBar.system.statusItem(withLength: length)
-            item.button?.image = NSImage(systemSymbolName: feature.symbolName, accessibilityDescription: feature.title)
+            item.button?.image = SymbolImage.nsImage(feature.symbolName, description: feature.title)
             item.button?.imagePosition = .imageLeading
             item.button?.imageHugsTitle = true
             item.button?.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .medium)
