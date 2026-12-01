@@ -83,7 +83,7 @@ struct DisplaySetup: Equatable, Sendable {
     }
 
     /// Every display has its UUID: before that (just after login) the setup is not known yet (spec SL-14).
-    var isKnown: Bool { count > 0 && uuids.count == count }
+    var isKnown: Bool { !uuids.isEmpty && uuids.count == count }
 
     private static func uuid(of id: CGDirectDisplayID) -> String {
         guard let uuid = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue(),
