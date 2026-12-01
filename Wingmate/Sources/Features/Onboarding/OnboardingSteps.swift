@@ -129,7 +129,7 @@ struct OnboardingRow<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: symbol)
+            Image(symbol: symbol)
                 .font(.system(size: 15))
                 .foregroundStyle(Theme.blue)
                 .frame(width: 24)

@@ -110,7 +110,7 @@ struct SettingsSidebar: View {
                             selected = tab
                         } label: {
                             HStack(spacing: 8) {
-                                Image(systemName: tab.symbolName)
+                                Image(symbol: tab.symbolName)
                                     .font(.system(size: 13, weight: .medium))
                                     .frame(width: 18)
                                 Text(tab.title)

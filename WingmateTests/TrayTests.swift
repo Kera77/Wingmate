@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import Testing
@@ -12,32 +13,16 @@ struct TrayTests {
         #expect(TrayStore(defaults: defaults, folder: folder).folder == folder)
     }
 
-    @Test func dragOutNamesAFreeCopy() {
-        let folder = URL(fileURLWithPath: "/tmp/x")
-        let taken: Set<String> = ["/tmp/x/report.pdf", "/tmp/x/report (1).pdf", "/tmp/x/notes"]
-        let exists: (URL) -> Bool = { taken.contains($0.path) }
-        #expect(TrayFileTransfer.freeURL(for: "report.pdf", in: folder, exists: exists).lastPathComponent == "report (2).pdf")
-        #expect(TrayFileTransfer.freeURL(for: "notes", in: folder, exists: exists).lastPathComponent == "notes (1)")
-        #expect(TrayFileTransfer.freeURL(for: "new.txt", in: folder, exists: exists).lastPathComponent == "new.txt")
+    @Test func dragOutOffersMoveOnlyForTrayFilesOutside() {
+        #expect(TrayDragOut.operations(move: true, outside: true) == [.copy, .move])
+        #expect(TrayDragOut.operations(move: false, outside: true) == .copy)
+        #expect(TrayDragOut.operations(move: true, outside: false) == .copy)
     }
 
-    @Test func dragOutMovesOrCopies() throws {
-        let base = FileManager.default.temporaryDirectory.appendingPathComponent("TrayTests-\(UUID().uuidString)")
-        let source = base.appendingPathComponent("from")
-        let target = base.appendingPathComponent("to")
-        try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: base) }
-        let file = source.appendingPathComponent("a.txt")
-        try Data("x".utf8).write(to: file)
-        try Data("y".utf8).write(to: target.appendingPathComponent("a.txt"))
-
-        let copied = try TrayFileTransfer.transfer(file, into: target, move: false)
-        #expect(copied.lastPathComponent == "a (1).txt")
-        #expect(FileManager.default.fileExists(atPath: file.path))
-        let moved = try TrayFileTransfer.transfer(file, into: target, move: true)
-        #expect(moved.lastPathComponent == "a (2).txt")
-        #expect(!FileManager.default.fileExists(atPath: file.path))
+    @Test func dragOutNoticesATakenFile() {
+        let url = URL(fileURLWithPath: "/tmp/x/a.txt")
+        #expect(TrayDragOut.tookFile(url) { _ in false })
+        #expect(!TrayDragOut.tookFile(url) { _ in true })
     }
 
     @MainActor @Test func trayListModeIsKeptPerTab() {

@@ -280,7 +280,7 @@ struct TrayFileCell: View {
             }
             .contentShape(Rectangle())
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.gridSpace)) } action: { frameInGrid = $0 }
-            // Dragged out under its own name, "(1)" when taken (spec FT-12, FT-12b).
+            // Dragged out as the file itself, into Finder, a browser or web mail (spec FT-12, FT-20).
             .overlay {
                 TrayDragSource(url: url, move: move, moved: moved) { clicks in
                     if clicks >= 2 {

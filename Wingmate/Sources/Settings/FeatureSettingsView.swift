@@ -99,7 +99,7 @@ private struct FeatureRow<Music: View>: View {
             HStack(spacing: 8) {
                 DragHandle()
                 SettingsRowLabel(title: feature.title, detail: shortcuts.shortcuts[feature]?.display) {
-                    Image(systemName: feature.symbolName).foregroundStyle(.secondary)
+                    Image(symbol: feature.symbolName).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
                 // Left of the switch, so the switches stay in one column (spec M-19, M-23).

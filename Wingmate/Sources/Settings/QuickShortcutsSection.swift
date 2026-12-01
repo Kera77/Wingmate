@@ -88,7 +88,7 @@ struct QuickShortcutsSection: View {
             Toggle(isOn: Binding(get: { shortcuts.quickModules.contains(feature) }, set: { isIn in
                 withAnimation(Motion.quick) { shortcuts.setQuick(feature, isIn) }
             })) {
-                Label(feature.title, systemImage: feature.symbolName)
+                Label(feature.title, symbol: feature.symbolName)
             }
             Spacer(minLength: 0)
             if let press {

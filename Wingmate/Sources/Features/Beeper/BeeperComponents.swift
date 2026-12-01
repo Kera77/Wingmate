@@ -41,25 +41,14 @@ enum BeeperStyle {
         NetworkLook(["twitter"], Color.black, "xmark")
     ]
 
-    /// Messenger, WhatsApp and Viber show only their mark, a bubble in the network's colour with
-    /// its sign, no app-icon frame (spec BP-25).
-    struct PlainMark: Equatable {
-        let bubble: String
-        let sign: String
-        let color: Color
-    }
-
-    nonisolated static func plainMark(_ name: String?) -> PlainMark? {
+    /// Messenger, WhatsApp, Viber and Instagram show their own logo, no app-icon frame
+    /// (spec BP-25, BP-26): the asset's name.
+    nonisolated static func logo(_ name: String?) -> String? {
         let lowered = (name ?? "").lowercased()
-        if lowered.contains("messenger") || lowered.contains("facebook") {
-            return PlainMark(bubble: "bubble.left.fill", sign: "bolt.fill", color: Color(red: 0.0, green: 0.52, blue: 1))
-        }
-        if lowered.contains("whatsapp") {
-            return PlainMark(bubble: "message.fill", sign: "phone.fill", color: Color(red: 0.15, green: 0.83, blue: 0.4))
-        }
-        if lowered.contains("viber") {
-            return PlainMark(bubble: "message.fill", sign: "phone.fill", color: Color(red: 0.45, green: 0.37, blue: 0.85))
-        }
+        if lowered.contains("messenger") || lowered.contains("facebook") { return "network.messenger" }
+        if lowered.contains("whatsapp") { return "network.whatsapp" }
+        if lowered.contains("viber") { return "network.viber" }
+        if lowered.contains("instagram") { return "network.instagram" }
         return nil
     }
 
@@ -156,9 +145,9 @@ struct BeeperAvatar: View {
             }
             .frame(width: size, height: size)
             .clipShape(Circle())
-            if let mark = BeeperStyle.plainMark(network) {
-                // Just the mark, no frame or ring (spec BP-25).
-                NetworkMark(mark: mark, size: size * 0.5)
+            if let logo = BeeperStyle.logo(network) {
+                // Just the logo, no frame or ring (spec BP-25, BP-26).
+                NetworkMark(logo: logo, size: size * 0.5)
                     .offset(x: 3, y: 3)
             } else if let icon = BeeperStyle.appIcon(network) {
                 Image(nsImage: icon)
@@ -180,26 +169,18 @@ struct BeeperAvatar: View {
     }
 }
 
-/// A network's bare mark: the coloured bubble with a white sign, a soft shadow instead of a
-/// frame so it still reads over a picture (spec BP-25).
+/// A network's own logo, a soft shadow instead of a frame so it still reads over a picture
+/// (spec BP-25, BP-26).
 struct NetworkMark: View {
-    let mark: BeeperStyle.PlainMark
+    let logo: String
     let size: CGFloat
 
     var body: some View {
-        ZStack {
-            Image(systemName: mark.bubble)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(mark.color)
-            Image(systemName: mark.sign)
-                .font(.system(size: size * 0.36, weight: .bold))
-                .foregroundStyle(.white)
-                .offset(y: -size * 0.04)
-        }
-        .symbolRenderingMode(.monochrome)
-        .frame(width: size, height: size)
-        .shadow(color: .black.opacity(0.45), radius: 1.5)
+        Image(logo)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .shadow(color: .black.opacity(0.45), radius: 1.5)
     }
 }
 

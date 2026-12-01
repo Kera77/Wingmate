@@ -144,7 +144,7 @@ struct HomeTilesEditor: View {
                         .font(.system(size: 9, weight: .semibold))
                         .rotationEffect(.degrees(isOpen ? 90 : 0))
                         .frame(width: 12)
-                    Label(group.feature.title, systemImage: group.feature.symbolName)
+                    Label(group.feature.title, symbol: group.feature.symbolName)
                         .font(.callout.weight(.medium))
                     Spacer(minLength: 0)
                 }

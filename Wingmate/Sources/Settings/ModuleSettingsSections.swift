@@ -60,7 +60,7 @@ private struct SwipeModulesRows: View {
                             if shown { settings.addToModuleRow(feature) } else { settings.removeFromModuleRow(feature) }
                         }
                     })) {
-                        Label(modules.isSwitchedOn(feature) ? feature.title : "\(feature.title) (Off)", systemImage: feature.symbolName)
+                        Label(modules.isSwitchedOn(feature) ? feature.title : "\(feature.title) (Off)", symbol: feature.symbolName)
                     }
                 }
                 .padding(.vertical, 4)
@@ -133,7 +133,7 @@ private struct StripModulesRows: View {
                         ModuleStripChoice.setShown(feature, shown)
                         hidden = ModuleStripChoice.hidden
                     })) {
-                        Label(feature.title, systemImage: feature.symbolName)
+                        Label(feature.title, symbol: feature.symbolName)
                     }
                 }
                 .padding(.vertical, 4)
