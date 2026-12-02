@@ -162,6 +162,8 @@ final class NotchController {
     // MARK: - Hover (spec N-2…N-4)
 
     func pointerMoved() {
+        // A field's text cursor does not stay after the pointer leaves it (spec D-35).
+        TextCursorReset.update(in: panel)
         guard !model.isHiddenForMissionControl else { return }
         // The tour covers the notch, except while practising on it (spec OB-10).
         if OnboardingController.blocksNotch, !model.isExpanded { return }

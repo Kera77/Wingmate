@@ -30,3 +30,12 @@ extension NotesStore {
         }
     }
 }
+
+extension NotesStore {
+    /// Ticks off the to-do on a line of the shown note, from the To-dos tile (spec HT-86).
+    func checkItem(onLine index: Int) {
+        guard let toggled = Checklist.toggled(content, line: index) else { return }
+        Checklist.restyle(toggled)
+        edit(toggled)
+    }
+}

@@ -152,6 +152,55 @@ struct TileRow<Mark: View>: View {
     }
 }
 
+/// A task on a tile with its circle: a click ticks it, the row is struck through, then it is
+/// completed and fades from the list, as in the task list beside the notch (spec HT-86, R-33).
+struct TileCheckRow: View {
+    let text: String
+    var note: String?
+    var color: Color = Theme.blue
+    var isOverdue = false
+    let complete: () -> Void
+
+    @State private var isChecked = false
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Button(action: tick) {
+                Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 11))
+                    .foregroundStyle(color)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .disabled(isChecked)
+            .help("Complete")
+            .accessibilityLabel("Complete \(text)")
+            Text(text)
+                .font(.notch(size: 11))
+                .strikethrough(isChecked)
+                .foregroundStyle(isChecked ? Color.white.level(0.4) : isOverdue ? Theme.red : .white)
+                .lineLimit(1)
+            Spacer(minLength: 2)
+            if let note {
+                Text(note)
+                    .font(.notch(size: 10))
+                    .monospacedDigit()
+                    .foregroundStyle(isOverdue && !isChecked ? Theme.red : .secondary)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private func tick() {
+        withAnimation(Motion.quick) { isChecked = true }
+        Task { @MainActor in
+            // The tick shows a moment before the row goes.
+            try? await Task.sleep(for: .milliseconds(450))
+            withAnimation(.smooth(duration: 0.3)) { complete() }
+        }
+    }
+}
+
 /// A tile's empty or not-allowed state (spec HT-8).
 struct TileEmptyView: View {
     let title: String

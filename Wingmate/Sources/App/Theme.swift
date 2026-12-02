@@ -33,6 +33,10 @@ enum Motion {
     static var quick: Animation {
         AppleStyle.reducesMotion ? .easeInOut(duration: 0.12) : .snappy(duration: 0.13)
     }
+    /// Tiles sliding aside while one is dragged over them: a calm, soft spring (spec QT-18).
+    static var reorder: Animation {
+        AppleStyle.reducesMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.42, dampingFraction: 0.86)
+    }
     /// Hover highlights.
     static let hover = Animation.easeOut(duration: 0.12)
     /// A new tab's content fades in from the right, the same under every tab picker (spec D-29).

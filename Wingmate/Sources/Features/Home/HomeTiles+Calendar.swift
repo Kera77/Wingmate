@@ -22,9 +22,11 @@ struct CalendarTileContent: View {
         case .week:
             WeekTileContent(calendar: services.calendar, showsEvents: size.rows > 1)
         case .agenda:
-            AgendaTileContent(calendar: services.calendar)
+            AgendaTileContent(calendar: services.calendar, days: 7)
         case .days:
             DaysTileContent(calendar: services.calendar)
+        case .day:
+            DayTileContent(calendar: services.calendar)
         case .planner:
             PlannerTileContent(calendar: services.calendar, size: size)
         default:
@@ -207,27 +209,41 @@ private struct WeekTileContent: View {
                             .frame(width: 4, height: 4)
                     }
                 }
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: showsEvents ? .infinity : nil, alignment: .top)
             }
         }
+        .frame(maxHeight: showsEvents ? .infinity : nil, alignment: .top)
     }
 
+    /// Two rows tall: the day's events with time and title fill the column (spec HT-88).
     private func dayEvents(_ day: Date) -> some View {
         let events = calendar.events(on: day)
         return VStack(alignment: .leading, spacing: 2) {
-            ForEach(events.prefix(4)) { event in
-                Text(event.title)
-                    .font(.notch(size: 8.5, weight: .medium))
-                    .lineLimit(1)
-                    .padding(.horizontal, 3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 3).fill(event.color.color.opacity(0.45)))
+            ForEach(events.prefix(5)) { event in
+                VStack(alignment: .leading, spacing: 0) {
+                    if !event.isAllDay {
+                        Text(event.start.formatted(.dateTime.hour().minute()))
+                            .font(.notch(size: 7.5, weight: .semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                    Text(event.title)
+                        .font(.notch(size: 8.5, weight: .medium))
+                        .lineLimit(event.isAllDay ? 2 : 1)
+                }
+                .padding(.horizontal, 3)
+                .padding(.vertical, 1.5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 3).fill(event.color.color.opacity(0.45)))
             }
-            if events.count > 4 {
-                Text("+\(events.count - 4)").font(.notch(size: 8)).foregroundStyle(.secondary)
+            if events.count > 5 {
+                Text("+\(events.count - 5)").font(.notch(size: 8)).foregroundStyle(.secondary)
             }
+            Spacer(minLength: 0)
         }
         .padding(.top, 2)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .clipped()
     }
 
     static func days(of date: Date, calendar: Calendar = .current) -> [Date] {
@@ -237,23 +253,28 @@ private struct WeekTileContent: View {
 }
 
 /// The rest of today's events, all of them: the list scrolls in the tile, and at its end the
-/// Home scrolls on (spec HT-55).
+/// Home scrolls on (spec HT-55). The Agenda tile goes on with the next days, so it is never
+/// half empty (spec HT-89).
 struct AgendaTileContent: View {
     var calendar: CalendarService
+    /// Today only, or today and the days after it.
+    var days = 1
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            let events = calendar.events(on: context.date).filter { $0.end > context.date }
+            let sections = Self.sections(calendar: calendar, now: context.date, days: days)
             if calendar.access != .granted {
                 TileEmptyView(title: "Today", text: "Needs access")
-            } else if events.isEmpty {
-                TileEmptyView(title: "Today", text: "Nothing more today")
+            } else if sections.isEmpty {
+                TileEmptyView(title: "Today", text: days > 1 ? "Nothing this week" : "Nothing more today")
             } else {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Today").font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
-                    ScrollView(.vertical) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            ForEach(events) { event in
+                ScrollView(.vertical) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(sections, id: \.day) { section in
+                            Text(Self.title(of: section.day, now: context.date))
+                                .font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
+                                .padding(.top, section.day == sections.first?.day ? 0 : 4)
+                            ForEach(section.events) { event in
                                 TileRow(
                                     text: event.title,
                                     note: event.isAllDay ? nil : event.start.formatted(date: .omitted, time: .shortened)
@@ -262,14 +283,36 @@ struct AgendaTileContent: View {
                                 }
                             }
                         }
-                        .scrollHandoff()
                     }
-                    .scrollIndicators(.never)
-                    .scrollBounceBehavior(.basedOnSize)
+                    .scrollHandoff()
                 }
+                .scrollIndicators(.never)
+                .scrollBounceBehavior(.basedOnSize)
                 .frame(maxHeight: .infinity, alignment: .top)
             }
         }
+        .onAppear {
+            // The week ahead may reach into next month.
+            if days > 1, let next = Calendar.current.date(byAdding: .day, value: days, to: Date()) {
+                calendar.ensureLoaded(month: Calendar.current.dateInterval(of: .month, for: next)?.start ?? next)
+            }
+        }
+    }
+
+    /// Today's events still to come, then each later day's, the days without events left out.
+    static func sections(calendar: CalendarService, now: Date, days: Int) -> [(day: Date, events: [CalendarEvent])] {
+        let today = Calendar.current.startOfDay(for: now)
+        return (0..<max(days, 1)).compactMap { offset in
+            guard let day = Calendar.current.date(byAdding: .day, value: offset, to: today) else { return nil }
+            let events = calendar.events(on: day).filter { offset > 0 || $0.end > now }
+            return events.isEmpty ? nil : (day, events)
+        }
+    }
+
+    static func title(of day: Date, now: Date) -> String {
+        if Calendar.current.isDate(day, inSameDayAs: now) { return "Today" }
+        if Calendar.current.isDateInTomorrow(day) { return "Tomorrow" }
+        return day.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
     }
 }
 

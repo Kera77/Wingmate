@@ -99,19 +99,17 @@ struct ReminderListTileContent: View {
                 Text(page == .tasks ? "No open tasks" : "Nothing due").font(.notch(size: 11)).foregroundStyle(.secondary)
             }
             ForEach(items) { item in
-                TileRow(text: item.title, note: item.due.map { Self.dueText($0, hasTime: item.dueHasTime) }) {
-                    Button { store.complete(item) } label: {
-                        // The list's colour, as in the module (spec HT-50).
-                        Image(systemName: "circle").font(.system(size: 11))
-                            .foregroundStyle(store.list(for: item)?.color.color ?? Theme.blue)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Complete \(item.title)")
-                }
-                .foregroundStyle((item.due ?? .distantFuture) < Date() ? Theme.red : .white)
+                // The list's colour, as in the module (spec HT-50); ticked off as beside the notch (spec HT-86).
+                TileCheckRow(
+                    text: item.title, note: item.due.map { Self.dueText($0, hasTime: item.dueHasTime) },
+                    color: store.list(for: item)?.color.color ?? Theme.blue,
+                    isOverdue: (item.due ?? .distantFuture) < Date()
+                ) { store.complete(item) }
+                .transition(.opacity)
             }
             Spacer(minLength: 0)
         }
+        .animation(.smooth(duration: 0.3), value: items.map(\.id))
         .frame(maxHeight: .infinity, alignment: .top)
     }
 

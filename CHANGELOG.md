@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [1.19.3] - 2026-12-02
+
+Test build.
+
+### Added
+- Home: Day tile, the Calendar module on a tile: scrolling day strip on top, the day's meetings
+  below, at least two in sight (HT-83).
+- Home: Top processes tile picks Memory or CPU and quits an app with its ✕ (HT-85); Reminders and
+  To-dos tiles tick tasks off, which then fade away (HT-86).
+
+### Changed
+- Tools: dragged tiles slide aside at a calmer pace (QT-18).
+- Home: 5-hour, Weekly and Limits tiles name their AI (HT-87); the Agenda tile goes on with the next
+  days (HT-89); Quick toggles can be 3×2.
+
+### Fixed
+- Home: the minus in Arrange is no longer cut off at the top and left edges (HT-82); Quick toggles
+  fill their 2×2 and 3×2 tile (HT-84); the two-row Week tile fills its height (HT-88).
+- The text cursor turns back into the arrow after leaving a text field (D-35).
+
+User guide and What's new updated.
+
 ## [1.19.2] - 2026-12-01
 
 Test build.

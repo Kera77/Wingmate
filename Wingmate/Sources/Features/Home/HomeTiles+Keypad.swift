@@ -133,7 +133,10 @@ struct DaysTileContent: View {
                 DayStripView(selectedDay: $calendar.selectedDay, today: calendar.today, counts: calendar.dayCounts, span: Self.span)
                     .frame(width: DayCell.width * CGFloat(2 * Self.span + 1))
                     .id(calendar.opens)
-                    .onHover { MonthTilePager.shared.isOverDays = $0 }
+                    .onHover { inside in
+                        MonthTilePager.shared.isOverDays = inside
+                        if inside { MonthTilePager.shared.daysSpan = Self.span }
+                    }
                 events
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

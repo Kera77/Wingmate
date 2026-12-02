@@ -74,7 +74,14 @@ right-click menu picks its folder (Tray, Downloads, Screenshots or an attached f
 arranging, the Home is one row taller for the free row, and its corner still resizes it, wider too;
 a tile follows its corner smoothly and settles on the nearest size when you let go. The Shortcuts
 tile can be 1×1; its right-click Show Shortcut menu puts one chosen shortcut on it, large. The Planner
-tile is a small Calendar: pick a day in the month, its meetings show beside it. On the two-row
+tile is a small Calendar: pick a day in the month, its meetings show beside it. The Day tile is the
+Calendar module on a tile: the day strip on top (click a day, or swipe over it), the day's meetings
+under it with Join. The Agenda tile goes on with the next days after today's events, and the
+two-row Week tile lists each day's events with their times. Tick the circle of a reminder or a
+to-do on its tile and it is checked off and goes, as in the task list beside the notch. The Top
+processes tile sorts by Memory or CPU, and its ✕ quits an app (click it twice). The Quick toggles
+tile can be 3×2 too, its toggles with their names filling it. The 5-hour, Weekly and Limits tiles
+say which AI they show (Claude). In Arrange Home the grid gets a small margin so every minus shows. On the two-row
 Upcoming and Today tiles a sideways swipe switches to the tasks of your list. The AI apps tile shows
 the session and the week of Claude and ChatGPT. Settings › Modules › Home has the same tiles, Back
 to Home and Reset to default. Some tiles work on their own, like the Notepad calculator, the world

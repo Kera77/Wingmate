@@ -96,7 +96,7 @@ struct StatsTileContent: View {
         case .disk:
             diskContent(snapshot.disk)
         case .topProcesses:
-            processes
+            TopProcessesTileContent(stats: stats)
         default:
             batteryContent(snapshot.battery)
         }
@@ -109,21 +109,6 @@ struct StatsTileContent: View {
         case 2...: .orange
         default: Theme.green
         }
-    }
-
-    private var processes: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text("Top processes").font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
-            ForEach(Array(stats.processes.prefix(size.lines))) { process in
-                // The value the System module sorts by: memory by default (spec SY-15); wide: both (spec HT-58).
-                let note = size.columns > 1
-                    ? StatsFormat.percent(process.cpu) + "  " + StatsFormat.bytes(Double(process.memory))
-                    : stats.sortsByMemory ? StatsFormat.bytes(Double(process.memory)) : StatsFormat.percent(process.cpu)
-                TileRow(text: process.name, note: note) { EmptyView() }
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     @ViewBuilder
@@ -319,35 +304,62 @@ private struct TogglesTileContent: View {
 
     var body: some View {
         let allowed = settings.shownToggles.filter { !Self.skipped.contains($0) }
-        // Large: two rows of toggles, each with its name (spec HT-58).
-        let shown: [QuickToggle] = onlyKeepAwake ? [.keepAwake] : Array(allowed.prefix(size.rows > 1 ? 10 : 5))
         VStack(alignment: .leading, spacing: 4) {
             Text(onlyKeepAwake ? "Keep Awake" : "Quick toggles").font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
             if onlyKeepAwake, size.columns > 1 {
                 Text(keepAwakeState).font(.notch(size: 10)).foregroundStyle(.secondary).lineLimit(1)
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(size.rows > 1 ? 44 : 30), spacing: 6), count: min(max(shown.count, 1), 5)),
-                      alignment: .leading, spacing: 8) {
-                ForEach(shown) { toggle in
-                    let isOn = toggles.isOn(toggle)
-                    Button { _ = toggles.toggle(toggle) } label: {
-                        Image(systemName: toggle.symbol(isOn: isOn))
-                            .font(.system(size: 12, weight: .semibold))
-                            .frame(width: 30, height: 30)
-                            .background(Circle().fill(isOn ? Theme.blue : Theme.selectedFill))
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.white)
-                    .accessibilityLabel(toggle.shownTitle)
-                    .overlay(alignment: .bottom) {
-                        if size.rows > 1 {
-                            Text(toggle.shownTitle).font(.notch(size: 8)).foregroundStyle(.secondary).lineLimit(1).fixedSize().offset(y: 12)
+            if onlyKeepAwake {
+                HStack { button(.keepAwake) }
+            } else if size.rows > 1 {
+                labelledGrid(allowed)
+            } else {
+                HStack(spacing: 6) {
+                    ForEach(Array(allowed.prefix(size.columns > 1 ? 5 : 2))) { button($0) }
+                }
+            }
+        }
+    }
+
+    /// Two or three rows tall: three named toggles a row, filling the tile from the top (spec HT-84).
+    private func labelledGrid(_ allowed: [QuickToggle]) -> some View {
+        let perRow = 3
+        let rows = size.rows > 2 ? 5 : 3
+        let shown = Array(allowed.prefix(perRow * rows))
+        return Grid(horizontalSpacing: 4, verticalSpacing: 0) {
+            ForEach(0..<max((shown.count + perRow - 1) / perRow, 1), id: \.self) { row in
+                GridRow {
+                    ForEach(0..<perRow, id: \.self) { column in
+                        let index = row * perRow + column
+                        if index < shown.count {
+                            VStack(spacing: 3) {
+                                button(shown[index])
+                                Text(shown[index].shownTitle).font(.notch(size: 8)).foregroundStyle(.secondary)
+                                    .lineLimit(1).minimumScaleFactor(0.8)
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else {
+                            Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
                     }
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func button(_ toggle: QuickToggle) -> some View {
+        let isOn = toggles.isOn(toggle)
+        return Button { _ = toggles.toggle(toggle) } label: {
+            Image(systemName: toggle.symbol(isOn: isOn))
+                .font(.system(size: 12, weight: .semibold))
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(isOn ? Theme.blue : Theme.selectedFill))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .accessibilityLabel(toggle.shownTitle)
     }
 
     private var keepAwakeState: String {

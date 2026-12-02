@@ -3,6 +3,16 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.19.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.19.3", items: [
+            WhatsNewItem(symbol: "calendar.day.timeline.left", title: "Day tile",
+                         text: "The Calendar module on a Home tile: the day strip on top, the day's meetings under it."),
+            WhatsNewItem(symbol: "checkmark.circle.fill", title: "Tick off on the Home",
+                         text: "Reminders and to-dos tiles: tick a task and it is checked off and goes."),
+            WhatsNewItem(symbol: "cpu", title: "Top processes, your way",
+                         text: "Sort by Memory or CPU on the tile, and quit an app with its ✕."),
+            WhatsNewItem(symbol: "square.grid.3x3.fill", title: "Fuller tiles",
+                         text: "Agenda shows the next days, Week its events, Quick toggles fills its tile; usage tiles name their AI.")
+        ]),
         WhatsNewRelease(version: "1.19.2", items: [
             WhatsNewItem(symbol: "square.stack.3d.up.fill", title: "A shortcut in Tools",
                          text: "Right-click a shortcut › Add to Tools; on the Home, the Shortcuts tile can show just one."),
