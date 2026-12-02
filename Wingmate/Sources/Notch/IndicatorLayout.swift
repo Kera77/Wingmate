@@ -22,7 +22,7 @@ enum IndicatorItem: Identifiable, Equatable {
     /// CPU, memory, network speed (this many of them) or a warning (spec SY-7, SY-8).
     case stats(Int)
     /// A screen recording since this time; its details have Stop (spec SH-5).
-    case recording(Date)
+    case recording(ScreenRecordingState)
     /// A timer, the pomodoro or the stopwatch, the muted microphone, Keep Awake (spec TM-3, QT-5).
     case tools(ToolsGlance)
     /// A Teams meeting in the web Teams: the microphone and the time since it started (spec MT-6).
@@ -128,7 +128,7 @@ enum IndicatorItem: Identifiable, Equatable {
     static func items(
         meetings: [CalendarEvent], usage: [UsageLimit]?, sessions: [ClaudeSession] = [],
         working: Bool = false, lowBatteries: [BatteryDevice] = [], tasks: TaskCount? = nil,
-        music: MusicIndicator.Glance? = nil, stats: Int? = nil, recording: Date? = nil,
+        music: MusicIndicator.Glance? = nil, stats: Int? = nil, recording: ScreenRecordingState? = nil,
         tools: ToolsGlance? = nil, teams: (TeamsMeeting, Date)? = nil, cleaner: CleanerService.NotchGlance? = nil,
         focus: FocusModeService.Active? = nil, now: Date = Date()
     ) -> [IndicatorItem] {

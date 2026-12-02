@@ -207,9 +207,9 @@ struct NotchIndicatorView: View {
         case .music(let glance):
             // Next to the notch on the left (spec MU-2).
             if let music { MusicCoverRing(service: music, glance: glance) }
-        case .recording(let since):
-            // Left of the notch, as wide as its time (spec SH-5c).
-            RecordingSlot(since: since, now: now, isHovered: recordingHovered, stop: stopRecording)
+        case .recording(let state):
+            // Left of the notch, as wide as its time and sound icons (spec SH-5c, SH-38).
+            RecordingSlot(since: state.since, sound: state.sound, now: now, isHovered: recordingHovered, stop: stopRecording)
         case .tasks, .stats, .tools, .teams, .cleaner, .focus:
             // Only on the right (spec R-10, SY-7, TM-3, MT-6, TT-13).
             EmptyView()

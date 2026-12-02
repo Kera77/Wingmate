@@ -11,7 +11,7 @@ extension IndicatorItem {
 
     /// Width of the item's icon left of the notch.
     var iconWidth: CGFloat {
-        if case .recording(let since) = self { return IndicatorLayout.recordingWidth(since: since) }
+        if case .recording(let state) = self { return IndicatorLayout.recordingWidth(since: state.since, sound: state.sound) }
         return IndicatorLayout.iconWidth
     }
 
@@ -24,11 +24,15 @@ extension IndicatorItem {
 extension IndicatorLayout {
     /// The dot and "12:34" (or "1:02:03" after an hour) with room to spare, so the notch never
     /// cuts the time (spec SH-5c).
-    static func recordingWidth(since: Date, now: Date = Date()) -> CGFloat {
+    /// A speaker and a microphone after the time, when they are recorded too (spec SH-38).
+    static func recordingWidth(
+        since: Date, sound: RecordingSound = .init(systemAudio: false, microphone: false), now: Date = Date()
+    ) -> CGFloat {
         let sample = now.timeIntervalSince(since) >= 3600 ? "0:00:00" : "00:00"
         let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .semibold)
         let text = (sample as NSString).size(withAttributes: [.font: font]).width
-        return 18 + 4 + ceil(text) + 4
+        let icons = CGFloat([sound.systemAudio, sound.microphone].filter(\.self).count)
+        return 18 + 4 + ceil(text) + 4 + icons * (RecordingSlot.soundIconWidth + 3)
     }
 }
 

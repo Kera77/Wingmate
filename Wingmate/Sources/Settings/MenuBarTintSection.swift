@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings › Menu bar › Color (spec MB-7, MB-8, MB-11, MB-12, MB-15, MB-17).
+/// Settings › Menu bar › Color (spec MB-7, MB-8, MB-11, MB-12, MB-15, MB-17, MB-18).
 struct MenuBarTintSection: View {
     @Bindable var tint: MenuBarTintService
 
@@ -21,13 +21,13 @@ struct MenuBarTintSection: View {
                 colorRow(tint.style.sameInBoth ? "Colors" : "Light", pair: $tint.style.light)
                 if !tint.style.sameInBoth { colorRow("Dark", pair: $tint.style.dark) }
                 if tint.style.kind == .gradient, tint.style.direction == .center {
-                    LabeledContent("Middle at") {
+                    LabeledContent("Color stops") {
                         HStack(spacing: 8) {
-                            MiddleStopSlider(style: $tint.style).frame(width: 160)
-                            Text("\(Int((tint.style.middleLocation * 100).rounded())) %")
+                            MiddleStopSlider(style: $tint.style).frame(width: 180)
+                            Text(MiddleStopSlider.percents(tint.style))
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
-                                .frame(width: 56, alignment: .trailing)
+                                .frame(width: 92, alignment: .trailing)
                         }
                     }
                 }

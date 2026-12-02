@@ -26,7 +26,7 @@ extension NotchController {
             meetings: calendar.indicatorEvents, usage: claudeUsage.notchLimits(sessionsPopup: notices.sessions.popupShown),
             sessions: ClaudeSessionSettings.shared.listsSessions ? notices.sessions.running() : [], working: chat.isWorking,
             lowBatteries: battery.warnings, tasks: tasks.shown, music: music.indicator.glance, stats: stats.indicator.slotValues,
-            recording: screenshots.recordingSince, tools: ToolsService.shared.glance, teams: TeamsService.shared.indicator,
+            recording: screenshots.recording, tools: ToolsService.shared.glance, teams: TeamsService.shared.indicator,
             cleaner: CleanerService.shared.notchGlance, focus: FocusModeService.shared.active
         )
         let items = IndicatorItem.unfoldingUsage(

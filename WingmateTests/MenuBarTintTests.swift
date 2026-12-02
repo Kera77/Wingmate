@@ -85,4 +85,21 @@ struct MenuBarTintTests {
         style.direction = .horizontal
         #expect(style.stops(dark: false).map(\.location) == [0, 1])
     }
+
+    @Test func threeStopsKeepTheirOrder() {
+        var style = MenuBarTintStyle()
+        style.kind = .gradient
+        style.direction = .center
+        style.move(.start, to: 0.2)
+        style.move(.end, to: 0.8)
+        #expect(style.stops(dark: false).map(\.location) == [0, 0.2, 0.5, 0.8, 1])
+        // Knobs cannot pass each other.
+        style.move(.start, to: 0.9)
+        #expect(style.startLocation == 0.5 - MenuBarTintStyle.stopGap)
+        style.move(.middle, to: 0.1)
+        #expect(abs(style.middleLocation - 0.5) < 0.0001)
+        // Near a mark it snaps.
+        style.move(.end, to: 0.65)
+        #expect(style.endLocation == 2.0 / 3)
+    }
 }

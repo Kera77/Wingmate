@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [1.20.2] - 2026-12-02
+
+### Added
+- Screenshots: a sound bar in the notch before a screen or area recording (SH-36): the chosen mode
+  floats up from the chooser, under it Mac Sound (S), Microphone (M) and Record (Enter / ⌃⇧S); Esc or a
+  click in another app cancels. Microphone permission is asked on first use, without it the button
+  opens the privacy settings (SH-39). Speaker and microphone icons beside the recording's dot (SH-38).
+  "Ask about sound before recording" setting (SH-40). Help and What's new updated; the onboarding tips
+  do not mention recording sound and stay as they are.
+- Menu bar colour: Color stops with three knobs in Center, start and end colours solid up to / from
+  their knob (MB-18); older settings look the same.
+
+### Changed
+- Screen recordings record no sound by default; the Mac's sound was on before (SH-37). A choice on the
+  sound bar counts for that recording only.
+
 ## [1.20.1] - 2026-12-02
 
 ### Added

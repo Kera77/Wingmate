@@ -10,6 +10,25 @@ struct ScreenshotShot: Identifiable, Equatable {
     let isVideo: Bool
 }
 
+/// What goes on a recording besides the picture (spec SH-5, SH-36).
+struct RecordingSound: Equatable, Sendable {
+    var systemAudio: Bool
+    var microphone: Bool
+}
+
+/// A recording under way: since when, and with which sound (spec SH-5c, SH-38).
+struct ScreenRecordingState: Equatable, Sendable {
+    let since: Date
+    let sound: RecordingSound
+}
+
+/// The sound bar before a recording starts (spec SH-36): the chosen mode and the sound for
+/// this one recording only (spec SH-37).
+struct RecordingPrompt: Equatable, Sendable {
+    let mode: CaptureMode
+    var sound: RecordingSound
+}
+
 /// The screenshot tool (spec SH-1…SH-12): the shortcut steps through the modes while its
 /// modifiers are held, letting go takes the picture; it is saved, copied and announced.
 @MainActor
@@ -21,13 +40,17 @@ final class ScreenshotService {
     @ObservationIgnored private var chosen: CaptureMode?
     @ObservationIgnored private var chooserTimer: Timer?
     private(set) var peek: ScreenshotShot?
-    private(set) var recordingSince: Date?
+    private(set) var recording: ScreenRecordingState?
+    /// The sound bar shows under the notch (spec SH-36).
+    var audioPrompt: RecordingPrompt?
+    @ObservationIgnored var promptKeys: [EventHotKeyRef] = []
+    @ObservationIgnored var promptClicks: Any?
     @ObservationIgnored private var areaFrame: NSWindow?
     /// Tells the notch to open the editor for a file (spec SH-7, SH-11).
     @ObservationIgnored var openEditor: (URL) -> Void = { _ in }
 
     let settings: ScreenshotSettings
-    private let recorder = ScreenRecorder()
+    let recorder = ScreenRecorder()
     @ObservationIgnored private var scrolling: ScrollCapture?
     @ObservationIgnored private var isBusy = false
     @ObservationIgnored private var handler: EventHandlerRef?
@@ -63,6 +86,11 @@ final class ScreenshotService {
     }
 
     private func pressed() {
+        // The shortcut again starts the recording the sound bar is asking about (spec SH-36).
+        if audioPrompt != nil {
+            confirmPrompt()
+            return
+        }
         if recorder.isRecording {
             stopRecording()
             return
@@ -114,6 +142,14 @@ final class ScreenshotService {
     private func checkRelease() {
         guard !KeyShortcut.modifiersHeld(settings.shortcut?.modifiers ?? 0) else { return }
         let mode = chosen
+        // A recording asks about its sound first, the chosen mode floats up (spec SH-36, SH-40).
+        if let mode, mode.isRecording, settings.asksAboutSound, !isBusy, ScreenCapture.isAllowed {
+            withAnimation(Motion.spring) {
+                endChoosing()
+                askAboutSound(mode)
+            }
+            return
+        }
         endChoosing()
         if let mode { run(mode) }
     }
@@ -130,7 +166,8 @@ final class ScreenshotService {
 
     // MARK: - Taking the picture (spec SH-2…SH-5)
 
-    func run(_ mode: CaptureMode) {
+    /// - Parameter sound: chosen on the sound bar; nil: as in the settings (spec SH-37, SH-40).
+    func run(_ mode: CaptureMode, sound: RecordingSound? = nil) {
         guard !isBusy else { return }
         guard ScreenCapture.isAllowed else {
             ScreenCapture.requestAccess()
@@ -139,16 +176,16 @@ final class ScreenshotService {
         }
         isBusy = true
         Task { [weak self] in
-            await self?.perform(mode)
+            await self?.perform(mode, sound: sound)
             self?.isBusy = false
         }
     }
 
-    private func perform(_ mode: CaptureMode) async {
+    private func perform(_ mode: CaptureMode, sound: RecordingSound?) async {
         let screen = ScreenCapture.screen(at: NSEvent.mouseLocation)
         switch mode {
         case .area, .scrolling, .areaRecording:
-            await performArea(mode)
+            await performArea(mode, sound: sound)
         case .window:
             guard case let .window(id, _) = await SelectionOverlay.run(.window) else { return }
             try? await Task.sleep(for: .milliseconds(120))
@@ -158,12 +195,12 @@ final class ScreenshotService {
             finish(await ScreenCapture.captureScreen(screen))
         case .recording:
             guard let screen else { return }
-            await startRecording(on: screen)
+            await startRecording(on: screen, sound: sound)
         }
     }
 
     /// The modes that start by picking an area (spec SH-2, SH-4, SH-13).
-    private func performArea(_ mode: CaptureMode) async {
+    private func performArea(_ mode: CaptureMode, sound: RecordingSound?) async {
         guard case let .area(rect, picked) = await SelectionOverlay.run(.area) else { return }
         // Let the overlay leave the screen first.
         try? await Task.sleep(for: .milliseconds(120))
@@ -175,7 +212,7 @@ final class ScreenshotService {
             scrolling = nil
         case .areaRecording:
             // Only the picked area goes on the video (spec SH-13).
-            await startRecording(on: picked, area: rect)
+            await startRecording(on: picked, area: rect, sound: sound)
         default:
             finish(await ScreenCapture.capture(rect, on: picked))
         }
@@ -210,12 +247,17 @@ final class ScreenshotService {
 
     // MARK: - Recording (spec SH-5)
 
-    private func startRecording(on screen: NSScreen, area: CGRect? = nil) async {
+    private func startRecording(on screen: NSScreen, area: CGRect? = nil, sound: RecordingSound?) async {
+        let sound = sound ?? RecordingSound(
+            systemAudio: settings.recordsSystemAudio,
+            microphone: settings.recordsMicrophone && MicrophoneAccess.status == .allowed
+        )
         let started = await recorder.start(
-            on: screen, area: area, systemAudio: settings.recordsSystemAudio, microphone: settings.recordsMicrophone
+            on: screen, area: area, systemAudio: sound.systemAudio, microphone: sound.microphone
         )
         guard started else { return }
-        recordingSince = Date()
+        DiagnosticsLog.append("screenshots", "recording sound=\(sound.systemAudio) mic=\(sound.microphone)")
+        recording = ScreenRecordingState(since: Date(), sound: sound)
         if let area { showAreaFrame(area) }
     }
 
@@ -236,7 +278,7 @@ final class ScreenshotService {
 
     func stopRecording() {
         guard recorder.isRecording else { return }
-        recordingSince = nil
+        recording = nil
         areaFrame?.orderOut(nil)
         areaFrame = nil
         Task { [weak self] in
@@ -251,7 +293,10 @@ final class ScreenshotService {
 // MARK: - Keys
 
 extension ScreenshotService {
-    private enum Action: UInt32 { case shortcut = 1, escape, escapePlain }
+    private enum Action: UInt32 {
+        case shortcut = 1, escape, escapePlain
+        case promptSound, promptMicrophone, promptRecord, promptCancel
+    }
 
     private func registerShortcut() {
         let wanted = settings.isOn ? settings.shortcut : nil
@@ -273,10 +318,28 @@ extension ScreenshotService {
         escapeKeys = []
     }
 
+    /// S, M, Enter and Esc while the sound bar shows (spec SH-36).
+    func registerPromptKeys() {
+        promptKeys += register(UInt32(kVK_ANSI_S), 0, .promptSound)
+        promptKeys += register(UInt32(kVK_ANSI_M), 0, .promptMicrophone)
+        promptKeys += register(UInt32(kVK_Return), 0, .promptRecord)
+        promptKeys += register(UInt32(kVK_ANSI_KeypadEnter), 0, .promptRecord)
+        promptKeys += register(UInt32(kVK_Escape), 0, .promptCancel)
+    }
+
+    func unregisterPromptKeys() {
+        promptKeys.forEach { UnregisterEventHotKey($0) }
+        promptKeys = []
+    }
+
     private func fired(_ raw: UInt32) {
         switch Action(rawValue: raw) {
         case .shortcut: pressed()
         case .escape, .escapePlain: endChoosing()
+        case .promptSound: toggleSystemAudio()
+        case .promptMicrophone: toggleMicrophone()
+        case .promptRecord: confirmPrompt()
+        case .promptCancel: cancelPrompt()
         case nil: break
         }
     }

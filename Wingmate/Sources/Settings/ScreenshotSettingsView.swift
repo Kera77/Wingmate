@@ -27,9 +27,20 @@ struct ScreenshotSettingsView: View {
             Section("Modes, in the order of the key presses") {
                 ForEach(settings.order) { mode in modeRow(mode) }
             }
-            Section("Screen recording") {
+            Section {
+                Toggle("Ask about sound before recording", isOn: $settings.asksAboutSound)
                 Toggle("Record the Mac's sound", isOn: $settings.recordsSystemAudio)
                 Toggle("Record the microphone", isOn: $settings.recordsMicrophone)
+            } header: {
+                Text("Screen recording")
+            } footer: {
+                Text(settings.asksAboutSound
+                    ? "Before a recording starts, a bar under the notch asks about the sound: S for the Mac's sound, "
+                        + "M for the microphone, Enter records, Esc cancels. The two switches above are where it starts; "
+                        + "a change on the bar counts for that one recording only."
+                    : "Recordings start at once, with the sound switched on above.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section {
                 Toggle("Open editor in a window", isOn: $settings.editorInWindow)

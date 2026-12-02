@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.20.1 elfogadva** · Utolsó módosítás: 2026-12-02
+> Állapot: **v1.20.2 elfogadva** · Utolsó módosítás: 2026-12-02
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1225,6 +1225,11 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | SH-33 | (v1.14.4, SH-17 bővítése) **Enter a színpanelen:** a *More Colours…* színpanelen **Enter**re a beállított szín kiválasztva marad, és a panel bezárul. |
 | SH-34 | (v1.14.5) **Az utoljára használt eszköz:** a képszerkesztő a legutóbb használt rajzeszközzel nyílik (a notchban és ablakban is); ha az már nincs az eszköztárban, az első rajzeszközzel. |
 | SH-35 | (v1.14.5, SH-7 módosítása) **A notch a képhez igazodik:** a notchban nyíló szerkesztőnél a notch csak akkorára nő, amekkora a kép (a kijelzőn látható méretében) az eszköztárral és a margókkal; legalább olyan széles, hogy az eszköztár kiférjen, és legfeljebb a modulok legnagyobb mérete. Kivágás után a notch a kivágott részhez igazodik. |
+| SH-36 | (v1.20.2) **Hangsáv felvétel előtt:** ha a ⌃⇧S-es választóban *Screen Recording* vagy *Area Recording* a választott mód, a felvétel nem indul azonnal: a választott mód ikonja és neve animálva **felúszik** a notch alatti lenyíló tetejére (a többi mód elhalványul), alatta megjelenik három gomb: **Mac Sound**, **Microphone** (be/ki kapcsolók) és **Record**. A lenyíló a notch designját kapja (SH-16), nem külön ablak. Billentyűk, amíg látszik: **S** a Mac hangja, **M** a mikrofon, **Enter** vagy a ⌃⇧S indít, **Esc** megszakít; másik appba kattintás is megszakítja. *Area Recording*-nál a Record után jön a terület kijelölése (SH-13), a felvétel a kijelöléssel indul. |
+| SH-37 | (v1.20.2, SH-5 módosítása) **Alapból hang nélkül:** a *Settings › Screenshots* *Record the Mac's sound* és *Record the microphone* kapcsolói alapból **ki** vannak; a hangsáv kapcsolói ezekről indulnak. A hangsávon átállított érték **csak az adott felvételre** szól, nem marad meg. |
+| SH-38 | (v1.20.2) **Mi kerül a felvételre:** felvétel közben a notch melletti piros pötty és idő mellett kis hangszóró- és/vagy mikrofonikon jelzi, ha a Mac hangja, illetve a mikrofon is felvételre kerül. |
+| SH-39 | (v1.20.2) **Mikrofonengedély:** a hangsáv Microphone gombja első bekapcsoláskor elkéri a macOS mikrofonengedélyt; elutasításnál kikapcsolva marad. Ha az engedély nincs meg, a gomb áthúzott mikrofont és „Allow in Settings” feliratot mutat, kattintásra a Rendszerbeállítások mikrofon-adatvédelmi oldala nyílik. |
+| SH-40 | (v1.20.2) **Kikapcsolható hangsáv:** *Settings › Screenshots › Screen recording*: „Ask about sound before recording” (alapból be). Kikapcsolva a felvétel a választás után azonnal indul (Area Recording-nál a kijelöléssel), a hangot a két beállítás adja. |
 
 ## 4ő+. Menüsor-hézagok (v0.62)
 
@@ -1248,6 +1253,7 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | MB-15 | (v1.7.2) **Irány a közép színnel (MB-7, MB-7b módosítása):** a *Middle color* kapcsoló megszűnik. A *Gradient* iránya: **Left to right**, **Right to left**, **Top to bottom**, **Bottom to top** és **Center** (vízszintesen: a kezdő szín a bal szélen, a középső szín középen, a záró szín a jobb szélen). A középső színválasztó csak *Center* irányban látszik (világos és sötét megjelenéshez külön is, MB-8). A korábban bekapcsolt *Middle color* *Center* irányként töltődik be. |
 | MB-16 | (v1.7.7, hiba) **A színválasztó a notch előtt:** a *Custom…* színpanel (és a menüsor színezése közben bármely színválasztó) a notch és a menüsor-színréteg **fölött** jelenik meg, nem takarja el a notch. |
 | MB-17 | (v1.7.7) **A középső szín helye (MB-15 kiegészítése):** *Center* irányban a színválasztók alatt egy csúszka (*Middle at*) állítja, hol áll a középső szín (10–90%, alapból 50%): a sávja a választott átmenetet mutatja, a gomb a középső szín helye. A sáv alatt apró jelölők a **harmadoknál és a felénél**; a jelölő közelében (~3%) a csúszka **odaragad** (érezhető kis koppanással), így pontosan oda áll. Világos és sötét megjelenésben közös; újraindítás után megmarad, a régi beállítás 50%-kal töltődik be. |
+| MB-18 | (v1.20.2, MB-17 módosítása) **Három csúszkagomb:** *Center* irányban a *Color stops* csúszkán **három karika** van, mindegyik a saját színében: a **kezdő szín** karikájáig a kezdő szín tömören tart, a **középső szín** karikája a középső szín helye, a **záró szín** karikájától a záró szín tart a végéig; köztük az átmenetek. A karikák nem előzhetik meg egymást (legalább 5% köztük), húzáskor a fogáshoz legközelebbi mozdul, mindegyik odaragad a harmadokhoz és a feléhez (MB-17). Alapból 0% / 50% / 100%, így a korábbi beállítás ugyanúgy néz ki; mellette a három érték százalékban. |
 
 ## 4ő++. Modulok összevonása (v0.66)
 
@@ -2035,6 +2041,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.20.2** | Teszt build: hangsáv a képernyőfelvétel előtt a notchban, alapból hang nélkül, hangikonok felvétel közben (SH-36…SH-40); három karika a menüsor középső színének csúszkáján (MB-18) |
 | **v1.20.1** | Teszt build: a deploy állapota a Claude Code munkamenet sorában és a usage lenyílóban, lépésenként, élő GitHub CI-vel (CS-16…CS-23) |
 | **v1.20.0** | Publikus kiadás: az 1.19.1–1.19.5 teszt buildek újdonságai: csempék a notchból, átméretezhető és új csempék (HT-58…HT-94), árfolyamok (SZ-36…SZ-44), teljes beszélgetések és olvasottnak jelölés visszavonással (E-39…E-43, BP-29, GW-34), Google Chat szám (GW-35), nincs macOS hívásbanner (P-7), azonnali váltás (AS-25), Teams bármely Space-en (MT-14), parancsikon a Toolsban (AK-13…AK-15), Mail badge lista (GM-18), stabil kurzor (D-35…D-37), és nyíl a fókuszált mezőn kívül (D-38) |
 | **v1.19.5** | Teszt build: azonnali váltás a window serveren át, várakozás nélkül, fázisonkénti naplóval (AS-25), Google Chat szám a fülön és az Unread csempén, a Dock számával (GW-35), Teams web app másik Space-en is (MT-14), egy gazdája van a kurzornak (D-37), összecsukódó „Marked as read” (E-43) |
