@@ -138,6 +138,9 @@ final class NoticeService {
         case .session(let event):
             handleSession(event)
             return
+        case .deploy:
+            sessions.deployChanged()
+            return
         case .ignored:
             return
         case nil:

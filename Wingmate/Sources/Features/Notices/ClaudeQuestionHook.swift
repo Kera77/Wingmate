@@ -8,6 +8,8 @@ enum ClaudeQuestionHook {
         case asks(StickyNotice, session: String?)
         case answered(session: String?)
         case session(ClaudeSessionEvent)
+        /// `scripts/deploy-status.sh` wrote a step (spec CS-16).
+        case deploy
         /// A hook link that is not a question (e.g. "waiting for your input").
         case ignored
     }
@@ -81,6 +83,8 @@ enum ClaudeQuestionHook {
                   let event = ClaudeSessionEvent(input: input, app: app, date: now)
             else { return .ignored }
             return .session(event)
+        case "claude-deploy":
+            return .deploy
         case "claude-asks":
             guard let (input, file) = hookInput(named: value("info"), prefix: filePrefix) else { return .ignored }
             let reply = value("reply") == "1" ? ClaudeReplyRequest.request(from: input, replyPath: file.path + ".reply") : nil

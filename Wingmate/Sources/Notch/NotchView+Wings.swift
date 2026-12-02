@@ -12,7 +12,7 @@ extension NotchView {
         case .notes: notesWingLeftV2
         case .reminders: remindersWingLeftV2
         case .claudeUsage: aiWingLeft
-        case .claudeSessions: WingLabel(symbol: "terminal", text: ClaudeSessionsWing.left(notices.sessions.sessions))
+        case .claudeSessions: WingLabel(symbol: "terminal", text: ClaudeSessionsWing.left(notices.sessions.withDeploys()))
         case .claudeChat: WingLabel(symbol: "sparkles", text: chat.isWorking ? "Working…" : chat.selected?.title ?? "Claude")
         case .battery: batteryWingLeft
         case .clipboard: clipboardWingLeftV2

@@ -43,7 +43,7 @@ struct UsageSessionRows: View {
                                 .font(.notch(size: 12, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            ClaudeSessionStateCapsule(state: session.state)
+                            ClaudeSessionStateCapsule(state: session.state, deploy: session.deployPhase)
                             Spacer(minLength: 8)
                             Text(ClaudeSessionRow.elapsed(since: session.since, now: now))
                                 .font(.notch(size: 11))
@@ -52,7 +52,15 @@ struct UsageSessionRows: View {
                         }
                         .frame(height: 18)
                         // The step, the answer or the task (spec CS-11); hovered, all of them (spec CS-13).
-                        if session.isExpanded {
+                        if let deploy = session.deploy {
+                            // The deploy's bar, hovered its steps (spec CS-18, CS-19).
+                            if session.isExpanded {
+                                DeployStepList(deploy: deploy)
+                            } else {
+                                DeploySummaryLine(deploy: deploy)
+                                    .frame(height: 15)
+                            }
+                        } else if session.isExpanded {
                             ForEach(session.expandedLines, id: \.title) { line in
                                 expandedLine(line)
                             }
@@ -151,6 +159,10 @@ extension IndicatorLayout {
 
     static func sessionRowHeight(_ session: ClaudeSession) -> CGFloat {
         let held = session.heldSpace
+        if let deploy = session.deploy {
+            guard session.isExpanded else { return sessionDetailRowHeight + held }
+            return 21 + CGFloat(deploy.lines(now: Date()).count) * DeployStepList.lineHeight + held
+        }
         if session.isExpanded { return 21 + CGFloat(session.expandedLines.count) * sessionLineHeight + held }
         return (session.detail == nil ? sessionRowHeight : sessionDetailRowHeight) + held
     }

@@ -23,16 +23,21 @@ struct ClaudeSessionsView: View {
                 }
                 MergedTabsPicker()
             }
-            if service.sessions.isEmpty {
+            if service.withDeploys().isEmpty {
                 empty
             } else {
                 ScrollView {
                     LazyVStack(spacing: 4) {
-                        ForEach(service.sessions) { session in
+                        ForEach(service.withDeploys()) { session in
                             ClaudeSessionRow(session: session)
                                 .onTapGesture { open(session) }
                                 .contextMenu {
-                                    Button("Remove") { service.remove(session.id) }
+                                    if let deploy = session.deploy {
+                                        Button("Dismiss deploy") { service.dismissDeploy(deploy.project) }
+                                    }
+                                    if session.deploy == nil || !session.id.hasPrefix("deploy:") {
+                                        Button("Remove") { service.remove(session.id) }
+                                    }
                                 }
                         }
                     }
@@ -77,6 +82,8 @@ struct ClaudeSessionsView: View {
 
 struct ClaudeSessionRow: View {
     let session: ClaudeSession
+    /// The deploy's steps opened with the arrow (spec CS-19).
+    @State private var showsSteps = false
 
     var body: some View {
         HStack(spacing: 10) {
@@ -97,7 +104,7 @@ struct ClaudeSessionRow: View {
                             .lineLimit(1)
                             .truncationMode(.tail)
                     }
-                    ClaudeSessionStateCapsule(state: session.state)
+                    ClaudeSessionStateCapsule(state: session.state, deploy: session.deployPhase)
                         .fixedSize()
                     Spacer(minLength: 4)
                     TimelineView(.everyMinute) { context in
@@ -107,7 +114,27 @@ struct ClaudeSessionRow: View {
                             .foregroundStyle(Color.white.level(0.5))
                     }
                 }
-                if let detail = session.detail {
+                if let deploy = session.deploy {
+                    HStack(spacing: 4) {
+                        DeploySummaryLine(deploy: deploy)
+                        Spacer(minLength: 4)
+                        Button {
+                            withAnimation(.snappy) { showsSteps.toggle() }
+                        } label: {
+                            Image(systemName: showsSteps ? "chevron.up" : "chevron.down")
+                                .font(.notch(size: 10, weight: .semibold))
+                                .foregroundStyle(Color.white.level(0.6))
+                                .frame(width: 18, height: 14)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.notch)
+                        .help(showsSteps ? "Hide the deploy's steps" : "Show the deploy's steps")
+                    }
+                    if showsSteps {
+                        DeployStepList(deploy: deploy)
+                            .padding(.top, 2)
+                    }
+                } else if let detail = session.detail {
                     Text(detail)
                         .font(.notch(size: 11))
                         .foregroundStyle(Color.white.level(0.5))
@@ -143,9 +170,41 @@ struct ClaudeSessionRow: View {
 
 struct ClaudeSessionStateCapsule: View {
     let state: ClaudeSession.State
+    /// A deploy's phase stands in for the state (spec CS-18, CS-21, CS-22).
+    var deploy: DeployProgress.Phase?
 
     var body: some View {
         HStack(spacing: 3) {
+            if let deploy {
+                deployMark(deploy)
+            } else {
+                stateMark
+            }
+            Text(deploy?.title ?? state.title)
+                .font(.notch(size: 10, weight: .semibold))
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .foregroundStyle(deploy?.color ?? color)
+        .background(Capsule().fill((deploy?.color ?? color).opacity(0.18)))
+        .fixedSize()
+    }
+
+    @ViewBuilder private func deployMark(_ phase: DeployProgress.Phase) -> some View {
+        switch phase {
+        case .deploying:
+            Image(systemName: "ellipsis").font(.notch(size: 9, weight: .bold))
+                .symbolEffect(.variableColor.iterative, options: .repeating)
+        case .deployed:
+            Image(systemName: "checkmark").font(.notch(size: 8, weight: .bold))
+        case .failed:
+            Image(systemName: "xmark").font(.notch(size: 8, weight: .bold))
+        case .stalled:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder private var stateMark: some View {
             switch state {
             case .finished:
                 Image(systemName: "checkmark").font(.notch(size: 8, weight: .bold))
@@ -155,14 +214,6 @@ struct ClaudeSessionStateCapsule: View {
             default:
                 EmptyView()
             }
-            Text(state.title)
-                .font(.notch(size: 10, weight: .semibold))
-        }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 2)
-        .foregroundStyle(color)
-        .background(Capsule().fill(color.opacity(0.18)))
-        .fixedSize()
     }
 
     private var color: Color {
