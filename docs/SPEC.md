@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.19.5 elfogadva** · Utolsó módosítás: 2026-12-02
+> Állapot: **v1.20.0 elfogadva** · Utolsó módosítás: 2026-12-02
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -837,6 +837,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-35 | (v1.19.3, hiba) **Visszaáll a nyíl kurzor:** ha egy beviteli mezőből (szövegkurzor) kivisszük az egeret, a kurzor az app bármely részén visszavált a szokásos nyílra, nem ragad be. |
 | D-36 | (v1.19.4, hiba, D-35 javítása) **Stabil kurzor beviteli mezőnél:** beviteli mező fölött mindig a szövegkurzor (I) látszik, rajta kívül mindig a nyíl; a kettő nem váltakozik villódzva. Hogy a mutató mező fölött van-e, a mezők helyzetéből dől el, nem abból, mit talál a SwiftUI találati tesztje. |
 | D-37 | (v1.19.5, hiba, D-36 javítása) **Egy gazdája van a kurzornak:** a notch fölött a kurzort egyetlen helyen dönti el a Wingmate: beviteli mező fölött I, saját kurzort kérő rész fölött az (pl. a számológép eredménysora fölött a mutató kéz), máshol nyíl. Az AppKit saját kurzorkezelése a notch-panelen ki van kapcsolva, és minden egéresemény után ez a döntés áll vissza, így semmi nem váltogathat két kurzor között (mezőn, csempén, mezőről lehúzva sem). Több kijelzőnél csak a mutató alatti panel állítja a kurzort; az elhagyott egyszer visszaállítja a nyilat. Szövegkijelölés közben (lenyomott gombbal) a mezőn kívül is I marad. Rejtett vagy átlátszó nézet mezője nem számít. |
+| D-38 | (v1.20.0, hiba, D-37 javítása) **Fókuszált mezőn kívül nyíl:** ha egy beviteli mezőben villog a szövegkurzor, de az egér nem a mező fölött van, a nyíl látszik. I csak a mező látható része fölött, illetve szövegkijelölés közben jelenik meg; a mező szerkesztője, ami a szöveggel együtt a mezőn túlra nyúlhat, nem számít. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -2026,6 +2027,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.20.0** | Publikus kiadás: az 1.19.1–1.19.5 teszt buildek újdonságai: csempék a notchból, átméretezhető és új csempék (HT-58…HT-94), árfolyamok (SZ-36…SZ-44), teljes beszélgetések és olvasottnak jelölés visszavonással (E-39…E-43, BP-29, GW-34), Google Chat szám (GW-35), nincs macOS hívásbanner (P-7), azonnali váltás (AS-25), Teams bármely Space-en (MT-14), parancsikon a Toolsban (AK-13…AK-15), Mail badge lista (GM-18), stabil kurzor (D-35…D-37), és nyíl a fókuszált mezőn kívül (D-38) |
 | **v1.19.5** | Teszt build: azonnali váltás a window serveren át, várakozás nélkül, fázisonkénti naplóval (AS-25), Google Chat szám a fülön és az Unread csempén, a Dock számával (GW-35), Teams web app másik Space-en is (MT-14), egy gazdája van a kurzornak (D-37), összecsukódó „Marked as read” (E-43) |
 | **v1.19.4** | Teszt build: nincs macOS hívásbanner (P-7), csempenév az ikon mellett (HT-90), két sor Quick toggles 1×2-ben (HT-91), kitöltött Month 2×2 (HT-92), Days 5×2 és 5×3 (HT-93), swipe a csempén belül (HT-94), működő pipa visszavonással (BP-29, GW-34), stabil kurzor (D-36), éles értesítésszöveg 1×-es kijelzőn (E-42) |
 | **v1.19.3** | Teszt build: kifér a mínusz Arrange-ben (HT-82), Day csempe napsorral (HT-83), kitöltött Quick toggles (HT-84), Top processes választóval és bezárással (HT-85), kipipálás a csempén (HT-86), AI neve a usage csempéken (HT-87), kitöltött Week és Agenda (HT-88, HT-89), nyugodtabb Tools átrendezés (QT-18), visszaálló nyíl kurzor (D-35) |
