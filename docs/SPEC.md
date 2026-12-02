@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.20.2 elfogadva** · Utolsó módosítás: 2026-12-02
+> Állapot: **v1.21.0 elfogadva** · Utolsó módosítás: 2026-12-02
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2041,6 +2041,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.21.0** | Publikus kiadás: az 1.20.1–1.20.2 teszt buildek újdonságai: deploy állapota a Claude Code munkamenet sorában (CS-16…CS-23), hangsáv a képernyőfelvétel előtt, alapból hang nélkül (SH-36…SH-40), három karika a menüsor középső színének csúszkáján (MB-18) |
 | **v1.20.2** | Teszt build: hangsáv a képernyőfelvétel előtt a notchban, alapból hang nélkül, hangikonok felvétel közben (SH-36…SH-40); három karika a menüsor középső színének csúszkáján (MB-18) |
 | **v1.20.1** | Teszt build: a deploy állapota a Claude Code munkamenet sorában és a usage lenyílóban, lépésenként, élő GitHub CI-vel (CS-16…CS-23) |
 | **v1.20.0** | Publikus kiadás: az 1.19.1–1.19.5 teszt buildek újdonságai: csempék a notchból, átméretezhető és új csempék (HT-58…HT-94), árfolyamok (SZ-36…SZ-44), teljes beszélgetések és olvasottnak jelölés visszavonással (E-39…E-43, BP-29, GW-34), Google Chat szám (GW-35), nincs macOS hívásbanner (P-7), azonnali váltás (AS-25), Teams bármely Space-en (MT-14), parancsikon a Toolsban (AK-13…AK-15), Mail badge lista (GM-18), stabil kurzor (D-35…D-37), és nyíl a fókuszált mezőn kívül (D-38) |
