@@ -4,7 +4,7 @@ import SwiftUI
 /// held, then the shot that was just made.
 extension NotchView {
     var showsScreenshotPeek: Bool {
-        model.moduleChoice != nil || screenshots.choosing != nil || screenshots.peek != nil
+        model.moduleChoice != nil || screenshots.choosing != nil || screenshots.audioPrompt != nil || screenshots.peek != nil
     }
 
     var screenshotPeekSize: CGSize {
@@ -12,6 +12,7 @@ extension NotchView {
             let count = CGFloat(max(choice.modules.count, 1))
             return CGSize(width: max(geometry.notchSize.width + 40, count * 84 + 24), height: geometry.notchSize.height + 74)
         }
+        if screenshots.audioPrompt != nil { return geometry.recordingPromptSize }
         if screenshots.choosing != nil {
             let count = CGFloat(max(screenshots.settings.modes.count, 1))
             return CGSize(width: max(geometry.notchSize.width + 40, count * 84 + 24), height: geometry.notchSize.height + 74)
@@ -25,11 +26,8 @@ extension NotchView {
                 items: choice.modules.map { .init(id: $0.rawValue, symbol: $0.symbolName, title: $0.title) },
                 chosen: choice.chosen.rawValue, notchHeight: geometry.notchSize.height
             )
-        } else if let choosing = screenshots.choosing {
-            NotchChooserBar(
-                items: screenshots.settings.modes.map { .init(id: $0.id, symbol: $0.symbol, title: $0.title) },
-                chosen: choosing.id, notchHeight: geometry.notchSize.height
-            )
+        } else if screenshots.choosing != nil || screenshots.audioPrompt != nil {
+            ScreenshotDropDown(screenshots: screenshots, notchHeight: geometry.notchSize.height)
         } else if let shot = screenshots.peek {
             ScreenshotPeekView(shot: shot, notchHeight: geometry.notchSize.height)
                 // A click opens the editor, in the notch or in its window (spec SH-26).
@@ -51,6 +49,8 @@ struct NotchChooserBar: View {
     let items: [Item]
     let chosen: String
     let notchHeight: CGFloat
+    /// The chosen mode's icon and name float from here onto the sound bar (spec SH-36).
+    var space: Namespace.ID?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -59,7 +59,9 @@ struct NotchChooserBar: View {
                 ForEach(items) { item in
                     VStack(spacing: 5) {
                         Image(symbol: item.symbol).font(.notch(size: 18, weight: .medium))
+                            .matched(item.id == chosen ? RecordingPromptView.iconID : nil, in: space)
                         Text(item.title).font(.notch(size: 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                            .matched(item.id == chosen ? RecordingPromptView.titleID : nil, in: space)
                     }
                     .foregroundStyle(item.id == chosen ? Color.black : Color.white.level(0.75))
                     .frame(width: 78, height: 56)

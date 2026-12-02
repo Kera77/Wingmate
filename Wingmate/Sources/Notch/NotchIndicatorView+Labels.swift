@@ -169,47 +169,6 @@ private struct WarningProcesses: View {
     }
 }
 
-/// A red dot and the time recorded so far (spec SH-5). Hovered, the dot grows into a red
-/// circle with a white square that stops the recording, like the iPhone's (spec SH-5b).
-struct RecordingSlot: View {
-    let since: Date
-    let now: Date
-    var isHovered = false
-    var stop: () -> Void = {}
-
-    var body: some View {
-        let seconds = max(Int(now.timeIntervalSince(since)), 0)
-        HStack(spacing: 4) {
-            Button(action: stop) {
-                ZStack {
-                    Circle().fill(Theme.red)
-                        .frame(width: isHovered ? 18 : 7, height: isHovered ? 18 : 7)
-                    RoundedRectangle(cornerRadius: AppleStyle.corner(1.5), style: .continuous)
-                        .fill(Color.white)
-                        .frame(width: 6, height: 6)
-                        .scaleEffect(isHovered ? 1 : 0.01)
-                        .opacity(isHovered ? 1 : 0)
-                }
-                .frame(width: 18, height: 18)
-                .contentShape(Circle())
-            }
-            .buttonStyle(.notch)
-            .notchHover(.circle)
-            .help("Stop recording")
-            .accessibilityLabel("Stop recording")
-            Text(seconds >= 3600
-                ? String(format: "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
-                : String(format: "%d:%02d", seconds / 60, seconds % 60))
-                .font(.notch(size: 11, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(.white)
-        }
-        .animation(Motion.quick, value: isHovered)
-        .fixedSize()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
 /// A notice's icon: its symbol, its app's icon, or Claude's mark.
 struct NoticeIcon: View {
     let notice: StickyNotice

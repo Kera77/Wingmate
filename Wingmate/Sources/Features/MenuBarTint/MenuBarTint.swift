@@ -38,6 +38,10 @@ struct MenuBarTintStyle: Codable, Equatable, Sendable {
     var opacity: Double = 0.5
     /// Where the middle colour stands in Center, 0.1…0.9 (spec MB-17); missing in older settings.
     var middleStop: Double?
+    /// Up to where the start colour stays solid, and from where the end colour does (spec MB-18);
+    /// missing in older settings: the very edges.
+    var startStop: Double?
+    var endStop: Double?
     /// The old Middle color switch (spec MB-7b): only read, a saved "on" loads as Center (spec MB-15).
     var usesMiddle: Bool?
 
@@ -45,28 +49,72 @@ struct MenuBarTintStyle: Codable, Equatable, Sendable {
 
     static let opacityRange = 0.1...0.8
     static let middleStopRange = 0.1...0.9
-    /// The marks the middle stop snaps to, and how near it has to come (spec MB-17).
+    /// The marks the knobs snap to, and how near they have to come (spec MB-17).
     static let middleMarks: [Double] = [1.0 / 3, 0.5, 2.0 / 3]
     static let snapDistance = 0.03
+    /// The knobs keep at least this far apart (spec MB-18).
+    static let stopGap = 0.05
+
+    /// The three knobs of the Color stops slider (spec MB-18).
+    enum Stop: CaseIterable, Sendable {
+        case start, middle, end
+    }
 
     var middleLocation: Double {
         min(max(middleStop ?? 0.5, Self.middleStopRange.lowerBound), Self.middleStopRange.upperBound)
     }
 
-    /// A value near a mark lands on it; elsewhere it stays, inside the range (spec MB-17).
-    static func snapped(_ value: Double) -> Double {
-        let clamped = min(max(value, middleStopRange.lowerBound), middleStopRange.upperBound)
-        return middleMarks.first { abs($0 - clamped) <= snapDistance } ?? clamped
+    var startLocation: Double { min(max(startStop ?? 0, 0), middleLocation - Self.stopGap) }
+    var endLocation: Double { max(min(endStop ?? 1, 1), middleLocation + Self.stopGap) }
+
+    func location(of stop: Stop) -> Double {
+        switch stop {
+        case .start: startLocation
+        case .middle: middleLocation
+        case .end: endLocation
+        }
     }
 
-    /// The gradient's stops: the middle colour at its place in Center, else evenly (spec MB-17).
+    /// Where a knob may go: between its neighbours, keeping the gap (spec MB-18).
+    func range(of stop: Stop) -> ClosedRange<Double> {
+        switch stop {
+        case .start: 0...(middleLocation - Self.stopGap)
+        case .end: (middleLocation + Self.stopGap)...1
+        case .middle:
+            max(Self.middleStopRange.lowerBound, startLocation + Self.stopGap)
+                ... min(Self.middleStopRange.upperBound, endLocation - Self.stopGap)
+        }
+    }
+
+    /// Puts a knob at `value`, snapped to a mark nearby and kept inside its range (spec MB-18).
+    mutating func move(_ stop: Stop, to value: Double) {
+        let placed = Self.snapped(value, in: range(of: stop))
+        switch stop {
+        case .start: startStop = placed
+        case .middle: middleStop = placed
+        case .end: endStop = placed
+        }
+    }
+
+    /// A value near a mark lands on it; elsewhere it stays, inside the range (spec MB-17).
+    static func snapped(_ value: Double, in range: ClosedRange<Double> = middleStopRange) -> Double {
+        let clamped = min(max(value, range.lowerBound), range.upperBound)
+        return middleMarks.first { range.contains($0) && abs($0 - clamped) <= snapDistance } ?? clamped
+    }
+
+    /// The gradient's stops: in Center the start colour solid up to its knob, the middle colour
+    /// at its place, the end colour solid from its knob; else evenly (spec MB-17, MB-18).
     func stops(dark isDark: Bool) -> [Gradient.Stop] {
         let colors = colors(dark: isDark).map(TintColor.color)
         guard colors.count == 3 else {
             return colors.enumerated().map { .init(color: $1, location: Double($0) / Double(max(colors.count - 1, 1))) }
         }
-        return [.init(color: colors[0], location: 0), .init(color: colors[1], location: middleLocation),
-                .init(color: colors[2], location: 1)]
+        var stops: [Gradient.Stop] = [.init(color: colors[0], location: 0)]
+        if startLocation > 0 { stops.append(.init(color: colors[0], location: startLocation)) }
+        stops.append(.init(color: colors[1], location: middleLocation))
+        if endLocation < 1 { stops.append(.init(color: colors[2], location: endLocation)) }
+        stops.append(.init(color: colors[2], location: 1))
+        return stops
     }
 
     func pair(dark isDark: Bool) -> Pair { isDark && !sameInBoth ? dark : light }

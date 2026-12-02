@@ -264,6 +264,12 @@ to open the editor (in the notch, or in its window), swipe up to put it away.
 Modes, screen recording with the Mac's sound or the microphone, and the editor tools are in
 Settings › Screenshots.
 
+Before a screen or area recording starts, the chosen mode floats up under the notch and a small bar
+asks about the sound: Mac Sound (S), Microphone (M) and Record (Enter); Esc or a click elsewhere
+cancels. Both are off unless switched on in Settings › Screenshots, and a change on the bar counts for
+that one recording only. While recording, a small speaker or microphone beside the red dot shows
+what is recorded. "Ask about sound before recording" in the same place turns the bar off.
+
 The editor starts with the tool you used last. In the notch it grows only as large as the shot
 (and at least as wide as its toolbar). In the editor the colour button is a filled circle in the colour you drew with; it offers eight colours, your last five own colours and More Colours…,
 which opens the colour panel (any colour, opacity, picking a colour from the screen; Return keeps
@@ -313,7 +319,9 @@ pastes its path. The header button opens the folder in Terminal.
   take the keyboard; click it to switch.
 - Window switcher: switch windows with the keyboard or a swipe, with previews (Settings › Switcher).
   A quick swipe switches at once, also after the Mac has been idle for a long time.
-- Menu bar: spaces between the menu bar icons and a menu bar colour (Settings › Menu bar).
+- Menu bar: spaces between the menu bar icons and a menu bar colour (Settings › Menu bar). With the
+  Center gradient, Color stops has three knobs: up to where the start colour stays solid, where the
+  middle colour stands, and from where the end colour stays solid.
 - An iPad can be used as a display from the notch.
 - Updates: Settings › About › Install updates automatically, Check Now; Beta updates gets test
   builds early.

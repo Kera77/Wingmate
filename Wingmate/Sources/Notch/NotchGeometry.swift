@@ -114,6 +114,12 @@ struct NotchGeometry: Equatable, Sendable {
         CGSize(width: max(peekSize.width, 340), height: notchSize.height + 64)
     }
 
+    /// The sound bar before a recording: the mode on top, three buttons under it (spec SH-36).
+    /// The pointer zone uses the same size, so its buttons take clicks.
+    var recordingPromptSize: CGSize {
+        CGSize(width: max(notchSize.width + 40, 336), height: notchSize.height + 104)
+    }
+
     /// A device notice under the notch: one row like "Claude finished", only wider when the
     /// batteries or quick buttons need it (spec DV-9, DV-15).
     func devicePeekSize(levels: Int, actions: Int) -> CGSize {

@@ -4,6 +4,14 @@ import SwiftUI
 // MARK: - Screenshot editor (spec SH-6, SH-7, SH-11)
 
 extension NotchController {
+    /// While the sound bar shows, its buttons take clicks; the notch does not open (spec SH-36).
+    func handleRecordingPrompt(at point: CGPoint) -> Bool {
+        guard !model.isExpanded, screenshots.audioPrompt != nil else { return false }
+        let inside = model.geometry.keepOpenZone(for: model.geometry.recordingPromptSize).contains(point)
+        if panel.ignoresMouseEvents == inside { panel.ignoresMouseEvents = !inside }
+        return true
+    }
+
     /// Over the pop-up of a shot just made, the notch opens with the editor.
     func handleScreenshotPeek(at point: CGPoint) -> Bool {
         guard !model.isExpanded, let shot = screenshots.peek, !shot.isVideo,

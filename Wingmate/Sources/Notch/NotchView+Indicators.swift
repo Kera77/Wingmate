@@ -131,7 +131,7 @@ extension NotchView {
             meetings: calendarIndicator.events, usage: claudeUsage.notchLimits(sessionsPopup: notices.sessions.popupShown),
             sessions: ClaudeSessionSettings.shared.listsSessions ? notices.sessions.running() : [], working: chatIndicator.isWorking,
             lowBatteries: battery.warnings, tasks: tasks.shown,
-            music: musicIndicator.glance, stats: statsIndicator.slotValues, recording: screenshots.recordingSince,
+            music: musicIndicator.glance, stats: statsIndicator.slotValues, recording: screenshots.recording,
             tools: ToolsService.shared.glance, teams: TeamsService.shared.indicator, cleaner: CleanerService.shared.notchGlance,
             focus: FocusModeService.shared.active
         )

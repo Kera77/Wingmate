@@ -159,4 +159,24 @@ struct ScreenshotTests {
         #expect(all > few)
         #expect(all - few == CGFloat(EditorTool.allCases.count - 1) * 32 + 13)
     }
+
+    @MainActor @Test func recordsNoSoundByDefaultAndAsksFirst() {
+        let settings = ScreenshotSettings(defaults: defaults())
+        #expect(!settings.recordsSystemAudio)
+        #expect(!settings.recordsMicrophone)
+        #expect(settings.asksAboutSound)
+    }
+
+    @Test func onlyRecordingModesAskAboutSound() {
+        #expect(CaptureMode.allCases.filter(\.isRecording) == [.recording, .areaRecording])
+    }
+
+    @MainActor @Test func soundIconsWidenTheRecordingSlot() {
+        let since = Date()
+        let plain = IndicatorLayout.recordingWidth(since: since, now: since)
+        let both = IndicatorLayout.recordingWidth(
+            since: since, sound: RecordingSound(systemAudio: true, microphone: true), now: since
+        )
+        #expect(both - plain == 2 * (RecordingSlot.soundIconWidth + 3))
+    }
 }

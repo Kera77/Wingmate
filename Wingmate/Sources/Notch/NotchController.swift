@@ -172,6 +172,8 @@ final class NotchController {
             updateCallInteraction()
         } else if model.isExpanded {
             evaluatePointerWhileExpanded()
+        } else if handleRecordingPrompt(at: NSEvent.mouseLocation) {
+            // The sound bar before a recording takes clicks, nothing else opens (spec SH-36).
         } else if handleScreenshotPeek(at: NSEvent.mouseLocation) {
             // The shot just made opens into the editor (spec SH-6).
         } else if handleDevicePeek(at: NSEvent.mouseLocation) {

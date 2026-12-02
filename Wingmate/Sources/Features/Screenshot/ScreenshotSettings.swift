@@ -104,6 +104,8 @@ final class ScreenshotSettings {
     }
     var recordsSystemAudio: Bool { didSet { defaults.set(recordsSystemAudio, forKey: Key.audio) } }
     var recordsMicrophone: Bool { didSet { defaults.set(recordsMicrophone, forKey: Key.microphone) } }
+    /// The sound bar shows before a recording (spec SH-36, SH-40).
+    var asksAboutSound: Bool { didSet { defaults.set(asksAboutSound, forKey: Key.asksAboutSound) } }
     /// How long the modifiers stay down before the modes show (spec SH-14).
     var chooserDelay: Double { didSet { defaults.set(chooserDelay, forKey: Key.chooserDelay) } }
     /// The editor opens in a window of its own instead of the notch (spec SH-22).
@@ -117,6 +119,7 @@ final class ScreenshotSettings {
         static let isOn = "screenshotsOn", order = "screenshotModes", modesOff = "screenshotModesOff"
         static let toolsOff = "screenshotToolsOff", shortcut = "screenshotShortcut"
         static let audio = "screenshotSystemAudio", microphone = "screenshotMicrophone"
+        static let asksAboutSound = "screenshotAsksAboutSound"
         static let chooserDelay = "screenshotChooserDelay"
         static let editorInWindow = "screenshotEditorInWindow"
     }
@@ -134,7 +137,9 @@ final class ScreenshotSettings {
         } else {
             shortcut = Self.defaultShortcut
         }
-        recordsSystemAudio = defaults.object(forKey: Key.audio) as? Bool ?? true
+        // Without sound unless switched on (spec SH-37).
+        recordsSystemAudio = defaults.bool(forKey: Key.audio)
+        asksAboutSound = defaults.object(forKey: Key.asksAboutSound) as? Bool ?? true
         recordsMicrophone = defaults.bool(forKey: Key.microphone)
         editorInWindow = defaults.bool(forKey: Key.editorInWindow)
         chooserDelay = min(max(defaults.object(forKey: Key.chooserDelay) as? Double ?? 0.15, 0), 1)
