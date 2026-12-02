@@ -90,12 +90,64 @@ struct HomeMonthGrid: View {
     var calendar: CalendarService
     var pager: MonthTilePager
     let compact: Bool
+    /// The Month tile: the weeks share the whole tile, the numbers grow with it (spec HT-92).
+    var fills = false
 
     var body: some View {
         if compact {
             HomeMonthStrip(calendar: calendar, pager: pager)
+        } else if fills {
+            GeometryReader { proxy in filling(in: proxy.size) }
         } else {
             full
+        }
+    }
+
+    /// Header, weekday letters and weeks spread evenly over the height (spec HT-92).
+    private func filling(in size: CGSize) -> some View {
+        let month = pager.month()
+        let days = Self.cells(of: month)
+        let weeks = stride(from: 0, to: days.count, by: 7).map { Array(days[$0..<min($0 + 7, days.count)]) }
+        let today = Calendar.current.startOfDay(for: Date())
+        let rowHeight = (size.height - 18) / CGFloat(weeks.count + 1)
+        let font = min(max(rowHeight * 0.5, 10), 15)
+        return VStack(alignment: .leading, spacing: 0) {
+            header(month, size: font + 1)
+                .frame(height: 18, alignment: .top)
+            HStack(spacing: 0) {
+                ForEach(Self.weekdayLetters(), id: \.self) { letter in
+                    Text(letter).font(.notch(size: font - 2, weight: .medium)).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
+                HStack(spacing: 0) {
+                    ForEach(0..<7, id: \.self) { index in
+                        dayCell(index < week.count ? week[index] : nil, today: today, font: font)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+            }
+        }
+        .frame(width: size.width, height: size.height, alignment: .top)
+        .onHover { pager.isHovered = $0 }
+        .onAppear { calendar.ensureLoaded(month: month) }
+        .onChange(of: pager.offset) { _, _ in calendar.ensureLoaded(month: pager.month()) }
+    }
+
+    private func header(_ month: Date, size: CGFloat) -> some View {
+        HStack(spacing: 4) {
+            Text(month, format: Self.isThisYear(month) ? .dateTime.month(.wide) : .dateTime.month(.abbreviated).year())
+                .font(.notch(size: size, weight: .semibold))
+                .foregroundStyle(pager.offset == 0 ? Theme.red : .white)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            if pager.offset != 0 {
+                Button("Today") { withAnimation(Motion.quick) { pager.reset() } }
+                    .buttonStyle(.plain)
+                    .font(.notch(size: 10, weight: .medium))
+                    .foregroundStyle(Theme.blue)
+            }
         }
     }
 

@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+## [1.19.4] - 2026-12-02
+
+Test build.
+
+### Added
+- Incoming calls: the macOS call banner no longer pops up beside the notch's call card; it is kept
+  off screen and its buttons still answer (P-7, Settings › General › Hide the macOS call banner).
+- Home: the Days tile can be 5×2 and 5×3, listing all the picked day's events (HT-93).
+
+### Changed
+- Home: every tile shows its name beside the module's icon; the content no longer repeats it (HT-90).
+- Beeper and Google Chat cards: the tick marks the conversation read at once, with an ✕ to undo for
+  three seconds (BP-29, GW-34).
+
+### Fixed
+- Beeper card tick did nothing visible: it now reads up to the newest message and the card stays
+  gone until a new message comes (BP-29).
+- Home: the one-row Quick toggles tile holds two rows without a gap under the name (HT-91); the 2×2
+  Month fills its tile (HT-92); swiped content stays inside its tile (HT-94).
+- The cursor no longer flickers between the I-beam and the arrow over a text field (D-36).
+- Notification texts are sharp on 1× external displays: centred pop-ups and panels have even whole
+  widths (E-42).
+
+User guide and What's new updated.
+
 ## [1.19.3] - 2026-12-02
 
 Test build.

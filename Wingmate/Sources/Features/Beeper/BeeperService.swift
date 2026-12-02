@@ -57,6 +57,11 @@ final class BeeperService {
     @ObservationIgnored private var timer: Poller?
     @ObservationIgnored private var loadingAvatars: Set<String> = []
     @ObservationIgnored private var readTask: Task<Void, Never>?
+    /// Chats ticked on their card, waiting out the undo time (spec BP-29).
+    var pendingReads: Set<String> = []
+    @ObservationIgnored var pendingReadTasks: [String: Task<Void, Never>] = [:]
+    /// Chats read from their card, by their last activity then: hidden until a newer message (spec BP-29).
+    var readOverrides: [String: String] = [:]
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -65,9 +70,10 @@ final class BeeperService {
         highlightedNetworks = Self.storedHighlights(defaults)
     }
 
-    /// Every unread, unmuted chat, highlighted networks too.
+    /// Every unread, unmuted chat, highlighted networks too. A chat read from its card stays away
+    /// until a newer message comes, even while Beeper's list still counts it (spec BP-29).
     var allUnreadChats: [BeeperChatInfo] {
-        chats.filter { $0.unread > 0 && $0.isMuted != true }
+        chats.filter { $0.unread > 0 && $0.isMuted != true && readOverrides[$0.id] != ($0.lastActivity ?? "") }
     }
 
     /// The unread chats Beeper stands for together: the highlighted networks have their own badge
@@ -155,6 +161,7 @@ final class BeeperService {
                 let found = try await BeeperAPI.chats()
                 guard let self else { return }
                 if found != self.chats { self.chats = found }
+                self.pruneReadOverrides()
                 self.state = .ready
                 await self.loadAccountsIfNeeded()
                 if let chat = self.selectedChatID { self.loadMessages(chat) }
@@ -194,19 +201,6 @@ final class BeeperService {
     func stopReading() {
         readTask?.cancel()
         readTask = nil
-    }
-
-    func markRead(_ chatID: String) {
-        guard chats.first(where: { $0.id == chatID })?.unread ?? 0 > 0 else { return }
-        let last = messages[chatID]?.last?.id
-        Task { [weak self] in
-            do {
-                try await BeeperAPI.markRead(chatID, through: last)
-                self?.refresh()
-            } catch {
-                self?.report(error)
-            }
-        }
     }
 
     // MARK: - Actions, always on the user's own action (spec BP-10)
@@ -292,6 +286,8 @@ final class BeeperService {
             }
         }
     }
+
+    func actionFailed(_ error: Error) { report(error) }
 
     private func report(_ error: Error) {
         actionError = (error as? BeeperError)?.description ?? "\(error)"

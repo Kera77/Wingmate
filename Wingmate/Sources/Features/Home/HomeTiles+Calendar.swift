@@ -16,7 +16,7 @@ struct CalendarTileContent: View {
             TodayTileContent(services: services, isWide: size.columns > 2)
         case .month:
             // One row, two columns: the month without empty room (spec HT-52).
-            HomeMonthGrid(calendar: services.calendar, pager: .shared, compact: size.rows < 2)
+            HomeMonthGrid(calendar: services.calendar, pager: .shared, compact: size.rows < 2, fills: size.rows > 1)
         case .nextEvent:
             NextEventTileContent(calendar: services.calendar, size: size)
         case .week:
@@ -24,7 +24,7 @@ struct CalendarTileContent: View {
         case .agenda:
             AgendaTileContent(calendar: services.calendar, days: 7)
         case .days:
-            DaysTileContent(calendar: services.calendar)
+            DaysTileContent(calendar: services.calendar, size: size)
         case .day:
             DayTileContent(calendar: services.calendar)
         case .planner:

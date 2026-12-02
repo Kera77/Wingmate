@@ -29,6 +29,7 @@ final class CallService {
     @ObservationIgnored private var loggedOwners: Set<String> = []
     @ObservationIgnored private var loggedLabels: Set<String> = []
     @ObservationIgnored private lazy var phoneHider = PhoneAppHider(settings: settings)
+    @ObservationIgnored private let bannerHider = CallBannerHider()
 
     init(settings: AppSettings) {
         self.settings = settings
@@ -36,6 +37,9 @@ final class CallService {
 
     func start() {
         guard watch == nil else { return }
+        CallBannerHider.restoreLeftovers()
+        // A banner is looked for as soon as Notification Center adds something (spec P-7).
+        bannerHider.onNewBanner = { [weak self] pid in self?.scanNow(pid) }
         // Only while calls are on, or to end a shown call once they were turned off (spec RF-8).
         let gate: @MainActor () -> Bool = { [weak self] in
             guard let self else { return false }
@@ -57,8 +61,10 @@ final class CallService {
         }
         guard settings.callsEnabled, AXIsProcessTrusted() else {
             if call != nil { end() }
+            bannerHider.stopObserving()
             return
         }
+        if settings.hidesCallBanner { bannerHider.observe() } else { bannerHider.stopObserving() }
         phoneHider.update(isRinging: call != nil)
         for window in windows where Self.mayShowCalls(window.pid) {
             let isNew = !knownWindows.contains(window.id)
@@ -73,10 +79,20 @@ final class CallService {
         var pids = Set(watched.keys)
         if let call { pids.insert(call.pid) }
         watched = watched.compactMapValues { $0 > 1 ? $0 - 1 : nil }
+        scan(Array(pids))
+    }
+
+    /// Notification Center added a window or an element: look at it now, not at the next tick.
+    private func scanNow(_ pid: pid_t) {
+        guard settings.callsEnabled, settings.hidesCallBanner, call == nil, pid > 0 else { return }
+        scan([pid])
+    }
+
+    private func scan(_ pids: [pid_t]) {
         guard !pids.isEmpty, !isScanning else { return }
         isScanning = true
         let current = call?.pid
-        let candidates = Array(pids)
+        let candidates = pids
         Task { [weak self] in
             let result = await Task.detached { CallBannerScanner.scan(candidates, preferring: current) }.value
             self?.isScanning = false
@@ -118,6 +134,8 @@ final class CallService {
                 phoneHider.update(isRinging: true)
             }
             if call?.caller != found.caller { lookUpContact(for: found.caller) }
+            // Every scan: Notification Center may draw the banner in a new window (spec P-7).
+            if settings.hidesCallBanner, CallBannerHider.isNotificationCenter(found.pid) { bannerHider.hide(pid: found.pid) }
             if call != found { call = found }
         } else if call != nil {
             misses += 1
@@ -136,6 +154,7 @@ final class CallService {
     }
 
     private func end() {
+        bannerHider.restore()
         call = nil
         contact = nil
         misses = 0
@@ -162,6 +181,8 @@ final class CallService {
             if done {
                 self?.end()
             } else {
+                // The banner comes back on screen, so it can still be clicked (spec P-7).
+                self?.bannerHider.restore()
                 NSSound.beep()
             }
         }

@@ -168,6 +168,8 @@ private struct GeneralSettingsView: View {
                 Toggle("Incoming calls in the notch", isOn: $settings.callsEnabled)
                 Toggle("Keep the Phone app in the Dock during calls", isOn: $settings.keepsPhoneInDock)
                     .disabled(!settings.callsEnabled)
+                Toggle("Hide the macOS call banner", isOn: $settings.hidesCallBanner)
+                    .disabled(!settings.callsEnabled)
             } footer: {
                 Text("Answer, decline or reply with a text. Uses the macOS call banner (needs Accessibility); "
                     + "texting uses Messages and Contacts.")

@@ -121,6 +121,8 @@ struct CalculatorNotepadTile: View {
 /// with Join for online meetings (spec HT-43, HT-46).
 struct DaysTileContent: View {
     @Bindable var calendar: CalendarService
+    /// 5×2 and 5×3: the strip on top, the day's events under it (spec HT-93).
+    var size: TileSize = .strip
 
     /// Today and two days each side (spec HT-46).
     static let span = 2
@@ -128,19 +130,47 @@ struct DaysTileContent: View {
     var body: some View {
         if calendar.access != .granted {
             TileEmptyView(title: "Calendar", text: "Needs access")
+        } else if size.rows > 1 {
+            VStack(alignment: .leading, spacing: 8) {
+                strip
+                allEvents
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .onDisappear { MonthTilePager.shared.isOverDays = false }
         } else {
             HStack(alignment: .center, spacing: 12) {
-                DayStripView(selectedDay: $calendar.selectedDay, today: calendar.today, counts: calendar.dayCounts, span: Self.span)
-                    .frame(width: DayCell.width * CGFloat(2 * Self.span + 1))
-                    .id(calendar.opens)
-                    .onHover { inside in
-                        MonthTilePager.shared.isOverDays = inside
-                        if inside { MonthTilePager.shared.daysSpan = Self.span }
-                    }
+                strip
                 events
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .onDisappear { MonthTilePager.shared.isOverDays = false }
+        }
+    }
+
+    private var strip: some View {
+        DayStripView(selectedDay: $calendar.selectedDay, today: calendar.today, counts: calendar.dayCounts, span: Self.span)
+            .frame(width: DayCell.width * CGFloat(2 * Self.span + 1))
+            .id(calendar.opens)
+            .onHover { inside in
+                MonthTilePager.shared.isOverDays = inside
+                if inside { MonthTilePager.shared.daysSpan = Self.span }
+            }
+    }
+
+    /// Taller sizes: every event of the picked day, the rest scrolls (spec HT-93).
+    @ViewBuilder private var allEvents: some View {
+        let events = calendar.events(on: calendar.selectedDay)
+        if events.isEmpty {
+            Text(calendar.selectedDay == calendar.today ? "Nothing for today" : "Nothing on this day")
+                .font(.notch(size: 11))
+                .foregroundStyle(.secondary)
+        } else {
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(events) { event in eventRow(event) }
+                }
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
         }
     }
 

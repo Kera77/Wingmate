@@ -105,7 +105,7 @@ struct NotchGeometry: Equatable, Sendable {
 
     /// The closed notch opened a little for a new notification (spec E-3).
     var peekSize: CGSize {
-        CGSize(width: max(notchSize.width + 140, 320), height: notchSize.height + 30)
+        CGSize(width: sharp(max(notchSize.width + 140, 320)), height: notchSize.height + 30)
     }
 
     /// The shot just made under the notch: its picture and two lines (spec SH-6). The pointer
@@ -119,7 +119,7 @@ struct NotchGeometry: Equatable, Sendable {
     func devicePeekSize(levels: Int, actions: Int) -> CGSize {
         let extra = (levels > 0 ? 80 : 0) + CGFloat(actions) * 70
         return CGSize(
-            width: max(notchSize.width + 140, IndicatorLayout.labelWidth + extra),
+            width: sharp(max(notchSize.width + 140, IndicatorLayout.labelWidth + extra)),
             height: notchSize.height + IndicatorLayout.labelHeight
         )
     }
@@ -131,10 +131,18 @@ struct NotchGeometry: Equatable, Sendable {
         return CGSize(width: fittedPeekWidth(content: DevicePeekView.contentWidth(event), upTo: widest.width), height: widest.height)
     }
 
+    /// A width that keeps centred text sharp (spec E-42): on a screen without a notch (an external,
+    /// often 1× display) an even number of whole points, so nothing starts on half a pixel; a
+    /// notched built-in display is Retina, where half a point is a whole pixel.
+    func sharp(_ width: CGFloat) -> CGFloat {
+        hasPhysicalNotch ? width : width.evenPoints
+    }
+
     /// The closed notch's width when `content` fits in it, else what it needs, at most `widest`
     /// (spec E-31).
     func fittedPeekWidth(content: CGFloat, upTo widest: CGFloat) -> CGFloat {
-        min(max(notchSize.width, ceil(content)), max(widest, notchSize.width))
+        // Even whole points: centred under the notch, nothing lands on half a pixel (spec E-42).
+        sharp(min(max(notchSize.width, ceil(content)), max(widest, notchSize.width)))
     }
 
     /// The closed notch opened for an incoming call (spec P-1), taller with the message field.
@@ -171,7 +179,7 @@ struct NotchGeometry: Equatable, Sendable {
     /// included (spec RS-2).
     var windowSize: CGSize {
         CGSize(
-            width: max(largeSize.width, settingsSize.width, maxNotificationSize.width, maxModuleSize.width),
+            width: sharp(max(largeSize.width, settingsSize.width, maxNotificationSize.width, maxModuleSize.width)),
             height: max(
                 largeSize.height, settingsSize.height, maxNotificationSize.height, usageSize.height, chatPanelSize.height,
                 maxModuleSize.height
@@ -345,4 +353,10 @@ enum NotchCorners {
             roundsLeading: roundsLeft, roundsTrailing: roundsRight
         )
     }
+}
+
+extension CGFloat {
+    /// Rounded up to an even number of points: a view this wide, centred in an even-wide panel,
+    /// starts on a whole pixel, so its text stays sharp on 1× displays too (spec E-42).
+    var evenPoints: CGFloat { (self / 2).rounded(.up) * 2 }
 }

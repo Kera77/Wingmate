@@ -271,6 +271,31 @@ extension NotificationService {
         cards.forEach { remove($0) }
     }
 
+    /// The card's tick: it looks read at once, the web app hears of it after the undo time (spec GW-34).
+    func markChatReadSoon(_ cards: [AppNotification]) {
+        guard let key = cards.map(\.id).max(), pendingChatReadTasks[key] == nil else { return }
+        setChatReadPending(key, true)
+        pendingChatReadTasks[key] = Task { [weak self] in
+            try? await Task.sleep(for: BeeperService.readUndoTime)
+            guard !Task.isCancelled, let self else { return }
+            self.pendingChatReadTasks[key] = nil
+            self.setChatReadPending(key, false)
+            self.markChatRead(cards)
+            DiagnosticsLog.append("google-chat-web", "marked read from the card")
+        }
+    }
+
+    func undoChatRead(_ cards: [AppNotification]) {
+        guard let key = cards.map(\.id).max() else { return }
+        pendingChatReadTasks[key]?.cancel()
+        pendingChatReadTasks[key] = nil
+        setChatReadPending(key, false)
+    }
+
+    func isChatReadPending(_ cards: [AppNotification]) -> Bool {
+        cards.map(\.id).max().map { pendingChatReads.contains($0) } ?? false
+    }
+
     /// "Open in Google Chat": the web app in front with the conversation, or the app (spec GW-19).
     func openInGoogleChat(_ notification: AppNotification) {
         if !chatWeb.openInApp(title: notification.title) { catalog.open(notification.appIdentifier) }

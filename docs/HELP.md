@@ -85,7 +85,10 @@ say which AI they show (Claude). In Arrange Home the grid gets a small margin so
 Upcoming and Today tiles a sideways swipe switches to the tasks of your list. The AI apps tile shows
 the session and the week of Claude and ChatGPT. Settings › Modules › Home has the same tiles, Back
 to Home and Reset to default. Some tiles work on their own, like the Notepad calculator, the world
-clock, or a tile that runs a command.
+clock, or a tile that runs a command. Every tile shows its name beside the module's icon at the top
+left. The one-row Quick toggles tile holds two rows of toggles, the two-row Month fills its tile, and
+the Days tile can be 5×2 or 5×3, listing all of the picked day's events under the strip. What a swipe
+pages on a tile stays inside the tile.
 
 ### Calendar
 - Reads all calendars of the macOS Calendar app (iCloud, and Google if the account is added in
@@ -127,6 +130,8 @@ place, and the morning forecast at the first unlock, in Settings › Calendar �
 - Unread Beeper and Google Chat conversations as cards; click one to read it and reply here. An
   opened conversation makes the notch tall enough for all of it, with the name on top and the
   reply field at the bottom; each reply you send adds its own height.
+- The tick on a card marks the conversation read at once: the card shows "Marked as read" with an ✕
+  for three seconds, and the ✕ undoes it. After that it is read in Beeper or Google Chat too.
 - Beeper: chats on the left, the conversation on the right; hover a message to react or reply, drop a
   file to send it. Highlighted networks get their own tab and badge (Settings › Chats).
 - Google Chat: unread messages, read from their notifications or from the Google Chat web app
@@ -294,7 +299,8 @@ pastes its path. The header button opens the folder in Terminal.
   (Settings › General; needs Accessibility). Option-Shift gives finer steps.
 - Trackpad edge sliders: slide along the trackpad's edges for volume, display brightness or the
   keyboard backlight (Settings › General › Trackpad).
-- Incoming calls show in the notch (Settings › General › Incoming calls in the notch).
+- Incoming calls show in the notch (Settings › General › Incoming calls in the notch). The macOS
+  call banner stays hidden meanwhile (Settings › General › Hide the macOS call banner).
 - App badges: unread counts of chosen apps beside the notch (Settings › App badges).
 - Focus follows mouse: the window under the pointer gets the keyboard, without raising it
   (Settings › Focus). A window that lies behind the one you are typing in and overlaps it does not

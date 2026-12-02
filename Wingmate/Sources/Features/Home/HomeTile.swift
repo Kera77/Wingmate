@@ -13,6 +13,8 @@ struct TileSize: Hashable, Sendable {
     static let tallLarge = TileSize(rows: 3, columns: 2)
     /// One row across the five columns (spec HT-43).
     static let strip = TileSize(rows: 1, columns: 5)
+    /// The Days tile two rows tall (spec HT-93).
+    static let stripTall = TileSize(rows: 2, columns: 5)
     /// The Planner, like the Calendar module (spec HT-73).
     static let planner = TileSize(rows: 2, columns: 4)
     static let full = TileSize(rows: 3, columns: 5)
@@ -115,7 +117,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
         .agenda: Info(feature: .calendar, title: "Agenda", sizes: [.large, .tall, .tallLarge], keywords: "events today meetings"),
         .calendarView: Info(feature: .calendar, title: "Calendar", sizes: [.wideLarge, .tallLarge], keywords: "month events"),
         .planner: Info(feature: .calendar, title: "Planner", sizes: [.planner, .full], keywords: "calendar module meetings day picker"),
-        .days: Info(feature: .calendar, title: "Days", sizes: [.strip], keywords: "day strip meetings"),
+        .days: Info(feature: .calendar, title: "Days", sizes: [.strip, .stripTall, .full], keywords: "day strip meetings"),
         .day: Info(feature: .calendar, title: "Day", sizes: [.wideLarge, .large, .tallLarge], keywords: "module strip meetings"),
         .weatherNow: Info(feature: .weather, title: "Now", sizes: [.small, .wide, .large], keywords: "temperature időjárás"),
         .hourly: Info(feature: .weather, title: "Hourly", sizes: [.wide, .wideLarge], keywords: "hours forecast"),
