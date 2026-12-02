@@ -40,6 +40,7 @@ struct WhatsNewRelease: Sendable, Hashable {
 /// gets a short line here in the same change; the CHANGELOG is the long version.
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = testBuilds112 + [
+        WhatsNewRelease(version: "1.21.0", sections: publicSections1210),
         WhatsNewRelease(version: "1.20.0", sections: publicSections1200),
         WhatsNewRelease(version: "1.19.0", sections: publicSections1190),
         WhatsNewRelease(version: "1.18.0", sections: publicSections1180),

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-02
+
+Public release: everything from the 1.20.1–1.20.2 test builds (CS-16…CS-23, SH-36…SH-40, MB-18),
+no code changes. What's new merges the test builds into one 1.21.0 page.
+
 ## [1.20.2] - 2026-12-02
 
 ### Added
