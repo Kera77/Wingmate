@@ -100,7 +100,8 @@ struct CalendarCompactView: View {
     }
 }
 
-private struct CompactEventRow: View {
+/// One event in the module and on the Day tile (spec HT-83).
+struct CompactEventRow: View {
     let event: CalendarEvent
     let now: Date
     let join: () -> Void

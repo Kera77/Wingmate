@@ -186,6 +186,9 @@ final class MonthTilePager {
     /// The pointer is over a day strip, the Days tile's or the Calendar's: a sideways swipe steps
     /// the days (spec HT-43, K-18).
     var isOverDays = false
+    /// How far from today a swipe over the hovered strip may step: the Days tile's five days, the
+    /// Day tile's two weeks (spec HT-46, HT-83).
+    var daysSpan = DaysTileContent.span
 
     /// One month on or back; false when the pointer is not over the tile.
     func step(by months: Int) -> Bool {

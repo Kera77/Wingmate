@@ -103,16 +103,16 @@ struct TogglesTabView: View {
                     grab = CGSize(width: value.startLocation.x - frame.midX, height: value.startLocation.y - frame.midY)
                 }
                 pointer = value.location
-                // A short pause after each move, while the tiles slide, so it does not swing back.
-                guard Date().timeIntervalSince(lastMove) > 0.2, let target = target(at: value.location, for: toggle) else { return }
+                // A pause after each move, while the tiles slide calmly, so it does not swing back (spec QT-18).
+                guard Date().timeIntervalSince(lastMove) > 0.4, let target = target(at: value.location, for: toggle) else { return }
                 lastMove = Date()
-                withAnimation(Motion.quick) { settings.moveToggle(toggle, onto: target) }
+                withAnimation(Motion.reorder) { settings.moveToggle(toggle, onto: target) }
             }
             .onEnded { value in
                 if let target = target(at: value.location, for: toggle) {
-                    withAnimation(Motion.quick) { settings.moveToggle(toggle, onto: target) }
+                    withAnimation(Motion.reorder) { settings.moveToggle(toggle, onto: target) }
                 }
-                withAnimation(Motion.quick) { dragged = nil }
+                withAnimation(Motion.reorder) { dragged = nil }
             }
     }
 

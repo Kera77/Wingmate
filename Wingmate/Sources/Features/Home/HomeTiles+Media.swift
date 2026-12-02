@@ -31,10 +31,18 @@ struct AITileContent: View {
 
     /// Wide: the other limit as a bar beside the ring (spec HT-58).
     private func ring(_ limit: UsageLimit?, title: String, other: (UsageLimit?, String)) -> some View {
-        HStack(spacing: 12) {
-            ring(limit, title: title)
-            if size.columns > 1 { bar(other.0, title: other.1).frame(maxWidth: .infinity) }
+        VStack(alignment: .leading, spacing: 4) {
+            aiName
+            HStack(spacing: 12) {
+                ring(limit, title: title)
+                if size.columns > 1 { bar(other.0, title: other.1).frame(maxWidth: .infinity) }
+            }
         }
+    }
+
+    /// Which AI the numbers are of (spec HT-87): these tiles show Claude's account.
+    private var aiName: some View {
+        Text(AIProvider.claude.title).font(.notch(size: 10, weight: .semibold)).lineLimit(1)
     }
 
     private func ring(_ limit: UsageLimit?, title: String) -> some View {
@@ -58,7 +66,9 @@ struct AITileContent: View {
     /// Large: every limit of the account, not only the two (spec HT-58).
     private var limits: some View {
         VStack(alignment: .leading, spacing: 6) {
-            bar(services.usage.session, title: "5-hour")
+            // One row: the name on the first bar, there is no room for a line of its own.
+            if size.rows > 1 { aiName }
+            bar(services.usage.session, title: size.rows > 1 ? "5-hour" : "Claude · 5-hour")
             bar(Self.weekly(in: services.usage.limits), title: "Weekly")
             if size.rows > 1 {
                 let shown = Set([services.usage.session?.id, Self.weekly(in: services.usage.limits)?.id].compactMap { $0 })

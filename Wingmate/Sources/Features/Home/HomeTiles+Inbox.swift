@@ -273,20 +273,28 @@ struct TextTileContent: View {
         return lines.isEmpty ? "Empty note" : lines.prefix(14).joined(separator: "\n")
     }
 
+    /// The open to-dos of the shown note; a tick checks one off there (spec HT-86).
     private var todos: some View {
-        let open = services.notes.text.split(whereSeparator: \.isNewline).map(String.init)
-            .filter { Checklist.state(ofLine: $0) == false }
-            .map { String($0.dropFirst(Checklist.openPrefix.count)) }
+        let open = services.notes.text.components(separatedBy: "\n").enumerated()
+            .filter { Checklist.state(ofLine: $0.element) == false }
+            .map { (line: $0.offset, text: String($0.element.dropFirst(Checklist.openPrefix.count))) }
+        let shown = Array(open.prefix(size.lines))
         return VStack(alignment: .leading, spacing: 4) {
             Text("To-dos").font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
             if open.isEmpty {
                 Text("No open to-dos").font(.notch(size: 11)).foregroundStyle(.secondary)
             }
-            ForEach(Array(open.prefix(size.lines).enumerated()), id: \.offset) { _, line in
-                TileRow(text: line) { Image(systemName: "circle").font(.system(size: 10)) }
+            ForEach(shown, id: \.text) { item in
+                TileCheckRow(text: item.text, color: Color(nsColor: Checklist.accent)) { [notes = services.notes] in
+                    // The line again by its text: it may have moved while the tick showed.
+                    let lines = notes.text.components(separatedBy: "\n")
+                    if let index = lines.firstIndex(of: Checklist.openPrefix + item.text) { notes.checkItem(onLine: index) }
+                }
+                .transition(.opacity)
             }
             Spacer(minLength: 0)
         }
+        .animation(.smooth(duration: 0.3), value: shown.map(\.text))
         .frame(maxHeight: .infinity, alignment: .top)
     }
 

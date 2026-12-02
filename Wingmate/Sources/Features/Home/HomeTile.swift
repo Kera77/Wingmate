@@ -46,6 +46,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     case calendarView = "calendar.calendarWide"
     case planner = "calendar.planner"
     case days = "calendar.days"
+    case day = "calendar.day"
     case weatherNow = "weather.now"
     case hourly = "weather.hourly"
     case fiveDays = "weather.fiveDays"
@@ -115,6 +116,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
         .calendarView: Info(feature: .calendar, title: "Calendar", sizes: [.wideLarge, .tallLarge], keywords: "month events"),
         .planner: Info(feature: .calendar, title: "Planner", sizes: [.planner, .full], keywords: "calendar module meetings day picker"),
         .days: Info(feature: .calendar, title: "Days", sizes: [.strip], keywords: "day strip meetings"),
+        .day: Info(feature: .calendar, title: "Day", sizes: [.wideLarge, .large, .tallLarge], keywords: "module strip meetings"),
         .weatherNow: Info(feature: .weather, title: "Now", sizes: [.small, .wide, .large], keywords: "temperature időjárás"),
         .hourly: Info(feature: .weather, title: "Hourly", sizes: [.wide, .wideLarge], keywords: "hours forecast"),
         .fiveDays: Info(feature: .weather, title: "5 days", sizes: [.large, .tall], keywords: "forecast week"),
@@ -158,7 +160,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
         .stopwatch: Info(feature: .tools, title: "Stopwatch", sizes: [.small, .wide], keywords: "stopper"),
         .pomodoro: Info(feature: .tools, title: "Pomodoro", sizes: [.small, .wide], keywords: "focus"),
         .shortcuts: Info(feature: .appleShortcuts, title: "Shortcuts", sizes: [.wide, .large, .small], keywords: "run"),
-        .quickToggles: Info(feature: .tools, title: "Quick toggles", sizes: [.wide, .large], keywords: "switches"),
+        .quickToggles: Info(feature: .tools, title: "Quick toggles", sizes: [.wide, .large, .tallLarge], keywords: "switches"),
         .keepAwake: Info(feature: .tools, title: "Keep Awake", sizes: [.small, .wide], keywords: "caffeine sleep"),
         .version: Info(feature: .home, title: "Version", sizes: [.small], keywords: "wingmate")
     ]

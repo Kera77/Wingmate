@@ -134,13 +134,19 @@ extension Checklist {
 
     /// Checks or unchecks the item on a line and moves it to its place.
     static func toggleItem(onLine index: Int, in textView: NSTextView) {
-        guard let storage = textView.textStorage else { return }
-        var lines = lines(of: storage)
+        guard let storage = textView.textStorage, let toggled = toggled(storage, line: index) else { return }
+        replaceContents(of: textView, with: toggled, caret: textView.selectedRange().location)
+    }
+
+    /// The text with the item on a line checked or unchecked and moved to its place; nil when
+    /// that line is not an item. Also for the To-dos tile (spec HT-86).
+    static func toggled(_ text: NSAttributedString, line index: Int) -> NSMutableAttributedString? {
+        var lines = lines(of: text)
         let states = lines.map { state(ofLine: $0.string) }
-        guard lines.indices.contains(index), let wasDone = states[index] else { return }
+        guard lines.indices.contains(index), let wasDone = states[index] else { return nil }
         lines[index] = withMarker(wasDone ? openMarker : doneMarker, lines[index])
         let order = orderAfterToggling(index, states: states)
-        replaceContents(of: textView, with: joined(order.map { lines[$0] }), caret: textView.selectedRange().location)
+        return joined(order.map { lines[$0] })
     }
 
     /// Turns the selected lines into to-do items, or back into plain lines if all are items.

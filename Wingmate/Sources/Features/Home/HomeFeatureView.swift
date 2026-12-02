@@ -59,6 +59,8 @@ struct HomeFeatureView: View {
     static let space = "homeViewport"
     /// The whole Home with its drawer: a drawer tile is dragged across it (spec HT-63).
     static let arrangeSpace = "homeArrange"
+    /// The grid's margin while arranging: room for the minus at each tile's corner (spec HT-82).
+    static let arrangeInset: CGFloat = 7
 
     /// The tile being dragged to another place, and how far (spec HT-44).
     @State private var dragged: HomeTile?
@@ -82,8 +84,11 @@ struct HomeFeatureView: View {
                 HomeClockView(showsHint: true)
             } else {
                 GeometryReader { proxy in
+                    // While arranging, a small margin keeps the corner minus whole (spec HT-82).
+                    let inset: CGFloat = arrange.isArranging ? Self.arrangeInset : 0
                     ScrollView(.vertical) {
-                        grid(width: proxy.size.width)
+                        grid(width: proxy.size.width - 2 * inset)
+                            .padding(inset)
                     }
                     .scrollIndicators(.never)
                     .coordinateSpace(.named(Self.space))

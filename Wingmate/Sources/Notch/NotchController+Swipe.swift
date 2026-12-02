@@ -159,8 +159,8 @@ extension NotchController {
         let calendarService = calendar
         guard let day = Calendar.current.date(byAdding: .day, value: step, to: calendarService.selectedDay) else { return }
         // Two weeks each way is the wall (spec K-15): the rest of the flick stops there.
-        // The Days tile keeps to its five days (spec HT-46).
-        let span = model.currentFeature == .home ? DaysTileContent.span : DayStripView.reach
+        // The Days tile keeps to its five days (spec HT-46), the Day tile to two weeks (spec HT-83).
+        let span = model.currentFeature == .home ? MonthTilePager.shared.daysSpan : DayStripView.reach
         let clamped = DayStripView.clamped(Calendar.current.startOfDay(for: day), around: calendarService.today, span: span)
         guard clamped != calendarService.selectedDay else { return dayQueue.reset() }
         calendarService.selectedDay = clamped
