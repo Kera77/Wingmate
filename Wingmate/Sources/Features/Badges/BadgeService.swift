@@ -26,7 +26,8 @@ final class BadgeService {
         }
     }
     /// A count from elsewhere than the Dock: Gmail's from Mail (spec GM-7); "" hides the badge.
-    @ObservationIgnored var labelOverride: (BadgeApp) -> String? = { _ in nil }
+    /// It gets the Dock's own label too (Google Chat takes the larger, spec GW-35).
+    @ObservationIgnored var labelOverride: (BadgeApp, String?) -> String? = { _, _ in nil }
     /// The highlighted Beeper networks (spec BP-13) and one network's unread count (spec BP-14).
     @ObservationIgnored var beeperNetworks: () -> [String] = { [] }
     @ObservationIgnored var beeperNetworkUnread: (String) -> Int = { _ in 0 }
@@ -76,7 +77,7 @@ final class BadgeService {
     /// Enabled apps that have a badge now.
     var visible: [BadgeItem] {
         apps.compactMap { app in
-            let override = BeeperNetworkBadge.network(fromBadgeID: app.bundleID) == nil ? labelOverride(app) : nil
+            let override = BeeperNetworkBadge.network(fromBadgeID: app.bundleID) == nil ? labelOverride(app, labels[app.bundleID]) : nil
             guard app.isEnabled, hidden[app.bundleID] == nil, let label = override ?? labels[app.bundleID], !label.isEmpty
             else { return nil }
             return BadgeItem(app: app, label: label, pulseStart: pulses[app.bundleID])

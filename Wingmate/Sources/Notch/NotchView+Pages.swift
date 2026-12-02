@@ -76,6 +76,7 @@ extension NotchView {
             NotificationsTabsView(
                 service: notifications, beeper: beeper, mail: notifications.mail, tab: $model.notificationsTab,
                 isActive: model.isExpanded && model.currentFeature == .notifications,
+                googleChatUnread: badges.googleChatUnread,
                 onHoverTabs: { [model] in model.isOverNotificationsTabs = $0 }
             )
         case .calculator:

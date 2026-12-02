@@ -147,15 +147,23 @@ extension NotificationService {
     }
 
     /// The Google Chat badge counts the web app's unread messages while it can be read (spec GW-22).
-    func chatBadgeLabel(for app: BadgeApp) -> String? {
+    /// The larger of the web app's unread sum and the Dock's count: the Dock also counts
+    /// unread followed threads and mentions the sidebar does not mark (spec GW-35).
+    func chatBadgeLabel(for app: BadgeApp, dock: String? = nil) -> String? {
         guard Self.isGoogleChatApp(app), chatWeb.state == .reading, let snapshot = chatWeb.snapshot else { return nil }
-        let total = snapshot.unreadTotal
+        let total = Self.chatBadgeTotal(reader: snapshot.unreadTotal, dock: dock)
         return total > 0 ? String(total) : ""
+    }
+
+    nonisolated static func chatBadgeTotal(reader: Int, dock: String?) -> Int {
+        max(reader, dock.flatMap { Int($0.trimmingCharacters(in: .whitespaces)) } ?? 0)
     }
 
     /// The Google Chat badge's hover list: the unread conversations with their last message (spec GW-22).
     func chatBadgeRows(for app: BadgeApp, now: Date = Date()) -> [BadgeNotificationRow]? {
-        guard Self.isGoogleChatApp(app), chatWeb.state == .reading, let snapshot = chatWeb.snapshot else { return nil }
+        guard Self.isGoogleChatApp(app), chatWeb.state == .reading, let snapshot = chatWeb.snapshot,
+              snapshot.conversations.contains(where: \.isUnread)
+        else { return nil }
         return snapshot.conversations.filter(\.isUnread).enumerated().map { index, conversation in
             BadgeNotificationRow(
                 id: -20_000 - Int64(index), sender: conversation.name, detail: Self.cardText(conversation),
@@ -320,5 +328,12 @@ extension NotificationService {
         guard !conversation.isUnread else { return false }
         if let lastSeenUnread, lastSeenUnread >= date { return true }
         return now.timeIntervalSince(date) > unreadGrace
+    }
+}
+
+extension BadgeService {
+    /// Google Chat's unread count as its badge shows it, for the Google Chat tab (spec GW-35).
+    var googleChatUnread: Int? {
+        visible.first { NotificationService.isGoogleChatApp($0.app) }.flatMap { Int($0.label) }.flatMap { $0 > 0 ? $0 : nil }
     }
 }

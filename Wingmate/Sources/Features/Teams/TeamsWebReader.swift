@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import os
 
 /// A chat list row and its spoken label ("Unread message …"), carried down to its children.
 struct TeamsWebRow {
@@ -23,18 +24,34 @@ enum TeamsWebReader {
 
     // MARK: - Finding the page
 
-    /// The first browser window showing Teams.
+    /// The first browser window showing Teams. A Teams web app added to the Dock is found on
+    /// another Space too, like Google Chat's (spec MT-16).
     nonisolated static func findPage() -> Page? {
         for app in NSWorkspace.shared.runningApplications where isBrowser(app) {
-            let element = AXUIElementCreateApplication(app.processIdentifier)
+            let pid = app.processIdentifier
+            let element = AXUIElementCreateApplication(pid)
             // Chromium shows its pages to Accessibility only when asked to (spec GW-3).
             AXUIElementSetAttributeValue(element, "AXManualAccessibility" as CFString, kCFBooleanTrue)
-            let windows = (AXRead.value(element, kAXWindowsAttribute) as? [AXUIElement]) ?? []
+            var windows = (AXRead.value(element, kAXWindowsAttribute) as? [AXUIElement]) ?? []
+            if windows.isEmpty, isTeamsWebApp(app) {
+                let (found, token) = AXWindows.all(pid: pid, hint: tokenHints.withLock { $0[pid] })
+                tokenHints.withLock { $0[pid] = token }
+                windows = found
+            }
             for window in windows where TeamsPage.isTeamsWindow(title: AXRead.string(window, kAXTitleAttribute) ?? "") {
-                return Page(pid: app.processIdentifier, window: window, browser: app.localizedName ?? "browser")
+                return Page(pid: pid, window: window, browser: app.localizedName ?? "browser")
             }
         }
         return nil
+    }
+
+    /// The window token that found a Teams web app's window on another Space, by pid.
+    nonisolated private static let tokenHints = OSAllocatedUnfairLock<[pid_t: UInt64]>(initialState: [:])
+
+    /// A Safari web app of Teams (its Dock name says so).
+    nonisolated static func isTeamsWebApp(_ app: NSRunningApplication) -> Bool {
+        (app.bundleIdentifier ?? "").lowercased().hasPrefix("com.apple.safari.webapp")
+            && (app.localizedName ?? "").lowercased().contains("teams")
     }
 
     nonisolated private static func isBrowser(_ app: NSRunningApplication) -> Bool {

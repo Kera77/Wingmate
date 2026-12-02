@@ -117,6 +117,14 @@ struct NotificationsTests {
         sqlite3_close(handle)
     }
 
+    /// Spec GW-35: the Dock's count wins when the sidebar shows fewer unread.
+    @Test func googleChatCountsTheLargerOfReaderAndDock() {
+        #expect(NotificationService.chatBadgeTotal(reader: 0, dock: "3") == 3)
+        #expect(NotificationService.chatBadgeTotal(reader: 4, dock: "2") == 4)
+        #expect(NotificationService.chatBadgeTotal(reader: 2, dock: nil) == 2)
+        #expect(NotificationService.chatBadgeTotal(reader: 0, dock: "") == 0)
+    }
+
     @Test func theCardSaysHowManyAreUnread() {
         #expect(NotificationService.unreadText(nil) == "1 unread message in Google Chat")
         #expect(NotificationService.unreadText(3) == "3 unread messages in Google Chat")

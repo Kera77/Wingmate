@@ -162,6 +162,23 @@ enum SkyLightFocus {
         return true
     }
 
+    /// Brings `pid` to the front with `windowID` as its key window at once, without waiting for
+    /// the app to answer (the way AltTab switches; spec AS-25). The caller raises the window
+    /// itself through Accessibility. False if the private calls are missing or refused.
+    static func bringToFront(pid: pid_t, windowID: CGWindowID) -> Bool {
+        guard let setFrontProcess, let postEventRecord, var psn = processSerialNumber(for: pid),
+              setFrontProcess(&psn, windowID, userGenerated) == 0
+        else { return false }
+        for kind: UInt8 in [0x01, 0x02] {
+            var record = eventRecord(windowID: windowID)
+            record[0x08] = kind
+            record[0x3a] = 0x10
+            for index in 0x20..<0x30 { record[index] = 0xff }
+            _ = postEventRecord(&psn, &record)
+        }
+        return true
+    }
+
     private static func processSerialNumber(for pid: pid_t) -> ProcessSerialNumber? {
         guard let getProcessForPID else { return nil }
         var psn = ProcessSerialNumber(highLongOfPSN: 0, lowLongOfPSN: 0)

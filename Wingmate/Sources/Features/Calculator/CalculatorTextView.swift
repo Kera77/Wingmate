@@ -183,7 +183,7 @@ final class CalculatorTextView: EditingTextView {
 
 /// The result column: results in the accent colour, block sums in green, right-aligned on
 /// their lines. Clicking a result copies it to the clipboard (spec SZ-9, SZ-24, SZ-33).
-final class CalculatorResultsView: NSView, NSViewToolTipOwner {
+final class CalculatorResultsView: NSView, NSViewToolTipOwner, PanelCursorProviding {
     /// The standard blue of Wingmate's controls (spec SZ-11).
     static var resultColor: NSColor { Theme.nsBlue }
 
@@ -271,6 +271,11 @@ final class CalculatorResultsView: NSView, NSViewToolTipOwner {
         guard let hit = rows().first(where: { $0.band.contains(point) }), let block = hit.row.block, !block.isChain else { return }
         if averaged.remove(hit.row.line) == nil { averaged.insert(hit.row.line) }
         needsDisplay = true
+    }
+
+    /// The pointing hand over a result row: the panel's cursor owner asks (spec D-37).
+    func panelCursor(at point: NSPoint) -> NSCursor? {
+        rows().contains { $0.band.contains(point) } ? .pointingHand : nil
     }
 
     override func resetCursorRects() {

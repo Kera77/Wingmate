@@ -3,6 +3,16 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.19.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.19.5", items: [
+            WhatsNewItem(symbol: "rectangle.2.swap", title: "Instant switching",
+                         text: "The window switcher brings the chosen app forward at once, even after a long pause."),
+            WhatsNewItem(symbol: "bubble.left.and.bubble.right.fill", title: "Google Chat and Teams",
+                         text: "Google Chat's unread count on its tab and the Unread tile; Teams is found on any Space."),
+            WhatsNewItem(symbol: "cursorarrow", title: "Steady cursor",
+                         text: "Over fields and tiles the cursor keeps one look, on every display."),
+            WhatsNewItem(symbol: "checkmark.circle.fill", title: "Marked as read folds away",
+                         text: "Left alone, a ticked card folds up and goes when its three seconds end.")
+        ]),
         WhatsNewRelease(version: "1.19.4", items: [
             WhatsNewItem(symbol: "phone.fill", title: "Calls without the macOS banner",
                          text: "An incoming call shows only in the notch; the macOS banner stays hidden."),

@@ -286,12 +286,32 @@ struct NotificationHeaderButton: View {
 }
 
 /// A card just ticked as read: the name, "Marked as read" and an ✕ that undoes it, for a few
-/// seconds before the conversation is read for good (spec BP-29, GW-34).
+/// seconds before the conversation is read for good (spec BP-29, GW-34). Left alone, it folds
+/// up from the bottom as the time runs out, so it is gone when the read goes through (spec E-43).
 struct ReadUndoRow: View {
     let name: String
     let undo: () -> Void
 
+    static let collapseTime = 0.35
+    @State private var height: CGFloat?
+    @State private var isCollapsed = false
+
     var body: some View {
+        row
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if !isCollapsed { height = $0 } }
+            .frame(height: isCollapsed ? 0 : height, alignment: .top)
+            .clipped()
+            .opacity(isCollapsed ? 0.4 : 1)
+            .task {
+                try? await Task.sleep(for: BeeperService.readUndoTime - .milliseconds(Int(Self.collapseTime * 1000)))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeInOut(duration: Self.collapseTime)) { isCollapsed = true }
+            }
+            .transition(.opacity)
+    }
+
+    private var row: some View {
         HStack(spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.notch(size: 13, weight: .semibold))
@@ -311,6 +331,5 @@ struct ReadUndoRow: View {
         .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: AppleStyle.corner(10), style: .continuous).fill(Color.white.level(0.05)))
-        .transition(.opacity)
     }
 }

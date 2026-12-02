@@ -131,11 +131,12 @@ place, and the morning forecast at the first unlock, in Settings › Calendar �
   opened conversation makes the notch tall enough for all of it, with the name on top and the
   reply field at the bottom; each reply you send adds its own height.
 - The tick on a card marks the conversation read at once: the card shows "Marked as read" with an ✕
-  for three seconds, and the ✕ undoes it. After that it is read in Beeper or Google Chat too.
+  for three seconds, and the ✕ undoes it. Left alone, the row folds up and goes, and it is read in
+  Beeper or Google Chat too.
 - Beeper: chats on the left, the conversation on the right; hover a message to react or reply, drop a
   file to send it. Highlighted networks get their own tab and badge (Settings › Chats).
 - Google Chat: unread messages, read from their notifications or from the Google Chat web app
-  (Settings › Chats › Google Chat).
+  (Settings › Chats › Google Chat). The Google Chat tab and the Unread tile show how many are unread.
 - Teams: unread chats from Teams open in a browser window of its own, @mentions first. During a
   meeting the mic and the controls sit beside the notch; Warn when I talk while muted is in
   Settings › Chats › Teams, also Move Teams to its own window.
