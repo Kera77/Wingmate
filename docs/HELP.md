@@ -231,6 +231,11 @@ When the Claude app itself asks for your approval or an answer, a "Claude needs 
 line always appears under the notch, even during a Focus; it goes when you switch to the Claude app.
 If Claude Code in another app (such as VS Code) asks at the same time, both lines stay, one under
 the other; the one with buttons stays on top.
+When a session deploys a new Wingmate version, its row shows Deploying with a seven-part bar and
+the step it is on (checks, version, preflight, push and tag, CI and release build, install, verify),
+also in the usage ring's drop-down. Hover the row there, or click the small arrow in the Sessions
+tab, to see every step with its time and the GitHub build's state. A red Deploy failed names the
+step that broke; right-click › Dismiss deploy clears it. Deployed stays for ten minutes.
 
 ### System and Batteries
 CPU, memory, network, disk and battery, with the busiest processes (sorted by memory, or by CPU with

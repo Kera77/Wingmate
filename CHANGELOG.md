@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-02
+
+### Added
+- Claude Code sessions: a deploy's progress in the session's row (CS-16…CS-23). `scripts/deploy-status.sh`
+  writes each release step to `~/Library/Application Support/Wingmate/Deploys/<project>.jsonl`; the row
+  shows a Deploying / Deployed / Deploy failed / Deploy stalled? capsule, a seven-part bar and the step,
+  in the Sessions tab and the usage ring's drop-down; hover (or the arrow in the tab) lists every step
+  with its time and the GitHub Actions runs of the commit (through `gh`, else the public API, once a
+  minute). It survives Wingmate's restart, and the new version running finishes the install step.
+  The release skill calls the script at each step. Help and What's new updated.
+
 ## [1.20.0] - 2026-12-02
 
 Public release: everything from the 1.19.1–1.19.5 test builds (HT-58…HT-94, SZ-36…SZ-44, E-39…E-43,

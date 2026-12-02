@@ -71,6 +71,8 @@ struct ClaudeSession: Equatable, Identifiable, Sendable {
     /// Room kept under the last row, so the drop-down does not shrink away from the pointer
     /// when another row opens in place of a longer one (spec CS-14).
     var heldSpace: CGFloat = 0
+    /// A deploy it runs, attached when listed (spec CS-17).
+    var deploy: DeployProgress?
 
     /// The dimmer line under it: the step while working, the answer once finished, else the task (spec CS-11).
     var detail: String? {
@@ -92,6 +94,11 @@ struct ClaudeSession: Equatable, Identifiable, Sendable {
 @Observable
 final class ClaudeSessionService {
     private(set) var sessions: [ClaudeSession] = []
+    /// The deploys read from their files (spec CS-16).
+    var deploys: [DeployProgress] = []
+    @ObservationIgnored var deployTask: Task<Void, Never>?
+    @ObservationIgnored var lastCICheck: [String: Date] = [:]
+    @ObservationIgnored var loggedDeploySteps: [String: String] = [:]
     /// A quiet session goes after this long (spec CS-3).
     static let forgetAfter: TimeInterval = 12 * 3600
 
@@ -195,6 +202,7 @@ final class ClaudeSessionService {
     /// Looks for Claude Code processes every few seconds, in every app.
     func startScanning() {
         guard scanTask == nil else { return }
+        startDeploys()
         scanTask = Task { [weak self] in
             while !Task.isCancelled {
                 let found = await Task.detached(priority: .utility) { ClaudeProcessScan.running() }.value
@@ -263,7 +271,9 @@ final class ClaudeSessionService {
     }
 
     private func listed(now: Date, expanded: String?) -> [ClaudeSession] {
-        sessions.filter { $0.state != .finished || now.timeIntervalSince($0.since) < Self.finishedListTime }
+        withDeploys(now: now).filter {
+            $0.deploy != nil || $0.state != .finished || now.timeIntervalSince($0.since) < Self.finishedListTime
+        }
             .map { session in
                 var session = session
                 session.isExpanded = session.id == expanded
@@ -377,23 +387,4 @@ final class ClaudeSessionService {
         let name = (folder as NSString).lastPathComponent
         return name.isEmpty ? "Claude Code" : String(name.prefix(60))
     }
-}
-
-/// The Wings' words for the Sessions tab.
-enum ClaudeSessionsWing {
-    static func left(_ sessions: [ClaudeSession]) -> String {
-        sessions.first.map { "\($0.project) · \($0.state.title)" } ?? "Claude Code"
-    }
-
-    static func right(_ sessions: [ClaudeSession]) -> String {
-        let working = sessions.filter { $0.state == .working }.count
-        let waiting = sessions.filter { [.asks, .needsYou].contains($0.state) }.count
-        if sessions.isEmpty { return "No sessions" }
-        return [working > 0 ? "\(working) working" : nil, waiting > 0 ? "\(waiting) waiting" : nil]
-            .compactMap { $0 }.joined(separator: " · ").nonEmpty ?? "\(sessions.count) session\(sessions.count == 1 ? "" : "s")"
-    }
-}
-
-private extension String {
-    var nonEmpty: String? { isEmpty ? nil : self }
 }
