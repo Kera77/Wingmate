@@ -236,9 +236,9 @@ final class AppSettings {
     }
 
     /// The Phone or FaceTime app stays hidden while a call rings and lasts (spec P-5).
-    var keepsPhoneInDock: Bool {
-        didSet { defaults.set(keepsPhoneInDock, forKey: Key.keepsPhoneInDock) }
-    }
+    var keepsPhoneInDock: Bool { didSet { defaults.set(keepsPhoneInDock, forKey: Key.keepsPhoneInDock) } }
+    /// The macOS call banner is kept off screen while the notch shows the call (spec P-7).
+    var hidesCallBanner = true { didSet { defaults.set(hidesCallBanner, forKey: "hidesCallBanner") } }
 
     /// Only the sides of the notch with something beside them are round (spec N-13).
     var roundOnlyWhereShown: Bool {

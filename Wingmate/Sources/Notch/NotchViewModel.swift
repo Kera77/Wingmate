@@ -245,7 +245,9 @@ final class NotchViewModel {
 
     /// Size of the panel while it is open: the module's resized size, or its normal one.
     var openSize: CGSize {
-        let size = fitted(resizeBase)
+        var size = fitted(resizeBase)
+        // Even whole points, so the centred panel's text is sharp on 1× displays (spec E-42).
+        size.width = geometry.sharp(size.width)
         return isClipboardInline ? CGSize(width: size.width, height: size.height + Self.inlinePickerHeight) : size
     }
 

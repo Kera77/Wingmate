@@ -3,6 +3,16 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.19.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.19.4", items: [
+            WhatsNewItem(symbol: "phone.fill", title: "Calls without the macOS banner",
+                         text: "An incoming call shows only in the notch; the macOS banner stays hidden."),
+            WhatsNewItem(symbol: "checkmark.circle.fill", title: "Mark as read, with undo",
+                         text: "The tick on a Beeper or Google Chat card reads it at once; the ✕ undoes it for three seconds."),
+            WhatsNewItem(symbol: "square.grid.3x3.fill", title: "Named, fuller tiles",
+                         text: "Tile names beside the icon, two rows of Quick toggles, a full Month, Days up to 5×3."),
+            WhatsNewItem(symbol: "textformat", title: "Sharp text",
+                         text: "Notifications are sharp on external displays, and the text cursor no longer flickers.")
+        ]),
         WhatsNewRelease(version: "1.19.3", items: [
             WhatsNewItem(symbol: "calendar.day.timeline.left", title: "Day tile",
                          text: "The Calendar module on a Home tile: the day strip on top, the day's meetings under it."),

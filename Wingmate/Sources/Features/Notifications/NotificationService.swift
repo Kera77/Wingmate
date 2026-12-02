@@ -36,6 +36,9 @@ final class NotificationService {
 
     /// Read through `catalog`, so views follow its updates.
     @ObservationIgnored let appCatalog = NotificationAppCatalog()
+    /// Google Chat cards ticked as read, by their newest notification, waiting out the undo (spec GW-34).
+    private(set) var pendingChatReads: Set<Int64> = []
+    @ObservationIgnored var pendingChatReadTasks: [Int64: Task<Void, Never>] = [:]
     /// Google Chat read from its web app (spec GW-1).
     let chatWeb: GoogleChatWebService
     /// Gmail and other accounts read from Apple Mail (spec GM-1).
@@ -355,6 +358,10 @@ extension NotificationService {
 
 extension NotificationService {
     /// Called once the new notifications were seen (all, or the given ones).
+    func setChatReadPending(_ key: Int64, _ pending: Bool) {
+        if pending { pendingChatReads.insert(key) } else { pendingChatReads.remove(key) }
+    }
+
     func markSeen(_ seen: [AppNotification]? = nil) {
         guard let seen else {
             if !unseen.isEmpty { unseen = [] }

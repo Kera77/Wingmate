@@ -24,6 +24,17 @@ struct NotificationGroupRow: View {
     private var app: NotificationApp { service.catalog.app(for: group.latest.appIdentifier) }
 
     var body: some View {
+        if service.isChatReadPending(group.notifications) {
+            // Ticked: read at once, undoable for a few seconds (spec GW-34).
+            ReadUndoRow(name: service.content(for: group.latest).sender) {
+                withAnimation(Motion.quick) { service.undoChatRead(group.notifications) }
+            }
+        } else {
+            card
+        }
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 6) {
             header
                 .contentShape(Rectangle())
@@ -92,7 +103,7 @@ struct NotificationGroupRow: View {
                     // Read in the Google Chat web app without replying (spec GW-28).
                     if service.canMarkChatRead(group.latest) {
                         NotificationHeaderButton(symbol: "checkmark", help: "Mark as read") {
-                            withAnimation(Motion.quick) { service.markChatRead(group.notifications) }
+                            withAnimation(Motion.quick) { service.markChatReadSoon(group.notifications) }
                         }
                         .accessibilityLabel("Mark \(content.sender) as read")
                     }

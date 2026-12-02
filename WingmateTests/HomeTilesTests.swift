@@ -192,7 +192,7 @@ struct HomeTilesTests {
 
     @Test func everySizeIsUsedAndFitsTheGrid() {
         let sizes = Set(HomeTile.allCases.flatMap(\.sizes))
-        #expect(sizes == [.small, .wide, .tall, .large, .wideLarge, .tallLarge, .strip, .planner, .full])
+        #expect(sizes == [.small, .wide, .tall, .large, .wideLarge, .tallLarge, .strip, .stripTall, .planner, .full])
         #expect(HomeTile.allCases.allSatisfy { $0.sizes.allSatisfy { $0.columns <= HomeLayout.columns } })
         let placements = HomeLayout.placements(HomeLayout.slots(from: HomeTile.allCases))
         #expect(placements.count == HomeTile.allCases.count)

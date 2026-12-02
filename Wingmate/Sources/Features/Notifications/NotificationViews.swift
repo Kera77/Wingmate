@@ -284,3 +284,33 @@ struct NotificationHeaderButton: View {
         .help(help)
     }
 }
+
+/// A card just ticked as read: the name, "Marked as read" and an ✕ that undoes it, for a few
+/// seconds before the conversation is read for good (spec BP-29, GW-34).
+struct ReadUndoRow: View {
+    let name: String
+    let undo: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.notch(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.green)
+            Text(name)
+                .font(.notch(size: 12, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+            Text("Marked as read")
+                .font(.notch(size: 11))
+                .foregroundStyle(Color.white.level(0.55))
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            NotificationHeaderButton(symbol: "xmark", help: "Undo", action: undo)
+                .accessibilityLabel("Undo marking \(name) as read")
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: AppleStyle.corner(10), style: .continuous).fill(Color.white.level(0.05)))
+        .transition(.opacity)
+    }
+}

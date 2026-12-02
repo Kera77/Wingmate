@@ -304,8 +304,8 @@ private struct TogglesTileContent: View {
 
     var body: some View {
         let allowed = settings.shownToggles.filter { !Self.skipped.contains($0) }
+        // The name is in the tile's header (spec HT-90).
         VStack(alignment: .leading, spacing: 4) {
-            Text(onlyKeepAwake ? "Keep Awake" : "Quick toggles").font(.notch(size: 10, weight: .medium)).foregroundStyle(.secondary)
             if onlyKeepAwake, size.columns > 1 {
                 Text(keepAwakeState).font(.notch(size: 10)).foregroundStyle(.secondary).lineLimit(1)
             }
@@ -314,11 +314,30 @@ private struct TogglesTileContent: View {
             } else if size.rows > 1 {
                 labelledGrid(allowed)
             } else {
-                HStack(spacing: 6) {
-                    ForEach(Array(allowed.prefix(size.columns > 1 ? 5 : 2))) { button($0) }
+                compactGrid(allowed)
+            }
+        }
+    }
+
+    /// One row tall: two rows of buttons right under the header (spec HT-91).
+    private func compactGrid(_ allowed: [QuickToggle]) -> some View {
+        let perRow = size.columns > 1 ? 5 : 2
+        let shown = Array(allowed.prefix(perRow * 2))
+        return Grid(horizontalSpacing: 4, verticalSpacing: 4) {
+            ForEach(0..<max((shown.count + perRow - 1) / perRow, 1), id: \.self) { row in
+                GridRow {
+                    ForEach(0..<perRow, id: \.self) { column in
+                        let index = row * perRow + column
+                        if index < shown.count {
+                            button(shown[index], side: 28).frame(maxWidth: .infinity)
+                        } else {
+                            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+                        }
+                    }
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     /// Two or three rows tall: three named toggles a row, filling the tile from the top (spec HT-84).
@@ -348,12 +367,12 @@ private struct TogglesTileContent: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    private func button(_ toggle: QuickToggle) -> some View {
+    private func button(_ toggle: QuickToggle, side: CGFloat = 30) -> some View {
         let isOn = toggles.isOn(toggle)
         return Button { _ = toggles.toggle(toggle) } label: {
             Image(systemName: toggle.symbol(isOn: isOn))
                 .font(.system(size: 12, weight: .semibold))
-                .frame(width: 30, height: 30)
+                .frame(width: side, height: side)
                 .background(Circle().fill(isOn ? Theme.blue : Theme.selectedFill))
                 .contentShape(Circle())
         }

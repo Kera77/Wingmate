@@ -16,12 +16,19 @@ struct HomeTileCard<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Image(symbol: tile.feature.symbolName)
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.secondary)
+            // The module's icon and the tile's name; the content does not repeat it (spec HT-90).
+            HStack(spacing: 4) {
+                Image(symbol: tile.feature.symbolName)
+                    .font(.system(size: 10, weight: .semibold))
+                Text(tile.title)
+                    .font(.notch(size: 10, weight: .semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(.secondary)
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 .allowsHitTesting(!isArranging)
+                .environment(\.tileTitle, tile.title)
         }
         .foregroundStyle(.white)
         .padding(10)
@@ -30,6 +37,8 @@ struct HomeTileCard<Content: View>: View {
             RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
                 .fill(isHovered || isFlashed ? Theme.selectedFill : Theme.fill)
         )
+        // What a swipe pages slides only inside the tile (spec HT-94).
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         .overlay {
             if isArranging || isFlashed {
                 RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
@@ -86,12 +95,21 @@ struct TileValueView: View {
     var detail: String?
     var color: Color = .white
 
+    @Environment(\.tileTitle) private var tileTitle
+
+    /// The tile's name stands in its header: not repeated here (spec HT-90).
+    private var showsTitle: Bool {
+        !title.isEmpty && title.caseInsensitiveCompare(tileTitle) != .orderedSame
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(title)
-                .font(.notch(size: 10, weight: .medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            if showsTitle {
+                Text(title)
+                    .font(.notch(size: 10, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
             Text(value)
                 .font(.notch(size: 22, weight: .semibold, design: .rounded))
                 .monospacedDigit()
@@ -201,13 +219,19 @@ struct TileCheckRow: View {
     }
 }
 
+extension EnvironmentValues {
+    /// The name in the tile's header, so the content does not repeat it (spec HT-90).
+    @Entry var tileTitle: String = ""
+}
+
 /// A tile's empty or not-allowed state (spec HT-8).
 struct TileEmptyView: View {
     let title: String
     let text: String
 
     var body: some View {
-        TileValueView(title: title, value: "—", detail: text)
+        // The name is in the tile's header (spec HT-90).
+        TileValueView(title: "", value: "—", detail: text)
     }
 }
 
