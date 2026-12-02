@@ -321,8 +321,8 @@ extension AppDelegate {
     /// The badges beside the notch, with Gmail's count from Mail (spec GM-7) and the highlighted
     /// Beeper networks' badges of their own (spec BP-14).
     func startBadges() {
-        services.badges.labelOverride = { [weak notifications = services.notifications] app in
-            notifications?.mailBadgeLabel(for: app) ?? notifications?.chatBadgeLabel(for: app)
+        services.badges.labelOverride = { [weak notifications = services.notifications] app, dock in
+            notifications?.mailBadgeLabel(for: app) ?? notifications?.chatBadgeLabel(for: app, dock: dock)
         }
         services.badges.beeperNetworks = { [weak beeper = services.beeper] in beeper?.highlightedNetworks ?? [] }
         services.badges.beeperNetworkUnread = { [weak beeper = services.beeper] in beeper?.unreadTotal(network: $0) ?? 0 }

@@ -21,6 +21,25 @@ final class NotchPanel: NSPanel {
         isReleasedWhenClosed = false
         acceptsMouseMovedEvents = true
         ignoresMouseEvents = true
+        // The cursor is set by `PanelCursor` alone (spec D-37).
+        disableCursorRects()
+    }
+
+    /// AppKit's cursor updates are dropped, and after each mouse event the panel's own cursor is
+    /// put back, so a text view or a hover cannot flick it to another look (spec D-37).
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .cursorUpdate {
+            PanelCursor.update(in: self)
+            return
+        }
+        super.sendEvent(event)
+        switch event.type {
+        case .mouseMoved, .mouseEntered, .mouseExited, .leftMouseDown, .leftMouseUp, .leftMouseDragged,
+             .rightMouseDown, .rightMouseUp, .scrollWheel:
+            PanelCursor.update(in: self)
+        default:
+            break
+        }
     }
 
     /// The panel only takes keyboard focus while it shows the settings, so its controls look

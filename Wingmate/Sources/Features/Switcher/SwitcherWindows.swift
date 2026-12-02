@@ -132,34 +132,48 @@ enum SwitcherWindows {
     }
 
     /// Brings the window forward and its app to the front; a minimized window comes back first.
-    /// The app comes forward at once; the window is raised off the main thread, so an app that is
-    /// slow to answer Accessibility (e.g. after a long idle time) holds nothing up (spec AS-23).
+    /// The app comes forward at once through the window server, without waiting for it to answer
+    /// (spec AS-25); the window is raised off the main thread, so an app that is slow to answer
+    /// Accessibility (e.g. after a long idle time) holds nothing up (spec AS-23). If the private
+    /// call is missing or refused, the app is activated the public way.
     static func activate(_ item: SwitcherItem) {
         guard let app = NSRunningApplication(processIdentifier: item.pid) else { return }
+        let started = Date()
         if app.isHidden { app.unhide() }
         let pid = item.pid
         let windowID = item.windowID
         let unminimize = item.isMinimized
+        let fast = !unminimize && SkyLightFocus.bringToFront(pid: pid, windowID: windowID)
+        let frontMS = Int(Date().timeIntervalSince(started) * 1000)
+        if !fast { app.activate() }
+        noteActivation(of: pid, started: started, path: fast ? "skylight \(frontMS) ms" : "activate")
         DispatchQueue.global(qos: .userInteractive).async {
+            let raiseStart = Date()
             raise(pid: pid, windowID: windowID, unminimize: unminimize)
-            // Once raised, the app again, so the raised window is its key one.
-            DispatchQueue.main.async { NSRunningApplication(processIdentifier: pid)?.activate() }
+            let raiseMS = Int(Date().timeIntervalSince(raiseStart) * 1000)
+            DispatchQueue.main.async {
+                if raiseMS > 150 { DiagnosticsLog.append("spaces", "switcher raise took \(raiseMS) ms") }
+                // Once raised, the app again, so the raised window is its key one.
+                if fast {
+                    _ = SkyLightFocus.bringToFront(pid: pid, windowID: windowID)
+                } else {
+                    NSRunningApplication(processIdentifier: pid)?.activate()
+                }
+            }
         }
-        // A raise that answers quickly comes first; a slow one does not delay the switch.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { NSRunningApplication(processIdentifier: pid)?.activate() }
     }
 
-    /// Logs how long the chosen app took to come to the front, when it is slow (spec AS-24).
-    static func noteActivation(of pid: pid_t) {
-        let started = Date()
+    /// Logs how long the chosen app took to come to the front, when it is slow, with the path it
+    /// took (spec AS-24, AS-25).
+    private static func noteActivation(of pid: pid_t, started: Date, path: String) {
         func check(_ attempt: Int) {
             if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid {
                 let elapsed = Int(Date().timeIntervalSince(started) * 1000)
-                if elapsed > 150 { DiagnosticsLog.append("spaces", "switcher app came forward after \(elapsed) ms") }
+                if elapsed > 150 { DiagnosticsLog.append("spaces", "switcher app came forward after \(elapsed) ms (\(path))") }
             } else if attempt < 60 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { MainActor.assumeIsolated { check(attempt + 1) } }
             } else {
-                DiagnosticsLog.append("spaces", "switcher app not in front after 3 s")
+                DiagnosticsLog.append("spaces", "switcher app not in front after 3 s (\(path))")
             }
         }
         check(0)

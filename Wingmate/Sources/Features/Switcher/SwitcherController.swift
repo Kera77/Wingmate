@@ -120,9 +120,8 @@ final class SwitcherController {
         unregisterTemporary()
         present(false)
         if switching, let chosen {
-            // After the notch has started to close.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { SwitcherWindows.activate(chosen) }
-            SwitcherWindows.noteActivation(of: chosen.pid)
+            // At once: no wait for the notch to close (spec AS-25).
+            SwitcherWindows.activate(chosen)
         }
     }
 
@@ -190,7 +189,6 @@ final class SwitcherController {
         let target = settings.quickSwipeToPreviousApp ? Self.previousApp(items, front: front) : selected
         if let target {
             SwitcherWindows.activate(target)
-            SwitcherWindows.noteActivation(of: target.pid)
         }
     }
 

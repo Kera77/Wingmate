@@ -97,6 +97,8 @@ struct NotificationsTabsView: View {
     var mail: MailService
     @Binding var tab: NotificationsTab
     var isActive = false
+    /// Google Chat's unread count as its badge shows it (spec GW-35).
+    var googleChatUnread: Int?
     /// The pointer is over the tab picker: only there a swipe steps between the tabs (spec UM-8d).
     var onHoverTabs: (Bool) -> Void = { _ in }
 
@@ -113,6 +115,7 @@ struct NotificationsTabsView: View {
                     case .beeper: beeper.unreadTotal
                     case .network(let name): beeper.unreadTotal(network: name)
                     case .mail: mail.state == .reading ? mail.totalUnread : nil
+                    case .googleChat: googleChatUnread ?? service.chatWeb.snapshot.map(\.unreadTotal).flatMap { $0 > 0 ? $0 : nil }
                     case .teams: TeamsService.shared.snapshot.map { $0.unread.count }.flatMap { $0 > 0 ? $0 : nil }
                     default: nil
                     }

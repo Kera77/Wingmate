@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [1.19.5] - 2026-12-02
+
+Test build.
+
+### Changed
+- Window switcher: the chosen app comes to the front at once through the window server, with no
+  80 ms or 50 ms wait; spaces.log shows each step's time (AS-25).
+- Marked as read: left alone, the row folds up from the bottom as its three seconds run out (E-43).
+
+### Fixed
+- Google Chat: the unread count shows beside the Google Chat tab and on the Unread tile, and the
+  badge no longer hides when the Dock shows unread messages the web app's sidebar does not mark (GW-35).
+- Teams opened as a Dock web app is found on another Space too, so it is no longer lost (MT-14).
+- The cursor over the notch has a single owner: no more switching between the I-beam and the arrow
+  over fields, tiles or several displays (D-37).
+
 ## [1.19.4] - 2026-12-02
 
 Test build.
