@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-02
+
+Public release: everything from the 1.19.1–1.19.5 test builds (HT-58…HT-94, SZ-36…SZ-44, E-39…E-43,
+AK-13…AK-15, GM-18, K-30, AI-39, QT-16…QT-18, BP-29, GW-34, GW-35, P-7, AS-25, MT-14, D-35…D-37),
+plus the cursor fix below. What's new merges the test builds into one 1.20.0 page.
+
+### Fixed
+- Cursor: with a text field focused, the pointer shows the arrow everywhere outside the field's
+  visible area; the text cursor only over the field or while selecting text (D-38).
+
 ## [1.19.5] - 2026-12-02
 
 Test build.

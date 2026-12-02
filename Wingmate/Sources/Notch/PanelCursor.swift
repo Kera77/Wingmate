@@ -51,12 +51,26 @@ enum PanelCursor {
         for subview in view.subviews.reversed() {
             if let cursor = cursor(in: subview, at: point) { return cursor }
         }
-        let frame = view.convert(view.visibleRect, to: nil)
+        // A focused field's editor is as wide as its text; the field it sits in decides instead.
+        if let text = view as? NSTextView, text.isFieldEditor { return nil }
+        let frame = clippedFrame(of: view)
         guard !frame.isEmpty, frame.contains(point) else { return nil }
         if let provider = view as? PanelCursorProviding {
             return provider.panelCursor(at: view.convert(point, from: nil))
         }
         return isEditableText(view) ? NSCursor.iBeam : nil
+    }
+
+    /// The part of the view really on screen (window coordinates): its bounds cut by every
+    /// ancestor's bounds, as a text view may reach far past the field showing it.
+    private static func clippedFrame(of view: NSView) -> NSRect {
+        var frame = view.convert(view.bounds, to: nil)
+        var ancestor = view.superview
+        while let current = ancestor, !frame.isEmpty {
+            frame = frame.intersection(current.convert(current.bounds, to: nil))
+            ancestor = current.superview
+        }
+        return frame
     }
 
     /// Hidden or see-through views (a page fading out, a tab kept behind) want nothing.
