@@ -114,7 +114,7 @@ struct WingsMarquee: View {
             WingText(text, bold: bold, dim: dim)
                 .fixedSize()
                 .readWidth($natural)
-                .offset(x: offset)
+                .sharpOffset(x: offset)
                 .frame(
                     // Not measured yet: as wide as the text, never zero, so it always shows (spec PV-51).
                     minWidth: 0, idealWidth: natural > 0 ? natural : nil, maxWidth: natural > 0 ? natural : .infinity,

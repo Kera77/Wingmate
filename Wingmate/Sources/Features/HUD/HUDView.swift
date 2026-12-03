@@ -50,7 +50,7 @@ struct HUDView: View {
                 .fixedSize()
             LevelRing(fraction: level * reveal, color: .white, label: "")
                 .scaleEffect(Self.ringScale)
-                .frame(width: LevelRing.size * Self.ringScale, height: LevelRing.size * Self.ringScale)
+                .frame(width: (LevelRing.size * Self.ringScale).whole, height: (LevelRing.size * Self.ringScale).whole)
         }
         .animation(Motion.quick, value: level)
     }

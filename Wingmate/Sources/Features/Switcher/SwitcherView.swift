@@ -107,7 +107,7 @@ struct SwitcherView: View {
     private func iconEntry(_ item: SwitcherItem, isSelected: Bool) -> some View {
         VStack(spacing: 4) {
             Image(nsImage: appIcon(item)).resizable().scaledToFit()
-                .frame(width: 60 * scale, height: 60 * scale)
+                .frame(width: (60 * scale).whole, height: (60 * scale).whole)
                 .opacity(item.isMinimized ? 0.55 : 1)
             Text(isSelected ? item.label : item.appName)
                 .font(.notch(size: 10, weight: .medium))
@@ -126,7 +126,7 @@ struct SwitcherView: View {
                         .clipShape(RoundedRectangle(cornerRadius: AppleStyle.corner(6), style: .continuous))
                 } else {
                     // Without previews (off, or no permission): the app's icon (spec AS-7).
-                    Image(nsImage: appIcon(item)).resizable().scaledToFit().frame(width: 52 * scale, height: 52 * scale)
+                    Image(nsImage: appIcon(item)).resizable().scaledToFit().frame(width: (52 * scale).whole, height: (52 * scale).whole)
                 }
             }
             .frame(maxHeight: .infinity)
@@ -140,7 +140,7 @@ struct SwitcherView: View {
 
     private func titleEntry(_ item: SwitcherItem) -> some View {
         HStack(spacing: 8) {
-            Image(nsImage: appIcon(item)).resizable().scaledToFit().frame(width: 18 * scale, height: 18 * scale)
+            Image(nsImage: appIcon(item)).resizable().scaledToFit().frame(width: (18 * scale).whole, height: (18 * scale).whole)
             Text(item.label)
                 .font(.notch(size: 12 * scale, weight: .medium))
                 .foregroundStyle(.white)

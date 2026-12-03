@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [1.21.2] - 2026-12-03
+
+### Fixed
+- Calendar: the meeting in progress (or the next one) is at the top of the list again on every
+  opening, day change and while the panel grows, not only when the view is first built (K-31).
+- Sharp text everywhere, also on 1× (non-Retina) displays: Home tiles have whole-point sizes and
+  places, the calendar timeline, badges, module strip, Wings, tray and weather offsets are rounded
+  to whole points, event rows are whole points tall so scrolling lands on pixels, and the panel's
+  height is whole points (D-40). New `sharpOffset`, `sharpPosition`, `.whole` and `wholePoints()`
+  helpers; rule added to `CLAUDE.md`.
+- Pinch (or click) on a drop-down opens its module from the first frame: the panel grows straight
+  into it, with no glimpse of the previous module under it, on a quicker spring (N-34).
+  User guide updated.
+
 ## [1.21.1] - 2026-12-03
 
 ### Fixed

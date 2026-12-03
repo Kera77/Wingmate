@@ -39,7 +39,7 @@ struct ModuleSwitcherView: View {
             Image(symbol: feature.symbolName)
                 .font(.system(size: 26 * scale, weight: .medium))
                 .foregroundStyle(.white)
-                .frame(width: 60 * scale, height: 60 * scale)
+                .frame(width: (60 * scale).whole, height: (60 * scale).whole)
                 .background(Circle().fill(Color.white.level(0.1)))
             Text(feature.title)
                 .font(.notch(size: 10, weight: .medium))

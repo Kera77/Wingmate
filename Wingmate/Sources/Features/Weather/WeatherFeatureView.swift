@@ -201,7 +201,7 @@ private struct RangeBar: View {
                 Capsule()
                     .fill(LinearGradient(colors: [.cyan, .yellow, .orange], startPoint: .leading, endPoint: .trailing))
                     .frame(width: width)
-                    .offset(x: start)
+                    .sharpOffset(x: start)
             }
         }
         .frame(height: 5)

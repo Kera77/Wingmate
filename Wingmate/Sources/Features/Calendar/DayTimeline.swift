@@ -51,13 +51,15 @@ struct DayTimelineView: View {
                         .font(.notch(size: 8, weight: .medium))
                         .monospacedDigit()
                         .foregroundStyle(Color.white.level(0.4))
-                        .position(x: x(hour: hour, width: width), y: 26)
+                        // An even box centred on a whole point: the hour starts on a pixel (spec D-40).
+                        .frame(width: 20)
+                        .sharpPosition(x: x(hour: hour, width: width), y: 26)
                 }
                 if Calendar.current.isDate(now, inSameDayAs: day) {
                     Rectangle()
                         .fill(Theme.red)
                         .frame(width: 2, height: 20)
-                        .offset(x: TimelineRange.position(of: now, in: hours, on: day) * width - 1)
+                        .sharpOffset(x: TimelineRange.position(of: now, in: hours, on: day) * width - 1)
                 }
                 if let hovered {
                     nameBubble(hovered, width: width)
@@ -82,7 +84,7 @@ struct DayTimelineView: View {
             .overlay(RoundedRectangle(cornerRadius: AppleStyle.corner(3), style: .continuous)
                 .stroke(Color.white, lineWidth: isNext ? 1.5 : 0))
             // Only the colour on the bar; the name shows on hover (spec K-14b).
-            .frame(width: max(end - start, 3), height: 14)
+            .frame(width: max(end.rounded() - start.rounded(), 3), height: 14)
             .contentShape(Rectangle())
             .onHover { inside in
                 if inside {
@@ -91,7 +93,7 @@ struct DayTimelineView: View {
                     hovered = nil
                 }
             }
-            .offset(x: start, y: 3)
+            .sharpOffset(x: start, y: 3)
             .onTapGesture { if event.meetingURL != nil { join(event) } }
             .accessibilityLabel(event.title)
     }
@@ -121,7 +123,7 @@ struct DayTimelineView: View {
         .background(Capsule().fill(Color(white: 0.16)))
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: bubbleWidth)
-        .position(x: center, y: 26)
+        .sharpPosition(x: center, y: 26)
         .allowsHitTesting(false)
         .transition(.opacity)
     }

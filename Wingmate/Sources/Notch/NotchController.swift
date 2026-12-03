@@ -218,10 +218,12 @@ final class NotchController {
         }
     }
 
-    /// - Parameter preview: show only the small preview first (spec PV-1).
-    ///   - smart: opened by hover: the module may follow what is going on (spec SO-1).
-    ///   - fromEdge: opened from the closed notch's edge; a pinch closes it again (spec N-27).
-    func expand(preview: Bool = false, smart: Bool = false, fromEdge: Bool = false, animation: Animation = NotchController.animation) {
+    /// preview: only the small preview first (PV-1); smart: opened by hover, the module may follow
+    /// what is going on (SO-1); fromEdge: from the closed notch's edge, a pinch closes it (N-27).
+    func expand(
+        preview: Bool = false, smart: Bool = false, fromEdge: Bool = false, animation: Animation = Motion.spring,
+        into feature: FeatureID? = nil
+    ) {
         let edge = noteEdgeOrigin(opening: true) || fromEdge || notifications.peek != nil
         if !model.isExpanded { openings += 1; keepContentOnTop() }
         cancelClose()
@@ -237,7 +239,10 @@ final class NotchController {
         notifications.cardOpened(stack)
         if smart, stack.isEmpty, notices.notice?.opensChat != true, !OnboardingController.isRunning { applySmartOpening() }
         let stackHeight = stack.isEmpty ? nil : notifications.stackHeight(for: stack, notchHeight: model.geometry.notchSize.height)
-        Signposts.animate("open", animation) { model.setExpanded(true, presenting: stack, canReply: canReply, stackHeight: stackHeight) }
+        let into = stack.isEmpty ? feature : nil, height = stackHeight // The pinched module at once (spec N-34).
+        Signposts.animate("open", animation) {
+            model.setExpanded(true, presenting: stack, canReply: canReply, stackHeight: height, feature: into)
+        }
         model.openedFromEdge = edge && !preview
         notifications.clearPeek()
         startHoverTimer()
@@ -255,12 +260,13 @@ final class NotchController {
         isHeldOpen = false
         panel.ignoresMouseEvents = true
         if model.isShowingNotifications { notifications.markSeen(model.notifications) }
-        // Google Chat cards closed without a reply go back to unread (spec GW-17).
-        if model.isExpanded { notifications.allCardsClosed() }
-        // The answered Beeper card goes with the notch (spec BP-21).
-        if model.isExpanded { beeper.answeringChatID = nil }
-        // Only an open panel ends the filter; the closed panels of other displays leave it.
-        if model.isExpanded { notifications.clearFocus() }
+        // Only an open panel: Google Chat cards closed without a reply go back to unread (GW-17), the
+        // answered Beeper card goes (BP-21), the filter ends (the other displays' closed panels leave it).
+        if model.isExpanded {
+            notifications.allCardsClosed()
+            beeper.answeringChatID = nil
+            notifications.clearFocus()
+        }
         OpenMenus.closeAll()
         stopWatchingClicksOutsideSettings()
         Signposts.animate("close", Self.animation) { model.setExpanded(false) }
@@ -284,12 +290,7 @@ final class NotchController {
         }
     }
 
-    static let replyCloseDelay: TimeInterval = 5
-
-    private func cancelClose() {
-        closeTask?.cancel()
-        closeTask = nil
-    }
+    private func cancelClose() { closeTask?.cancel(); closeTask = nil }
 
     // MARK: - Local events
 

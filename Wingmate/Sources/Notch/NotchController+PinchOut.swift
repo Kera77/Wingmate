@@ -67,11 +67,10 @@ extension NotchController {
         noteEdgeOrigin()
         setHoveredIndicator(nil)
         setHoveredBadge(nil)
-        expand(fromEdge: true)
-        withAnimation(Self.animation) {
-            if feature == .notifications { model.notificationsTab = .teams }
-            model.select(feature, remember: false, exact: true)
-        }
+        if feature == .notifications { model.notificationsTab = .teams }
+        // Opens on the module itself, quicker: nothing of the previous one under it (spec N-34).
+        expand(fromEdge: true, animation: model.isExpanded ? Self.animation : Motion.pinchOpen, into: feature)
+        withAnimation(Self.animation) { model.select(feature, remember: false, exact: true) }
     }
 
     /// Remembers the drop-down or badge under the pointer, for the pinch back (spec N-29). While

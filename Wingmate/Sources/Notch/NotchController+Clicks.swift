@@ -3,6 +3,9 @@ import AppKit
 // MARK: - Clicks through the window (spec F-16)
 
 extension NotchController {
+    /// A reply being typed waits this long for the pointer to come back before closing (spec E-41).
+    static let replyCloseDelay: TimeInterval = 5
+
     /// The window covers nearly the whole display: unless the pointer is on something of the
     /// closed notch that takes clicks, it lets every click through to the apps below. Before, a
     /// notice or drop-down that went away could leave it catching clicks (spec F-16).

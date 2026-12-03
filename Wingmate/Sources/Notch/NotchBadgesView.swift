@@ -35,7 +35,7 @@ struct NotchBadgesView: View {
                 BadgeChip(badge: badge, isHighlighted: badge.id == hoveredID || badge.id == dragged, now: now)
                     .frame(width: badge.width, height: IndicatorLayout.iconHeight)
                     .contentShape(Rectangle())
-                    .offset(x: offset(of: index, badge: badge))
+                    .sharpOffset(x: offset(of: index, badge: badge))
                     .zIndex(badge.id == dragged ? 1 : 0)
                     .animation(Motion.quick, value: target)
                     .onTapGesture { open(badge) }

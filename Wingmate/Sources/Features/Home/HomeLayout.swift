@@ -63,6 +63,11 @@ enum HomeLayout {
 
     /// A column's width (and a row's height: tiles are square) in `width` with `columns` columns.
     static func cell(width: CGFloat, columns: Int) -> CGFloat {
+        // Whole points: a fractional tile put its text between pixels, blurred (spec D-40).
+        exactCell(width: width, columns: columns).rounded(.down)
+    }
+
+    private static func exactCell(width: CGFloat, columns: Int) -> CGFloat {
         max((width - gap * CGFloat(columns - 1)) / CGFloat(max(columns, 1)), 0)
     }
 
@@ -73,7 +78,7 @@ enum HomeLayout {
 
     /// The Home panel's width for the tiles' columns (spec HT-39).
     static func panelWidth(columns: Int, normalWidth: CGFloat) -> CGFloat {
-        let cell = baseCell(panelWidth: normalWidth)
+        let cell = exactCell(width: normalWidth - 2 * sidePadding, columns: Self.columns)
         return CGFloat(columns) * cell + CGFloat(columns - 1) * gap + 2 * sidePadding
     }
 

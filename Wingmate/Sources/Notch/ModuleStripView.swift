@@ -45,10 +45,10 @@ struct ModuleStripView: View {
                 .notchHover(.custom)
                 // No tooltip with the name on hover (spec M-22).
                 .accessibilityLabel(feature.title)
-                .offset(x: dragOffset(of: feature, at: index))
+                .sharpOffset(x: dragOffset(of: feature, at: index))
                 .zIndex(dragged == feature ? 1 : 0)
                 .highPriorityGesture(drag(feature, from: index))
-                .offset(x: isOut || fromAbove ? 0 : origin - slotX(index), y: isOut || !fromAbove ? 0 : -NotchGeometry.stripIconSize)
+                .sharpOffset(x: isOut || fromAbove ? 0 : origin - slotX(index), y: isOut || !fromAbove ? 0 : -NotchGeometry.stripIconSize)
                 .scaleEffect(isOut ? 1 : fromAbove ? 0.8 : 0.4)
                 .opacity(isOut ? 1 : 0)
                 .animation(

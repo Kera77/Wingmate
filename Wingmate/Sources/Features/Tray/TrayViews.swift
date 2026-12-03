@@ -330,7 +330,7 @@ struct TrayFileCell: View {
                     .environment(\.colorScheme, .dark)
                     .shadow(color: .black.opacity(0.15), radius: 4, y: 1)
             }
-            .offset(x: nameShift, y: 54)
+            .sharpOffset(x: nameShift, y: 54)
             .allowsHitTesting(false)
     }
 
