@@ -152,6 +152,14 @@ struct HomeTilesTests {
         #expect(gesture.pinch(phase: .changed, magnification: -0.6) == nil)
     }
 
+    /// A pinch out opens at the very start; a pinch in still needs the longer way (spec N-33).
+    @Test func aPinchOutFiresAtOnce() {
+        var gesture = TileBackGesture()
+        #expect(gesture.pinch(phase: .began, magnification: 0.05) == .outward)
+        var inward = TileBackGesture()
+        #expect(inward.pinch(phase: .began, magnification: -0.05) == nil)
+    }
+
     @Test func aSwipeDownFiresOnlyWhenMostlyDown() {
         var gesture = TileBackGesture()
         var fired = gesture.swipe(phase: .began, fingerDown: 20, fingerSideways: 60)

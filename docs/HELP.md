@@ -19,7 +19,8 @@ numbers. A test checks this.
 - Two fingers left or right on the trackpad move to the next or previous module; over a row of tabs
   they move to the next tab.
 - ⌘1–9 picks a module, ← and → step through them.
-- Spread two fingers over a tile, badge or drop-down to open it; pinch to go back.
+- Spread two fingers over a tile, badge or drop-down to open it (it opens as soon as the fingers
+  start to spread); pinch to go back.
 - Drag the bottom-right corner of a module to resize it. The size is kept for next time
   (Settings › Appearance › Resize modules from the bottom right corner).
 - Module switcher: swipe up with three or four fingers to pick a module from a strip

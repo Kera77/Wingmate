@@ -7,6 +7,8 @@ struct TileBackGesture {
 
     /// How far the fingers pinch in or out (magnification adds up below or above zero).
     static let pinchDistance: CGFloat = 0.18
+    /// A pinch out opens at the very start of the gesture (spec N-33).
+    static let pinchOutDistance: CGFloat = 0.04
     /// How far the fingers move down, in points.
     static let swipeDistance: CGFloat = 40
 
@@ -22,7 +24,7 @@ struct TileBackGesture {
         if phase == .began { reset() }
         pinch += magnification
         if fire(when: -pinch >= Self.pinchDistance) { return .inward }
-        if fire(when: pinch >= Self.pinchDistance) { return .outward }
+        if fire(when: pinch >= Self.pinchOutDistance) { return .outward }
         return nil
     }
 

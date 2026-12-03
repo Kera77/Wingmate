@@ -163,20 +163,32 @@ enum SwitcherWindows {
         }
     }
 
-    /// Logs how long the chosen app took to come to the front, when it is slow, with the path it
-    /// took (spec AS-24, AS-25).
+    /// Logs how long the chosen app's window took to be the front one on screen, when it is slow,
+    /// with the path it took (spec AS-24, AS-25, AS-26): that is what the eye sees, not only
+    /// the app being marked active.
     private static func noteActivation(of pid: pid_t, started: Date, path: String) {
         func check(_ attempt: Int) {
-            if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid {
+            if frontWindowOwner() == pid {
                 let elapsed = Int(Date().timeIntervalSince(started) * 1000)
-                if elapsed > 150 { DiagnosticsLog.append("spaces", "switcher app came forward after \(elapsed) ms (\(path))") }
+                if elapsed > 150 { DiagnosticsLog.append("spaces", "switcher window in front after \(elapsed) ms (\(path))") }
             } else if attempt < 60 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { MainActor.assumeIsolated { check(attempt + 1) } }
             } else {
-                DiagnosticsLog.append("spaces", "switcher app not in front after 3 s (\(path))")
+                DiagnosticsLog.append("spaces", "switcher window not in front after 3 s (\(path))")
             }
         }
         check(0)
+    }
+
+    /// The app of the topmost normal window on screen.
+    private static func frontWindowOwner() -> pid_t? {
+        let flags: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+        let info = CGWindowListCopyWindowInfo(flags, kCGNullWindowID) as? [[String: Any]] ?? []
+        let own = getpid()
+        return info.lazy
+            .filter { $0[kCGWindowLayer as String] as? Int ?? 0 == 0 && $0[kCGWindowOwnerPID as String] as? pid_t != own }
+            .compactMap { $0[kCGWindowOwnerPID as String] as? pid_t }
+            .first
     }
 
     nonisolated private static func raise(pid: pid_t, windowID: CGWindowID, unminimize: Bool) {
