@@ -39,6 +39,8 @@ Every module is resizable from its bottom right corner (spec RS-1…RS-6): a new
 resizable automatically, so its view must fill the size it gets (`maxWidth/maxHeight: .infinity`,
 lists and grids that grow, no fixed panel-wide frames). Side lists scale with
 `Responsive.share(_:of:in:)` and `.readWidth(_:)` (`App/Responsive.swift`). Check it small and large.
+Keep text sharp on 1× displays (spec D-40): computed offsets, positions and sizes go on whole points
+(`sharpOffset`, `sharpPosition`, `.whole`, `wholePoints()` for rows of text in a scrolled list).
 
 ## Onboarding stays current
 

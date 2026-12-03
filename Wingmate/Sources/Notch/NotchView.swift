@@ -188,7 +188,7 @@ struct NotchView: View {
                     indicatorRow(hoveredIndex: labelIndex, notice: shownNotice)
                     // Laid out at full size and kept in place while the black area unfolds over it.
                     .frame(width: naturalCollapsedSize.width, height: naturalCollapsedSize.height, alignment: .top)
-                    .offset(x: isGathered ? indicatorLayout.horizontalOffset : 0)
+                    .sharpOffset(x: isGathered ? indicatorLayout.horizontalOffset : 0)
                     .blur(radius: isGathered ? 6 : 0)
                     .opacity(isGathered ? 0 : 1)
                     // After the Wings' content has gone, the row swims out of the notch (spec PV-26).
@@ -225,12 +225,12 @@ struct NotchView: View {
         .offset(y: -pillTrim / 2)
         .frame(width: size.width, height: size.height - pillTrim, alignment: .top)
         // The capsule may reach beyond the content (spec N-11); the content stays in place.
-        .offset(x: -capsule.shift)
+        .sharpOffset(x: -capsule.shift)
         .frame(width: capsule.width, height: size.height - pillTrim)
         .background(designBackground)
         .clipShape(shape)
         .background { designShadow }
-        .offset(x: collapsedOffset + capsule.shift)
+        .sharpOffset(x: collapsedOffset + capsule.shift)
         .opacity(isHiddenForFullScreen ? 0 : 1)
         .animation(NotchController.animation, value: isHiddenForFullScreen)
         // Mission Control: slides up out of the way and back down the same way, quickly (spec N-19b).

@@ -196,7 +196,9 @@ struct NotchGeometry: Equatable, Sendable {
     /// The largest a module can be resized to: nearly the display's width, three quarters of its
     /// height (spec RS-2).
     var maxModuleSize: CGSize {
-        CGSize(width: max(screenFrame.width - 40, expandedSize.width), height: max(screenFrame.height * 0.75, Self.expandedHeight))
+        // Whole points: three quarters of the display's height can be fractional (spec D-40).
+        let height = (screenFrame.height * 0.75).rounded(.down)
+        return CGSize(width: max(screenFrame.width - 40, expandedSize.width), height: max(height, Self.expandedHeight))
     }
 
     /// The panel showing the AI usage: tall enough for every limit without scrolling (spec CL-3).

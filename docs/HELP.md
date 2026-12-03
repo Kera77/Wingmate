@@ -20,7 +20,7 @@ numbers. A test checks this.
   they move to the next tab.
 - ⌘1–9 picks a module, ← and → step through them.
 - Spread two fingers over a tile, badge or drop-down to open it (it opens as soon as the fingers
-  start to spread); pinch to go back.
+  start to spread, quickly, with the module itself growing out of the notch); pinch to go back.
 - Drag the bottom-right corner of a module to resize it. The size is kept for next time
   (Settings › Appearance › Resize modules from the bottom right corner).
 - Module switcher: swipe up with three or four fingers to pick a module from a strip
@@ -97,7 +97,9 @@ pages on a tile stays inside the tile.
 - The day strip at the top: click a day or swipe over the strip with two fingers to step through the
   days. The picked day is the largest, the days beside it slightly smaller, the rest smaller still.
   Today is blue; a picked weekend day stays red, only brighter. Opening the notch always shows today.
-- Below it a timeline of the day and the day's events; finished ones are dimmed. Meetings with a
+- Below it a timeline of the day and the day's events; finished ones are dimmed. Every time the
+  notch opens, the list starts at the meeting in progress or the next one, so there is no scrolling
+  past the finished ones. Meetings with a
   Zoom, Google Meet, Teams or Webex link get a blue Join button (the same everywhere in Wingmate), which opens the meeting in your
   current browser.
 - The enlarge icon opens the month view with an agenda for the next two weeks. With Weather as a tab

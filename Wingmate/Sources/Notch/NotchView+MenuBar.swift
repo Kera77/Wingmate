@@ -140,7 +140,7 @@ struct TrailingControls: View {
             ForEach(controls, id: \.self) { control in
                 let index = shown.firstIndex(of: control) ?? 0
                 button(control)
-                    .offset(x: offset(of: index, control: control, in: shown))
+                    .sharpOffset(x: offset(of: index, control: control, in: shown))
                     .zIndex(control == dragged ? 1 : 0)
                     .simultaneousGesture(reorder(control, in: shown))
             }

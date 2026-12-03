@@ -67,7 +67,7 @@ struct FeatureSwitcher: View {
         HStack(spacing: Self.spacing) {
             ForEach(shown, id: \.feature) { index, feature in
                 icon(feature)
-                    .offset(x: offset(of: index, feature: feature))
+                    .sharpOffset(x: offset(of: index, feature: feature))
                     .zIndex(feature == dragged ? 1 : 0)
                     .onTapGesture { select(feature) }
                     .gesture(reorderGesture(for: feature))

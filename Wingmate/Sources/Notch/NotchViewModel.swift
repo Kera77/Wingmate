@@ -246,8 +246,9 @@ final class NotchViewModel {
     /// Size of the panel while it is open: the module's resized size, or its normal one.
     var openSize: CGSize {
         var size = fitted(resizeBase)
-        // Even whole points, so the centred panel's text is sharp on 1× displays (spec E-42).
+        // Even whole points, so the centred panel's text is sharp on 1× displays (spec E-42, D-40).
         size.width = geometry.sharp(size.width)
+        size.height = size.height.rounded()
         return isClipboardInline ? CGSize(width: size.width, height: size.height + Self.inlinePickerHeight) : size
     }
 
@@ -257,13 +258,14 @@ final class NotchViewModel {
     ///   - canReply: whether the list gets a reply field.
     /// - Parameter stackHeight: the hovered card's height for its texts (spec E-23).
     func setExpanded(
-        _ expanded: Bool, presenting presented: [AppNotification] = [], canReply: Bool = false, stackHeight: CGFloat? = nil
+        _ expanded: Bool, presenting presented: [AppNotification] = [], canReply: Bool = false, stackHeight: CGFloat? = nil,
+        feature: FeatureID? = nil
     ) {
         guard expanded != isExpanded else { return }
         if expanded {
             // Re-check in case the remembered feature was disabled meanwhile (spec L-2).
-            // A merged module opens on its picked tab, not on the one an alert showed (spec MG-10).
-            currentFeature = lastTab(of: settings.hostFeature(of: settings.initialFeature))
+            // A merged module opens on its picked tab (MG-10); a pinched indicator's module at once (N-34).
+            currentFeature = feature ?? lastTab(of: settings.hostFeature(of: settings.initialFeature))
         }
         notifications = expanded ? presented : []
         notificationsCanReply = expanded && !presented.isEmpty && canReply
@@ -279,8 +281,6 @@ final class NotchViewModel {
             isArrangingHome = false
             isTileDrawerOpen = false
             holdsForPreview = false
-        }
-        if !expanded {
             isShowingSwitcher = false
             showsModuleSwitcher = false
             editor = nil

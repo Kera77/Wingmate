@@ -380,7 +380,7 @@ struct AIWing: View {
                     .monospacedDigit()
                 LevelRing(fraction: limit.utilization / 100, color: color, label: "")
                     .scaleEffect(0.75)
-                    .frame(width: LevelRing.size * 0.75, height: LevelRing.size * 0.75)
+                    .frame(width: (LevelRing.size * 0.75).whole, height: (LevelRing.size * 0.75).whole)
             }
             .help("Current session")
         } else {

@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.21.1 elfogadva** · Utolsó módosítás: 2026-12-03
+> Állapot: **v1.21.2 elfogadva** · Utolsó módosítás: 2026-12-03
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -63,6 +63,7 @@
 | N-31 | (v1.10.9, N-21 módosítása) **Én látom, a megosztás nem:** megbeszélés-megosztás alatt (böngésző, Zoom, Teams; N-21) a notch a tulajdonosnak ugyanúgy mutat mindent: jelvények, feladatszámláló, lejárt feladatok, jelzők, felugró értesítések, képernyőkép-előnézet. A megosztott képből a Wingmate összes ablaka kimarad (`sharingType = .none`, N-21c), így a nézők semmit nem látnak belőle. A napló (`spaces.log`) elrejtéskor kiírja, hány Wingmate-ablakot lát még a megosztás (0 a jó). A bemutató és a What's new továbbra is kivár (OB-12, WN-2).
 | N-32 | (v1.13.1, hiba, AI-20 általánosítása) **Gyors ki-be nyitás sem szürkül el:** ha a notch bezárul (hover vagy gyorsbillentyű), majd a billentyűzet visszaadása előtt újra kinyílik, a visszaadás elmarad (a következő bezárás adja vissza), és a panel nem kerül le a képernyőről a nyitás alatt. Egyszerre csak egy visszaadás fut, akkor is, ha a fókusz-követés (F-17) sorban kérné. Minden nyitáskor a tartalom ablaka látszik és az üveg réteg alatta marad; ha nem így van, a Wingmate visszarendezi és újrarajzolja (napló: `focus` → `content window restored`). |
 | N-33 | (hiba, N-28 javítása) **Azonnali pinch-nyitás:** a széthúzás (pinch out) már a mozdulat legelején nyit (a nagyítás összege 0,04, eddig 0,18), nem kell az ujjakat messzire széthúzni. A pinch in (vissza, N-27, HT-40) továbbra is a hosszabb utat kéri, hogy véletlenül ne csukjon. |
+| N-34 | (v1.21.2, hiba, N-28, N-33 javítása) **Pinch-nyitás a célmodullal, gyorsabban:** a széthúzással (vagy kattintással) nyitott jelző modulja (pl. Tasks) már a nyitás első képkockáján a panel tartalma: a panel egyenesen a modul méretére nő, a modul a nyitással együtt úszik be, mögötte nem tűnik fel az előző modul. A pinch-nyitás rugója gyorsabb (kb. 0,17 s a 0,23 s helyett). |
 
 > Javaslat (nem kötelező): *Nyitási késleltetés* beállítás (alapból 0 s), ha a véletlen nyitások zavarnak, például amikor a menüsor közepére mész az egérrel.
 
@@ -840,6 +841,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-37 | (v1.19.5, hiba, D-36 javítása) **Egy gazdája van a kurzornak:** a notch fölött a kurzort egyetlen helyen dönti el a Wingmate: beviteli mező fölött I, saját kurzort kérő rész fölött az (pl. a számológép eredménysora fölött a mutató kéz), máshol nyíl. Az AppKit saját kurzorkezelése a notch-panelen ki van kapcsolva, és minden egéresemény után ez a döntés áll vissza, így semmi nem váltogathat két kurzor között (mezőn, csempén, mezőről lehúzva sem). Több kijelzőnél csak a mutató alatti panel állítja a kurzort; az elhagyott egyszer visszaállítja a nyilat. Szövegkijelölés közben (lenyomott gombbal) a mezőn kívül is I marad. Rejtett vagy átlátszó nézet mezője nem számít. |
 | D-38 | (v1.20.0, hiba, D-37 javítása) **Fókuszált mezőn kívül nyíl:** ha egy beviteli mezőben villog a szövegkurzor, de az egér nem a mező fölött van, a nyíl látszik. I csak a mező látható része fölött, illetve szövegkijelölés közben jelenik meg; a mező szerkesztője, ami a szöveggel együtt a mezőn túlra nyúlhat, nem számít. |
 | D-39 | (hiba, D-14d javítása) **Nincs sötét villanás modulváltáskor:** a Black to glass (és a többi fekete tetejű) dizájn fekete felső sávja és átmenete pontokban, a panel tetejétől van méretezve, nem a magasság arányában. Eddig két eltérő méretű modul közti váltáskor az új magasság arányai a még régi méretű panelre rajzolódtak, a fekete átmenet egy pillanatra lejjebb ért, és a panel sötétebbnek tűnt. |
+| D-40 | (v1.21.2, hiba, BP-23 általánosítása) **Minden szöveg éles, minden kijelzőn:** a panel szélessége és magassága minden kijelzőn páros egész pont (eddig a notch-os kijelzőn tört is lehetett), a Home csempéi egész pont méretűek és egész pontra kerülnek, és a számolt eltolások, pozíciók (idővonal, sávok, jelvények, ikonsor, szárnyak, csúszkák) egész pontra kerekítve állnak. 1× (nem Retina) külső kijelzőn a fél pontra eső réteg homályos volt. Fejlesztői szabály a `CLAUDE.md`-ben: számolt méret és eltolás egész pontra kerekítve. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -1996,6 +1998,7 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | E-43 | (v1.19.5, BP-29, GW-34 kiegészítése) **Összecsukódó „Marked as read”:** ha a pipa után nem nyúlunk a sorhoz, a 3 mp vége felé a *Marked as read* sor alulról felfelé összecsukódik (kb. 0,35 mp), és mire az olvasottság érvényes, el is tűnik; az alatta lévő kártyák felcsúsznak. A ✕ közben is visszavonja. |
 | GM-18 | (v1.19.2, hiba, GM-7 kiegészítése) **A Mail jelvénye is mutatja a leveleket:** Apple Mail forrásnál (GM-12) a Mail app jelvényére mutatva a lenyíló lista a megjelenített fiókok olvasatlan leveleit mutatja (feladó, tárgy), ugyanazt, amit az Értesítések modul; akkor is, ha a Notification Centerben már nincs értesítésük. Ha a Mailből nincs olvasatlan levél, a lista a Notification Center értesítéseiből jön, mint eddig. Ok: a lista csak a Gmail jelvényére használta a Mail leveleit, a Mail jelvényére a Notification Centert, ezért a jelvény számot mutatott, a lista üres volt. |
 | K-30 | (v1.19.2, K-15 módosítása) **Hónapnév csak ott, ahol kell:** a hónap első napja alatt a hónap rövid neve csak akkor áll, ha a napsor bal oldalán **más** hónap neve olvasható; ha a bal oldalon már ez a hónap áll (pl. „December”, és december 1. látszik), a nap alatt nincs „Dec”. |
+| K-31 | (v1.21.2, hiba, K-5b javítása) **Újra felül a mostani meeting:** a Naptár listája nemcsak a nézet létrehozásakor görget a folyamatban lévő vagy következő meetingre, hanem minden lenyitáskor, napváltáskor, és amikor a panel nyitás közben megnő (a lista első elrendezése után, majd a nyitás végén még egyszer), így a már lezajlott eseményeken nem kell végiggörgetni. Ha a felhasználó maga görget, a lista ott marad, amíg a panel nyitva van. |
 | AI-39 | (v1.19.2) **Sablonok gomb kiemelés nélkül:** az AI modul fejlécének sablon-gombja (előre beállított promptok) hoverre nem kap háttér-kiemelést; csak az ikon színe lesz kicsit erősebb. |
 
 ## 5. Nyitott kérdések
@@ -2044,6 +2047,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.21.2** | Teszt build: újra felül a folyamatban lévő vagy következő meeting a Naptárban (K-31), éles szöveg minden kijelzőn, 1× külső kijelzőn is: egész pontos csempék, eltolások, sorok (D-40), pinch-nyitás egyből a célmodullal, gyorsabban (N-34) |
 | **v1.21.1** | Teszt build: pinch-nyitás a mozdulat legelején (N-33), a switcher ébren tartja a cél appot, így az első váltás is azonnali, a napló a ténylegesen előre került ablakot méri (AS-26), nincs sötét villanás eltérő méretű modulok közti váltáskor (D-39) |
 | **v1.21.0** | Publikus kiadás: az 1.20.1–1.20.2 teszt buildek újdonságai: deploy állapota a Claude Code munkamenet sorában (CS-16…CS-23), hangsáv a képernyőfelvétel előtt, alapból hang nélkül (SH-36…SH-40), három karika a menüsor középső színének csúszkáján (MB-18) |
 | **v1.20.2** | Teszt build: hangsáv a képernyőfelvétel előtt a notchban, alapból hang nélkül, hangikonok felvétel közben (SH-36…SH-40); három karika a menüsor középső színének csúszkáján (MB-18) |

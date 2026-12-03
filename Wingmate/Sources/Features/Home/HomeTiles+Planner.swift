@@ -156,7 +156,7 @@ struct AnalogClockFace: View {
                     Capsule()
                         .fill(Color.white.opacity(mark % 3 == 0 ? 0.8 : 0.35))
                         .frame(width: mark % 3 == 0 ? 2 : 1.2, height: side * 0.07)
-                        .offset(y: -side * 0.42)
+                        .sharpOffset(y: -side * 0.42)
                         .rotationEffect(.degrees(Double(mark) * 30))
                 }
                 hand(length: side * 0.26, width: 3.5, angle: hours * 30)
@@ -173,7 +173,7 @@ struct AnalogClockFace: View {
         Capsule()
             .fill(Color.white)
             .frame(width: width, height: length)
-            .offset(y: -length / 2)
+            .sharpOffset(y: -length / 2)
             .rotationEffect(.degrees(angle))
     }
 }

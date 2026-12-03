@@ -151,7 +151,8 @@ extension NotchController {
         noteEdgeOrigin()
         setHoveredIndicator(nil)
         setHoveredBadge(nil)
-        expand(fromEdge: true)
+        // Opens on the module itself: nothing of the previous one under it (spec N-34).
+        expand(fromEdge: true, into: feature)
         withAnimation(Self.animation) { model.select(feature, remember: false, exact: true) }
     }
 

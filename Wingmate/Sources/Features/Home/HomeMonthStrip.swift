@@ -71,7 +71,7 @@ struct HomeMonthStrip: View {
                         Text(day, format: .dateTime.day())
                             .font(.notch(size: font, weight: day == today ? .bold : .regular))
                             .monospacedDigit()
-                            .frame(width: height * 0.92, height: height * 0.92)
+                            .frame(width: (height * 0.92).whole, height: (height * 0.92).whole)
                             .background(Circle().fill(day == today ? Theme.red : .clear))
                             .opacity(hasEvents || day == today ? 1 : 0.75)
                     case .empty:

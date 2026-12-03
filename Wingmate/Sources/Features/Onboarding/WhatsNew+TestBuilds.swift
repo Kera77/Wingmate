@@ -3,6 +3,14 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.21.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.21.2", items: [
+            WhatsNewItem(symbol: "calendar", title: "Current meeting on top",
+                         text: "The calendar list opens at the meeting in progress or the next one again."),
+            WhatsNewItem(symbol: "textformat", title: "Sharp text everywhere",
+                         text: "Tiles, the calendar and the notch rows sit on whole pixels: nothing blurry on external displays."),
+            WhatsNewItem(symbol: "arrow.up.left.and.arrow.down.right", title: "Quicker pinch opening",
+                         text: "A pinch opens the module itself, faster, without the previous module behind it.")
+        ]),
         WhatsNewRelease(version: "1.21.1", items: [
             WhatsNewItem(symbol: "arrow.up.left.and.arrow.down.right", title: "Pinch opens at once",
                          text: "Spreading two fingers over a drop-down, badge or tile opens it as soon as the fingers start to move."),
