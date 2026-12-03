@@ -8,7 +8,7 @@ enum OnboardingModuleTexts {
     }
 
     private static let texts: [FeatureID: String] = [
-        .calendar: "Today's events and the days ahead, with a strip to jump between days. "
+        .calendar: "Today's events and the days ahead, with a strip to jump between days; block time with +. "
             + "Meetings get a Join button and a countdown beside the closed notch before they start.",
         .weather: "Now, the next 24 hours and 7 days, as a tab of the Calendar. "
             + "Use your current location or a saved place; a morning forecast can greet you at the first unlock.",

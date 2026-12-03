@@ -44,6 +44,7 @@ enum OnboardingTips {
             + "On the Notepad tile you type calculations as in the Calculator.",
         "calendar": "Click a day in the strip or swipe over it to see that day; Join opens the meeting link. "
             + "The icon beside the Calendar and Weather tabs (or at the strip's end) opens the month view. "
+            + "Click + or drag over the timeline to block time. "
             + "Before a meeting a countdown waits beside the "
             + "closed notch; hover it for the name and Join.",
         "weather": "Now, the next 24 hours and the next 7 days. Choose your current location or saved places in "

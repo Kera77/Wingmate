@@ -51,6 +51,8 @@ struct CalendarCompactView: View {
                 }
                 // Beside the Calendar | Weather tabs when there are tabs (spec K-29).
                 if !expandInHeader {
+                    BookTimeButton(service: service)
+                        .padding(.leading, 8)
                     CalendarIconButton(
                         symbol: "arrow.up.left.and.arrow.down.right",
                         help: "Full calendar",
@@ -61,14 +63,22 @@ struct CalendarCompactView: View {
             }
             .frame(height: NotchGeometry.dayStripHeight)
 
-            dayContent
+            VStack(spacing: 0) { dayContent }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
     @ViewBuilder private var dayContent: some View {
         let events = service.events(on: service.selectedDay)
-        if events.isEmpty {
+        DayTimelineView(
+            events: events, day: service.selectedDay, now: service.now,
+            join: { service.join($0) }, book: { service.startBooking($0) }
+        )
+        .padding(.top, 4)
+        BookingBar(service: service)
+        if CalendarBooking.shared.draft != nil {
+            Spacer(minLength: 0)
+        } else if events.isEmpty {
             VStack(spacing: 6) {
                 Image(systemName: "calendar.badge.checkmark")
                     .font(.notch(size: 16))
@@ -78,8 +88,6 @@ struct CalendarCompactView: View {
             .foregroundStyle(Color.white.level(0.55))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            DayTimelineView(events: events, day: service.selectedDay, now: service.now) { service.join($0) }
-                .padding(.top, 4)
             ScrollViewReader { proxy in
                 ScrollView(.vertical) {
                     VStack(spacing: 8) {

@@ -375,6 +375,9 @@ private struct CalendarSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            Section {
+                BookingCalendarPicker(service: calendar, title: "Block time in")
+            }
             WeatherSettingsSection()
         }
         .formStyle(.grouped)

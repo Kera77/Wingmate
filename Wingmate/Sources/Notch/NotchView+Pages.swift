@@ -36,6 +36,7 @@ extension NotchView {
                     if feature == .stats { StatsOptionsMenu(options: stats.options) }
                     // The full calendar button in line with the Calendar | Weather tabs (spec K-29).
                     if feature == .calendar, !model.isLarge, calendar.access == .granted {
+                        BookTimeButton(service: calendar)
                         CalendarIconButton(symbol: "arrow.up.left.and.arrow.down.right", help: "Full calendar") {
                             withAnimation(NotchController.animation) { model.setCalendarLarge(true) }
                         }

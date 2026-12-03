@@ -5,6 +5,7 @@ struct AgendaListView: View {
     let days: [AgendaDay]
     let now: Date
     let join: (CalendarEvent) -> Void
+    let book: () -> Void
     let collapse: () -> Void
 
     var body: some View {
@@ -19,11 +20,14 @@ struct AgendaListView: View {
             }
             .scrollIndicators(.never)
 
-            CalendarIconButton(
-                symbol: "arrow.down.right.and.arrow.up.left",
-                help: "Compact view",
-                action: collapse
-            )
+            HStack(spacing: 6) {
+                CalendarIconButton(symbol: "plus", help: "Block time", action: book)
+                CalendarIconButton(
+                    symbol: "arrow.down.right.and.arrow.up.left",
+                    help: "Compact view",
+                    action: collapse
+                )
+            }
         }
     }
 
@@ -41,8 +45,8 @@ struct AgendaListView: View {
                     Text(day.events.count == 1 ? "1 event" : "\(day.events.count) events")
                         .font(.notch(size: 11))
                         .foregroundStyle(Color.white.level(0.5))
-                        // Keep clear of the collapse button in the top-right corner.
-                        .padding(.trailing, isFirst ? 32 : 0)
+                        // Keep clear of the buttons in the top-right corner.
+                        .padding(.trailing, isFirst ? 62 : 0)
                 }
             }
             if day.events.isEmpty {

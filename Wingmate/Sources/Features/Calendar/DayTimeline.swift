@@ -13,6 +13,19 @@ enum TimelineRange {
         return min(8, starts.min() ?? 8)...max(20, ends.max() ?? 20)
     }
 
+    /// The time dragged over between two places (0…1), in quarter hours, at least one (spec K-34).
+    static func selection(
+        from first: Double, to second: Double, in hours: ClosedRange<Int>, on day: Date, calendar: Calendar = .current
+    ) -> DateInterval? {
+        func quarter(_ place: Double) -> Int {
+            hours.lowerBound * 4 + Int((min(max(place, 0), 1) * Double(hours.count - 1) * 4).rounded())
+        }
+        let start = min(quarter(first), quarter(second), hours.upperBound * 4 - 1)
+        let length = max(abs(quarter(first) - quarter(second)), 1)
+        return calendar.date(bySettingHour: start / 4, minute: start % 4 * 15, second: 0, of: day)
+            .map { DateInterval(start: $0, duration: Double(length) * 900) }
+    }
+
     /// Where a moment sits on the timeline, 0…1.
     static func position(of date: Date, in hours: ClosedRange<Int>, on day: Date, calendar: Calendar = .current) -> Double {
         let start = calendar.date(bySettingHour: hours.lowerBound, minute: 0, second: 0, of: day) ?? day
@@ -28,7 +41,10 @@ struct DayTimelineView: View {
     let day: Date
     let now: Date
     let join: (CalendarEvent) -> Void
+    let book: (DateInterval) -> Void
 
+    /// The time being dragged over (spec K-34).
+    @State private var dragged: DateInterval?
     /// The bar under the pointer, whose name shows over the hours (spec K-14b).
     @State private var hovered: CalendarEvent?
 
@@ -43,6 +59,9 @@ struct DayTimelineView: View {
             let width = geometry.size.width
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: AppleStyle.corner(4)).fill(Color.white.level(0.06)).frame(height: 14).offset(y: 3)
+                    .contentShape(Rectangle())
+                    .gesture(bookingDrag(width: width))
+                if let dragged = dragged ?? CalendarBooking.shared.draft?.interval { selection(dragged, width: width) }
                 ForEach(events.filter { !$0.isAllDay }) { event in
                     bar(event, width: width)
                 }
@@ -69,6 +88,29 @@ struct DayTimelineView: View {
         .frame(height: 32)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Today's timeline, \(events.count) events")
+    }
+
+    private func bookingDrag(width: Double) -> some Gesture {
+        func interval(_ value: DragGesture.Value) -> DateInterval? {
+            TimelineRange.selection(from: value.startLocation.x / width, to: value.location.x / width, in: hours, on: day)
+        }
+        return DragGesture(minimumDistance: 4)
+            .onChanged { dragged = interval($0) }
+            .onEnded { value in
+                dragged = nil
+                interval(value).map(book)
+            }
+    }
+
+    private func selection(_ interval: DateInterval, width: Double) -> some View {
+        let start = TimelineRange.position(of: interval.start, in: hours, on: day) * width
+        let end = TimelineRange.position(of: interval.end, in: hours, on: day) * width
+        return RoundedRectangle(cornerRadius: AppleStyle.corner(3), style: .continuous)
+            .fill(CalendarStyle.accent.opacity(0.35))
+            .stroke(CalendarStyle.accent, lineWidth: 1)
+            .frame(width: max(end.rounded() - start.rounded(), 3), height: 14)
+            .sharpOffset(x: start, y: 3)
+            .allowsHitTesting(false)
     }
 
     private func x(hour: Int, width: Double) -> Double {
