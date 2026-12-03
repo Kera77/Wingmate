@@ -206,6 +206,8 @@ private struct GeneralSettingsView: View {
                 Toggle("Follow Claude Code sessions at the indicator", isOn: $sessionSettings.listsSessions)
                 Toggle("Drop down when a new session starts", isOn: $sessionSettings.popsUp)
                     .disabled(!sessionSettings.listsSessions)
+                Toggle("Track deploys in every project", isOn: $sessionSettings.tracksDeploys)
+                    .help("Adds a skill to ~/.claude/skills that asks Claude Code to report any deploy's steps to Wingmate.")
                 Toggle("Notify above 70% (again every 10%)", isOn: $settings.claudeUsageAlerts)
             } header: {
                 Text("AI usage")

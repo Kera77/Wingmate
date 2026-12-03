@@ -10,6 +10,10 @@ struct LevelRing: View {
     let label: String
     /// Smaller in a pill's row, so the ring stays inside the pill (spec D-31).
     var diameter: CGFloat = LevelRing.size
+    /// The number's colour, when not the ring's (spec CL-22).
+    var labelColor: Color?
+    /// A deploy's steps in place of the line (spec CL-23).
+    var deploy: DeployProgress?
 
     /// Even size and a 3-point line: the ring keeps its shape on non-Retina displays, where every
     /// point is a single pixel.
@@ -22,16 +26,20 @@ struct LevelRing: View {
 
     var body: some View {
         ZStack {
-            Circle()
-                .stroke(Color.white.level(0.22), lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: min(max(fraction, 0), 1))
-                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+            if let deploy {
+                DeployRingSegments(deploy: deploy, lineWidth: lineWidth)
+            } else {
+                Circle()
+                    .stroke(Color.white.level(0.22), lineWidth: lineWidth)
+                Circle()
+                    .trim(from: 0, to: min(max(fraction, 0), 1))
+                    .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
             Text(label)
                 .font(.notch(size: (label.count > 2 ? 8 : 9.5) * fontScale, weight: .bold, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(color)
+                .foregroundStyle(labelColor ?? color)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 // A gap inside the ring, so the digits never touch it.
@@ -43,5 +51,49 @@ struct LevelRing: View {
 
     static func label(for fraction: Double) -> String {
         "\(Int((min(max(fraction, 0), 1) * 100).rounded()))"
+    }
+}
+
+/// One arc per deploy step around the ring, from the top clockwise, coloured like the drop-down's
+/// bar: done green, running blue and pulsing, waiting grey, failed red (spec CL-23).
+struct DeployRingSegments: View {
+    let deploy: DeployProgress
+    let lineWidth: CGFloat
+
+    @State private var pulse = false
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 5)) { context in
+            let phase = deploy.phase(now: context.date)
+            let states = deploy.lines(now: context.date).filter { !$0.isRun }.map(\.state)
+            GeometryReader { proxy in
+                let gap = Self.gap(count: states.count, diameter: proxy.size.width - lineWidth)
+                ZStack {
+                    ForEach(Array(states.enumerated()), id: \.offset) { index, state in
+                        let share = 1 / Double(max(states.count, 1))
+                        let running = state == .running && phase != .stalled
+                        Circle()
+                            .trim(from: Double(index) * share + gap / 2, to: Double(index + 1) * share - gap / 2)
+                            .stroke(Self.color(state, phase: phase), style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
+                            .opacity(running && pulse ? 0.35 : 1)
+                    }
+                }
+                .rotationEffect(.degrees(-90))
+            }
+        }
+        .onAppear {
+            withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
+        }
+    }
+
+    /// Two points between the arcs, a share of the circle; none for a single step.
+    static func gap(count: Int, diameter: CGFloat) -> Double {
+        guard count > 1, diameter > 0 else { return 0 }
+        return min(2 / (Double(diameter) * .pi), 0.5 / Double(count))
+    }
+
+    static func color(_ state: DeployProgress.StepState, phase: DeployProgress.Phase) -> Color {
+        if phase == .stalled, state == .running { return Color.white.level(0.45) }
+        return DeployStepBar.color(state)
     }
 }

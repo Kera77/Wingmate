@@ -127,6 +127,8 @@ final class ClaudeUsageService {
     static let gptPinnedKey = "gptSessionPinned"
     /// A Claude Code session is working or waiting (set by the app, spec CL-20).
     @ObservationIgnored var claudeCodeBusy: () -> Bool = { false }
+    /// The AIs whose ring shows a deploy (spec CL-23).
+    @ObservationIgnored var deployingAIs: () -> Set<AIProvider> = { [] }
     /// When Codex last wrote its log: ChatGPT is in use (spec CL-20).
     var gptActivity: Date?
 

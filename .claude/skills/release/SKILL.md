@@ -23,7 +23,7 @@ e-mails the owner); never install a build whose tests have not all passed.
 The steps below are the same for both.
 
 Progress in Wingmate (spec CS-16): before step 1 run `./scripts/deploy-status.sh start X.Y.Z test`
-(`public` for "mehet publikussá"), and at the start of each step `./scripts/deploy-status.sh step <n> "<name>"`
+(`public` for "mehet publikussá"), and at the start of each step `./scripts/deploy-status.sh step <n> "<name>"` (step 5 with `--ci`, spec CS-24)
 (1 Checks, 2 Version bump, 3 Preflight, 4 Push and tag, 5 CI and release build, 6 Install, 7 Verify).
 If a step fails and you stop, `./scripts/deploy-status.sh fail "<first line of the error>"`; after
 step 7 succeeds, `./scripts/deploy-status.sh done`. The script never fails, so it cannot break a release.

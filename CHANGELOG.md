@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [1.21.3] - 2026-12-03
+
+### Added
+- AI usage: while a deploy runs, the usage ring next to the notch splits into one part per deploy
+  step (done green, current blue and pulsing, waiting grey, failed red, all green when deployed);
+  the number stays the usage. It shows during a deploy even below 70% or after the ×, on the ring of
+  the AI that runs it, on both rings at once when both deploy (CL-23).
+- Deploys of any project with their own steps: `wingmate-deploy start "<title>" [steps…]`,
+  `step <n> [name] [--ci]`, `fail`, `done`; GitHub Actions runs per workflow in the `--ci` step;
+  Wingmate installs the command in its Application Support folder (CS-24, CS-25).
+- Settings › General › AI usage › Track deploys in every project (on by default): installs a
+  Claude Code skill that reports any deploy's steps to Wingmate (CS-26). User guide and the
+  Sessions tip updated.
+
+### Changed
+- AI usage ring: the number is white below 70%, orange from 70%, red from 90% (CL-22).
+
 ## [1.21.2] - 2026-12-03
 
 ### Fixed

@@ -18,7 +18,7 @@ struct DeployProgressTests {
         ])
         let deploy = try #require(DeployProgress.parse(text, project: "Wingmate"))
         #expect(deploy.version == "1.20.1")
-        #expect(!deploy.isPublic)
+        #expect(deploy.stepCount == 7)
         #expect(deploy.step == 2)
         #expect(deploy.sha == "b")
         #expect(deploy.repo == "o/Wingmate")
@@ -51,22 +51,23 @@ struct DeployProgressTests {
     }
 
     @Test func theNewVersionRunningFinishesTheInstall() throws {
-        let deploy = try #require(DeployProgress.parse(events([start, #"{"cmd":"step","t":1010,"n":6,"name":"Install"}"#]), project: "W"))
+        let install = #"{"cmd":"step","t":1010,"n":6,"name":"Install"}"#
+        let deploy = try #require(DeployProgress.parse(events([start, install]), project: "Wingmate"))
         #expect(deploy.installed(runningVersion: "1.20.0").step == 6)
         #expect(deploy.installed(runningVersion: "1.20.1").step == 7)
     }
 
-    @Test func ciRunsOfMainAndTheTag() throws {
+    @Test func ciRunsNewestPerWorkflow() throws {
         let json = """
         {"workflow_runs":[
-          {"head_branch":"v1.20.1","status":"in_progress","conclusion":null,"run_started_at":"2026-12-02T10:00:00Z"},
-          {"head_branch":"main","status":"completed","conclusion":"failure"},
-          {"head_branch":"preflight","status":"completed","conclusion":"success"}
+          {"name":"Release","status":"in_progress","conclusion":null,"run_started_at":"2026-12-02T10:00:00Z"},
+          {"name":"CI","status":"completed","conclusion":"failure"},
+          {"name":"CI","status":"completed","conclusion":"success"}
         ]}
         """
-        let runs = DeployCIRun.parse(Data(json.utf8), tag: "v1.20.1")
-        #expect(runs.map(\.label) == ["CI", "Release"])
-        #expect(runs[0].failed)
+        let runs = DeployCIRun.parse(Data(json.utf8))
+        #expect(runs.map(\.label) == ["Release", "CI"])
+        #expect(runs[1].failed)
         var deploy = try #require(DeployProgress.parse(events([start, #"{"cmd":"step","t":1010,"n":5,"name":"CI"}"#]), project: "W"))
         deploy.runs = runs
         #expect(deploy.phase(now: Date(timeIntervalSince1970: 5000)) == .failed)
@@ -84,5 +85,56 @@ struct DeployProgressTests {
         let alone = ClaudeSessionService.attach([deploy], to: [])
         #expect(alone.map(\.id) == ["deploy:Wingmate"])
         #expect(ClaudeSessionsWing.left(alone, now: Date(timeIntervalSince1970: 1001)) == "Wingmate · Deploying 0/7")
+    }
+
+    // MARK: - Any project, its own steps (spec CS-24, CS-25, CL-23)
+
+    @Test func ownStepsAndTheirCIStep() throws {
+        let text = events([
+            #"{"cmd":"start","t":1000,"title":"Ship web","steps":["Tests","Build","Upload"],"#
+                + #""agent":"codex","folder":"/x/web","repo":"o/web","sha":"a"}"#,
+            #"{"cmd":"step","t":1010,"n":1,"name":"Tests","ci":false}"#,
+            #"{"cmd":"step","t":1020,"name":"Build","ci":true}"#
+        ])
+        let deploy = try #require(DeployProgress.parse(text, project: "web"))
+        #expect(deploy.stepCount == 3)
+        #expect(deploy.step == 2)
+        #expect(deploy.isInCI)
+        #expect(deploy.agent == .chatgpt)
+        #expect(deploy.summary(now: Date(timeIntervalSince1970: 1080)) == "Ship web · 2/3 Build · 1 min")
+        // Not Wingmate: its running version never finishes the install.
+        #expect(deploy.installed(runningVersion: "").step == 2)
+    }
+
+    @Test func stepsWithoutAListAreLearnt() throws {
+        let text = events([
+            #"{"cmd":"start","t":1000,"title":"","steps":[],"agent":""}"#,
+            #"{"cmd":"step","t":1010,"name":"Build"}"#,
+            #"{"cmd":"step","t":1020,"n":3,"name":"Deploy"}"#
+        ])
+        let deploy = try #require(DeployProgress.parse(text, project: "x"))
+        #expect(deploy.stepNames == ["Build", "Step 2", "Deploy"])
+        #expect(deploy.title == "Deploy")
+        #expect(deploy.agent == .claude)
+    }
+
+    @Test func eachRingShowsItsOwnAIsNewestDeploy() throws {
+        let service = ClaudeSessionService()
+        let now = Date()
+        let start = now.timeIntervalSince1970
+        let claude = try #require(DeployProgress.parse(#"{"cmd":"start","t":\#(start),"title":"A","agent":"claude"}"#, project: "a"))
+        let gpt = try #require(DeployProgress.parse(#"{"cmd":"start","t":\#(start),"title":"B","agent":"codex"}"#, project: "b"))
+        let newer = try #require(DeployProgress.parse(#"{"cmd":"start","t":\#(start + 5),"title":"C","agent":"claude"}"#, project: "c"))
+        service.deploys = [claude, gpt, newer]
+        #expect(service.ringDeploy(for: .claude, now: now)?.title == "C")
+        #expect(service.ringDeploy(for: .chatgpt, now: now)?.title == "B")
+        #expect(service.deployingAIs(now: now) == [.claude, .chatgpt])
+    }
+
+    @Test func theSkillNamesTheCommand() {
+        let text = DeployCommandInstaller.skillText(command: "/x/wingmate-deploy")
+        #expect(text.hasPrefix("---\nname: wingmate-deploy"))
+        #expect(text.contains(DeployCommandInstaller.marker))
+        #expect(text.contains("\"/x/wingmate-deploy\" step <n>"))
     }
 }

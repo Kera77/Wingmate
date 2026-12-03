@@ -212,7 +212,8 @@ The Usage tab of the AI module shows how much of your Claude or ChatGPT limits i
 reset. The ring beside the closed notch follows the AI you are using: Claude while a Claude Code
 session works, ChatGPT while Codex does; above 70% it shows there by itself. Show at notch keeps
 the ring there for the AI whose tab is open, Claude and ChatGPT each on their own. When both are in
-use or pinned, two rings stand side by side, Claude's first. In Wings, the AI tab shows the session's
+use or pinned, two rings stand side by side, Claude's first. The number in the ring is white, orange
+from 70% and red from 90%. In Wings, the AI tab shows the session's
 percentage on the left and the weekly limit on the right.
 Hover the ring to see your running Claude Code sessions and, beside the session, your weekly
 limit: how much is used and when it resets. A second Claude account can be added in
@@ -234,11 +235,19 @@ When the Claude app itself asks for your approval or an answer, a "Claude needs 
 line always appears under the notch, even during a Focus; it goes when you switch to the Claude app.
 If Claude Code in another app (such as VS Code) asks at the same time, both lines stay, one under
 the other; the one with buttons stays on top.
-When a session deploys a new Wingmate version, its row shows Deploying with a seven-part bar and
-the step it is on (checks, version, preflight, push and tag, CI and release build, install, verify),
-also in the usage ring's drop-down. Hover the row there, or click the small arrow in the Sessions
-tab, to see every step with its time and the GitHub build's state. A red Deploy failed names the
-step that broke; right-click › Dismiss deploy clears it. Deployed stays for ten minutes.
+When a session deploys something, in any project, its row shows Deploying with a bar of the
+deploy's own steps and the step it is on, also in the usage ring's drop-down. Hover the row there,
+or click the small arrow in the Sessions tab, to see every step with its time and, while it waits for
+GitHub, the state of each GitHub build. A red Deploy failed names the step that broke; right-click ›
+Dismiss deploy clears it. Deployed stays for ten minutes.
+While a deploy runs, the AI usage ring next to the notch shows it too: the ring splits into one
+part per step, green for done, blue and pulsing for the current step, grey for the rest, red where it
+failed, and all green once it is deployed. The number in the middle stays the usage. The ring shows
+up during a deploy even below 70% or after you closed it with the ×. A deploy run by Codex shows on
+the ChatGPT ring; when both AIs deploy at once, both rings show their own.
+Claude Code reports its deploys in every project by itself while Settings › General › AI usage ›
+Track deploys in every project is on (it is by default). Any other tool or script can report its
+steps with the wingmate-deploy command that Wingmate keeps in its own folder.
 
 ### System and Batteries
 CPU, memory, network, disk and battery, with the busiest processes (sorted by memory, or by CPU with

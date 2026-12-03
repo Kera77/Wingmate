@@ -5,7 +5,7 @@ enum ClaudeSessionsWing {
     static func left(_ sessions: [ClaudeSession], now: Date = Date()) -> String {
         sessions.first.map { session in
             if let deploy = session.deploy, deploy.phase(now: now) == .deploying {
-                return "\(session.project) · Deploying \(deploy.step)/\(DeployProgress.stepNames.count)"
+                return "\(session.project) · Deploying \(deploy.step)/\(deploy.stepCount)"
             }
             return "\(session.project) · \(session.deployPhase?.title ?? session.state.title)"
         } ?? "Claude Code"

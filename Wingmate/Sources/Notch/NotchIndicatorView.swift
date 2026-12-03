@@ -74,6 +74,8 @@ struct NotchIndicatorView: View {
 
     /// The usage ring's size: smaller in a pill, so it stays inside it (spec D-31).
     var ringDiameter: CGFloat = LevelRing.size
+    /// The deploy each AI's usage ring shows (spec CL-23).
+    var ringDeploy: (AIProvider) -> DeployProgress? = { _ in nil }
 
     static let lineWidth: CGFloat = 2
 
@@ -234,7 +236,7 @@ struct NotchIndicatorView: View {
         case .meeting(let event, let unfolded):
             meetingCapsule(item, event: event, unfolded: unfolded, now: now)
         case .usage(let limits, let unfolded, _):
-            let rings = usageRings(IndicatorItem.usageRings(limits))
+            let rings = usageRings(IndicatorItem.usageRings(limits), providers: IndicatorItem.usageRingProviders(limits))
             if unfolded {
                 unfoldedUsage(item, limits: limits, ring: rings, now: now)
             } else {
@@ -257,12 +259,17 @@ struct NotchIndicatorView: View {
         }
     }
 
-    /// One ring per AI shown, side by side (spec CL-20).
-    private func usageRings(_ used: [Double]) -> some View {
+    /// One ring per AI shown, side by side (spec CL-20); white digits until 70 % (CL-22), a
+    /// deploy's steps in place of the line (CL-23).
+    private func usageRings(_ used: [Double], providers: [AIProvider]) -> some View {
         HStack(spacing: 0) {
             ForEach(Array(used.enumerated()), id: \.offset) { index, value in
-                let color = Self.color(for: UsageLevel(utilization: value))
-                LevelRing(fraction: value / 100, color: color, label: LevelRing.label(for: value / 100), diameter: ringDiameter)
+                let level = UsageLevel(utilization: value)
+                let provider = providers.indices.contains(index) ? providers[index] : .claude
+                LevelRing(
+                    fraction: value / 100, color: Self.color(for: level), label: LevelRing.label(for: value / 100),
+                    diameter: ringDiameter, labelColor: UsageLevelStyle.color(level, normal: .white), deploy: ringDeploy(provider)
+                )
                     .frame(width: index == 0 ? IndicatorLayout.ringSlotWidth : IndicatorLayout.extraRingWidth, height: ringDiameter)
             }
         }
