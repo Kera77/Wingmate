@@ -1,7 +1,7 @@
 import Foundation
 
-/// A deploy run by a Claude Code session, read from the events `scripts/deploy-status.sh`
-/// writes (spec CS-16…CS-22).
+/// A deploy, any project's, with its own steps, read from the events `wingmate-deploy`
+/// (`scripts/deploy-status.sh`) writes (spec CS-16…CS-22, CS-24).
 struct DeployProgress: Equatable, Sendable {
     enum Phase: Equatable, Sendable {
         case deploying, deployed, failed, stalled
@@ -16,10 +16,8 @@ struct DeployProgress: Equatable, Sendable {
         }
     }
 
-    /// The release skill's steps (spec CS-16).
-    static let stepNames = ["Checks", "Version bump", "Preflight", "Push and tag", "CI and release build", "Install", "Verify"]
-    static let ciStep = 5
-    static let installStep = 6
+    /// The steps of a file in the old form, `start <version> <test|public>` (spec CS-25).
+    static let legacySteps = ["Checks", "Version bump", "Preflight", "Push and tag", "CI and release build", "Install", "Verify"]
     /// Without a new step for this long (and not in CI) it looks stuck (spec CS-22).
     static let stallAfter: TimeInterval = 30 * 60
     /// "Deployed" stays this long (spec CS-21).
@@ -29,13 +27,19 @@ struct DeployProgress: Equatable, Sendable {
 
     var project: String
     var folder = ""
-    var version = ""
-    var isPublic = false
+    /// "Deploy 1.20.1 (test)", or what the caller named it (spec CS-24).
+    var title = "Deploy"
+    /// The steps' names, given at the start or learnt from the steps (spec CS-24).
+    var stepNames: [String] = []
+    /// The steps during which the commit's GitHub Actions runs are followed (spec CS-20, CS-24).
+    var ciSteps: Set<Int> = []
+    /// The AI that runs it, whose usage ring shows it (spec CL-23, CS-25).
+    var agent: AIProvider = .claude
     var repo = ""
     var sha = ""
     var started: Date
     var updated: Date
-    /// The step running now, 1…7 (0 before the first step).
+    /// The step running now, 1…stepCount (0 before the first step).
     var step = 0
     /// When each step started.
     var stepStarts: [Int: Date] = [:]
@@ -43,6 +47,14 @@ struct DeployProgress: Equatable, Sendable {
     var finished: Date?
     /// The commit's GitHub Actions runs (spec CS-20).
     var runs: [DeployCIRun] = []
+
+    var stepCount: Int { stepNames.count }
+
+    /// "1.20.1" from the title, for the install check (spec CS-21).
+    var version: String {
+        guard let range = title.range(of: #"\d+\.\d+(\.\d+)*"#, options: .regularExpression) else { return "" }
+        return String(title[range])
+    }
 
     /// The events of one file, oldest first; nil without a `start`.
     static func parse(_ text: String, project: String) -> DeployProgress? {
@@ -53,27 +65,17 @@ struct DeployProgress: Equatable, Sendable {
                   let command = event["cmd"] as? String
             else { continue }
             let date = Date(timeIntervalSince1970: (event["t"] as? Double) ?? 0)
-            if command == "start" {
-                progress = DeployProgress(project: project, started: date, updated: date)
-                progress?.version = event["version"] as? String ?? ""
-                progress?.isPublic = event["kind"] as? String == "public"
-                progress?.folder = event["folder"] as? String ?? ""
-                progress?.repo = event["repo"] as? String ?? ""
-            }
+            if command == "start" { progress = started(event, project: project, at: date) }
             guard var current = progress else { continue }
             current.updated = max(current.updated, date)
             if let sha = event["sha"] as? String, !sha.isEmpty { current.sha = sha }
             switch command {
             case "step":
-                let step = (event["n"] as? Int) ?? 0
-                guard (1...stepNames.count).contains(step) else { break }
-                current.step = step
-                current.stepStarts[step] = date
-                current.error = nil
+                current.apply(step: event, at: date)
             case "fail":
                 current.error = event["error"] as? String ?? "Failed"
             case "done":
-                current.step = stepNames.count
+                current.step = max(current.stepCount, current.step)
                 current.finished = date
             default:
                 break
@@ -83,24 +85,60 @@ struct DeployProgress: Equatable, Sendable {
         return progress
     }
 
+    private static func started(_ event: [String: Any], project: String, at date: Date) -> DeployProgress {
+        var progress = DeployProgress(project: project, started: date, updated: date)
+        progress.folder = event["folder"] as? String ?? ""
+        progress.repo = event["repo"] as? String ?? ""
+        progress.agent = event["agent"] as? String == "codex" ? .chatgpt : .claude
+        if let title = event["title"] as? String {
+            progress.title = title.isEmpty ? "Deploy" : title
+            progress.stepNames = (event["steps"] as? [String]) ?? []
+        } else {
+            // The old form (spec CS-25).
+            let kind = event["kind"] as? String == "public" ? "public" : "test"
+            progress.title = "Deploy \(event["version"] as? String ?? "") (\(kind))"
+            progress.stepNames = legacySteps
+            progress.ciSteps = [5]
+        }
+        return progress
+    }
+
+    /// A step by number, or the next one by name; a name given replaces the planned one (spec CS-24).
+    private mutating func apply(step event: [String: Any], at date: Date) {
+        let number = (event["n"] as? Int) ?? step + 1
+        guard (1...99).contains(number) else { return }
+        while stepNames.count < number { stepNames.append("Step \(stepNames.count + 1)") }
+        if let name = event["name"] as? String, !name.isEmpty { stepNames[number - 1] = name }
+        if event["ci"] as? Bool == true { ciSteps.insert(number) }
+        step = number
+        stepStarts[number] = date
+        error = nil
+    }
+
     /// Wingmate runs the deployed version: the install is done (spec CS-21).
     func installed(runningVersion: String) -> DeployProgress {
-        guard finished == nil, error == nil, version == runningVersion, step <= Self.installStep else { return self }
+        guard project == "Wingmate", let index = stepNames.firstIndex(of: "Install") else { return self }
+        let installStep = index + 1
+        guard finished == nil, error == nil, version == runningVersion, step <= installStep, installStep < stepCount
+        else { return self }
         var next = self
         let date = updated
-        for step in (max(step, 1))...Self.installStep where next.stepStarts[step] == nil { next.stepStarts[step] = date }
-        next.step = Self.installStep + 1
+        for step in (max(step, 1))...installStep where next.stepStarts[step] == nil { next.stepStarts[step] = date }
+        next.step = installStep + 1
         next.stepStarts[next.step] = next.stepStarts[next.step] ?? Date()
         return next
     }
 
     /// A failed CI or release run fails the deploy (spec CS-20).
-    var failedRun: DeployCIRun? { step == Self.ciStep ? runs.first(where: \.failed) : nil }
+    var failedRun: DeployCIRun? { isInCI ? runs.first(where: \.failed) : nil }
+
+    /// The running step follows GitHub Actions (spec CS-20, CS-24).
+    var isInCI: Bool { ciSteps.contains(step) }
 
     func phase(now: Date) -> Phase {
         if error != nil || failedRun != nil { return .failed }
         if finished != nil { return .deployed }
-        if step != Self.ciStep, now.timeIntervalSince(updated) > Self.stallAfter { return .stalled }
+        if !isInCI, now.timeIntervalSince(updated) > Self.stallAfter { return .stalled }
         return .deploying
     }
 
@@ -112,19 +150,20 @@ struct DeployProgress: Equatable, Sendable {
 
     var isRunning: Bool { finished == nil && error == nil }
 
-    /// "Deploy 1.20.1 (test) · 5/7 CI and release build · 4 min" (spec CS-18).
+    /// "Deploy 1.20.1 (test) · 5/7 CI and release build · 4 min" (spec CS-18, CS-24).
     func summary(now: Date) -> String {
-        let name = "Deploy \(version) (\(isPublic ? "public" : "test"))"
+        let name = title
         if let finished { return "\(name) · done in \(Self.duration(finished.timeIntervalSince(started)))" }
         guard step > 0 else { return name }
         let failure = error ?? failedRun.map { "\($0.label) failed" }
         let time = Self.duration(now.timeIntervalSince(stepStarts[step] ?? updated))
-        return "\(name) · \(step)/\(Self.stepNames.count) " + (failure ?? "\(Self.stepNames[step - 1]) · \(time)")
+        let stepName = stepNames.indices.contains(step - 1) ? stepNames[step - 1] : "Step \(step)"
+        return "\(name) · \(step)/\(stepCount) " + (failure ?? "\(stepName) · \(time)")
     }
 
     enum StepState: Equatable, Sendable { case done, running, failed, waiting }
 
-    /// One line per step, and the CI runs under step 5 (spec CS-19, CS-20).
+    /// One line per step, and the CI runs under the CI step (spec CS-19, CS-20).
     struct Line: Equatable, Sendable, Identifiable {
         let id: String
         let state: StepState
@@ -135,7 +174,7 @@ struct DeployProgress: Equatable, Sendable {
     func lines(now: Date) -> [Line] {
         let failing = phase(now: now) == .failed
         var lines: [Line] = []
-        for (offset, name) in Self.stepNames.enumerated() {
+        for (offset, name) in stepNames.enumerated() {
             let number = offset + 1
             let state: StepState = finished != nil || number < step ? .done
                 : number == step ? (failing ? .failed : .running) : .waiting
@@ -149,7 +188,7 @@ struct DeployProgress: Equatable, Sendable {
                 text += " · " + (error ?? failedRun.map { "\($0.label) failed" } ?? "failed")
             }
             lines.append(Line(id: "step\(number)", state: state, text: text))
-            if number == Self.ciStep, step == Self.ciStep {
+            if number == step, isInCI {
                 lines += runs.map { Line(id: "run" + $0.label, state: $0.stepState, text: $0.text(now: now), isRun: true) }
             }
         }
@@ -191,15 +230,17 @@ struct DeployCIRun: Equatable, Sendable {
         return "\(label) · " + (conclusion == "success" ? "passed" : (conclusion ?? "done"))
     }
 
-    /// The newest run on `main` (CI) and on the tag (Release) from the Actions API's answer.
-    static func parse(_ data: Data, tag: String) -> [DeployCIRun] {
+    /// The newest run of each workflow, named after it, from the Actions API's answer (spec CS-24).
+    static func parse(_ data: Data) -> [DeployCIRun] {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let runs = object["workflow_runs"] as? [[String: Any]]
         else { return [] }
         let dates = ISO8601DateFormatter()
         var found: [DeployCIRun] = []
-        for (branch, label) in [("main", "CI"), (tag, "Release")] {
-            guard let run = runs.first(where: { $0["head_branch"] as? String == branch }) else { continue }
+        // Newest first in the answer: the first run of a workflow is its latest.
+        for run in runs {
+            let label = run["name"] as? String ?? "CI"
+            guard !found.contains(where: { $0.label == label }) else { continue }
             found.append(DeployCIRun(
                 label: label, status: run["status"] as? String ?? "queued", conclusion: run["conclusion"] as? String,
                 started: (run["run_started_at"] as? String).flatMap(dates.date(from:))

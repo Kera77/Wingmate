@@ -142,6 +142,14 @@ extension IndicatorItem {
         return rings.isEmpty ? [0] : rings
     }
 
+    /// Whose each ring is, in `usageRings`' order (spec CL-23).
+    static func usageRingProviders(_ limits: [UsageLimit]) -> [AIProvider] {
+        let sessions = limits.filter { !$0.isWeekly }
+        let found = [(AIProvider.claude, sessions.contains { !$0.isChatGPT }), (.chatgpt, sessions.contains(where: \.isChatGPT))]
+            .filter(\.1).map(\.0)
+        return found.isEmpty ? [.claude] : found
+    }
+
     /// "Resets today 14:30" of the fullest limit, beside the ring (spec PV-58).
     static func usageResetText(_ limits: [UsageLimit], now: Date = Date()) -> String {
         let nearest = limits.filter { !$0.isWeekly }.max { $0.utilization < $1.utilization }

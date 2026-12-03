@@ -203,6 +203,7 @@ final class ClaudeSessionService {
     func startScanning() {
         guard scanTask == nil else { return }
         startDeploys()
+        DeployCommandInstaller.sync(skill: ClaudeSessionSettings.shared.tracksDeploys)
         scanTask = Task { [weak self] in
             while !Task.isCancelled {
                 let found = await Task.detached(priority: .utility) { ClaudeProcessScan.running() }.value

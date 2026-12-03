@@ -5,6 +5,7 @@ extension ClaudeUsageService {
     /// Claude becomes the AI in use while a Claude Code session works (spec CL-20).
     func start(following sessions: ClaudeSessionService) {
         claudeCodeBusy = { sessions.isBusy() }
+        deployingAIs = { sessions.deployingAIs() }
         start()
     }
 
@@ -33,13 +34,14 @@ extension ClaudeUsageService {
         provider == .claude ? settings.claudeSessionPinned : gptSessionPinned
     }
 
-    /// The AIs beside the notch (spec CL-20): a pinned one always; otherwise from 70 %, not after
-    /// its X, and only the AI in use (any of them while none is).
+    /// The AIs beside the notch (spec CL-20): a pinned one or one with a deploy (CL-23) always;
+    /// otherwise from 70 %, not after its X, and only the AI in use (any of them while none is).
     func shownAIs(now: Date = Date()) -> [AIProvider] {
         let active = AIProvider.allCases.filter { isActive($0, now: now) }
+        let deploying = deployingAIs()
         return AIProvider.allCases.filter { provider in
             guard let session = session(of: provider) else { return false }
-            if isPinned(provider) { return true }
+            if isPinned(provider) || deploying.contains(provider) { return true }
             guard active.isEmpty || active.contains(provider) else { return false }
             return session.utilization >= UsageAlerts.threshold && !isDismissed(session)
         }

@@ -73,6 +73,7 @@ extension NotchView {
         row.music = music
         row.showsMusicPlayer = model.shownIndicator != nil
         row.stats = stats
+        row.ringDeploy = { [sessions = notices.sessions] in sessions.ringDeploy(for: $0) }
         row.usagePopup = notices.sessions.popupShown
         row.showsTaskList = model.shownIndicator != nil
         row.expandSession = { id in withAnimation(Self.quickAnimation) { notices.sessions.expandedID = id } }

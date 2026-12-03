@@ -60,7 +60,7 @@ extension ClaudeSessionService {
         }
         if next != deploys { deploys = next }
         logSteps(now: now)
-        for deploy in deploys where deploy.isRunning && deploy.step == DeployProgress.ciStep {
+        for deploy in deploys where deploy.isRunning && deploy.isInCI {
             await checkCI(of: deploy, now: now)
         }
     }
@@ -96,7 +96,7 @@ extension ClaudeSessionService {
         lastCICheck[deploy.project] = now
         let path = "repos/\(deploy.repo)/actions/runs?head_sha=\(deploy.sha)&per_page=20"
         guard let data = await Self.actionsRuns(path: path) else { return }
-        let runs = DeployCIRun.parse(data, tag: "v" + deploy.version)
+        let runs = DeployCIRun.parse(data)
         guard let index = deploys.firstIndex(where: { $0.project == deploy.project && $0.sha == deploy.sha }),
               deploys[index].runs != runs
         else { return }
@@ -137,11 +137,25 @@ extension ClaudeSessionService {
         for deploy in deploys {
             let phase = deploy.phase(now: now)
             let runs = deploy.runs.map { "\($0.label)=\($0.conclusion ?? $0.status)" }.joined(separator: ",")
-            let line = "step \(deploy.step)/\(DeployProgress.stepNames.count) \(phase.title)" + (runs.isEmpty ? "" : " \(runs)")
+            let line = "step \(deploy.step)/\(deploy.stepCount) \(phase.title)" + (runs.isEmpty ? "" : " \(runs)")
             guard loggedDeploySteps[deploy.project] != line else { continue }
             loggedDeploySteps[deploy.project] = line
             DiagnosticsLog.append("claude-hook", "deploy " + line)
         }
+    }
+}
+
+// MARK: - The usage ring (spec CL-23)
+
+extension ClaudeSessionService {
+    /// The deploy an AI's ring shows: the newest started of those still shown.
+    func ringDeploy(for provider: AIProvider, now: Date = Date()) -> DeployProgress? {
+        deploys.filter { $0.agent == provider && $0.isShown(now: now) }.max { $0.started < $1.started }
+    }
+
+    /// The AIs with a deploy on their ring: shown below 70 % and after the X too.
+    func deployingAIs(now: Date = Date()) -> Set<AIProvider> {
+        Set(deploys.filter { $0.isShown(now: now) }.map(\.agent))
     }
 }
 

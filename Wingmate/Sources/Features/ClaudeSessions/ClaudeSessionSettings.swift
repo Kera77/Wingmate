@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Following Claude Code sessions at the AI usage ring, each part can be turned off (spec CS-8).
+/// Following Claude Code sessions at the AI usage ring, each part can be turned off (spec CS-8, CS-26).
 @MainActor
 @Observable
 final class ClaudeSessionSettings {
@@ -10,6 +10,7 @@ final class ClaudeSessionSettings {
     private enum Key {
         static let list = "claudeRingSessions"
         static let popup = "claudeSessionPopup"
+        static let deploySkill = "claudeDeploySkill"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -24,6 +25,14 @@ final class ClaudeSessionSettings {
         didSet { defaults.set(popsUp, forKey: Key.popup) }
     }
 
+    /// The Claude Code skill that reports any project's deploy (spec CS-26).
+    var tracksDeploys: Bool {
+        didSet {
+            defaults.set(tracksDeploys, forKey: Key.deploySkill)
+            DeployCommandInstaller.sync(skill: tracksDeploys)
+        }
+    }
+
     /// Without the list there is nothing to drop down.
     var dropsDown: Bool { listsSessions && popsUp }
 
@@ -31,5 +40,6 @@ final class ClaudeSessionSettings {
         self.defaults = defaults
         listsSessions = defaults.object(forKey: Key.list) as? Bool ?? true
         popsUp = defaults.object(forKey: Key.popup) as? Bool ?? true
+        tracksDeploys = defaults.object(forKey: Key.deploySkill) as? Bool ?? true
     }
 }
