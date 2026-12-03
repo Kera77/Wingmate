@@ -59,6 +59,7 @@ final class SwitcherController {
         }
         registerShortcut()
         AppIconCache.startWarming()
+        AppWaker.start { [settings] in settings.isOn }
     }
 
     // MARK: - Opening and moving
@@ -355,6 +356,10 @@ extension SwitcherController {
         )
         let listed = SwitcherWindows.list(options)
         AppIconCache.warm(listed.map(\.pid))
+        // The likely targets wake while the fingers still move (spec AS-26).
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let others = listed.map(\.pid).filter { $0 != front }
+        AppWaker.wake(Array(others.prefix(2)) + [AppWaker.previous].compactMap { $0 })
         // Only the window list of the capture service, which takes no picture (no recording
         // indicator); it wakes the service so the previews come quickly (spec AS-24).
         if settings.showsPreviews, !listed.isEmpty { SwitcherPreviews.wake() }

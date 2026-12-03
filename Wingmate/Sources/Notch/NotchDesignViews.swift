@@ -235,12 +235,25 @@ struct DesignBackground<S: Shape>: View {
 }
 
 extension DesignBackground {
+    /// Laid out in points from the top, not as shares of the height: while the panel changes size
+    /// between modules, shares of the new height drawn over the old frame stretched the black
+    /// further down for a moment and the panel flashed darker (spec D-39).
     fileprivate func blackTopMask(fade: CGFloat) -> some View {
-        GeometryReader { proxy in
-            LinearGradient(
-                stops: Self.blackTopStops(height: proxy.size.height, topRow: topRow, fade: fade),
-                startPoint: .top, endPoint: .bottom
-            )
+        VStack(spacing: 0) {
+            Color.black.frame(height: topRow)
+            if fade > 0 {
+                LinearGradient(stops: Self.fadeStops, startPoint: .top, endPoint: .bottom).frame(height: fade)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    /// Black to clear over the fade band itself, eased as in `blackTopStops`.
+    static var fadeStops: [Gradient.Stop] {
+        (0...8).map { step in
+            let part = Double(step) / 8
+            let eased = part * part * (3 - 2 * part)
+            return .init(color: .black.opacity(1 - eased), location: part)
         }
     }
 }

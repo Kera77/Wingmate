@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.21.1] - 2026-12-03
+
+### Fixed
+- A pinch out opens the drop-down's module, badge or tile at the very start of the gesture (N-33).
+- Switcher after a long idle time: the previous app is kept awake (one Accessibility question
+  every 20 s) and the likely targets are woken as soon as the fingers land, so the first switch
+  is as quick as the next ones; the log measures when the window is really in front (AS-26).
+  User guide updated.
+- Switching between modules of different sizes no longer flashes the panel darker for a moment:
+  the black top of the glass designs is sized in points, not as a share of the height (D-39).
+
 ## [1.21.0] - 2026-12-02
 
 Public release: everything from the 1.20.1–1.20.2 test builds (CS-16…CS-23, SH-36…SH-40, MB-18),
