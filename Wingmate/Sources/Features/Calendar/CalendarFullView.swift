@@ -25,12 +25,16 @@ struct CalendarFullView: View {
             )
             .frame(width: Self.monthWidth(for: width))
 
-            AgendaListView(
-                days: service.agenda(startingAt: service.selectedDay),
-                now: service.now,
-                join: service.join,
-                collapse: collapse
-            )
+            VStack(spacing: 0) {
+                BookingBar(service: service)
+                AgendaListView(
+                    days: service.agenda(startingAt: service.selectedDay),
+                    now: service.now,
+                    join: service.join,
+                    book: { service.startBooking() },
+                    collapse: collapse
+                )
+            }
         }
         .padding(.top, 6)
         .readWidth($width)

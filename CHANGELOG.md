@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.21.4] - 2026-12-03
+
+### Added
+- Calendar: block time with the + button or by dragging over the day's timeline. The event is added
+  as busy to the calendar you pick (Google too, through macOS Calendar), with Undo; overlaps are
+  shown (K-32…K-37). The timeline now also shows on empty days. User guide, Calendar tip and module
+  text updated.
+
 ## [1.21.3] - 2026-12-03
 
 ### Added

@@ -57,9 +57,9 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Wingmate shows a notice when a Bluetooth device connects or disconnects, with its battery.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Wingmate shows your upcoming events in the notch.</string>
+	<string>Wingmate shows your upcoming events in the notch and adds the time you block.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Wingmate shows your upcoming events in the notch.</string>
+	<string>Wingmate shows your upcoming events in the notch and adds the time you block.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Wingmate looks up the caller's phone number to send them a text.</string>
 	<key>NSDesktopFolderUsageDescription</key>

@@ -93,7 +93,11 @@ pages on a tile stays inside the tile.
 
 ### Calendar
 - Reads all calendars of the macOS Calendar app (iCloud, and Google if the account is added in
-  System Settings › Internet Accounts). It only reads; it never creates events.
+  System Settings › Internet Accounts). Existing events are never changed.
+- To block time, click + or drag over an empty part of the day's timeline. Enter a title (or leave it
+  empty for "Busy"), start and length; Enter saves, Esc closes. It is added as busy to the calendar you
+  picked the first time (change it in Settings › Calendar) and syncs to Google if that is a Google
+  calendar. Undo shows for a few seconds. Guests and Meet links can't be added.
 - The day strip at the top: click a day or swipe over the strip with two fingers to step through the
   days. The picked day is the largest, the days beside it slightly smaller, the rest smaller still.
   Today is blue; a picked weekend day stays red, only brighter. Opening the notch always shows today.

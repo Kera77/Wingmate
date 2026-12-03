@@ -12,6 +12,7 @@ struct CalendarFeatureView: View {
             // Today in the middle each time the module is switched to (spec K-25).
             .onAppear { if isShown { service.moduleDidShow(rebuild: false) } }
             .onChange(of: isShown) { _, shown in if shown { service.moduleDidShow(rebuild: true) } }
+            .onChange(of: isShown && model.isExpanded) { _, open in if !open { CalendarBooking.shared.draft = nil } }
     }
 
     @ViewBuilder private var content: some View {

@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.21 elfogadva** · Utolsó módosítás: 2026-12-03 (v1.21.3)
+> Állapot: **v1.21 elfogadva** · Utolsó módosítás: 2026-12-03 (v1.21.4)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -205,7 +205,7 @@
 
 | ID | Követelmény |
 |---|---|
-| K-1 | A Wingmate a **macOS Naptár** összes naptárát olvassa (EventKit): az iCloud és az alapértelmezett Apple-naptárt, valamint a Google-naptárt, ha a fiók a *Rendszerbeállítások › Internetes fiókok* alatt hozzá van adva. Csak olvas, eseményt nem hoz létre. |
+| K-1 | A Wingmate a **macOS Naptár** összes naptárát olvassa (EventKit): az iCloud és az alapértelmezett Apple-naptárt, valamint a Google-naptárt, ha a fiók a *Rendszerbeállítások › Internetes fiókok* alatt hozzá van adva. Az eseményeket csak olvassa; új eseményt csak az időfoglalás (K-32) hoz létre. |
 | K-2 | Első indításkor (ha a Naptár funkció be van kapcsolva) a macOS engedélyt kér. Engedély nélkül a Naptár funkció és a Beállítások egy gombot mutat, amely kérést indít, vagy ha korábban elutasítottad, megnyitja a megfelelő Rendszerbeállítások oldalt. |
 | K-3 | A lista frissül, ha a naptár megváltozik (más eszközről szinkronizált változás is), amikor a panel kinyílik, valamint legalább 5 percenként. |
 
@@ -227,7 +227,7 @@
 | K-12b | A teljes nézet napirendjében ugyanaz a zöld **Join** gomb van, mint a napi nézetben. |
 | K-11 | Bal oldalon **havi rács**: év és hónap, előző/következő hónap gombok, a hét a rendszer szerinti első nappal kezdődik, a mai nap kék körben, a napok alatt legfeljebb három pötty az események száma szerint. Egy napra kattintva az lesz kiválasztva. |
 | K-12 | Jobb oldalon **napirend** a kiválasztott naptól 14 napra előre: a kiválasztott nap mindig látszik (üresen „Nincs esemény”), utána csak azok a napok, amelyeken van esemény. Soronként: kezdési idő és időtartam, a naptár színe, cím, Csatlakozás gomb. Az első nap fejlécében a hét száma is látszik. |
-| K-13 | Esemény létrehozása nincs (K-1: csak olvasás). |
+| K-13 | (v1.21.4-ben módosítva) Eseményt csak az időfoglalás hoz létre (K-32); meglévő eseményt a Wingmate nem módosít. |
 
 ### 4.3 Közelgő esemény jelzés (becsukott notch)
 
@@ -2004,6 +2004,12 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | GM-18 | (v1.19.2, hiba, GM-7 kiegészítése) **A Mail jelvénye is mutatja a leveleket:** Apple Mail forrásnál (GM-12) a Mail app jelvényére mutatva a lenyíló lista a megjelenített fiókok olvasatlan leveleit mutatja (feladó, tárgy), ugyanazt, amit az Értesítések modul; akkor is, ha a Notification Centerben már nincs értesítésük. Ha a Mailből nincs olvasatlan levél, a lista a Notification Center értesítéseiből jön, mint eddig. Ok: a lista csak a Gmail jelvényére használta a Mail leveleit, a Mail jelvényére a Notification Centert, ezért a jelvény számot mutatott, a lista üres volt. |
 | K-30 | (v1.19.2, K-15 módosítása) **Hónapnév csak ott, ahol kell:** a hónap első napja alatt a hónap rövid neve csak akkor áll, ha a napsor bal oldalán **más** hónap neve olvasható; ha a bal oldalon már ez a hónap áll (pl. „December”, és december 1. látszik), a nap alatt nincs „Dec”. |
 | K-31 | (v1.21.2, hiba, K-5b javítása) **Újra felül a mostani meeting:** a Naptár listája nemcsak a nézet létrehozásakor görget a folyamatban lévő vagy következő meetingre, hanem minden lenyitáskor, napváltáskor, és amikor a panel nyitás közben megnő (a lista első elrendezése után, majd a nyitás végén még egyszer), így a már lezajlott eseményeken nem kell végiggörgetni. Ha a felhasználó maga görget, a lista ott marad, amíg a panel nyitva van. |
+| K-32 | (v1.21.4) **Időfoglalás:** a Naptár modulban (napi és teljes nézet) egy **+** gomb űrlapot nyit a kiválasztott napra: cím (üresen „Busy”), kezdés, hossz (15/30/45/60/90/120 perc). Enter menti, Esc bezárja; gépelés közben a notch nyitva marad. Az esemény a macOS Naptárba kerül, onnan szinkronizál a Google-lel. Vendég és Meet-link nincs. |
+| K-33 | (v1.21.4) **Kitöltött kezdés:** ma a következő szabad félóra, más napon az első szabad félóra 9 órától. Ha a választott idő ütközik egy (nem egész napos) eseménnyel, az űrlap kiírja, de engedi menteni. |
+| K-34 | (v1.21.4) **Foglalás húzással:** a napi idővonal üres részén húzva az űrlap a kijelölt idővel nyílik, 15 perces lépésekben. Az idővonal ezért üres napon is látszik. |
+| K-35 | (v1.21.4) **Célnaptár:** az első foglaláskor az írható naptárak közül kell választani; később a *Settings › Calendar* alatt módosítható. |
+| K-36 | (v1.21.4) **Visszavonás:** mentés után 8 másodpercig **Undo** látszik. |
+| K-37 | (v1.21.4) A foglalás **elfoglaltként** kerül be, és a listában, az idővonalon és a visszaszámlálóban ugyanolyan, mint a többi esemény. |
 | AI-39 | (v1.19.2) **Sablonok gomb kiemelés nélkül:** az AI modul fejlécének sablon-gombja (előre beállított promptok) hoverre nem kap háttér-kiemelést; csak az ikon színe lesz kicsit erősebb. |
 
 ## 5. Nyitott kérdések
@@ -2052,6 +2058,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.21.4** | Teszt build: időfoglalás a Naptár modulból, + gombbal vagy az idővonalon húzva, Google Naptárba is (K-32…K-37) |
 | **v1.21.3** | Teszt build: deploy a usage karikán lépésenként (CL-23), fehér szám a karikában (CL-22), bármely projekt deployja saját lépésekkel, bárhonnan hívható parancs és Claude Code skill (CS-24…CS-26) |
 | **v1.21.2** | Teszt build: újra felül a folyamatban lévő vagy következő meeting a Naptárban (K-31), éles szöveg minden kijelzőn, 1× külső kijelzőn is: egész pontos csempék, eltolások, sorok (D-40), pinch-nyitás egyből a célmodullal, gyorsabban (N-34) |
 | **v1.21.1** | Teszt build: pinch-nyitás a mozdulat legelején (N-33), a switcher ébren tartja a cél appot, így az első váltás is azonnali, a napló a ténylegesen előre került ablakot méri (AS-26), nincs sötét villanás eltérő méretű modulok közti váltáskor (D-39) |

@@ -23,6 +23,7 @@ extension NotchViewModel {
         guard !isShowingOverlayPage else { return false }
         return isExpanded && !isPreview && (isShowingNotifications ? notificationsCanReply
             : isShowingSettings || Self.typingFeatures.contains(currentFeature)
+                || currentFeature == .calendar && CalendarBooking.shared.draft != nil
                 || currentFeature == .home && (HomeTileSettings.shared.hasFields || isTileDrawerOpen))
     }
 

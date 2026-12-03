@@ -3,6 +3,10 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.21.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.21.4", items: [
+            WhatsNewItem(symbol: "calendar.badge.plus", title: "Block time in your calendar",
+                         text: "Click + in the Calendar or drag over the day's timeline; it syncs to your Google Calendar.")
+        ]),
         WhatsNewRelease(version: "1.21.3", items: [
             WhatsNewItem(symbol: "circle.dashed", title: "Deploys on the usage ring",
                          text: "While a deploy runs, the ring splits into its steps: green done, blue now, grey still to come."),

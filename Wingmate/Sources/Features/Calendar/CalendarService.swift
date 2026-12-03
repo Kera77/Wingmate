@@ -37,7 +37,7 @@ final class CalendarService {
     /// Day whose events are shown (start of day).
     var selectedDay = Calendar.current.startOfDay(for: Date())
 
-    private let store = EKEventStore()
+    let store = EKEventStore()
     private let settings: AppSettings
     @ObservationIgnored private var extraRange: DateInterval?
     @ObservationIgnored private var storeObserver: NSObjectProtocol?
@@ -229,7 +229,7 @@ final class CalendarService {
         return DateInterval(start: start, end: end)
     }
 
-    private func fetch() {
+    func fetch() {
         access = Self.currentAccess()
         guard access == .granted else {
             events = []
