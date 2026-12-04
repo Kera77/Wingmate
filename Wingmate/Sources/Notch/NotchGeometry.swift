@@ -151,11 +151,11 @@ struct NotchGeometry: Equatable, Sendable {
         sharp(min(max(notchSize.width, ceil(content)), max(widest, notchSize.width)))
     }
 
-    /// The closed notch opened for an incoming call (spec P-1), taller with the message field.
+    /// The closed notch widened for an incoming call (spec P-8), taller with the message field.
     func callSize(composing: Bool) -> CGSize {
         CGSize(
-            width: max(notchSize.width + 200, 400),
-            height: notchSize.height + CallView.rowHeight + (composing ? CallView.composeHeight : 0)
+            width: notchSize.width + 2 * CallView.sideWidth,
+            height: notchSize.height + (composing ? CallView.composeHeight : 0)
         )
     }
 

@@ -12,8 +12,6 @@ final class TerminalStore {
     static let maxTabs = 8
     static let fontSizes: ClosedRange<CGFloat> = 9...24
     static let defaultFontSize: CGFloat = 12
-    /// How long after the last key the notch stays open with the pointer outside (spec TE-9).
-    static let typingHold: TimeInterval = 10
 
     private(set) var sessions: [TerminalSession] = []
     var selectedID: UUID?
@@ -23,7 +21,6 @@ final class TerminalStore {
 
     private static let fontKey = "terminalFontSize"
     private let defaults: UserDefaults
-    @ObservationIgnored private var lastInputAt: Date?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -44,7 +41,6 @@ final class TerminalStore {
     func newSession() -> TerminalSession? {
         guard sessions.count < Self.maxTabs else { return nil }
         let session = TerminalSession(fontSize: fontSize) { [weak self] session, code in self?.ended(session, exitCode: code) }
-        session.onInput = { [weak self] in self?.lastInputAt = Date() }
         sessions.append(session)
         selectedID = session.id
         DiagnosticsLog.append("terminal", "tab started (\(sessions.count) open)")
@@ -78,11 +74,6 @@ final class TerminalStore {
         guard next != fontSize else { return }
         fontSize = next
         sessions.forEach { $0.setFontSize(next) }
-    }
-
-    /// A key went into a shell a moment ago: the notch stays open (spec TE-9).
-    var typedRecently: Bool {
-        lastInputAt.map { Date().timeIntervalSince($0) < Self.typingHold } ?? false
     }
 
     private func ended(_ session: TerminalSession, exitCode: Int32?) {

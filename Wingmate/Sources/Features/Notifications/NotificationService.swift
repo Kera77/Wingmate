@@ -43,6 +43,8 @@ final class NotificationService {
     let chatWeb: GoogleChatWebService
     /// Gmail and other accounts read from Apple Mail (spec GM-1).
     let mail: MailService
+    /// Gmail has a badge of its own beside the notch (spec GM-19).
+    @ObservationIgnored var hasGmailBadge: () -> Bool = { false }
     /// The websites seen and every source's rules (spec E-15).
     let preferences: NotificationPreferences
     @ObservationIgnored private var preferencesObserver: ChangeObservation?

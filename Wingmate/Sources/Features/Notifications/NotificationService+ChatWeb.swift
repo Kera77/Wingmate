@@ -236,12 +236,15 @@ extension NotificationService {
             if chatWebPending[conversationID] == card.id { chatWebPending[conversationID] = nil }
             chatWebHeld[card.id] = nil
         }
+        // Not while another card is being read (spec GW-36).
+        if chatWebOpened.isEmpty { chatWeb.returnHome() }
     }
 
     /// Every open card is closed with the notch.
     func allCardsClosed() {
         cardsClosed(recent.filter { chatWebOpened[$0.id] != nil })
         answering = nil
+        chatWeb.returnHome()
     }
 
     /// Answered: it stays read, and the card goes as any read one (spec GW-17, GW-7).
@@ -276,6 +279,7 @@ extension NotificationService {
     func markChatRead(_ cards: [AppNotification]) {
         guard let card = cards.first else { return }
         chatWeb.markRead(title: card.title)
+        chatWeb.returnHome()
         cards.forEach { remove($0) }
     }
 

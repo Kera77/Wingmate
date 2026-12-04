@@ -6,7 +6,7 @@ extension NotchController {
 
     func handleScroll(_ event: NSEvent) -> Bool {
         if !model.isExpanded { return handleCollapsedScroll(event) }
-        if model.isShowingNotifications { replyOnSwipeDown(event) }
+        if takesVerticalSwipe(event) { return true }
         // The settings scroll on their own; no feature switching there. Over the icons left of the
         // notch and the buttons right of it their row scrolls, no module switch (spec M-24, TS-1).
         let pointer = NSEvent.mouseLocation
@@ -48,6 +48,23 @@ extension NotchController {
             }
         }
         return swipe.isHorizontalGesture && (phase != .none || isMomentum)
+    }
+
+    private func takesVerticalSwipe(_ event: NSEvent) -> Bool {
+        guard model.isShowingNotifications else { return closesTerminalBySwipe(event) }
+        replyOnSwipeDown(event)
+        return false
+    }
+
+    /// A swipe up closes the notch on the terminal: over the top row always, over the shell when
+    /// it stands at its end, so reading back and full-screen programs still scroll (spec TE-11).
+    private func closesTerminalBySwipe(_ event: NSEvent) -> Bool {
+        guard model.currentFeature == .terminal, !event.phase.isEmpty, !model.isShowingSettings,
+              !model.isShowingToggles, !model.isShowingOverlayPage, revealDirection(of: event) == .close,
+              wingsTopRow.contains(NSEvent.mouseLocation) || TerminalStore.shared.selected?.view.isAtEnd != false
+        else { return false }
+        collapse()
+        return true
     }
 
     /// Over a chat card opened by hover a swipe down puts the typing into the reply field, like a

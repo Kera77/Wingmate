@@ -324,6 +324,9 @@ extension AppDelegate {
         services.badges.labelOverride = { [weak notifications = services.notifications] app, dock in
             notifications?.mailBadgeLabel(for: app) ?? notifications?.chatBadgeLabel(for: app, dock: dock)
         }
+        services.notifications.hasGmailBadge = { [weak badges = services.badges] in
+            badges?.apps.contains { $0.isEnabled && NotificationService.isGmailApp($0) } ?? false
+        }
         services.badges.beeperNetworks = { [weak beeper = services.beeper] in beeper?.highlightedNetworks ?? [] }
         services.badges.beeperNetworkUnread = { [weak beeper = services.beeper] in beeper?.unreadTotal(network: $0) ?? 0 }
         services.badges.teamsWebUnread = { TeamsService.shared.snapshot?.unread.count }

@@ -56,7 +56,7 @@ extension NotchController {
     }
 
     /// The open panel's top row: the notch's height across the whole panel.
-    private var wingsTopRow: CGRect {
+    var wingsTopRow: CGRect {
         let geometry = model.geometry
         let panel = geometry.rect(for: model.openSize)
         return CGRect(

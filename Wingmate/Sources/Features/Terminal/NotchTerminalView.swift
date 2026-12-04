@@ -4,7 +4,6 @@ import SwiftTerm
 /// SwiftTerm's terminal in the notch's look: SF Mono on black, Option as Meta (spec TE-1, TE-2).
 final class NotchTerminalView: LocalProcessTerminalView {
     static let scrollback = 10_000
-    var onInput: (() -> Void)?
 
     /// ⌘K: the lines scrolled away go, as in Terminal.
     func clearScrollback() {
@@ -20,9 +19,11 @@ final class NotchTerminalView: LocalProcessTerminalView {
         optionAsMetaKey = true
     }
 
-    override func send(source: TerminalView, data: ArraySlice<UInt8>) {
-        onInput?()
-        super.send(source: source, data: data)
+    /// Nothing below to scroll to, and no program takes the scrolling: a swipe up is free (spec TE-11).
+    var isAtEnd: Bool {
+        let terminal = getTerminal()
+        guard !terminal.isCurrentBufferAlternate, terminal.mouseMode == .off else { return false }
+        return !canScroll || scrollPosition >= 1
     }
 }
 
@@ -32,6 +33,8 @@ final class NotchTerminalView: LocalProcessTerminalView {
 final class TerminalContainerView: NSView {
     weak var store: TerminalStore?
     private(set) weak var terminal: NotchTerminalView?
+    /// The module is the one shown: it types at once, without a click (spec TE-10).
+    private var isActive = false
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -41,7 +44,37 @@ final class TerminalContainerView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    func show(_ view: NotchTerminalView, focus: Bool) {
+    func setActive(_ active: Bool) {
+        guard active != isActive else { return }
+        isActive = active
+        guard active else { return }
+        // The panel may take the keyboard only a moment after it opens.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.isActive, let panel = self.window as? NotchPanel, panel.allowsKey else { return }
+            if !panel.isKeyWindow { panel.makeKey() }
+            self.takeFocus()
+        }
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        NotificationCenter.default.removeObserver(self, name: NSWindow.didBecomeKeyNotification, object: nil)
+        guard let window else { return }
+        // Handing the keyboard back clears what types in the panel: the terminal types again
+        // whenever the panel gets the keys.
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(windowBecameKey), name: NSWindow.didBecomeKeyNotification, object: window
+        )
+        if isActive { takeFocus() }
+    }
+
+    @objc private func windowBecameKey() {
+        // Not from a text field, e.g. in the settings.
+        guard isActive, !(window?.firstResponder is NSText) else { return }
+        takeFocus()
+    }
+
+    func show(_ view: NotchTerminalView) {
         if view.superview !== self {
             subviews.forEach { $0.removeFromSuperview() }
             view.frame = bounds
@@ -49,7 +82,6 @@ final class TerminalContainerView: NSView {
             addSubview(view)
         }
         terminal = view
-        if focus { takeFocus() }
     }
 
     func takeFocus() {

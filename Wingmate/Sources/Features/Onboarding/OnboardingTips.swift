@@ -106,7 +106,7 @@ enum OnboardingTips {
             + "to edit it in Shortcuts, pin it to the top, hide it or add it to Tools. Text it hands back shows below with Copy, files go "
             + "to the Tray. + makes a new shortcut.",
         "terminal": "A real shell that keeps running when the notch closes. ⌘T opens a tab, ⌘W closes it, and a "
-            + "dropped file pastes its path. The header button opens the folder in Terminal.",
+            + "dropped file pastes its path. The header button opens the folder in Terminal; a two-finger swipe up closes the notch.",
         "tools.timer": "Click a preset, or type a time like 12, 1:30 or 1h 15m and press Return; a name is optional. "
             + "Up to five timers run at once beside the closed notch; hover one for Pause, +1 min and ×.",
         "tools.stopwatch": "Start, take laps while it runs, reset when stopped. The fastest lap is green, the slowest "

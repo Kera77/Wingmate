@@ -160,7 +160,7 @@ struct NotchView: View {
                         // The ring fills as the HUD comes and empties as it goes (spec H-3c).
                         .transition(.hudReveal(reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion))
                 } else if !model.isExpanded, let call = calls.call {
-                    CallView(service: calls, call: call, notchHeight: geometry.notchSize.height)
+                    CallView(service: calls, call: call, notchSize: geometry.notchSize)
                         .frame(width: collapsedSize.width, height: collapsedSize.height, alignment: .top)
                         .transition(.opacity)
                 } else if !model.isExpanded, let notification = notifications.peek {

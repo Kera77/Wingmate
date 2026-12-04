@@ -39,8 +39,10 @@ final class EdgeSliderService {
     }
 
     private func apply() {
+        // Whether a level can be set is looked at when a slide starts: started with the lid closed,
+        // there is no built-in display yet (spec ES-6).
         var zones = Set<EdgeZone>()
-        for zone in EdgeZone.allCases where settings.edgeSliders && settings.isOn(zone) && Self.canSet(zone) {
+        for zone in EdgeZone.allCases where settings.edgeSliders && settings.isOn(zone) {
             zones.insert(zone)
         }
         Multitouch.configure(zones: zones, steps: settings.edgeSteps.count)
@@ -69,7 +71,10 @@ final class EdgeSliderService {
     private func handle(_ output: EdgeSliderTracker.Output) {
         switch output {
         case .began(let zone):
-            guard let start = Self.level(of: zone) else { return }
+            guard let start = Self.level(of: zone) else {
+                DiagnosticsLog.append("edges", "\(zone.rawValue) edge: nothing to set")
+                return
+            }
             // The pointer stays where it was while the finger slides (spec ES-2).
             let cursor = CGEvent(source: nil)?.location ?? .zero
             slide = Slide(zone: zone, start: start, level: start, cursor: cursor)

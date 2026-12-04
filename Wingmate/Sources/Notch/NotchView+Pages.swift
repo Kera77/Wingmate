@@ -128,7 +128,8 @@ extension NotchView {
             WeatherFeatureView(isActive: model.isExpanded && model.currentFeature == .weather)
         case .terminal:
             TerminalFeatureView(
-                store: .shared, isActive: model.isExpanded && !model.isPreview && model.currentFeature == .terminal
+                store: .shared,
+                isActive: model.isExpanded && !model.isPreview && !model.isShowingNotifications && model.currentFeature == .terminal
             )
         default:
             otherPage(for: feature)

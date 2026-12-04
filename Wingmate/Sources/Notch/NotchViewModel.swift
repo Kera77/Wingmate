@@ -388,7 +388,7 @@ final class NotchViewModel {
 extension NotchViewModel {
     /// Anything that keeps the open panel from closing when the pointer leaves.
     var keepsOpen: Bool {
-        isPinned || isHeldByClick || holdsForPreview || isShowingClipboardPicker || editor != nil || holdsForTerminal || showsTour
+        isPinned || isHeldByClick || holdsForPreview || isShowingClipboardPicker || editor != nil || showsTour
     }
 }
 

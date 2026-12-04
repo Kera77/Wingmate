@@ -8,10 +8,6 @@ import SwiftTerm
 final class TerminalSession: NSObject, Identifiable {
     let id = UUID()
     let view: NotchTerminalView
-    /// A key went into the shell (spec TE-9).
-    var onInput: (() -> Void)? {
-        didSet { view.onInput = onInput }
-    }
 
     private let onEnd: (TerminalSession, Int32?) -> Void
     private var isEnded = false

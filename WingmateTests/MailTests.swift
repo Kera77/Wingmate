@@ -32,6 +32,14 @@ struct MailTests {
         #expect(MailParser.date(received: 800_000_000) == Date(timeIntervalSinceReferenceDate: 800_000_000))
     }
 
+    @Test func gmailIsLeftToItsOwnBadge() {
+        let gmail = MailAccount(name: "Gmail", isGmail: true, unread: 3, messages: [])
+        let work = MailAccount(name: "Work", isGmail: false, unread: 1, messages: [])
+        #expect(NotificationService.mailBadgeAccounts([gmail, work], hasGmailBadge: true) == [work])
+        #expect(NotificationService.mailBadgeAccounts([gmail, work], hasGmailBadge: false) == [gmail, work])
+        #expect(NotificationService.mailBadgeAccounts([gmail], hasGmailBadge: true) == [gmail])
+    }
+
     @Test func findsInboxes() {
         #expect(MailParser.inboxAccount(url: "imap://ABC-1/INBOX") == "ABC-1")
         #expect(MailParser.inboxAccount(url: "ews://ABC-2/Inbox") == "ABC-2")

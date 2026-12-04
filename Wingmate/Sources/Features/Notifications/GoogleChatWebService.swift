@@ -43,6 +43,9 @@ final class GoogleChatWebService {
     @ObservationIgnored var onReplyProblem: ((String) -> Void)?
     /// Checks the last reply arrived, then goes back to Home (spec GW-30, GW-31).
     @ObservationIgnored var replyConfirmation: Task<Void, Never>?
+    /// The conversation opened only to read it, until the web app is back on Home (spec GW-36).
+    @ObservationIgnored var openedToRead: String?
+    @ObservationIgnored var homeTask: Task<Void, Never>?
 
     private let defaults: UserDefaults
     @ObservationIgnored private var timer: Poller?
@@ -178,6 +181,7 @@ final class GoogleChatWebService {
         // The last background read is enough to compare with: no extra walk of the page (spec GW-20b).
         let before = snapshot
         let wasOpen = before?.openID == key
+        noteOpenedToRead(key)
         if !wasOpen {
             guard await Task.detached(operation: { GoogleChatWebReader.open(id, pid: pid, windowToken: hint) }).value
             else { return nil }
@@ -198,6 +202,8 @@ final class GoogleChatWebService {
     @discardableResult
     func openInApp(title: String) -> Bool {
         guard let pid = Self.webAppPID(), let app = NSRunningApplication(processIdentifier: pid) else { return false }
+        // Opened to be looked at there: it stays (spec GW-36).
+        noteOpenedToRead(nil)
         app.activate()
         guard let conversation = conversation(forTitle: title) else { return true }
         let hint = windowTokenHint
@@ -218,6 +224,7 @@ final class GoogleChatWebService {
         else { return }
         let hint = windowTokenHint
         let id = conversation.id
+        noteOpenedToRead(conversation.key)
         Task {
             _ = await Task.detached { GoogleChatWebReader.open(id, pid: pid, windowToken: hint) }.value
             try? await Task.sleep(for: .milliseconds(800))
