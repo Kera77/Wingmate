@@ -20,7 +20,7 @@ installed() { plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info
 # Waits for this commit's run of a workflow; a job cancelled by the runners is started again.
 wait_for() {
   local run="" state reruns=0
-  for _ in $(seq 1 180); do
+  for _ in $(seq 1 540); do
     [[ -n "$run" ]] || run="$(gh run list --workflow "$1" --commit "$SHA" --event push --limit 1 \
       --json databaseId -q '.[0].databaseId' 2>/dev/null || true)"
     state=""
@@ -35,7 +35,7 @@ wait_for() {
     esac
     sleep 20
   done
-  fail "$1 did not finish in an hour"
+  fail "$1 did not finish in three hours"
 }
 
 [[ "$(git branch --show-current)" == main ]] || fail "not on main"
