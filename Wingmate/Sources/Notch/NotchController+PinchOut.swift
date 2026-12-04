@@ -69,7 +69,7 @@ extension NotchController {
         setHoveredBadge(nil)
         if feature == .notifications { model.notificationsTab = .teams }
         // Opens on the module itself, quicker: nothing of the previous one under it (spec N-34).
-        expand(fromEdge: true, animation: model.isExpanded ? Self.animation : Motion.pinchOpen, into: feature)
+        expand(fromEdge: true, animation: model.isExpanded ? Self.animation : Motion.open, into: feature)
         withAnimation(Self.animation) { model.select(feature, remember: false, exact: true) }
     }
 

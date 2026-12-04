@@ -265,7 +265,7 @@ final class NotchViewModel {
         if expanded {
             // Re-check in case the remembered feature was disabled meanwhile (spec L-2).
             // A merged module opens on its picked tab (MG-10); a pinched indicator's module at once (N-34).
-            currentFeature = feature ?? lastTab(of: settings.hostFeature(of: settings.initialFeature))
+            currentFeature = feature ?? openingFeature
         }
         notifications = expanded ? presented : []
         notificationsCanReply = expanded && !presented.isEmpty && canReply

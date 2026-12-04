@@ -7,7 +7,7 @@ extension NotchController {
     /// Pointing at the closed notch only hints; a swipe down opens it. Wings keep their hover and
     /// a notification under the notch its own setting (spec DS-5).
     private var waitsForOpeningSwipe: Bool {
-        GestureSettings.shared.notchOnSwipe && !settings.hoverPreview && notifications.peek == nil
+        (GestureSettings.shared.notchOnSwipe || model.reveal.closedBySwipe) && !settings.hoverPreview && notifications.peek == nil
     }
 
     private var openingSwipeZone: CGRect {
@@ -24,11 +24,21 @@ extension NotchController {
         panel.ignoresMouseEvents = false
         startHoverTimer()
         guard !model.reveal.hintsOpening else { return }
+        prepareOpening()
         withAnimation(NotchView.quickAnimation) { model.reveal.hintsOpening = true }
+    }
+
+    /// What makes an opening slow is done while the pointer waits: the module is built unseen
+    /// (NotchView), Downloads is read once so its listing is at hand (spec N-37).
+    private func prepareOpening() {
+        model.prepareOpening()
+        guard settings.isSmartRuleOn(.download), settings.isEnabled(.tray) else { return }
+        Task.detached(priority: .userInitiated) { _ = SmartOpening.recentDownload(now: Date()) }
     }
 
     /// The pointer left the notch, or something else took its place: back to its own size.
     func settleOpeningHint() {
+        if model.reveal.closedBySwipe, !openingSwipeZone.contains(NSEvent.mouseLocation) { model.reveal.closedBySwipe = false }
         guard model.reveal.hintsOpening else { return }
         let stays = !model.isExpanded && !callIsShown && !model.isHiddenForMissionControl && waitsForOpeningSwipe
             && openingSwipeZone.contains(NSEvent.mouseLocation)

@@ -51,20 +51,9 @@ extension NotchController {
     }
 
     private func takesVerticalSwipe(_ event: NSEvent) -> Bool {
-        guard model.isShowingNotifications else { return closesTerminalBySwipe(event) }
+        guard model.isShowingNotifications else { return closesBySwipe(event) }
         replyOnSwipeDown(event)
         return false
-    }
-
-    /// A swipe up closes the notch on the terminal: over the top row always, over the shell when
-    /// it stands at its end, so reading back and full-screen programs still scroll (spec TE-11).
-    private func closesTerminalBySwipe(_ event: NSEvent) -> Bool {
-        guard model.currentFeature == .terminal, !event.phase.isEmpty, !model.isShowingSettings,
-              !model.isShowingToggles, !model.isShowingOverlayPage, revealDirection(of: event) == .close,
-              wingsTopRow.contains(NSEvent.mouseLocation) || TerminalStore.shared.selected?.view.isAtEnd != false
-        else { return false }
-        collapse()
-        return true
     }
 
     /// Over a chat card opened by hover a swipe down puts the typing into the reply field, like a

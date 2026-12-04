@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.24 elfogadva** · Utolsó módosítás: 2026-12-04 (v1.24.1)
+> Állapot: **v1.24 elfogadva** · Utolsó módosítás: 2026-12-04 (v1.24.2)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -64,7 +64,9 @@
 | N-32 | (v1.13.1, hiba, AI-20 általánosítása) **Gyors ki-be nyitás sem szürkül el:** ha a notch bezárul (hover vagy gyorsbillentyű), majd a billentyűzet visszaadása előtt újra kinyílik, a visszaadás elmarad (a következő bezárás adja vissza), és a panel nem kerül le a képernyőről a nyitás alatt. Egyszerre csak egy visszaadás fut, akkor is, ha a fókusz-követés (F-17) sorban kérné. Minden nyitáskor a tartalom ablaka látszik és az üveg réteg alatta marad; ha nem így van, a Wingmate visszarendezi és újrarajzolja (napló: `focus` → `content window restored`). |
 | N-33 | (hiba, N-28 javítása) **Azonnali pinch-nyitás:** a széthúzás (pinch out) már a mozdulat legelején nyit (a nagyítás összege 0,04, eddig 0,18), nem kell az ujjakat messzire széthúzni. A pinch in (vissza, N-27, HT-40) továbbra is a hosszabb utat kéri, hogy véletlenül ne csukjon. |
 | N-34 | (v1.21.2, hiba, N-28, N-33 javítása) **Pinch-nyitás a célmodullal, gyorsabban:** a széthúzással (vagy kattintással) nyitott jelző modulja (pl. Tasks) már a nyitás első képkockáján a panel tartalma: a panel egyenesen a modul méretére nő, a modul a nyitással együtt úszik be, mögötte nem tűnik fel az előző modul. A pinch-nyitás rugója gyorsabb (kb. 0,17 s a 0,23 s helyett). |
-| N-35 | (v1.24.1, N-2 módosítása) **Lenyitás swipe-ra:** *Settings › General*: „Open the notch with a swipe down” (alapból be). Bekapcsolva a csukott notch rámutatásra nem nyílik le, csak **kicsit megnő** (8 pt szélesebb, 5 pt magasabb), és két ujjas lefelé swipe-ra (Magic Mouse: lefelé pöccintés) nyílik. Kikapcsolva rámutatásra nyílik (N-2). Wings módban a hover marad; a notch alatti értesítésekre a DS-5 kapcsolója érvényes; a fájl ráhúzása és a gyorsbillentyűk nem változnak. Teljes képernyős app fölött a felső szélre mutatva a notch megjelenik és jelzi, hogy lehúzható. |
+| N-35 | (v1.24.1, N-2 módosítása) **Lenyitás swipe-ra:** *Settings › General*: „Open the notch with a swipe down” (v1.24.2-től alapból ki; mellette a *Close delay*). Bekapcsolva a csukott notch rámutatásra nem nyílik le, csak **kicsit megnő** (8 pt szélesebb, 5 pt magasabb), és két ujjas lefelé swipe-ra (Magic Mouse: lefelé pöccintés) nyílik. Kikapcsolva rámutatásra nyílik (N-2). Wings módban a hover marad; a notch alatti értesítésekre a DS-5 kapcsolója érvényes; a fájl ráhúzása és a gyorsbillentyűk nem változnak. Teljes képernyős app fölött a felső szélre mutatva a notch megjelenik és jelzi, hogy lehúzható. |
+| N-36 | (v1.24.2, TE-11 általánosítása) **Csukás felfelé swipe-ra:** kétujjas felfelé swipe a nyitott notchon bármelyik modulnál azonnal becsukja. Ha a mutató alatti lista lefelé még görgethető, a swipe görget; görgetés után csak 0,7 mp szünettel indított új swipe csuk. A felső soron mindig csuk (Wings módban ott a PV-12 szerint visszahajt). A lakattal rögzített notchot, a beállításokat és a Toggles oldalt nem csukja. Csukás után a notch addig nem nyílik magától, amíg a mutató el nem hagyja; addig lefelé swipe nyitja. |
+| N-37 | (v1.24.2, N-35 javítása) **Gyorsabb lenyitás:** a lefelé swipe már 8 pt után nyit (eddig 20), a nyitás rugója kb. 0,17 s (eddig 0,23), és swipe-os nyitásnál a modul már rámutatáskor, láthatatlanul felépül. |
 
 > Javaslat (nem kötelező): *Nyitási késleltetés* beállítás (alapból 0 s), ha a véletlen nyitások zavarnak, például amikor a menüsor közepére mész az egérrel.
 
@@ -1833,6 +1835,9 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | CS-24 | (CS-16…CS-21 módosítása) **Bármely projekt, saját lépésekkel:** a deploy-jelzés nem csak a Wingmate release-ére szól. `wingmate-deploy start "<cím>" [lépés …]` (a lépések neve sorban, elhagyható), `step <n> [név] [--ci]` vagy `step "<név>"` (a következő lépés), `fail "<hiba>"`, `done`. A lépések száma a megadott listából jön; lista nélkül a már látott lépésekből (a sáv és a karika ennyi szakasz). A sor szövege „<cím> · 3/5 <lépés> · 4 min”, cím nélkül „Deploy”. A `--ci` jelű lépésben a Wingmate a commit GitHub Actions futásait követi (CS-20), **munkafolyamatonként** a legújabbat, a munkafolyamat nevével. A telepítés felismerése (CS-21) csak a Wingmate projekten, „Install” nevű lépésnél. A Wingmate release skillje a saját hét lépését így adja meg. |
 | CS-25 | **Bárhonnan hívható:** a Wingmate indításkor a parancsot a `~/Library/Application Support/Wingmate/bin/wingmate-deploy` helyre teszi (futtatható, a `scripts/deploy-status.sh` másolata). A parancs feljegyzi, melyik AI futtatja (Claude Code: `CLAUDECODE`, Codex: `CODEX_…` környezeti változó, vagy `--agent claude\|codex`), ehhez kerül a karikán (CL-23). A régi formájú fájlokat (`start <verzió> <test\|public>`) is olvassa, a régi hét lépéssel. |
 | CS-26 | **Claude Code minden projektben jelzi:** *Settings › General › AI usage*: „Track deploys in every project” (alapból be). Bekapcsolva a Wingmate a `~/.claude/skills/wingmate-deploy/SKILL.md` skillt telepíti (és frissíti), amely a Claude Code-ot arra kéri, hogy bármilyen deploy, release vagy publikálás lépéseit a `wingmate-deploy` paranccsal jelezze, a projekt saját lépéseivel. Kikapcsolva a skillt törli (csak a Wingmate által írtat). |
+| CS-27 | (javaslat, CS-6 és CS-11 bővítése) **Haladás hover nélkül:** amíg egy munkamenet dolgozik, a csukott notch alatt **egy vékony sor** áll (mint R-28): az app ikonja, a projekt neve, az éppen futó lépés (CS-11) és az eltelt idő („Wingmate · Editing NotchView.swift · 12 min”). Deploy közben a lépés helyén a deploy állása („Deploy 5/7 · CI and release build”, CS-18). Több dolgozó munkamenetnél a legutóbb aktív látszik, mellette „+N”. Százalék nincs, mert a Claude Code nem ad ilyet. |
+| CS-28 | (javaslat) **Mikor tűnik el:** a munka végén a „Claude finished” sor (CN-1), kérdésnél a „Claude asks” / „Claude needs you” sor (CQ-1) váltja fel. Felfelé swipe-ra a következő promptig elrejtve marad. Más jelzés (értesítés, meeting) fölé kerül, teljes képernyős appnál nem látszik. Hoverre a usage karika lenyílója nyílik a munkamenetekkel (CS-6). |
+| CS-29 | (javaslat) **Beállítás:** *Settings › General › AI usage*: „Show session progress at the notch”, alapból **ki** (csak a karika, mint eddig). A munkamenet-hookok kellenek hozzá (CQ-4). |
 | TT-28 | (TT-23 módosítása) **A Free mindig a végén:** a lemezsávban és a feliratai között a **Free** mindig a jobb szélen, utolsóként áll; a többi rész továbbra is a legnagyobbtól a legkisebbig. |
 | TT-29 | (TT-25 javítása) **Visszacsukódó karika:** ha a jobbról beúszó app-részletekben egy karikát (Open/Quit vagy Uninstall) megnyomtunk, majd a részleteket bezárjuk (X, ‹ vagy másik app), a karika visszacsukódik; a lista sorában sem marad kinyitva. |
 | TT-30 | (D-15j kivétele) **Hover nagyítással a Cleanerben:** a Cleaner minden gombja (Stats, Scan, pipák, karikák, Cancel, Move to Trash, Clean, X, ‹) hoverre szürke kiemelés helyett **kicsit megnő** (kb. 8%), nyomásra halványul. |
@@ -1931,6 +1936,7 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | KA-15 | (v1.12.0, QT-9 és TM-20 módosítása) A notch melletti Keep Awake jelző hover-sorában az ikon helyett **Stop** gomb (`stop.fill`, tooltip „Stop”) van, és **nincs nyíl**, ha nem fut időzítő, stopper vagy pomodoro; a némított mikrofon Unmute gombja megmarad. |
 | KA-16 | (v1.13.1, KA-15 kiegészítése) **Restart:** ha a Keep Awake-nek van lejárata (30 perc, 1 / 2 óra, Custom), a notch melletti jelző hover-sorában a Stop előtt **Restart** gomb (`arrow.clockwise`, tooltip „Restart”) is van: ugyanazt az időtartamot most kezdi újra (pl. 1 óránál újra 1:00 van hátra). Indefinitely és „Until a timer ends” módban nincs. Naplóba: `keep awake restarted`. |
 | KA-17 | (v1.24.1, KA-3 és KA-10 kiegészítése) **Until Claude is done:** a Keep Awake választójában új mód: a gép ébren marad, amíg egy Claude Code munkamenet dolgozik, válaszra vár vagy háttérfeladata fut (CL-24 csendkorlátaival), illetve amíg deploy fut; **3 perccel** az utolsó után magától kikapcsol (KA-9). Ha közben a Wingmate újraindul (pl. frissül), a mód folytatódik. |
+| KA-18 | (v1.24.2, KA-17 módosítása) **Until session ends:** a mód új neve; minden AI-munkamenetre vár (Claude Code és Codex, a már futókra és a később indítottakra is), akkor is, ha a Wingmate nem kapott róla eseményt: a munkamenetek naplójának végéből látja, dolgoznak-e (15 perc csend után már nem számít). |
 
 ## 4ő-V. Beállítások exportálása és importálása
 
@@ -2031,6 +2037,21 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | K-39 | (v1.23.0, hiba, K-38 javítása) Az űrlap naptárválasztó mezője csak a kiválasztott naptár nevének végéig ér; ha a név nem fér ki, levágódik, nem lóg túl. |
 | AI-39 | (v1.19.2) **Sablonok gomb kiemelés nélkül:** az AI modul fejlécének sablon-gombja (előre beállított promptok) hoverre nem kap háttér-kiemelést; csak az ikon színe lesz kicsit erősebb. |
 
+## 4ő-X. My Day: a nap áttekintése (tervezett)
+
+| # | Követelmény |
+|---|-------------|
+| MD-1 | **Új modul, *My Day*** (ikon `sun.horizon`): a mai nap három egymás melletti oszlopban: **meetingek, feladatok, időjárás**. A *Settings › Modules* listában ki- és bekapcsolható, alapból be. |
+| MD-2 | **Meetingek (bal oszlop):** a mai, időponthoz kötött események egymás alatt, kezdés szerint: időpont, cím, *Join* gomb, ha van link. A lezajlott halvány, a folyamatban lévő kiemelt. Egész napos esemény nincs benne. Üresen: „No meetings today”. |
+| MD-3 | **Feladatok (középső oszlop):** az Apple Emlékeztetők minden listájából (Reminders, Tasks…) azok a nyitott feladatok, amelyeknek **mára szóló, időponttal megadott** határidejük van, idő szerint; a körrel kipipálhatók. Az időpont nélküli és a korábbi napokról lejárt feladatok nincsenek benne. Üresen: „Nothing due today”. |
+| MD-4 | **Időjárás (jobb oszlop):** helység, mostani hőmérséklet és állapot, napi max/min, a nap hátralévő órái, és ha eső várható, mikor (WX-7 szabálya). Kikapcsolt időjárásnál nincs lekérdezés, az oszlopban *Turn on* gomb áll. Az oszlop kikapcsolt Naptár modul mellett is működik (WX-1 módosítása). |
+| MD-5 | **Magától lenyílik a nap első feloldásakor** (bejelentkezés, képernyőzár feloldása vagy ébredés, a *Not before* időpont után, alap 05:00), naponta egyszer, azon a kijelzőn, ahol az egér van. **Akkor is, ha a modul ki van kapcsolva**; ilyenkor máshol nem jelenik meg. Fókusz alatt is lenyílik; hívás közben a hívás végéig vár. Nem várja meg az időjárást, az oszlop menet közben töltődik be. |
+| MD-6 | **Becsukódás:** a billentyűzetet nem veszi el. Ha az egér nem megy rá, 20 mp után becsukódik; ha rajta van, nyitva marad, és elhagyva a szokásos módon csukódik. Felfelé swipe-ra azonnal. Nem lesz az utoljára használt modul (SO-11). |
+| MD-7 | **A mostani reggeli jelzések helyett (WX-7, WX-8, SO-7, SO-8 és HT-19 módosítása):** a reggeli időjárás-értesítés és az első hover-nyitás Naptárra ugrása megszűnik. A *Morning forecast* kapcsoló helyén „Open My Day on the first unlock” áll a *Not before* idővel; a korábbi állását átveszi. |
+| MD-8 | A modul átméretezhető (RS-1…RS-6), az oszlopok vele nőnek, és külön görgethetők. Modulleírás, első használati tipp, súgó és What's new sor készül hozzá. |
+
+---
+
 ## 5. Nyitott kérdések
 
 Jelenleg nincs.
@@ -2077,6 +2098,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.24.2** | Teszt build: csukás felfelé swipe-ra (N-36), gyorsabb lenyitás (N-37), a swipe-os nyitás alapból ki (N-35), Keep Awake minden AI-munkamenet végéig (KA-18) |
 | **v1.24.1** | Teszt build: a notch swipe-ra nyílik (N-35), mindig rögzített képszerkesztő (SH-42), dobozán belül nyíló hónap (R-36), usage karika csak használat közben (CL-24), Keep Awake, amíg a Claude kész nem lesz (KA-17) |
 | **v1.24.0** | Publikus kiadás: az 1.23.1 teszt build újdonságai, valamint nyitva maradó képszerkesztő a színpanel mellett (SH-41), sötét villanás nélküli feladatrészletek (R-35), dobozon belül maradó hover (D-41), teljes IP-cím és lemezsebesség a Statsban (SY-16) |
 | **v1.23.1** | Teszt build: hívás a notch sorában (P-8), fényerő csúszka javítása (ES-6), azonnal gépelhető és a szokásos módon csukódó terminál (TE-10, TE-11), Google Chat vissza a Kezdőlapra olvasás után (GW-36), Gmail nélküli Mail-jelvény (GM-19) |

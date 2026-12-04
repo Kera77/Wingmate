@@ -7,9 +7,11 @@ numbers. A test checks this.
 
 ## The notch
 
-- Point at the notch: it grows a little, and a two-finger swipe down (a flick down on a Magic Mouse)
-  opens it. To open it just by pointing at it, turn off Settings › General › Open the notch with a
-  swipe down. Move away and it closes after a short delay (Settings › General › Close delay).
+- Point at the notch and it opens. With Settings › General › Open the notch with a swipe down on, it
+  only grows a little, and a two-finger swipe down (a flick down on a Magic Mouse) opens it. Move away
+  and it closes after a short delay (Close delay, in the same place).
+- A two-finger swipe up over a module closes the notch at once. A list with more below scrolls
+  instead; over the top row the swipe always closes. A notch held open with the lock stays.
 - The lock in the top row keeps the notch open until you click it again. A module set to Pin with
   its shortcut (Settings › Modules) pins the notch only while it shows: move to another module and
   the pin goes by itself.
@@ -51,7 +53,8 @@ numbers. A test checks this.
 - The moon in the top row turns a Focus on: its lengths open under it. Closing the list keeps it on
   until you turn it off; a click on its icon beside the notch turns it off. ⌘-drag moves a button.
 - The cup is Keep Awake: it keeps the Mac awake for as long as you pick (also a custom length). Until
-  Claude is done lasts while a Claude Code session or a deploy runs, and three minutes more.
+  session ends lasts while any AI session (Claude Code or Codex, also one started later) or a deploy
+  runs, and three minutes more.
   Settings › Tools has Keep the display awake too, Turn off on battery and Keep Awake beside the notch.
 - The switch button holds more quick toggles as tiles. Quick shortcuts can be given to them in
   Settings › Modules › Quick shortcuts.

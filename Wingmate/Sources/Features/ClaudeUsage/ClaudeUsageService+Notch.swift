@@ -6,7 +6,7 @@ extension ClaudeUsageService {
     func start(following sessions: ClaudeSessionService) {
         claudeCodeBusy = { sessions.isBusy() }
         deployingAIs = { sessions.deployingAIs() }
-        KeepAwake.shared.follow(sessions) // Until Claude is done (spec KA-17).
+        KeepAwake.shared.follow(sessions) // Until session ends (spec KA-17).
         start()
         // Nothing else redraws the notch when a deploy's minute or the idle time is over (spec CL-24).
         let isOn = { [settings] in settings.isEnabled(.claudeUsage) }

@@ -24,3 +24,14 @@ extension NotchViewModel {
         hoveredBadge = badge
     }
 }
+
+extension NotchViewModel {
+    /// The module the notch opens on.
+    var openingFeature: FeatureID { lastTab(of: settings.hostFeature(of: settings.initialFeature)) }
+
+    /// The closed notch builds that module already, so it does not slide in later (spec N-37).
+    func prepareOpening() {
+        guard !isExpanded, currentFeature != openingFeature else { return }
+        select(openingFeature, remember: false)
+    }
+}

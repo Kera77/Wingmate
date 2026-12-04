@@ -44,7 +44,7 @@ private final class HandoffView: NSView {
               inner.convert(inner.bounds, to: nil).contains(event.locationInWindow)
         else { return true }
         let down = event.scrollingDeltaY < 0
-        let innerCanMove = down ? !Self.isAtEnd(inner) : !Self.isAtStart(inner)
+        let innerCanMove = down ? !inner.isAtEnd : !Self.isAtStart(inner)
         guard !innerCanMove else { return true }
         outer.scrollWheel(with: event)
         return false
@@ -55,10 +55,13 @@ private final class HandoffView: NSView {
         let shown = scrollView.contentView.documentVisibleRect
         return document.isFlipped ? shown.minY <= document.bounds.minY + 1 : shown.maxY >= document.bounds.maxY - 1
     }
+}
 
-    private static func isAtEnd(_ scrollView: NSScrollView) -> Bool {
-        guard let document = scrollView.documentView else { return true }
-        let shown = scrollView.contentView.documentVisibleRect
+extension NSScrollView {
+    /// Nothing more below to scroll to.
+    var isAtEnd: Bool {
+        guard let document = documentView else { return true }
+        let shown = contentView.documentVisibleRect
         return document.isFlipped ? shown.maxY >= document.bounds.maxY - 1 : shown.minY <= document.bounds.minY + 1
     }
 }

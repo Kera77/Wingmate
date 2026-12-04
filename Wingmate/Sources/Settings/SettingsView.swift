@@ -163,7 +163,7 @@ private struct GeneralSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            GestureFocusSettingsSections()
+            GestureFocusSettingsSections(settings: settings)
             Section {
                 Toggle("Incoming calls in the notch", isOn: $settings.callsEnabled)
                 Toggle("Keep the Phone app in the Dock during calls", isOn: $settings.keepsPhoneInDock)
@@ -238,15 +238,6 @@ private struct GeneralSettingsView: View {
                     + "\"Finished\" stays under the notch until you swipe it up. While you are in another app, a question's "
                     + "options and a permission's Allow / Deny show as buttons; the X answers in Claude Code instead. "
                     + "The question hooks also fill AI › Sessions.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Section {
-                SettingsSlider(title: "Close delay", value: $settings.closeDelay, range: AppSettings.closeDelayRange, step: 0.1) {
-                    String(format: "%.1f s", $0)
-                }
-            } footer: {
-                Text("How long the notch stays open after the pointer leaves it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
