@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(gh api -X POST repos/Kera77/Wingmate/git/refs -f ref=refs/tags/v:*)"
-    ]
-  }
-}

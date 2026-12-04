@@ -40,19 +40,16 @@ step 7 succeeds, `./scripts/deploy-status.sh done`. The script never fails, so i
    waits for CI on the same commit, builds, signs with the self-signed "Wingmate Self-Signed"
    certificate and publishes `Wingmate-X.Y.Z.zip/.dmg`, `Wingmate.dmg` (fixed name, for Homebrew)
    and `SHA256SUMS.txt`.
-   In a cloud session (claude.ai/code) the git proxy refuses tag pushes (403). There create the tag
-   through the API instead, with the full commit id written out (the owner allowed exactly this in
-   `.claude/settings.json`):
-   `gh api -X POST repos/Kera77/Wingmate/git/refs -f ref=refs/tags/vX.Y.Z -f sha=<full sha of main>`.
-   This starts `release.yml` the same way. Watch both runs with `gh run watch <id> --exit-status` in the
+   A cloud session (claude.ai/code) cannot release: its git proxy refuses tag pushes and ref writes
+   through the API. It stops after pushing `main` and tells the owner to run on the Mac, in the
+   Wingmate folder: `git fetch origin && git tag vX.Y.Z origin/main && git push origin vX.Y.Z`,
+   then restart Wingmate once the release is out (or continue in a session running on the Mac). Watch both runs with `gh run watch <id> --exit-status` in the
    background. Runners sometimes cancel queued jobs after ~15 min: `gh run rerun <id> --failed`,
    do not change the code for it.
 5. Only when **both** the main CI run and the release succeeded, install as the very last
    step: restart the app (`osascript -e 'quit app "Wingmate"'; open /Applications/Wingmate.app`);
    it finds the release within ~20 s and updates itself (`~/Library/Logs/Wingmate/updates.log`).
    Fallback: `./scripts/install.sh vX.Y.Z`.
-   A cloud session cannot reach the Mac: ask the owner to restart Wingmate (or wait: a public release
-   reaches everyone within 6 hours, a test build the owner's app with Beta updates on), and skip step 6.
    Going back (spec RF-21): `./scripts/install.sh v<previous>`; for an older tag it also turns
    automatic updates off
    (`defaults write com.peterkereki.Wingmate updatesManual -bool true`), or the app would update
