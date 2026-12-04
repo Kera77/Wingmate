@@ -6,7 +6,7 @@ import Observation
 enum KeepAwakeLength: Hashable, Sendable {
     case minutes(Int)
     case untilTimerEnds
-    /// While a Claude session works or a deploy runs (spec KA-17).
+    /// While any AI session works or a deploy runs (spec KA-17, KA-18).
     case untilSessionsEnd
     case indefinitely
 
@@ -24,7 +24,7 @@ enum KeepAwakeLength: Hashable, Sendable {
         switch self {
         case .minutes(let minutes): Self.title(minutes: minutes)
         case .untilTimerEnds: "Until a timer ends"
-        case .untilSessionsEnd: "Until Claude is done"
+        case .untilSessionsEnd: "Until session ends"
         case .indefinitely: "Indefinitely"
         }
     }
@@ -118,7 +118,7 @@ final class KeepAwake {
     /// Told when it turns itself off, with the HUD line (spec KA-9).
     @ObservationIgnored var onEndedByItself: ((String) -> Void)?
 
-    /// A Claude session works or a deploy runs, and when one last did (spec KA-17).
+    /// An AI session works or a deploy runs, and when one last did (spec KA-17).
     @ObservationIgnored private var sessionsAtWork: () -> Bool = { false }
     @ObservationIgnored private var lastSessionWork = Date.distantPast
 
@@ -226,10 +226,15 @@ final class KeepAwake {
         if let end = Self.end(now: now, until: until, battery: batteryBelowLimit) { return stop(end) }
         guard length == .untilSessionsEnd else { return }
         if sessionsAtWork() { lastSessionWork = now }
+        // Also the sessions that send no events, e.g. Codex's or ones older than this launch (spec KA-18).
+        Task { [weak self] in
+            let working = await Task.detached(priority: .utility) { AISessionLogs.anyAtWork() }.value
+            if working { self?.lastSessionWork = Date() }
+        }
         if Self.sessionsEnded(lastWork: lastSessionWork, now: now) { stop(.expired) }
     }
 
-    /// Claude has been done for three minutes: the Mac may sleep (spec KA-17).
+    /// Every session has been done for three minutes: the Mac may sleep (spec KA-17).
     nonisolated static func sessionsEnded(lastWork: Date, now: Date) -> Bool { now.timeIntervalSince(lastWork) >= 180 }
 
     /// Told at launch which sessions to wait for (spec KA-17).

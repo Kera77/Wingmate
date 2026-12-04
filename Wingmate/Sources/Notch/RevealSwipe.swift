@@ -12,10 +12,12 @@ struct RevealSwipe {
         case close
     }
 
-    static let threshold: CGFloat = 20
+    var threshold: CGFloat = 20
     static let dominance: CGFloat = 2
     /// Events without a gesture phase (a wheel) further apart than this start a new gesture.
     static let wheelGap: TimeInterval = 0.3
+
+    init(threshold: CGFloat = 20) { self.threshold = threshold }
 
     private var down: CGFloat = 0
     private var across: CGFloat = 0
@@ -35,7 +37,7 @@ struct RevealSwipe {
         lastTime = time
         down += fingerDown
         across += abs(deltaX)
-        guard !fired, abs(down) >= Self.threshold, abs(down) >= across * Self.dominance else { return nil }
+        guard !fired, abs(down) >= threshold, abs(down) >= across * Self.dominance else { return nil }
         fired = true
         return down > 0 ? .open : .close
     }
@@ -46,7 +48,13 @@ struct RevealSwipe {
 @Observable
 final class DropdownReveal {
     @ObservationIgnored var swipe = RevealSwipe()
-    @ObservationIgnored var opening = RevealSwipe()
+    /// Opens at the start of the swipe (spec N-37).
+    @ObservationIgnored var opening = RevealSwipe(threshold: 8)
     /// The closed notch grows a little under the pointer: a swipe down opens it (spec N-35).
     var hintsOpening = false
+    /// A swipe up closed the notch under the pointer: no opening by itself until it leaves (spec N-36).
+    @ObservationIgnored var closedBySwipe = false
+    /// The current swipe up may close the notch, and when a list last took the scrolling (spec N-36).
+    @ObservationIgnored var mayClose = false
+    @ObservationIgnored var lastScrolled: TimeInterval = -.infinity
 }

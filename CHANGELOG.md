@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.24.2] - 2026-12-04
+
+### Added
+- A two-finger swipe up over a module closes the notch (N-36). Tour and user guide updated.
+
+### Changed
+- The notch opens faster, above all with a swipe down: the swipe counts sooner and the module is ready
+  before it (N-37).
+- Opening the notch with a swipe down is off by default; Close delay moved beside it in Settings › General (N-35).
+- Keep Awake: "Until Claude is done" is now "Until session ends" and waits for every AI session, Claude
+  Code and Codex alike, also ones started later (KA-18). User guide updated.
+
 ## [1.24.1] - 2026-12-04
 
 ### Added

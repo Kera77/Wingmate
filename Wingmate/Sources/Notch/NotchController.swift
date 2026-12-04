@@ -219,7 +219,7 @@ final class NotchController {
     /// preview: only the small preview first (PV-1); smart: opened by hover, the module may follow
     /// what is going on (SO-1); fromEdge: from the closed notch's edge, a pinch closes it (N-27).
     func expand(
-        preview: Bool = false, smart: Bool = false, fromEdge: Bool = false, animation: Animation = Motion.spring,
+        preview: Bool = false, smart: Bool = false, fromEdge: Bool = false, animation: Animation = Motion.open,
         into feature: FeatureID? = nil
     ) {
         let edge = noteEdgeOrigin(opening: true) || fromEdge || notifications.peek != nil

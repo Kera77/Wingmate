@@ -80,7 +80,7 @@ final class GestureSettings {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         dropdownsOnSwipe = defaults.bool(forKey: Key.dropdownsOnSwipe)
-        notchOnSwipe = defaults.object(forKey: Key.notchOnSwipe) as? Bool ?? true
+        notchOnSwipe = defaults.bool(forKey: Key.notchOnSwipe)
         edgeSliders = defaults.bool(forKey: Key.edgeSliders)
         edgeVolume = defaults.object(forKey: Key.edgeVolume) as? Bool ?? true
         edgeBrightness = defaults.object(forKey: Key.edgeBrightness) as? Bool ?? true

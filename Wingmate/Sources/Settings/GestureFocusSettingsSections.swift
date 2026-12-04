@@ -2,14 +2,19 @@ import SwiftUI
 
 /// Settings › General: notifications on a swipe and the trackpad's edge sliders (spec DS-1, DS-4, ES-1…ES-3).
 struct GestureFocusSettingsSections: View {
+    @Bindable var settings: AppSettings
     @Bindable var gestures = GestureSettings.shared
 
     var body: some View {
         Section {
             Toggle("Open the notch with a swipe down", isOn: $gestures.notchOnSwipe)
+            SettingsSlider(title: "Close delay", value: $settings.closeDelay, range: AppSettings.closeDelayRange, step: 0.1) {
+                String(format: "%.1f s", $0)
+            }
         } footer: {
             footer("Point at the notch: it grows a little, and a two-finger swipe down (or a flick down on a Magic Mouse) "
-                + "opens it. Off, it opens as soon as you point at it. Wingmate Wings always open on hover.")
+                + "opens it. Off, it opens as soon as you point at it. Wingmate Wings always open on hover. "
+                + "Close delay: how long the notch stays open after the pointer leaves it; a swipe up over it closes it at once.")
         }
         Section {
             Toggle("Open notifications with a swipe down", isOn: $gestures.dropdownsOnSwipe)

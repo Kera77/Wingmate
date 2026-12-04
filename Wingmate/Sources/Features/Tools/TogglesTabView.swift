@@ -155,7 +155,7 @@ struct TogglesTabView: View {
         if toggle == .shortcut { return Self.shortcutNote() }
         guard toggle == .keepAwake, toggles.isOn(.keepAwake) else { return nil }
         if toggles.keepAwakeUntilTimerEnds { return "Until a timer ends" }
-        if KeepAwake.shared.length == .untilSessionsEnd { return "Until Claude is done" }
+        if KeepAwake.shared.length == .untilSessionsEnd { return "Until session ends" }
         if let until = toggles.keepAwakeUntil { return "Until \(until.formatted(date: .omitted, time: .shortened))" }
         return nil
     }

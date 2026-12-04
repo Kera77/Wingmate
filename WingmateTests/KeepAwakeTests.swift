@@ -23,6 +23,22 @@ struct KeepAwakeTests {
         #expect(KeepAwakeLength.firstDefault == .minutes(60))
     }
 
+    /// Spec KA-18: any AI's session in the middle of a task, from the end of its log.
+    @Test func everyAIsLogTellsWhetherItWorks() {
+        let prompt = #"{"type":"user","message":{"role":"user","content":"Hi"}}"#
+        let tool = #"{"type":"assistant","message":{"role":"assistant","stop_reason":"tool_use"}}"#
+        let end = #"{"type":"assistant","message":{"role":"assistant","stop_reason":"end_turn"}}"#
+        let note = #"{"type":"system","subtype":"stop_hook_summary"}"#
+        #expect(AISessionLogs.isAtWork(.claude, log: [end, prompt].joined(separator: "\n")))
+        #expect(AISessionLogs.isAtWork(.claude, log: [prompt, tool, note].joined(separator: "\n")))
+        #expect(!AISessionLogs.isAtWork(.claude, log: [prompt, tool, end, note].joined(separator: "\n")))
+        let started = #"{"type":"event_msg","payload":{"type":"task_started"}}"#
+        let complete = #"{"type":"event_msg","payload":{"type":"task_complete"}}"#
+        #expect(AISessionLogs.isAtWork(.chatgpt, log: [complete, started].joined(separator: "\n")))
+        #expect(!AISessionLogs.isAtWork(.chatgpt, log: [started, complete].joined(separator: "\n")))
+        #expect(!AISessionLogs.isAtWork(.chatgpt, log: ""))
+    }
+
     @Test func whatIsLeftIsShort() {
         #expect(KeepAwakeLength.remaining(24 * 60) == "24m")
         #expect(KeepAwakeLength.remaining(10) == "1m")
