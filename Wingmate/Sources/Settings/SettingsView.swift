@@ -376,7 +376,7 @@ private struct CalendarSettingsView: View {
                     .foregroundStyle(.secondary)
             }
             Section {
-                BookingCalendarPicker(service: calendar, title: "Block time in")
+                BookingCalendarPicker(service: calendar, title: "Default calendar for blocked time")
             }
             WeatherSettingsSection()
         }

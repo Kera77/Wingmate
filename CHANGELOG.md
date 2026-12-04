@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-04
+
+Public release: everything from the 1.21.1–1.21.4 test builds, and:
+
+### Changed
+- Calendar: the block-time form always shows its calendar (with the account) as a picker; the one
+  picked there becomes the default. In Settings › Calendar it is "Default calendar for blocked time"
+  (K-38). User guide updated.
+- Smart opening: right after a download the next hover opening is the Tray, before the meeting,
+  notifications and the other rules; once per file (SO-12). User guide updated.
+
+### Fixed
+- Tasks: the date's month in a task's details always shows the whole month; the first week is no
+  longer cut off and can be picked, also when the notch grows around it (R-34).
+
 ## [1.21.4] - 2026-12-03
 
 ### Added
