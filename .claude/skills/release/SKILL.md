@@ -31,7 +31,7 @@ CS-16). `release.sh` reports the rest. If you stop earlier: `./scripts/deploy-st
    `[X.Y.Z] - YYYY-MM-DD` (keep an empty `[Unreleased]` above it). In `docs/SPEC.md` update the
    status line (`> Állapot: **vX.Y elfogadva** · Utolsó módosítás: …`), add a row to the version
    table (section 7, newest on top) and the requirement rows. Do all of it in one step. Commit.
-3. `./scripts/release.sh X.Y.Z` **in the background** (15–30 min), then end the turn: you are woken
+3. `./scripts/release.sh X.Y.Z` **in the background** (15–30 min, longer when GitHub has no free runner), then end the turn: you are woken
    when it finishes. Do not poll it. It runs preflight, pushes `main` and the tag, waits for CI and
    the release build, restarts the app so it updates itself, checks that it keeps running, and
    prints `RELEASE ok` or `RELEASE FAILED: <reason>`. After a failure: fix, commit and run it again.
