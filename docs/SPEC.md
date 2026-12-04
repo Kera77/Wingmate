@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.22 elfogadva** · Utolsó módosítás: 2026-12-04 (v1.22.0)
+> Állapot: **v1.23 elfogadva** · Utolsó módosítás: 2026-12-04 (v1.23.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2013,6 +2013,7 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | K-36 | (v1.21.4) **Visszavonás:** mentés után 8 másodpercig **Undo** látszik. |
 | K-37 | (v1.21.4) A foglalás **elfoglaltként** kerül be, és a listában, az idővonalon és a visszaszámlálóban ugyanolyan, mint a többi esemény. |
 | K-38 | (v1.22.0, K-35 módosítása) **Alapértelmezett naptár a foglalásnál:** az időfoglalás űrlapján mindig látszik a célnaptár (naptár és fiók neve) választóként; amit ott választasz, az lesz az **alapértelmezett** a következő foglalásokhoz is. A *Settings › Calendar* alatt **Default calendar for blocked time** néven állítható. |
+| K-39 | (v1.23.0, hiba, K-38 javítása) Az űrlap naptárválasztó mezője csak a kiválasztott naptár nevének végéig ér; ha a név nem fér ki, levágódik, nem lóg túl. |
 | AI-39 | (v1.19.2) **Sablonok gomb kiemelés nélkül:** az AI modul fejlécének sablon-gombja (előre beállított promptok) hoverre nem kap háttér-kiemelést; csak az ikon színe lesz kicsit erősebb. |
 
 ## 5. Nyitott kérdések
@@ -2061,6 +2062,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.23.0** | Publikus kiadás: az időfoglalás naptárválasztó mezője csak a szövege végéig ér (K-39) |
 | **v1.22.0** | Publikus kiadás: az 1.21.1–1.21.4 teszt buildek újdonságai (pinch-nyitás, gyors első váltás, éles szöveg, időfoglalás a Naptárból, deploy a usage karikán), valamint alapértelmezett naptár a foglalás űrlapján (K-38), az egész hónap kiválasztható a feladat dátumánál (R-34), letöltés után a Tray nyílik elsőként (SO-12) |
 | **v1.21.4** | Teszt build: időfoglalás a Naptár modulból, + gombbal vagy az idővonalon húzva, Google Naptárba is (K-32…K-37) |
 | **v1.21.3** | Teszt build: deploy a usage karikán lépésenként (CL-23), fehér szám a karikában (CL-22), bármely projekt deployja saját lépésekkel, bárhonnan hívható parancs és Claude Code skill (CS-24…CS-26) |

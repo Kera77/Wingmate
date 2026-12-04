@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-04
+
+Public release.
+
+### Fixed
+- Calendar: the calendar picker in the block-time form is only as wide as its text, and a long name
+  is cut instead of reaching over the edge (K-39).
+
 ## [1.22.0] - 2026-12-04
 
 Public release: everything from the 1.21.1–1.21.4 test builds, and:

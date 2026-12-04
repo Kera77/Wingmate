@@ -94,9 +94,18 @@ private struct BookingForm: View {
     /// The calendar is always shown and can be changed here; the choice stays the default (spec K-38).
     private var note: some View {
         HStack(spacing: 8) {
-            BookingCalendarPicker(service: service, title: "Calendar")
-                .font(.notch(size: 11))
-                .fixedSize()
+            // A menu is as wide as its text; a pop-up picker is as wide as its longest calendar name (spec K-39).
+            HStack(spacing: 6) {
+                Text("Calendar")
+                Menu(service.bookingCalendar.map(BookingCalendarPicker.name) ?? "Choose…") {
+                    BookingCalendarPicker(service: service, title: "Calendar")
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                }
+                .accessibilityLabel("Calendar")
+                .accessibilityValue(service.bookingCalendar.map(BookingCalendarPicker.name) ?? "Choose…")
+            }
+            .font(.notch(size: 11))
             if let error = booking.error {
                 noteText(error, color: Theme.red)
             } else if let event = CalendarBooking.overlap(draft.wrappedValue.interval, in: service.events) {
@@ -115,6 +124,8 @@ struct BookingCalendarPicker: View {
     var service: CalendarService
     let title: String
 
+    static func name(_ calendar: EKCalendar) -> String { "\(calendar.title) (\(calendar.source.title))" }
+
     var body: some View {
         Picker(title, selection: Binding(
             get: { service.bookingCalendar?.calendarIdentifier },
@@ -122,7 +133,7 @@ struct BookingCalendarPicker: View {
         )) {
             Text("Choose…").tag(String?.none)
             ForEach(service.writableCalendars, id: \.calendarIdentifier) { calendar in
-                Text("\(calendar.title) (\(calendar.source.title))").tag(Optional(calendar.calendarIdentifier))
+                Text(Self.name(calendar)).tag(Optional(calendar.calendarIdentifier))
             }
         }
     }
