@@ -145,7 +145,7 @@ struct NotchView: View {
         model.shownIndicator.flatMap { indicatorItems.indices.contains($0) ? $0 : nil }
     }
 
-    var size: CGSize { model.isExpanded ? model.openSize : collapsedSize }
+    var size: CGSize { model.isExpanded ? model.openSize : hinted(collapsedSize) }
 
     var body: some View {
         // Content lives inside the black background and is clipped by it, so both grow and

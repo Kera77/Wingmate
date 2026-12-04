@@ -33,6 +33,7 @@ final class GestureSettings {
 
     private enum Key {
         static let dropdownsOnSwipe = "dropdownsOnSwipe"
+        static let notchOnSwipe = "notchOnSwipe"
         static let edgeSliders = "edgeSliders"
         static let edgeVolume = "edgeSliderVolume"
         static let edgeBrightness = "edgeSliderBrightness"
@@ -45,6 +46,11 @@ final class GestureSettings {
     /// The small notifications under the notch open only with a swipe down (spec DS-4, DS-5).
     var dropdownsOnSwipe: Bool {
         didSet { defaults.set(dropdownsOnSwipe, forKey: Key.dropdownsOnSwipe) }
+    }
+
+    /// The closed notch opens with a swipe down instead of by itself (spec N-35).
+    var notchOnSwipe: Bool {
+        didSet { defaults.set(notchOnSwipe, forKey: Key.notchOnSwipe) }
     }
 
     /// Sliding along the trackpad's edges sets the levels (spec ES-1).
@@ -74,6 +80,7 @@ final class GestureSettings {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         dropdownsOnSwipe = defaults.bool(forKey: Key.dropdownsOnSwipe)
+        notchOnSwipe = defaults.object(forKey: Key.notchOnSwipe) as? Bool ?? true
         edgeSliders = defaults.bool(forKey: Key.edgeSliders)
         edgeVolume = defaults.object(forKey: Key.edgeVolume) as? Bool ?? true
         edgeBrightness = defaults.object(forKey: Key.edgeBrightness) as? Bool ?? true

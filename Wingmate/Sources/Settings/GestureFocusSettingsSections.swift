@@ -6,6 +6,12 @@ struct GestureFocusSettingsSections: View {
 
     var body: some View {
         Section {
+            Toggle("Open the notch with a swipe down", isOn: $gestures.notchOnSwipe)
+        } footer: {
+            footer("Point at the notch: it grows a little, and a two-finger swipe down (or a flick down on a Magic Mouse) "
+                + "opens it. Off, it opens as soon as you point at it. Wingmate Wings always open on hover.")
+        }
+        Section {
             Toggle("Open notifications with a swipe down", isOn: $gestures.dropdownsOnSwipe)
         } footer: {
             footer("A new notification, Beeper message or screenshot under the notch stays small on hover; "

@@ -125,8 +125,11 @@ final class ClaudeUsageService {
         didSet { settings.defaults.set(gptSessionPinned, forKey: Self.gptPinnedKey) }
     }
     static let gptPinnedKey = "gptSessionPinned"
-    /// A Claude Code session is working or waiting (set by the app, spec CL-20).
-    @ObservationIgnored var claudeCodeBusy: () -> Bool = { false }
+    /// A Claude Code session is working or waiting; nil while unknown (set by the app, spec CL-20, CL-24).
+    @ObservationIgnored var claudeCodeBusy: () -> Bool? = { nil }
+    /// What the ring showed at the last look; a change redraws the notch (spec CL-24).
+    var ringState = RingState()
+    @ObservationIgnored var ringPollers: [Poller] = []
     /// The AIs whose ring shows a deploy (spec CL-23).
     @ObservationIgnored var deployingAIs: () -> Set<AIProvider> = { [] }
     /// When Codex last wrote its log: ChatGPT is in use (spec CL-20).

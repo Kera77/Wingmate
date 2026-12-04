@@ -6,6 +6,8 @@ import Observation
 enum KeepAwakeLength: Hashable, Sendable {
     case minutes(Int)
     case untilTimerEnds
+    /// While a Claude session works or a deploy runs (spec KA-17).
+    case untilSessionsEnd
     case indefinitely
 
     /// The fixed choices of the menu (spec KA-3).
@@ -22,6 +24,7 @@ enum KeepAwakeLength: Hashable, Sendable {
         switch self {
         case .minutes(let minutes): Self.title(minutes: minutes)
         case .untilTimerEnds: "Until a timer ends"
+        case .untilSessionsEnd: "Until Claude is done"
         case .indefinitely: "Indefinitely"
         }
     }
@@ -39,6 +42,7 @@ enum KeepAwakeLength: Hashable, Sendable {
         switch self {
         case .minutes(let minutes): String(minutes)
         case .untilTimerEnds: "untilTimer"
+        case .untilSessionsEnd: "untilSessions"
         case .indefinitely: "indefinitely"
         }
     }
@@ -46,6 +50,7 @@ enum KeepAwakeLength: Hashable, Sendable {
     init?(stored: String) {
         switch stored {
         case "untilTimer": self = .untilTimerEnds
+        case "untilSessions": self = .untilSessionsEnd
         case "indefinitely": self = .indefinitely
         default:
             guard let minutes = Int(stored), (1...Self.maxMinutes).contains(minutes) else { return nil }
@@ -113,6 +118,10 @@ final class KeepAwake {
     /// Told when it turns itself off, with the HUD line (spec KA-9).
     @ObservationIgnored var onEndedByItself: ((String) -> Void)?
 
+    /// A Claude session works or a deploy runs, and when one last did (spec KA-17).
+    @ObservationIgnored private var sessionsAtWork: () -> Bool = { false }
+    @ObservationIgnored private var lastSessionWork = Date.distantPast
+
     @ObservationIgnored private var systemAssertion: IOPMAssertionID?
     @ObservationIgnored private var displayAssertion: IOPMAssertionID?
     @ObservationIgnored private var ticker: Timer?
@@ -121,6 +130,7 @@ final class KeepAwake {
 
     private static let lastKey = "keepAwakeLast"
     private static let customKey = "keepAwakeCustom"
+    private static let resumeKey = "keepAwakeResume"
     /// The longest gap between two looks at the end and the battery (spec KA-7).
     static let checkInterval: TimeInterval = 15
 
@@ -146,6 +156,7 @@ final class KeepAwake {
         self.length = length
         until = length.seconds.map { Date().addingTimeInterval($0) }
         isOn = true
+        lastSessionWork = Date()
         defaults.set(length.stored, forKey: Self.lastKey)
         if isCustom {
             lastCustom = length
@@ -176,6 +187,8 @@ final class KeepAwake {
         releaseAssertions()
         ticker?.invalidate()
         ticker = nil
+        // An update restarts Wingmate in the middle of a session: it goes on afterwards (spec KA-17).
+        defaults.set(reason == .quit && length == .untilSessionsEnd, forKey: Self.resumeKey)
         isOn = false
         length = nil
         until = nil
@@ -210,7 +223,20 @@ final class KeepAwake {
     /// The end, then the battery (spec KA-7, KA-8).
     func check(now: Date = Date()) {
         guard isOn else { return }
-        if let end = Self.end(now: now, until: until, battery: batteryBelowLimit) { stop(end) }
+        if let end = Self.end(now: now, until: until, battery: batteryBelowLimit) { return stop(end) }
+        guard length == .untilSessionsEnd else { return }
+        if sessionsAtWork() { lastSessionWork = now }
+        if Self.sessionsEnded(lastWork: lastSessionWork, now: now) { stop(.expired) }
+    }
+
+    /// Claude has been done for three minutes: the Mac may sleep (spec KA-17).
+    nonisolated static func sessionsEnded(lastWork: Date, now: Date) -> Bool { now.timeIntervalSince(lastWork) >= 180 }
+
+    /// Told at launch which sessions to wait for (spec KA-17).
+    func follow(_ sessions: ClaudeSessionService) {
+        sessionsAtWork = { sessions.hasUnfinishedWork() }
+        if defaults.bool(forKey: Self.resumeKey) { start(.untilSessionsEnd) }
+        defaults.removeObject(forKey: Self.resumeKey)
     }
 
     nonisolated static func end(now: Date, until: Date?, battery: Int?) -> KeepAwakeEnd? {

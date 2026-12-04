@@ -269,7 +269,8 @@ extension NotchController {
     func setHiddenForMissionControl(_ hidden: Bool) {
         guard model.isHiddenForMissionControl != hidden else { return }
         model.isHiddenForMissionControl = hidden
-        if hidden { collapse() }
+        // The screenshot editor only slides away and comes back (spec SH-42).
+        if hidden, model.editor == nil { collapse() }
         // Back on, the pointer logic decides about clicks again.
         if hidden { panel.ignoresMouseEvents = true }
     }

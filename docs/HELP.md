@@ -7,8 +7,9 @@ numbers. A test checks this.
 
 ## The notch
 
-- Move the pointer up to the notch to open it; no click is needed. Move away and it closes after
-  a short delay (Settings › General › Close delay).
+- Point at the notch: it grows a little, and a two-finger swipe down (a flick down on a Magic Mouse)
+  opens it. To open it just by pointing at it, turn off Settings › General › Open the notch with a
+  swipe down. Move away and it closes after a short delay (Settings › General › Close delay).
 - The lock in the top row keeps the notch open until you click it again. A module set to Pin with
   its shortcut (Settings › Modules) pins the notch only while it shows: move to another module and
   the pin goes by itself.
@@ -49,7 +50,8 @@ numbers. A test checks this.
 
 - The moon in the top row turns a Focus on: its lengths open under it. Closing the list keeps it on
   until you turn it off; a click on its icon beside the notch turns it off. ⌘-drag moves a button.
-- The cup is Keep Awake: it keeps the Mac awake for as long as you pick (also a custom length).
+- The cup is Keep Awake: it keeps the Mac awake for as long as you pick (also a custom length). Until
+  Claude is done lasts while a Claude Code session or a deploy runs, and three minutes more.
   Settings › Tools has Keep the display awake too, Turn off on battery and Keep Awake beside the notch.
 - The switch button holds more quick toggles as tiles. Quick shortcuts can be given to them in
   Settings › Modules › Quick shortcuts.
@@ -216,9 +218,10 @@ the list moves on to your other open tasks, or closes if none are left.
 The Usage tab of the AI module shows how much of your Claude or ChatGPT limits is used and when they
 reset. The ring beside the closed notch follows the AI you are using: Claude while a Claude Code
 session works, ChatGPT while Codex does; above 70% it shows there by itself. Show at notch keeps
-the ring there for the AI whose tab is open, Claude and ChatGPT each on their own. When both are in
+the ring there below 70% too for the AI whose tab is open, Claude and ChatGPT each on their own. When both are in
 use or pinned, two rings stand side by side, Claude's first. The number in the ring is white, orange
-from 70% and red from 90%. In Wings, the AI tab shows the session's
+from 70% and red from 90%. The ring goes after five minutes without a working
+session and comes back with the next one. In Wings, the AI tab shows the session's
 percentage on the left and the weekly limit on the right.
 Hover the ring to see your running Claude Code sessions and, beside the session, your weekly
 limit: how much is used and when it resets. A second Claude account can be added in
@@ -244,10 +247,10 @@ When a session deploys something, in any project, its row shows Deploying with a
 deploy's own steps and the step it is on, also in the usage ring's drop-down. Hover the row there,
 or click the small arrow in the Sessions tab, to see every step with its time and, while it waits for
 GitHub, the state of each GitHub build. A red Deploy failed names the step that broke; right-click ›
-Dismiss deploy clears it. Deployed stays for ten minutes.
+Dismiss deploy clears it. Deployed stays there for ten minutes.
 While a deploy runs, the AI usage ring next to the notch shows it too: the ring splits into one
 part per step, green for done, blue and pulsing for the current step, grey for the rest, red where it
-failed, and all green once it is deployed. The number in the middle stays the usage. The ring shows
+failed, and all green for a minute once it is deployed; then the usage is back. The number in the middle stays the usage. The ring shows
 up during a deploy even below 70% or after you closed it with the ×. A deploy run by Codex shows on
 the ChatGPT ring; when both AIs deploy at once, both rings show their own.
 Claude Code reports its deploys in every project by itself while Settings › General › AI usage ›
@@ -292,7 +295,7 @@ what is recorded. "Ask about sound before recording" in the same place turns the
 The editor starts with the tool you used last. In the notch it grows only as large as the shot
 (and at least as wide as its toolbar). In the editor the colour button is a filled circle in the colour you drew with; it offers eight colours, your last five own colours and More Colours…,
 which opens the colour panel (any colour, opacity, picking a colour from the screen; Return keeps
-the colour and closes it). The editor stays open while the colour panel is open. The back and forward arrows, or Command-Z and Shift-Command-Z, undo and
+the colour and closes it). In the notch the editor stays open until you close it, also when you click in another app. The back and forward arrows, or Command-Z and Shift-Command-Z, undo and
 redo your last change, a crop too, which brings back the whole shot. Blur hides an
 area for good: the original pixels are not kept in the saved file or on the clipboard; the width
 buttons set how strong it is. Redact reads the text on the shot on your Mac, without the internet,

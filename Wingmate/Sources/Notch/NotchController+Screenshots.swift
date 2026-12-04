@@ -73,4 +73,16 @@ extension NotchController {
             }
         }
     }
+    /// Another app was clicked while the editor stays open: closing it later gives the keyboard
+    /// to that app (spec SH-42).
+    func noteAppBesideEditor() {
+        Task { [weak self] in
+            // Let the click activate its app first.
+            try? await Task.sleep(for: .milliseconds(120))
+            guard let self, self.model.editor != nil,
+                  let front = NSWorkspace.shared.frontmostApplication, front.processIdentifier != getpid()
+            else { return }
+            self.model.appBeforeEditor = front
+        }
+    }
 }

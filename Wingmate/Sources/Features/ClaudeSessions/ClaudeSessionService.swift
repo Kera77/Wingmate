@@ -99,11 +99,14 @@ final class ClaudeSessionService {
     @ObservationIgnored var deployTask: Task<Void, Never>?
     @ObservationIgnored var lastCICheck: [String: Date] = [:]
     @ObservationIgnored var loggedDeploySteps: [String: String] = [:]
+    /// The last prompt, answer or end of any session (spec CL-24).
+    @ObservationIgnored var lastWork: Date?
     /// A quiet session goes after this long (spec CS-3).
     static let forgetAfter: TimeInterval = 12 * 3600
 
     func handle(_ event: ClaudeSessionEvent) {
         forgetQuiet(now: event.date)
+        lastWork = event.kind == .start ? lastWork : event.date
         // A new session drops the usage down with the sessions (spec CS-7), unless turned off (CS-8).
         // A session found running before is not new: its hook row takes its place (spec CS-9).
         let isKnown = sessions.contains { $0.id == event.sessionID }

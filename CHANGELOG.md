@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [1.24.1] - 2026-12-04
+
+### Added
+- The notch opens with a swipe down: pointing at it only makes it grow a little. Settings › General ›
+  Open the notch with a swipe down turns the old hover back on (N-35). Tour and user guide updated.
+- Keep Awake: "Until Claude is done" keeps the Mac awake while a Claude session or a deploy runs, and
+  turns off three minutes later (KA-17). User guide updated.
+
+### Changed
+- Screenshots: the editor in the notch always stays open until you close it (SH-42).
+- AI usage ring: a finished deploy gives way to the usage after a minute, and the ring goes after five
+  minutes without a working session, also when pinned (CL-24). Usage tip and user guide updated.
+
+### Fixed
+- Tasks: the month in a task's details unfolds inside its own box (R-36).
+
 ## [1.24.0] - 2026-12-04
 
 Public release: everything from the 1.23.1 test build, and:

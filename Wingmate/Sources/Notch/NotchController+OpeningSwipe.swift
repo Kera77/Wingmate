@@ -1,0 +1,61 @@
+import AppKit
+import SwiftUI
+
+// MARK: - The notch opens with a swipe down (spec N-35)
+
+extension NotchController {
+    /// Pointing at the closed notch only hints; a swipe down opens it. Wings keep their hover and
+    /// a notification under the notch its own setting (spec DS-5).
+    private var waitsForOpeningSwipe: Bool {
+        GestureSettings.shared.notchOnSwipe && !settings.hoverPreview && notifications.peek == nil
+    }
+
+    private var openingSwipeZone: CGRect {
+        model.isHiddenForFullScreen ? model.geometry.topEdgeZone : hoverZone
+    }
+
+    /// The pointer is on the closed notch: it opens, or grows a little and waits for the swipe.
+    func openByPointing() {
+        hideStrip()
+        setHoveredIndicator(nil)
+        setHoveredBadge(nil)
+        guard waitsForOpeningSwipe else { return expand(preview: settings.hoverPreview, smart: true) }
+        // The window takes the swipe; the timer notices the pointer leaving.
+        panel.ignoresMouseEvents = false
+        startHoverTimer()
+        guard !model.reveal.hintsOpening else { return }
+        withAnimation(NotchView.quickAnimation) { model.reveal.hintsOpening = true }
+    }
+
+    /// The pointer left the notch, or something else took its place: back to its own size.
+    func settleOpeningHint() {
+        guard model.reveal.hintsOpening else { return }
+        let stays = !model.isExpanded && !callIsShown && !model.isHiddenForMissionControl && waitsForOpeningSwipe
+            && openingSwipeZone.contains(NSEvent.mouseLocation)
+        guard !stays else { return }
+        withAnimation(NotchView.quickAnimation) { model.reveal.hintsOpening = false }
+        guard !model.isExpanded, !callIsShown else { return }
+        panel.ignoresMouseEvents = true
+        stopHoverTimer()
+    }
+
+    /// - Returns: true when the swipe opened the notch.
+    func handleOpeningSwipe(_ event: NSEvent) -> Bool {
+        guard waitsForOpeningSwipe, !model.isHiddenForMissionControl, !OnboardingController.blocksNotch,
+              screenshots.audioPrompt == nil, devices.current == nil,
+              openingSwipeZone.contains(NSEvent.mouseLocation), revealDirection(of: event, in: \.opening) == .open
+        else { return false }
+        hideStrip()
+        setHoveredIndicator(nil)
+        setHoveredBadge(nil)
+        expand(smart: true)
+        return true
+    }
+}
+
+extension NotchView {
+    /// The closed notch, a little larger while it can be swiped open (spec N-35).
+    func hinted(_ size: CGSize) -> CGSize {
+        model.reveal.hintsOpening ? CGSize(width: size.width + 8, height: size.height + 5) : size
+    }
+}

@@ -41,7 +41,7 @@ extension NotchController {
                 guard let self else { return }
                 self.stopWatchingClicksOutsideSettings()
                 let held = self.model.holdsForSettings || self.model.holdsForTyping || self.model.holdsForReply
-                guard held, self.model.isExpanded, !ColorPanelBridge.shared.isOpenForEditor else { return }
+                guard held, self.model.isExpanded, self.model.editor == nil else { return }
                 self.model.holdsForSettings = false
                 self.model.holdsForTyping = false
                 self.model.holdsForReply = false
@@ -125,7 +125,8 @@ extension NotchController {
             self?.keyboardBackInFlight = false
             // Opened again on a typing module meanwhile (a shortcut pressed quickly twice): it
             // keeps the keys, and the panel is not taken off the screen under it (spec AI-20).
-            if let self, self.model.isExpanded, self.model.wantsKeyboard { return }
+            // Not the screenshot editor: it stays open while you type elsewhere (spec SH-42).
+            if let self, self.model.isExpanded, self.model.wantsKeyboard, self.model.editor == nil { return }
             // Closed and opened again meanwhile (quick hover or shortcut): the panel is not taken
             // off the screen while it opens, or it stayed an empty grey glass; the next close
             // hands the keys over (spec N-32).
@@ -170,14 +171,10 @@ extension NotchController {
     /// panel never activates Wingmate, so the clicked app, already in front, would show its caret
     /// while the keys still came here (spec F-15b).
     func clickedInAnotherApp() {
-        // A click beside the screenshot editor closes it, as Close does; the clicked app keeps
-        // the keyboard (spec SH-15).
-        if model.editor != nil, !keepOpenZone.contains(NSEvent.mouseLocation) {
-            // Not while its colour panel is open, e.g. picking a colour from another app (spec SH-41).
+        // The screenshot editor stays (spec SH-42); picking a colour from another app keeps the keys (SH-41).
+        if model.editor != nil {
             if ColorPanelBridge.shared.isOpenForEditor { return }
-            model.appBeforeEditor = nil
-            closeScreenshotEditor()
-            return
+            noteAppBesideEditor()
         }
         guard panel.isKeyWindow else { return }
         Task { [weak self] in

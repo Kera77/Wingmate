@@ -194,6 +194,7 @@ struct ClaudeUsageTests {
     @Test @MainActor func notchShowsOnlyTheSessionFromSeventyPercent() {
         let defaults = UserDefaults(suiteName: "WingmateTests-\(UUID().uuidString)") ?? .standard
         let service = ClaudeUsageService(settings: AppSettings(defaults: defaults)) { _, _ in }
+        service.claudeCodeBusy = { true }
         let weekly = UsageLimit(id: "weekly", title: "Weekly (7 day)", utilization: 95, resetsAt: nil)
         service.setLoadedState([UsageLimit(id: "session", title: "Session (5 hr)", utilization: 60, resetsAt: nil), weekly])
         #expect(service.notchLimits == nil)
@@ -205,6 +206,7 @@ struct ClaudeUsageTests {
     @Test @MainActor func pinnedSessionShowsBelowSeventy() {
         let defaults = UserDefaults(suiteName: "WingmateTests-\(UUID().uuidString)") ?? .standard
         let service = ClaudeUsageService(settings: AppSettings(defaults: defaults)) { _, _ in }
+        service.claudeCodeBusy = { true }
         service.setLoadedState([UsageLimit(id: "session", title: "Session (5 hr)", utilization: 20, resetsAt: nil)])
         #expect(service.notchLimits == nil)
         service.togglePinned(.claude)
@@ -246,6 +248,7 @@ struct ClaudeUsageTests {
     /// Spec CL-13: the ring is the account nearest its limit; the hover names every running session.
     @Test @MainActor func notchNamesEveryAccountsSession() {
         let (service, desktop) = twoAccounts()
+        service.claudeCodeBusy = { true }
         service.setLoadedState([session(40)])
         service.setLoadedState([session(82)], account: desktop)
         let shown = service.notchLimits
@@ -259,6 +262,7 @@ struct ClaudeUsageTests {
     /// Spec CL-15: with one account nothing is named.
     @Test @MainActor func oneAccountIsNotNamed() {
         let (service, _) = twoAccounts()
+        service.claudeCodeBusy = { true }
         service.setLoadedState([session(75)])
         #expect(service.notchLimits?.first?.account == nil)
         #expect(IndicatorItem.usageResetText(service.notchLimits ?? []) == "Usage high")
