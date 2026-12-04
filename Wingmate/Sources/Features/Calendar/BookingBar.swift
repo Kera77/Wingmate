@@ -91,15 +91,17 @@ private struct BookingForm: View {
         }
     }
 
-    @ViewBuilder private var note: some View {
-        if let error = booking.error {
-            noteText(error, color: Theme.red)
-        } else if service.bookingCalendar == nil {
+    /// The calendar is always shown and can be changed here; the choice stays the default (spec K-38).
+    private var note: some View {
+        HStack(spacing: 8) {
             BookingCalendarPicker(service: service, title: "Calendar")
                 .font(.notch(size: 11))
                 .fixedSize()
-        } else if let event = CalendarBooking.overlap(draft.wrappedValue.interval, in: service.events) {
-            noteText("Overlaps \(event.title)", color: .orange)
+            if let error = booking.error {
+                noteText(error, color: Theme.red)
+            } else if let event = CalendarBooking.overlap(draft.wrappedValue.interval, in: service.events) {
+                noteText("Overlaps \(event.title)", color: .orange)
+            }
         }
     }
 
@@ -108,7 +110,7 @@ private struct BookingForm: View {
     }
 }
 
-/// The calendar new blocks go to (spec K-35).
+/// The default calendar new blocks go to (spec K-35, K-38).
 struct BookingCalendarPicker: View {
     var service: CalendarService
     let title: String

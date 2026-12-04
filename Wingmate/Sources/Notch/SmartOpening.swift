@@ -68,11 +68,15 @@ enum SmartOpening {
         let key: String
     }
 
-    /// The first rule that applies, in this order: meeting, reminder, code copied, calculation
-    /// copied, file downloaded, battery, AI usage, morning (spec SO-2, SO-8); the latest notification
+    /// The first rule that applies, in this order: file downloaded (spec SO-12), meeting, reminder, code copied,
+    /// calculation copied, battery, AI usage, morning (spec SO-2, SO-8); the latest notification
     /// right after the meeting, and on every opening while it lasts, not once (spec SO-9, SO-10).
     static func choose(_ context: SmartContext, isOn: (SmartRule) -> Bool, used: Set<String>) -> Choice? {
         var candidates: [(SmartRule, Choice)] = []
+        // A fresh download leads: the first opening after it is the tray, once per file (spec SO-12).
+        if let download = context.download {
+            candidates.append((.download, Choice(feature: .tray, key: "download:" + download.path)))
+        }
         if let meeting = context.meeting { candidates.append((.meeting, Choice(feature: .calendar, key: "meeting:" + meeting))) }
         if let notice = context.notice {
             candidates.append((.notice, Choice(feature: notice.feature, key: "notice:" + notice.id)))
@@ -81,9 +85,6 @@ enum SmartOpening {
         if let code = context.code { candidates.append((.code, Choice(feature: .clipboard, key: "code:\(code.change)"))) }
         if let copied = context.clipboard {
             candidates.append((.clipboard, Choice(feature: .calculator, key: "clipboard:\(copied.change)")))
-        }
-        if let download = context.download {
-            candidates.append((.download, Choice(feature: .tray, key: "download:" + download.path)))
         }
         if let battery = context.battery { candidates.append((.battery, Choice(feature: .battery, key: "battery:" + battery))) }
         if let usage = context.usage, usage >= usageThreshold {

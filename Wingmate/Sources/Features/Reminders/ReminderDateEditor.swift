@@ -72,13 +72,11 @@ private struct ReminderMonth: View {
     let selected: Date
     let select: (Date) -> Void
 
-    private static let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
-
     var body: some View {
         let calendar = Calendar.current
         let days = CalendarAgenda.monthGrid(for: month)
         let today = calendar.startOfDay(for: Date())
-        VStack(spacing: 4) {
+        VStack(spacing: 0) {
             HStack(spacing: 4) {
                 Text(month.formatted(.dateTime.year().month(.wide)).capitalized)
                     .font(.notch(size: 12, weight: .bold))
@@ -87,16 +85,23 @@ private struct ReminderMonth: View {
                 CalendarIconButton(symbol: "chevron.left", help: "Previous month") { change(-1) }
                 CalendarIconButton(symbol: "chevron.right", help: "Next month") { change(1) }
             }
-            LazyVGrid(columns: Self.columns, spacing: 0) {
-                ForEach(days.prefix(7), id: \.self) { day in
+            .padding(.bottom, 4)
+            // Plain rows, not a lazy grid: every week is laid out and clickable inside the scroll view (spec R-34).
+            HStack(spacing: 0) {
+                ForEach(Array(days.prefix(7).enumerated()), id: \.offset) { _, day in
                     Text(day.formatted(.dateTime.weekday(.narrow)).uppercased())
                         .font(.notch(size: 9, weight: .semibold))
                         .foregroundStyle(Color.white.level(0.45))
+                        .frame(maxWidth: .infinity)
                         .frame(height: 14)
                 }
-                ForEach(days, id: \.self) { day in
-                    cell(day, inMonth: calendar.isDate(day, equalTo: month, toGranularity: .month),
-                         isToday: day == today, isSelected: calendar.isDate(day, inSameDayAs: selected))
+            }
+            ForEach(0..<days.count / 7, id: \.self) { week in
+                HStack(spacing: 0) {
+                    ForEach(days[week * 7..<week * 7 + 7], id: \.self) { day in
+                        cell(day, inMonth: calendar.isDate(day, equalTo: month, toGranularity: .month),
+                             isToday: day == today, isSelected: calendar.isDate(day, inSameDayAs: selected))
+                    }
                 }
             }
         }

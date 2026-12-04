@@ -95,8 +95,9 @@ pages on a tile stays inside the tile.
 - Reads all calendars of the macOS Calendar app (iCloud, and Google if the account is added in
   System Settings › Internet Accounts). Existing events are never changed.
 - To block time, click + or drag over an empty part of the day's timeline. Enter a title (or leave it
-  empty for "Busy"), start and length; Enter saves, Esc closes. It is added as busy to the calendar you
-  picked the first time (change it in Settings › Calendar) and syncs to Google if that is a Google
+  empty for "Busy"), start and length; Enter saves, Esc closes. It is added as busy to the calendar shown
+  under the form; pick another there and it becomes the default for next time (also in Settings ›
+  Calendar) and syncs to Google if that is a Google
   calendar. Undo shows for a few seconds. Guests and Meet links can't be added.
 - The day strip at the top: click a day or swipe over the strip with two fingers to step through the
   days. The picked day is the largest, the days beside it slightly smaller, the rest smaller still.
@@ -271,7 +272,9 @@ Apps to skip and the number of items are in Settings › Clipboard.
 ### Tray
 Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into any
 app, a browser or web mail such as a Gmail attachment (dropped in a Finder folder on the same disk the file moves out of the tray, anywhere else it is copied), press Space for Quick Look on the file under the pointer, whose icon grows. The + adds a folder as its own tab; right-click a tab to
-change its colour. Downloads can land here too; how long files stay is in Settings › Tray.
+change its colour. Downloads can land here too; how long files stay is in Settings › Tray. Right after
+a download the next opening of the notch shows the Tray first, with the file on top (turn it off under
+Smart opening).
 
 ### Screenshots
 Your latest screenshots in the Tray; open one to mark it up in the editor, or drag it into any app.

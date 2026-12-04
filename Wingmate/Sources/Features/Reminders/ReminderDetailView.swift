@@ -85,11 +85,14 @@ struct ReminderDetailView: View {
         .font(.notch(size: 12))
     }
 
-    /// The opened month scrolls fully into view, no scrolling by hand (spec R-25).
+    /// The opened month scrolls fully into view, no scrolling by hand (spec R-25); once more after
+    /// the notch has grown around it, or the scroll made for the smaller notch cuts its top (spec R-34).
     private func revealMonth(_ proxy: ScrollViewProxy) {
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(60))
-            withAnimation(Motion.quick) { proxy.scrollTo(ReminderDayPicker.monthID, anchor: .bottom) }
+            for delay in [60, 450] {
+                try? await Task.sleep(for: .milliseconds(delay))
+                withAnimation(Motion.quick) { proxy.scrollTo(ReminderDayPicker.monthID, anchor: .bottom) }
+            }
         }
     }
 

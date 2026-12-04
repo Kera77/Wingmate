@@ -35,8 +35,13 @@ struct SmartOpeningRulesTests {
         context.code = ("123456", 7)
         context.download = URL(fileURLWithPath: "/tmp/a.zip")
         context.morning = "2026-11-19"
-        #expect(SmartOpening.choose(context, isOn: { _ in true }, used: [])?.feature == .clipboard)
-        #expect(SmartOpening.choose(context, isOn: { _ in true }, used: ["code:7"])?.feature == .tray)
+        // A fresh download leads, even before a meeting (SO-12); once per file.
+        context.meeting = "m1"
+        #expect(SmartOpening.choose(context, isOn: { _ in true }, used: [])?.feature == .tray)
+        #expect(SmartOpening.choose(context, isOn: { _ in true }, used: ["download:/tmp/a.zip"])?.feature == .calendar)
+        context.meeting = nil
+        #expect(SmartOpening.choose(context, isOn: { _ in true }, used: ["download:/tmp/a.zip"])?.feature == .clipboard)
+        #expect(SmartOpening.choose(context, isOn: { $0 != .download }, used: [])?.feature == .clipboard)
         #expect(SmartOpening.choose(context, isOn: { _ in true }, used: ["code:7", "download:/tmp/a.zip"])?.feature == .battery)
         let used: Set<String> = ["code:7", "download:/tmp/a.zip", "battery:mouse"]
         #expect(SmartOpening.choose(context, isOn: { _ in true }, used: used)?.feature == .calendar)
