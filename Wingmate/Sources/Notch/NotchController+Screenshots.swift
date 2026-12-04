@@ -54,6 +54,7 @@ extension NotchController {
     }
 
     func closeScreenshotEditor() {
+        ColorPanelBridge.shared.editorClosed()
         let closesNotch = model.editorClosesNotch
         withAnimation(Self.animation) { model.setEditor(nil) }
         if closesNotch { collapse() }

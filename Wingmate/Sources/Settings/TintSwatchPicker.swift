@@ -72,6 +72,7 @@ final class ColorPanelBridge: NSObject {
         onColor = nil
         let panel = NSColorPanel.shared
         panel.showsAlpha = false
+        panel.hidesOnDeactivate = true
         if let rgb = TintColor.rgb(hex) {
             panel.color = NSColor(srgbRed: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
         }
@@ -85,9 +86,21 @@ final class ColorPanelBridge: NSObject {
         self.onColor = nil
         let panel = NSColorPanel.shared
         panel.showsAlpha = true
+        // It stays while another app is clicked, and the editor with it (spec SH-41).
+        panel.hidesOnDeactivate = false
         panel.color = color
         self.onColor = onColor
         show(panel)
+    }
+
+    /// The colour panel is open for the screenshot editor, which stays open meanwhile (spec SH-41).
+    var isOpenForEditor: Bool { onColor != nil && NSColorPanel.shared.isVisible }
+
+    /// The editor closed: its colour panel goes with it.
+    func editorClosed() {
+        guard isOpenForEditor else { return }
+        onColor = nil
+        NSColorPanel.shared.orderOut(nil)
     }
 
     private func show(_ panel: NSColorPanel) {

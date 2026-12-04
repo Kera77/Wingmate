@@ -182,13 +182,18 @@ struct HoverHighlight: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let size = CGSize(width: proxy.size.width + 6, height: proxy.size.height + 6)
+            let outset = Self.outset(height: proxy.size.height)
+            let size = CGSize(width: proxy.size.width + 2 * outset, height: proxy.size.height + 2 * outset)
             RoundedRectangle(cornerRadius: Self.radius(for: size), style: .continuous)
                 .fill(Color.white.opacity(opacity))
                 .frame(width: size.width, height: size.height)
-                .offset(x: -3, y: -3)
+                .offset(x: -outset, y: -outset)
         }
     }
+
+    /// Room around a bare symbol or line of text; a label with a size of its own (an icon's box, a
+    /// capsule, a row) is filled exactly, so the hover never reaches out of it (spec D-41).
+    nonisolated static func outset(height: CGFloat) -> CGFloat { height >= 20 ? 0 : 3 }
 
     nonisolated static func radius(for size: CGSize) -> CGFloat {
         let half = min(size.width, size.height) / 2

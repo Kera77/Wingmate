@@ -86,13 +86,17 @@ struct TeamsMeetingLabel: View {
     @ViewBuilder
     private func button(_ control: TeamsControl) -> some View {
         if control == .leave, teams.confirmsLeave {
-            Button("Leave?") { teams.perform(.leave) }
-                .buttonStyle(.notch)
-                .font(.notch(size: 11, weight: .bold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 8)
-                .frame(height: IndicatorLayout.toolsControlSize)
-                .background(Capsule().fill(Theme.red))
+            Button { teams.perform(.leave) } label: {
+                Text("Leave?")
+                    .font(.notch(size: 11, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8)
+                    .frame(height: IndicatorLayout.toolsControlSize)
+                    .background(Capsule().fill(Theme.red))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.notch)
+            .notchHover(.capsule)
         } else {
             Button { teams.perform(control) } label: {
                 Image(systemName: symbol(control))

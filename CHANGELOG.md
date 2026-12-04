@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-04
+
+Public release: everything from the 1.23.1 test build, and:
+
+### Changed
+- Stats: the local IP address and the disk's read and write speeds always show in full; Clean moved
+  under them (SY-16).
+
+### Fixed
+- Screenshots: the editor in the notch stays open while its colour panel is open, also when a click
+  lands in another app; the panel closes with the editor (SH-41). User guide updated.
+- Tasks: opening the date or the month in a task's details no longer darkens the panel for a moment (R-35).
+- Hover highlights stay inside their own box or pill, e.g. the arrows of a task's time (D-41).
+
 ## [1.23.1] - 2026-12-04
 
 ### Changed

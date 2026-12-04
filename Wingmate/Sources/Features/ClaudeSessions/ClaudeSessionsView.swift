@@ -63,16 +63,20 @@ struct ClaudeSessionsView: View {
                 .foregroundStyle(Color.white.level(0.55))
                 .multilineTextAlignment(.center)
             if !hooksInstalled {
-                Button("Turn on") {
+                Button {
                     try? ClaudeQuestionHook.setInstalled(true)
                     hooksInstalled = ClaudeQuestionHook.isInstalled()
+                } label: {
+                    Text("Turn on")
+                        .font(.notch(size: 12, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Theme.blue))
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.notch)
-                .font(.notch(size: 12, weight: .semibold))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 4)
-                .background(Capsule().fill(Theme.blue))
-                .foregroundStyle(.white)
+                .notchHover(.capsule)
             }
         }
         .padding(.horizontal, 24)

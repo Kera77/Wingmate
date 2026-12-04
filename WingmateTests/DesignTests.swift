@@ -6,6 +6,12 @@ import Testing
 /// Designs, blur, panel opacity and the pill (spec D-1…D-7).
 @MainActor
 struct DesignTests {
+    /// The hover fills a label with its own box exactly; only bare symbols and text get room (spec D-41).
+    @Test func hoverStaysInsideItsBox() {
+        #expect(HoverHighlight.outset(height: 24) == 0)
+        #expect(HoverHighlight.outset(height: 14) == 3)
+    }
+
     private func makeDefaults() -> UserDefaults {
         let name = "DesignTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name) ?? .standard

@@ -292,7 +292,7 @@ what is recorded. "Ask about sound before recording" in the same place turns the
 The editor starts with the tool you used last. In the notch it grows only as large as the shot
 (and at least as wide as its toolbar). In the editor the colour button is a filled circle in the colour you drew with; it offers eight colours, your last five own colours and More Colours…,
 which opens the colour panel (any colour, opacity, picking a colour from the screen; Return keeps
-the colour and closes it). The back and forward arrows, or Command-Z and Shift-Command-Z, undo and
+the colour and closes it). The editor stays open while the colour panel is open. The back and forward arrows, or Command-Z and Shift-Command-Z, undo and
 redo your last change, a crop too, which brings back the whole shot. Blur hides an
 area for good: the original pixels are not kept in the saved file or on the clipboard; the width
 buttons set how strong it is. Redact reads the text on the shot on your Mac, without the internet,

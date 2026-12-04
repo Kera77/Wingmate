@@ -95,13 +95,17 @@ struct DevicePeekView: View {
     }
 
     private func button(_ title: String, _ action: DeviceEvent.Action, prominent: Bool = false) -> some View {
-        Button(title) { perform(action) }
-            .buttonStyle(.notch)
-            .font(.notch(size: 10.5, weight: .semibold))
-            .foregroundStyle(.white)
-            .lineLimit(1)
-            .padding(.horizontal, 9)
-            .frame(height: 20)
-            .background(Capsule().fill(prominent ? Theme.blue : Color.white.level(0.15)))
+        Button { perform(action) } label: {
+            Text(title)
+                .font(.notch(size: 10.5, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .padding(.horizontal, 9)
+                .frame(height: 20)
+                .background(Capsule().fill(prominent ? Theme.blue : Color.white.level(0.15)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.notch)
+        .notchHover(.capsule)
     }
 }

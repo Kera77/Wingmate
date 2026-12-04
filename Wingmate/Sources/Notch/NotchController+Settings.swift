@@ -41,7 +41,7 @@ extension NotchController {
                 guard let self else { return }
                 self.stopWatchingClicksOutsideSettings()
                 let held = self.model.holdsForSettings || self.model.holdsForTyping || self.model.holdsForReply
-                guard held, self.model.isExpanded else { return }
+                guard held, self.model.isExpanded, !ColorPanelBridge.shared.isOpenForEditor else { return }
                 self.model.holdsForSettings = false
                 self.model.holdsForTyping = false
                 self.model.holdsForReply = false
@@ -173,6 +173,8 @@ extension NotchController {
         // A click beside the screenshot editor closes it, as Close does; the clicked app keeps
         // the keyboard (spec SH-15).
         if model.editor != nil, !keepOpenZone.contains(NSEvent.mouseLocation) {
+            // Not while its colour panel is open, e.g. picking a colour from another app (spec SH-41).
+            if ColorPanelBridge.shared.isOpenForEditor { return }
             model.appBeforeEditor = nil
             closeScreenshotEditor()
             return
@@ -326,8 +328,11 @@ extension NotchController {
             let editing = reminders.editingID != nil
             let height = reminders.editorContentHeight
             guard let self, self.model.isEditingReminder != editing || self.model.reminderEditorContentHeight != height else { return }
-            // The notch follows the fields as they grow (a date's calendar opens) (spec R-32).
-            withAnimation(Self.animation) {
+            // The notch follows the fields as they grow (a date's calendar opens) (spec R-32), at
+            // once: the system draws the glass darker for as long as its size animates (spec R-35).
+            var atOnce = Transaction(animation: nil)
+            atOnce.disablesAnimations = true
+            withTransaction(atOnce) {
                 self.model.isEditingReminder = editing
                 self.model.reminderEditorContentHeight = height
             }
