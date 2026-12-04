@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 // Replying through the web app: open the conversation in the background, check it is the right
 // one and its message box is empty, write, send, and see the message arrive (spec GW-9, GW-10).
@@ -16,6 +16,7 @@ extension GoogleChatWebService {
         // A new reply: the previous one's check would see the wrong conversation.
         replyConfirmation?.cancel()
         replyConfirmation = nil
+        noteOpenedToRead(nil)
         let started = ContinuousClock.now
         // Not in the last background read: read the page again before giving up (spec GW-29).
         var found = conversation(forTitle: title)
@@ -78,10 +79,36 @@ extension GoogleChatWebService {
                 return
             }
             DiagnosticsLog.write("google-chat-web", "reply: confirmed in \(Self.ms(.now - pressed)) ms")
-            let hint = self.windowTokenHint
-            let home = await Task.detached { GoogleChatWebReader.goHome(pid: pid, windowToken: hint) }.value
-            DiagnosticsLog.write("google-chat-web", home ? "reply: back to Home" : "reply: Home not found")
-            self.refresh()
+            await self.goHome(pid, after: "reply")
+        }
+    }
+
+    private func goHome(_ pid: pid_t, after what: String) async {
+        let hint = windowTokenHint
+        let home = await Task.detached { GoogleChatWebReader.goHome(pid: pid, windowToken: hint) }.value
+        DiagnosticsLog.write("google-chat-web", home ? "\(what): back to Home" : "\(what): Home not found")
+        refresh()
+    }
+
+    /// A conversation opens in the background to be read; nil: what is open there stays.
+    func noteOpenedToRead(_ key: String?) {
+        homeTask?.cancel()
+        homeTask = nil
+        openedToRead = key
+    }
+
+    /// The card is closed: the web app goes back to Home, or it would mark the conversation's new
+    /// messages read (spec GW-36). Not while the owner uses the web app or opened another conversation.
+    func returnHome() {
+        guard let target = openedToRead, let pid = Self.webAppPID() else { return }
+        openedToRead = nil
+        homeTask = Task { [weak self] in
+            // Google needs a moment to take the conversation as read.
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, let self else { return }
+            let shown = await self.waitFor(pid, timeout: Self.openTimeout) { $0.openID == target }
+            guard !Task.isCancelled, shown != nil, NSRunningApplication(processIdentifier: pid)?.isActive != true else { return }
+            await self.goHome(pid, after: "read")
         }
     }
 
@@ -98,7 +125,7 @@ extension GoogleChatWebService {
         _ pid: pid_t, timeout: Duration, _ condition: @escaping (ChatWebSnapshot) -> Bool
     ) async -> ChatWebSnapshot? {
         let deadline = ContinuousClock.now + timeout
-        while ContinuousClock.now < deadline {
+        while ContinuousClock.now < deadline, !Task.isCancelled {
             if let snapshot = await read(pid), condition(snapshot) { return snapshot }
             try? await Task.sleep(for: Self.step)
         }

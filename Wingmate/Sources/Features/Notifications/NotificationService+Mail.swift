@@ -32,15 +32,15 @@ extension NotificationService {
     }
 
     /// The Gmail badge's hover list: Mail's unread Gmail messages (spec GM-7); Mail's own badge
-    /// lists the unread messages of every shown account, the same the Notifications module shows,
-    /// even when Notification Center no longer holds them (spec GM-18). nil: Notification Center's.
+    /// lists the shown accounts' unread messages, even when Notification Center no longer holds
+    /// them (spec GM-18), without Gmail's when Gmail has its own badge (spec GM-19). nil: Notification Center's.
     func mailBadgeRows(for app: BadgeApp) -> [BadgeNotificationRow]? {
         guard mail.isActive, mail.state == .reading else { return nil }
         let accounts: [MailAccount]
         if Self.isGmailApp(app) {
             accounts = mail.shownAccounts.filter(\.isGmail)
         } else if app.bundleID.lowercased() == MailService.mailBundleID {
-            accounts = mail.shownAccounts
+            accounts = Self.mailBadgeAccounts(mail.shownAccounts, hasGmailBadge: hasGmailBadge())
         } else {
             return nil
         }
@@ -49,5 +49,11 @@ extension NotificationService {
         return messages.enumerated().map { index, message in
             BadgeNotificationRow(id: -10_000 - Int64(index), sender: message.sender, detail: message.subject, date: message.date)
         }
+    }
+
+    /// Gmail's accounts are left to Gmail's own badge, unless they are the only ones shown (spec GM-19).
+    nonisolated static func mailBadgeAccounts(_ shown: [MailAccount], hasGmailBadge: Bool) -> [MailAccount] {
+        let others = shown.filter { !$0.isGmail }
+        return hasGmailBadge && !others.isEmpty ? others : shown
     }
 }

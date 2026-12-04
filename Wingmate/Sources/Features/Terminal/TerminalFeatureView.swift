@@ -113,9 +113,10 @@ private struct TerminalHost: NSViewRepresentable {
 
     func updateNSView(_ container: TerminalContainerView, context: Context) {
         container.store = store
+        container.setActive(isActive)
         // Every display's panel has this page: only the one showing the module takes the view.
         guard isActive else { return }
-        container.show(session.view, focus: false)
+        container.show(session.view)
         // The panel becomes key a moment after it opens.
         DispatchQueue.main.async { container.takeFocus() }
     }

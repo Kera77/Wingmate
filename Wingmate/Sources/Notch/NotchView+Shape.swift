@@ -10,16 +10,18 @@ extension NotchView {
         if model.isExpanded { return 24 }
         if isCapsule { return NotchCorners.radius(notchHeight: geometry.notchSize.height) }
         if hud.display != nil { return 10 }
-        if calls.call != nil { return 20 }
+        if calls.call != nil, calls.isComposing { return 20 }
         return isTall ? 16 : 10
     }
 
-    /// A notification, a call or a line hanging below makes the closed notch taller.
+    /// A notification or a line hanging below makes the closed notch taller.
     private var isTall: Bool {
+        // A call rings in the notch's own row; only its message field hangs below (spec P-8).
+        if calls.call != nil { return calls.isComposing }
         // In Wings mode the small notices stay at the notch's height beside it (spec PV-13, PV-37).
         if wingsPeek != nil { return false }
         return (notifications.peek != nil && !settings.noticesBeside)
-            || devices.current != nil || calls.call != nil || shownNotice != nil
+            || devices.current != nil || shownNotice != nil
             // An AI ring unfolded sideways (spec PV-58) or the recording's Stop drop nothing down.
             || labelIndex.map { labelHeight(of: $0) > 0 } == true
             // A badge's list drops down like the others, also from a pill (spec D-23).

@@ -122,8 +122,8 @@ place, and the morning forecast at the first unlock, in Settings › Calendar �
   notification up or click × to dismiss it, right-click to snooze it.
 - While you type a reply the notch stays open; if the pointer leaves it, it closes after 5 seconds
   unless the pointer comes back.
-- With Apple Mail as the mail source, pointing at Mail's badge lists the unread messages, the same as
-  the Notifications module.
+- With Apple Mail as the mail source, pointing at Mail's badge lists the unread messages. Gmail's are
+  left to Gmail's own badge when you have one.
 - New ones drop down under the notch; you can reply or dismiss them right there. A swipe down on the
   closed notch can open the notifications (Settings › General). When two notifications hang under
   the notch, swipe down on the one you want: the lower one opens its own messages.
@@ -322,7 +322,8 @@ the first. Right-click to edit, pin or hide one, or Add to Tools (one at a time)
 
 ### Terminal
 A real shell that keeps running when the notch closes. ⌘T opens a tab, ⌘W closes it, a dropped file
-pastes its path. The header button opens the folder in Terminal.
+pastes its path. The header button opens the folder in Terminal. Typing works as soon as it opens. It
+closes when the pointer leaves, or on a two-finger swipe up over the top row or at the end of the output.
 
 ## More features
 
@@ -330,7 +331,8 @@ pastes its path. The header button opens the folder in Terminal.
   (Settings › General; needs Accessibility). Option-Shift gives finer steps.
 - Trackpad edge sliders: slide along the trackpad's edges for volume, display brightness or the
   keyboard backlight (Settings › General › Trackpad).
-- Incoming calls show in the notch (Settings › General › Incoming calls in the notch). The macOS
+- Incoming calls show in the notch (Settings › General › Incoming calls in the notch): the caller on
+  the left, the buttons to text back, decline and answer on the right. The macOS
   call banner stays hidden meanwhile (Settings › General › Hide the macOS call banner).
 - App badges: unread counts of chosen apps beside the notch (Settings › App badges).
 - Focus follows mouse: the window under the pointer gets the keyboard, without raising it

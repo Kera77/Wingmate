@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [1.23.1] - 2026-12-04
+
+### Changed
+- Incoming calls ring in the notch's own row: the caller's picture and name on the left, the three
+  buttons on the right; only the message field opens below (P-8). User guide updated.
+- Terminal: the notch closes as on every other module, also after typing, and on a two-finger swipe
+  up (TE-11). Terminal tip and user guide updated.
+- Mail's badge no longer lists Gmail's messages when Gmail has a badge of its own (GM-19). User guide
+  updated.
+
+### Fixed
+- The trackpad's brightness slider works again after Wingmate was started with the lid closed (ES-6).
+- Terminal: typing works as soon as it opens, without a click (TE-10).
+- Google Chat: after reading a message from the notch, the web app goes back to Home, so new messages
+  there are no longer taken as read (GW-36).
+
 ## [1.23.0] - 2026-12-04
 
 Public release.

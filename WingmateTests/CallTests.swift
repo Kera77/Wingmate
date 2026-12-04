@@ -70,6 +70,8 @@ struct CallTests {
         )
         let plain = geometry.callSize(composing: false)
         let composing = geometry.callSize(composing: true)
+        // Ringing stays in the notch's own row (spec P-8).
+        #expect(plain.height == geometry.notchSize.height)
         #expect(composing.height > plain.height)
         #expect(composing.width <= geometry.windowSize.width)
         #expect(composing.height <= geometry.windowSize.height)

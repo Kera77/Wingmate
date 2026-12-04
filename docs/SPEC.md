@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.23 elfogadva** · Utolsó módosítás: 2026-12-04 (v1.23.0)
+> Állapot: **v1.23 elfogadva** · Utolsó módosítás: 2026-12-04 (v1.23.1)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -567,6 +567,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | P-5 | (v0.39) **A Telefon app a Dockban marad:** amíg a hívás cseng, és utána, amíg tart (a csengés végétől 5 mp-ig, majd amíg az alapértelmezett mikrofont valami használja), a Telefon / FaceTime app minden magától jövő előugrását elrejti (mint a ⌘H; az ikon a Dockban marad). Ha közben egy másik appban kattintasz (pl. a Dock-ikonjára), és az app előjön, a hívás végéig békén hagyja. *Settings › General › Keep the Phone app in the Dock during calls* (alapból be). |
 | P-6 | (hiba) **A Telefon app nem akad be:** a Wingmate a Telefon/FaceTime appot hívásonként legfeljebb kétszer rejti el (csörgés kezdetén és ha előjön), sosem minden másodpercben, és a hívás alatt a mikrofonhasználat miatt sem rejtegeti tovább (a csörgés után 5 mp-ig még igen). Ablakaikat nem járja be másodpercenként, csak amikor új ablakuk jelenik meg (a Notification Center marad folyamatosan figyelve). A `calls.log` írja a rejtéseket. |
 | P-7 | (v1.19.4) **Nincs macOS hívásbanner:** amíg a hívás a notchban látszik, a macOS saját hívásbannere nem jelenik meg: a Wingmate az Értesítési központ banner-ablakát (Accessibility) a képernyőn kívülre teszi, így a banner gombjai továbbra is nyomhatók (P-2), de nem látszik. A hívás végén az ablak visszakerül a helyére (indításkor is, ha egy korábbi futás kint hagyta). Hívás közben érkező más macOS bannerek sem látszanak. *Settings › General › Hide the macOS call banner* (alapból be). A `calls.log` írja az elrejtést és a visszatételt. |
+| P-8 | (v1.23.1, P-1 módosítása) **Hívás a notch sorában:** csörgéskor a notch oldalra nyúlik, nem lefelé: bal oldalán a hívó képe (vagy monogramja) és neve, jobb oldalán a három gomb (üzenet, elutasítás, felvétel). Csak az üzenet beviteli mezője (P-3) nyílik a notch alá. |
 
 ## 4k. Teendőlista a jegyzetekben (v0.23)
 
@@ -1054,6 +1055,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | GW-33 | (v1.15.1) **Követett témaszál a chat nevével:** ha a Google Chat értesítés egy követett témaszálból jön és a címe nem egy beszélgetés neve, a kártya a webapp listájából ismert chat vagy csoport nevét kapja címnek (a címben szereplő leghosszabb ismert név). |
 | GW-34 | (v1.19.4, GW-28 módosítása) **Pipa visszavonással (BP-29 párja):** a Google Chat-kártya pipájára a kártya azonnal olvasottként jelenik meg (*Marked as read* és egy ✕), 3 mp-ig visszavonható a ✕-szel; utána a Wingmate a webappban olvasottnak jelöli és a kártya eltűnik. |
 | GW-35 | (v1.19.5, hiba, GW-22 módosítása) **Google Chat szám mindenhol:** a Google Chat jelvény száma a webapp olvasatlan összegének és a Dock-jelvény számának a **nagyobbika** (a Dock a követett szálakat és említéseket is számolja, amelyeket az oldalsáv nem jelöl), így a webapp-olvasás nem rejti el a jelvényt, ha a Dock olvasatlant mutat. Ugyanez a szám áll a Notifications modul **Google Chat** füle mellett (mint a Beeper és a Mail mellett) és a Home **Unread** csempéjén. A jelvény hover-listája az olvasatlan beszélgetések, ha a webapp mutat ilyet, különben a szokásos értesítéslista. |
+| GW-36 | (v1.23.1, hiba, GW-30 kiegészítése) **Olvasás után is vissza a Kezdőlapra:** ha a Wingmate csak olvasásra nyitott meg egy beszélgetést a webappban (kártya megnyitása, pipa), a kártya vagy a notch bezárása után a háttérben visszaviszi a webappot a **Kezdőlapra**. Eddig a beszélgetés nyitva maradt, így az oda érkező új üzeneteket a Google olvasottnak vette, és a Kezdőlap-lista (GW-21) sem volt olvasható. Nem lép vissza, ha a webapp van előtérben, vagy közben másik beszélgetés nyílt meg benne. |
 
 ## 4ä. AI modul: Claude és ChatGPT (v0.42)
 
@@ -1313,6 +1315,8 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | TE-7 | **Fájl a terminálra húzva** a fájl (több fájlnál mindegyik) útvonalát illeszti be, szóközzel elválasztva és shellhez idézőjelezve, mint a Terminál. |
 | TE-8 | **Adatvédelem:** a terminál tartalma, a parancsok és a kimenet nem kerül naplóba vagy lemezre (csak a betűméret). A napló (`terminal`) csak a fülek indulását és kilépését írja (kilépési kóddal). |
 | TE-9 | **Gépelés közben nyitva marad:** ha az utolsó 10 mp-ben gépeltem a terminálba, a notch akkor sem csukódik be, ha az egér kimegy belőle (N-4); utána a szokásos módon. Az Esc a terminálé (pl. vim), nem csukja be a notchot; a ⌘1…⌘9 a füleket váltja (nem a modulokat). Fájlt a terminálra húzva nem jön elő a Tray ejtési zónája (TE-7). |
+| TE-10 | (v1.23.1, hiba, TE-2 javítása) **Azonnal gépelhető:** ha a terminál nyílik meg (hoverrel, kattintással vagy másik modulról váltva), kattintás nélkül megkapja a billentyűzetet, és akkor is, ha a notch később kapja vissza. |
+| TE-11 | (v1.23.1, TE-9 felváltása) **Úgy csukódik, mint a többi modul:** a notch gépelés után sem marad nyitva, ha az egér elhagyja (N-4, N-5). Kétujjas **felfelé swipe** is becsukja: a panel felső során mindig, a shell fölött akkor, ha a kimenet végén áll (visszagörgetve vagy teljes képernyős programban, pl. vim, a swipe görget). A shell tovább fut (TE-3). |
 
 ## 4ő+++++. Modulváltó háromujjas felfelé swipe-pal (v0.94)
 
@@ -1876,6 +1880,7 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | ES-3 | **Lépésköz (választható):** **macOS steps** – 16 lépcső, lépcsőnként érezhető haptikus koppintás; **1% steps** – egyesével, pontos beállításhoz, haptika nélkül. |
 | ES-4 | **HUD:** a csúszka a notch melletti HUD-ot mutatja (H-1): bal oldalt az ikon (hangszóró, `sun.max.fill`, a billentyűzet-világításnál az Apple ikonja, `light.max`), jobb oldalt a százalék és a kerek szintjelző, minden lépésnél azonnal frissülve. |
 | ES-5 | Ha a privát keretrendszer (MultitouchSupport, CoreBrightness) hiányzik, vagy a gépnek nincs billentyűzet-világítása, az adott zóna nem működik, a beállítás jelzi; a többi funkció érintetlen. |
+| ES-6 | (v1.23.1, hiba, ES-5 javítása) **A fényerő csúszka a kijelzők változása után is él:** hogy van-e állítható beépített kijelző, a csúsztatás kezdetekor dől el, nem a Wingmate indulásakor; így csukott fedéllel indított Wingmate után, a fedelet kinyitva is működik. Ha nincs mit állítani, az `edges.log` jelzi. |
 
 ## 4ő-T. Apple Shortcuts modul (v1.10.12)
 
@@ -2004,6 +2009,7 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | E-42 | (v1.19.4, hiba) **Éles értesítésszöveg:** a notch alatti értesítések, a lenyitott értesítéslista és a kártyák szövege 1×-es (nem Retina) kijelzőn is éles: a notch alatt középre igazított felületek szélessége páros egész pont, a panel mérete egész pont, így semmi nem esik fél képpontra. |
 | E-43 | (v1.19.5, BP-29, GW-34 kiegészítése) **Összecsukódó „Marked as read”:** ha a pipa után nem nyúlunk a sorhoz, a 3 mp vége felé a *Marked as read* sor alulról felfelé összecsukódik (kb. 0,35 mp), és mire az olvasottság érvényes, el is tűnik; az alatta lévő kártyák felcsúsznak. A ✕ közben is visszavonja. |
 | GM-18 | (v1.19.2, hiba, GM-7 kiegészítése) **A Mail jelvénye is mutatja a leveleket:** Apple Mail forrásnál (GM-12) a Mail app jelvényére mutatva a lenyíló lista a megjelenített fiókok olvasatlan leveleit mutatja (feladó, tárgy), ugyanazt, amit az Értesítések modul; akkor is, ha a Notification Centerben már nincs értesítésük. Ha a Mailből nincs olvasatlan levél, a lista a Notification Center értesítéseiből jön, mint eddig. Ok: a lista csak a Gmail jelvényére használta a Mail leveleit, a Mail jelvényére a Notification Centert, ezért a jelvény számot mutatott, a lista üres volt. |
+| GM-19 | (v1.23.1, GM-18 módosítása) **A Mail jelvényénél nincs Gmail:** ha a Gmailnek saját jelvénye van a notch mellett, a Mail jelvényének lenyílója csak a többi megjelenített fiók leveleit mutatja. Ha csak Gmail-fiók van megjelenítve, vagy nincs Gmail-jelvény, minden marad. |
 | K-30 | (v1.19.2, K-15 módosítása) **Hónapnév csak ott, ahol kell:** a hónap első napja alatt a hónap rövid neve csak akkor áll, ha a napsor bal oldalán **más** hónap neve olvasható; ha a bal oldalon már ez a hónap áll (pl. „December”, és december 1. látszik), a nap alatt nincs „Dec”. |
 | K-31 | (v1.21.2, hiba, K-5b javítása) **Újra felül a mostani meeting:** a Naptár listája nemcsak a nézet létrehozásakor görget a folyamatban lévő vagy következő meetingre, hanem minden lenyitáskor, napváltáskor, és amikor a panel nyitás közben megnő (a lista első elrendezése után, majd a nyitás végén még egyszer), így a már lezajlott eseményeken nem kell végiggörgetni. Ha a felhasználó maga görget, a lista ott marad, amíg a panel nyitva van. |
 | K-32 | (v1.21.4) **Időfoglalás:** a Naptár modulban (napi és teljes nézet) egy **+** gomb űrlapot nyit a kiválasztott napra: cím (üresen „Busy”), kezdés, hossz (15/30/45/60/90/120 perc). Enter menti, Esc bezárja; gépelés közben a notch nyitva marad. Az esemény a macOS Naptárba kerül, onnan szinkronizál a Google-lel. Vendég és Meet-link nincs. |
@@ -2062,6 +2068,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.23.1** | Teszt build: hívás a notch sorában (P-8), fényerő csúszka javítása (ES-6), azonnal gépelhető és a szokásos módon csukódó terminál (TE-10, TE-11), Google Chat vissza a Kezdőlapra olvasás után (GW-36), Gmail nélküli Mail-jelvény (GM-19) |
 | **v1.23.0** | Publikus kiadás: az időfoglalás naptárválasztó mezője csak a szövege végéig ér (K-39) |
 | **v1.22.0** | Publikus kiadás: az 1.21.1–1.21.4 teszt buildek újdonságai (pinch-nyitás, gyors első váltás, éles szöveg, időfoglalás a Naptárból, deploy a usage karikán), valamint alapértelmezett naptár a foglalás űrlapján (K-38), az egész hónap kiválasztható a feladat dátumánál (R-34), letöltés után a Tray nyílik elsőként (SO-12) |
 | **v1.21.4** | Teszt build: időfoglalás a Naptár modulból, + gombbal vagy az idővonalon húzva, Google Naptárba is (K-32…K-37) |

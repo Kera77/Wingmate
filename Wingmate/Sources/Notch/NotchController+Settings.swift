@@ -70,11 +70,15 @@ extension NotchController {
             giveKeyboardBackAfterSlide()
         } else if !wantsKeyboard {
             giveKeyboardBack()
-        } else if model.isShowingSettings || !openedJustNow || model.currentFeature == .calculator || settings.focusFollowsMouse {
-            // The calculator takes typing right away, even when opened by hover (spec SZ-10);
-            // with focus following the mouse, so does every module (spec F-15).
+        } else if model.isShowingSettings || !openedJustNow || typesAtOnce || settings.focusFollowsMouse {
+            // The calculator and the terminal take typing right away, even when opened by hover
+            // (spec SZ-10, TE-10); with focus following the mouse, so does every module (spec F-15).
             panel.makeKey()
         }
+    }
+
+    private var typesAtOnce: Bool {
+        !model.isShowingNotifications && [.calculator, .terminal].contains(model.currentFeature)
     }
 
     private func giveKeyboardBackAfterSlide() {
