@@ -15,7 +15,7 @@ struct KeepAwakeTests {
     }
 
     @Test func lengthsAreStoredAndNamed() {
-        for length in KeepAwakeLength.presets + [.minutes(45), .untilTimerEnds, .indefinitely] {
+        for length in KeepAwakeLength.presets + [.minutes(45), .untilTimerEnds, .untilSessionsEnd, .indefinitely] {
             #expect(KeepAwakeLength(stored: length.stored) == length)
         }
         #expect(KeepAwakeLength.presets.map(\.title) == ["30 min", "1 hour", "2 hours"])

@@ -14,17 +14,23 @@ struct ReminderDayPicker: View {
     private var calendar: Calendar { .current }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 0) {
             // Narrow: the chosen day under the quick choices.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) { quickChips; Spacer(minLength: 0); dayChip }
                 VStack(alignment: .leading, spacing: 6) { HStack(spacing: 6) { quickChips }; dayChip }
             }
-            if showsMonth {
-                ReminderMonth(month: $month, selected: due) { setDay($0) }
-                    .id(Self.monthID)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+            // Unfolds inside its own room, never over the texts around it (spec R-36).
+            VStack(spacing: 0) {
+                if showsMonth {
+                    ReminderMonth(month: $month, selected: due) { setDay($0) }
+                        .padding(.top, 8)
+                        .id(Self.monthID)
+                        .transition(.opacity)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .top)
+            .clipped()
         }
     }
 

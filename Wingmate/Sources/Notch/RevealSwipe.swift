@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import Observation
 
 /// A swipe down (two fingers on a trackpad, a flick on a Magic Mouse, a wheel turn) or up over
 /// the closed notch's row, once per gesture (spec DS-2). Pure, so it can be tested.
@@ -40,8 +41,12 @@ struct RevealSwipe {
     }
 }
 
-/// The swipe being gathered over a notification under the notch (spec DS-4).
+/// The swipe being gathered over a notification under the notch (spec DS-4) or over the notch itself (spec N-35).
 @MainActor
+@Observable
 final class DropdownReveal {
-    var swipe = RevealSwipe()
+    @ObservationIgnored var swipe = RevealSwipe()
+    @ObservationIgnored var opening = RevealSwipe()
+    /// The closed notch grows a little under the pointer: a swipe down opens it (spec N-35).
+    var hintsOpening = false
 }

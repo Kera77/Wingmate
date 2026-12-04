@@ -6,7 +6,34 @@ extension ClaudeUsageService {
     func start(following sessions: ClaudeSessionService) {
         claudeCodeBusy = { sessions.isBusy() }
         deployingAIs = { sessions.deployingAIs() }
+        KeepAwake.shared.follow(sessions) // Until Claude is done (spec KA-17).
         start()
+        // Nothing else redraws the notch when a deploy's minute or the idle time is over (spec CL-24).
+        let isOn = { [settings] in settings.isEnabled(.claudeUsage) }
+        ringPollers = [
+            Poller.start(every: 10, isActive: isOn) { [weak self] in self?.checkRing() },
+            Poller.start(every: 60, isActive: isOn) { [weak self] in self?.checkCodex() }
+        ]
+    }
+
+    /// The AIs beside the notch and the deploys on their rings (spec CL-24).
+    struct RingState: Equatable {
+        var shown: [AIProvider] = []
+        var deploying: Set<AIProvider> = []
+    }
+
+    func checkRing() {
+        let next = RingState(shown: shownAIs(), deploying: deployingAIs())
+        if next != ringState { ringState = next }
+    }
+
+    /// Whether Codex is at work, more often than its limits are read.
+    private func checkCodex() {
+        guard !gptLimits.isEmpty else { return }
+        Task { [weak self] in
+            let written = await Task.detached(priority: .utility) { CodexUsage.lastWritten() }.value
+            if let self, self.gptActivity != written { self.gptActivity = written }
+        }
     }
 
     /// Claude's session nearest its limit (spec CL-13).
@@ -21,12 +48,12 @@ extension ClaudeUsageService {
         provider == .claude ? claudeNearest : gptSession
     }
 
-    /// The AI with a running session: Claude Code at work or Claude's usage growing, Codex writing
-    /// its log (spec CL-20).
+    /// The AI in use within the last five minutes: a Claude Code session at work (Claude's usage
+    /// growing while no session has reported in), Codex writing its log (spec CL-20, CL-24).
     func isActive(_ provider: AIProvider, now: Date = Date()) -> Bool {
         switch provider {
-        case .claude: claudeCodeBusy() || accounts.contains { isConsuming($0.id, now: now) }
-        case .chatgpt: gptActivity.map { now.timeIntervalSince($0) < Self.consumingWindow } ?? false
+        case .claude: claudeCodeBusy() ?? accounts.contains { isConsuming($0.id, now: now) }
+        case .chatgpt: gptActivity.map { now.timeIntervalSince($0) < ClaudeSessionService.idleAfter } ?? false
         }
     }
 
@@ -34,16 +61,15 @@ extension ClaudeUsageService {
         provider == .claude ? settings.claudeSessionPinned : gptSessionPinned
     }
 
-    /// The AIs beside the notch (spec CL-20): a pinned one or one with a deploy (CL-23) always;
-    /// otherwise from 70 %, not after its X, and only the AI in use (any of them while none is).
+    /// The AIs beside the notch (spec CL-20): one with a deploy (CL-23) always; otherwise only an AI
+    /// in use (CL-24), pinned or from 70 % and not after its X.
     func shownAIs(now: Date = Date()) -> [AIProvider] {
-        let active = AIProvider.allCases.filter { isActive($0, now: now) }
         let deploying = deployingAIs()
         return AIProvider.allCases.filter { provider in
             guard let session = session(of: provider) else { return false }
-            if isPinned(provider) || deploying.contains(provider) { return true }
-            guard active.isEmpty || active.contains(provider) else { return false }
-            return session.utilization >= UsageAlerts.threshold && !isDismissed(session)
+            if deploying.contains(provider) { return true }
+            guard isActive(provider, now: now) else { return false }
+            return isPinned(provider) || session.utilization >= UsageAlerts.threshold && !isDismissed(session)
         }
     }
 
@@ -56,6 +82,7 @@ extension ClaudeUsageService {
     /// Claude's is named too.
     var notchLimits: [UsageLimit]? {
         guard settings.isEnabled(.claudeUsage), settings.claudeRingVisible else { return nil }
+        _ = ringState // Redrawn when it changes (spec CL-24).
         let shown = shownAIs()
         guard !shown.isEmpty else { return nil }
         return shown.flatMap { sessionLimits(of: $0, named: shown.count > 1) }

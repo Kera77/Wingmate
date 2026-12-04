@@ -22,6 +22,8 @@ struct DeployProgress: Equatable, Sendable {
     static let stallAfter: TimeInterval = 30 * 60
     /// "Deployed" stays this long (spec CS-21).
     static let doneShownFor: TimeInterval = 10 * 60
+    /// On the usage ring only this long, then the usage is back (spec CL-24).
+    static let doneOnRingFor: TimeInterval = 60
     /// The file goes after this long (spec CS-22).
     static let forgetAfter: TimeInterval = 12 * 3600
 
@@ -146,6 +148,12 @@ struct DeployProgress: Equatable, Sendable {
     func isShown(now: Date) -> Bool {
         guard let finished else { return true }
         return now.timeIntervalSince(finished) < Self.doneShownFor
+    }
+
+    /// On the usage ring: as with its session, but only a minute once done (spec CL-24).
+    func isOnRing(now: Date) -> Bool {
+        guard let finished else { return true }
+        return now.timeIntervalSince(finished) < Self.doneOnRingFor
     }
 
     var isRunning: Bool { finished == nil && error == nil }

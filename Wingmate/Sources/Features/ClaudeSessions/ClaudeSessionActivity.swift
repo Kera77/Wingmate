@@ -86,11 +86,35 @@ enum ClaudeSessionActivity {
     }
 }
 
-extension ClaudeSessionService {
-    /// A session is working or waiting, or had an event within 12 minutes (spec CL-20).
-    func isBusy(now: Date = Date()) -> Bool {
-        sessions.contains { session in
-            [.working, .asks, .needsYou, .background].contains(session.state) || now.timeIntervalSince(session.lastEvent) < 12 * 60
+extension ClaudeSession {
+    /// Still on a task, or waiting for your answer. One cut off (Esc, its window closed) sends no
+    /// event: quiet for too long, it no longer counts (spec CL-24, KA-17).
+    func isAtWork(now: Date = Date()) -> Bool {
+        let quietLimit: TimeInterval
+        switch state {
+        case .working: quietLimit = 15 * 60
+        case .asks, .needsYou, .background: quietLimit = 2 * 3600
+        case .ready, .finished: return false
         }
+        let attributes = transcript.flatMap { try? FileManager.default.attributesOfItem(atPath: $0) }
+        let written = attributes?[.modificationDate] as? Date ?? lastEvent
+        return now.timeIntervalSince(max(lastEvent, written)) < quietLimit
+    }
+}
+
+extension ClaudeSessionService {
+    /// The usage ring goes this long after the last session stopped (spec CL-24).
+    static let idleAfter: TimeInterval = 5 * 60
+
+    /// A session is at work, or was within five minutes (spec CL-20, CL-24); nil while no session
+    /// has reported in since Wingmate started.
+    func isBusy(now: Date = Date()) -> Bool? {
+        if sessions.contains(where: { $0.isAtWork(now: now) }) { return true }
+        return lastWork.map { now.timeIntervalSince($0) < Self.idleAfter }
+    }
+
+    /// A session is at work or a deploy runs: Keep Awake waits for them (spec KA-17).
+    func hasUnfinishedWork(now: Date = Date()) -> Bool {
+        sessions.contains { $0.isAtWork(now: now) } || deploys.contains { $0.phase(now: now) == .deploying }
     }
 }

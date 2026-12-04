@@ -27,6 +27,12 @@ struct AIUsageNotchTests {
         #expect(service.notchLimits?.map(\.id) == ["five_hour"])
         service.togglePinned(.chatgpt)
         #expect(service.isPinned(.chatgpt) && !service.isPinned(.claude))
+        // Pinned, but idle: it waits for the next session (spec CL-24).
+        #expect(service.notchLimits?.map(\.id) == ["five_hour"])
+        service.gptActivity = Date()
         #expect(service.notchLimits?.map(\.id) == ["five_hour", "gpt_primary"])
+        service.claudeCodeBusy = { false }
+        service.gptActivity = Date().addingTimeInterval(-6 * 60)
+        #expect(service.notchLimits == nil)
     }
 }

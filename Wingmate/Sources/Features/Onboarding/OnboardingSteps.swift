@@ -21,7 +21,7 @@ extension OnboardingStep {
         case .welcome:
             "Wingmate puts your calendar, notifications, tools and AI right in the notch. This tour takes about two minutes."
         case .openClose:
-            "Move the pointer up to the notch to open it. Move away and it closes."
+            "Point at the notch and swipe down with two fingers to open it. Move away and it closes."
         case .moving:
             "Every module has its own page in the open notch. Here is how to move between them."
         case .modules:
@@ -85,7 +85,8 @@ struct OnboardingStepContent: View {
     private var openCloseHints: some View {
         VStack(alignment: .leading, spacing: 8) {
             OnboardingRow(
-                symbol: "cursorarrow.motionlines", title: "Hover to open", text: "Move the pointer up to the notch; no click needed."
+                symbol: "hand.draw", title: "Swipe down to open",
+                text: "The notch grows a little when you point at it. Settings › General can open it on hover instead."
             )
             OnboardingRow(
                 symbol: "arrow.down.right.and.arrow.up.left", title: "Move away to close", text: "The notch folds back by itself."

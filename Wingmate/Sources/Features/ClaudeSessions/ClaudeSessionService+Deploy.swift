@@ -150,12 +150,12 @@ extension ClaudeSessionService {
 extension ClaudeSessionService {
     /// The deploy an AI's ring shows: the newest started of those still shown.
     func ringDeploy(for provider: AIProvider, now: Date = Date()) -> DeployProgress? {
-        deploys.filter { $0.agent == provider && $0.isShown(now: now) }.max { $0.started < $1.started }
+        deploys.filter { $0.agent == provider && $0.isOnRing(now: now) }.max { $0.started < $1.started }
     }
 
     /// The AIs with a deploy on their ring: shown below 70 % and after the X too.
     func deployingAIs(now: Date = Date()) -> Set<AIProvider> {
-        Set(deploys.filter { $0.isShown(now: now) }.map(\.agent))
+        Set(deploys.filter { $0.isOnRing(now: now) }.map(\.agent))
     }
 }
 

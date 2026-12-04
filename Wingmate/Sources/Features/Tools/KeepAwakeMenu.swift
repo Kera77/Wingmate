@@ -31,7 +31,7 @@ struct KeepAwakeMenuEntry: Identifiable {
             }
         }
         add(.action, "Custom…") { KeepAwakeCustomPrompt.ask() }
-        for length in [KeepAwakeLength.untilTimerEnds, .indefinitely] {
+        for length in [KeepAwakeLength.untilTimerEnds, .untilSessionsEnd, .indefinitely] {
             add(.action, length.title, checked: keepAwake.length == length) { keepAwake.start(length) }
         }
         if keepAwake.isOn {

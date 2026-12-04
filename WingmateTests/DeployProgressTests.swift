@@ -131,6 +131,38 @@ struct DeployProgressTests {
         #expect(service.deployingAIs(now: now) == [.claude, .chatgpt])
     }
 
+    /// Spec CL-24: a minute on the ring, ten with its session.
+    @Test func aDoneDeployLeavesTheRingAfterAMinute() throws {
+        let text = events([#"{"cmd":"start","t":1000,"title":"A"}"#, #"{"cmd":"done","t":1100}"#])
+        let done = try #require(DeployProgress.parse(text, project: "a"))
+        #expect(done.isOnRing(now: Date(timeIntervalSince1970: 1150)))
+        #expect(!done.isOnRing(now: Date(timeIntervalSince1970: 1161)))
+        #expect(done.isShown(now: Date(timeIntervalSince1970: 1161)))
+    }
+
+    /// Spec CL-24, KA-17: at work, five idle minutes, then done; one cut off does not count for ever.
+    @Test func aSessionIsBusyUntilFiveMinutesAfterItStopped() throws {
+        let service = ClaudeSessionService()
+        service.popupEnabled = { false }
+        let start = Date(timeIntervalSince1970: 100_000)
+        func send(_ name: String, _ date: Date) throws {
+            let input: [String: Any] = ["hook_event_name": name, "session_id": "s", "cwd": "/tmp/x"]
+            service.handle(try #require(ClaudeSessionEvent(input: input, app: nil, date: date)))
+        }
+        #expect(service.isBusy(now: start) == nil)
+        try send("UserPromptSubmit", start)
+        #expect(service.isBusy(now: start.addingTimeInterval(14 * 60)) == true)
+        #expect(service.hasUnfinishedWork(now: start.addingTimeInterval(14 * 60)))
+        #expect(service.isBusy(now: start.addingTimeInterval(16 * 60)) == false)
+        let stop = start.addingTimeInterval(600)
+        try send("Stop", stop)
+        #expect(!service.hasUnfinishedWork(now: stop))
+        #expect(service.isBusy(now: stop.addingTimeInterval(4 * 60)) == true)
+        #expect(service.isBusy(now: stop.addingTimeInterval(6 * 60)) == false)
+        #expect(!KeepAwake.sessionsEnded(lastWork: stop, now: stop.addingTimeInterval(179)))
+        #expect(KeepAwake.sessionsEnded(lastWork: stop, now: stop.addingTimeInterval(180)))
+    }
+
     @Test func theSkillNamesTheCommand() {
         let text = DeployCommandInstaller.skillText(command: "/x/wingmate-deploy")
         #expect(text.hasPrefix("---\nname: wingmate-deploy"))

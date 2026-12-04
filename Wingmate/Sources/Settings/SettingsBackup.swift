@@ -28,7 +28,7 @@ enum SettingsBackup {
     static let excludedKeys: Set<String> = [
         "announcedMeetings", "askedAccessibility", "calculatorText", "claudeIndicatorDismissed",
         "claudeSessionPinned", "gptSessionPinned", "claudeUsageAccounts", "claudeUsageAlertState", "claudeUsageNotified",
-        "dismissedCountdowns", "keepAwakeLast", "lastFeature", "lastRunVersion", "moduleHistory",
+        "dismissedCountdowns", "keepAwakeLast", "keepAwakeResume", "lastFeature", "lastRunVersion", "moduleHistory",
         "notesNote", "settingsLastTab", "taskIndicatorDismissedOverdue", "taskIndicatorHiddenIDs",
         "taskIndicatorLater", "taskIndicatorSnooze", "testPlanAnnounced", "weatherForecast",
         "weatherLastMorning", "appleShortcuts.lastRuns", "batteryKnownDevices", "renameWelcomePending",

@@ -164,6 +164,7 @@ final class NotchController {
     func pointerMoved() {
         // One owner of the cursor over the panel (spec D-35…D-37).
         PanelCursor.update(in: panel)
+        settleOpeningHint()
         guard !model.isHiddenForMissionControl else { return }
         // The tour covers the notch, except while practising on it (spec OB-10).
         if OnboardingController.blocksNotch, !model.isExpanded { return }
@@ -181,10 +182,7 @@ final class NotchController {
         } else if handleFileDrag(at: NSEvent.mouseLocation) {
             // Files dragged onto the notch (spec FT-1).
         } else if opens(at: NSEvent.mouseLocation) {
-            hideStrip()
-            setHoveredIndicator(nil)
-            setHoveredBadge(nil)
-            expand(preview: settings.hoverPreview, smart: true)
+            openByPointing()
         } else if handleStrip(at: NSEvent.mouseLocation) {
             // On the module strip or the band that shows it (spec MS-1).
         } else {

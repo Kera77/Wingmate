@@ -57,11 +57,13 @@ extension NotchController {
 
 extension NotchController {
     /// Feeds the scroll event to the swipe being gathered; a direction once a swipe completes.
-    func revealDirection(of event: NSEvent) -> RevealSwipe.Direction? {
+    func revealDirection(
+        of event: NSEvent, in gathered: ReferenceWritableKeyPath<DropdownReveal, RevealSwipe> = \.swipe
+    ) -> RevealSwipe.Direction? {
         let began: Bool? = event.phase.isEmpty && event.momentumPhase.isEmpty ? nil : event.phase.contains(.began)
         // Positive = fingers moved down, regardless of "natural scrolling".
         let fingerDown = event.isDirectionInvertedFromDevice ? event.scrollingDeltaY : -event.scrollingDeltaY
-        return model.reveal.swipe.handle(
+        return model.reveal[keyPath: gathered].handle(
             fingerDown: fingerDown, across: event.scrollingDeltaX, began: began,
             isMomentum: !event.momentumPhase.isEmpty, time: event.timestamp
         )
