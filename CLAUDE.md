@@ -71,7 +71,10 @@ approved package so the git status at session start stays short.
   session is worth starting.
 - Do not re-read a file you just edited; make several small edits in one step and run
   `check.sh` once per coherent set of changes, not after every tiny edit.
-- Before adding a SPEC row, `grep` that its number is free.
+- `docs/SPEC.md` is huge: look things up with `./scripts/spec.sh` (`N-36` full row, `next N` next free
+  number, `<regex>` shortened matches), not with `grep` or `sed`.
+- When a new session starts with only small, clear fixes, say in one line that `/model sonnet` would be
+  enough, then carry on.
 - Keep replies short: the result, the risks, the open questions.
 - Do not start subagents on your own. When one would clearly help (e.g. two independent
   features in parallel), propose it with the reason and the extra cost; start it only after the
