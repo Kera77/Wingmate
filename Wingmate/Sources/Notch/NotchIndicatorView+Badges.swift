@@ -25,13 +25,17 @@ struct BadgeDropdown: View {
                         .lineLimit(1)
                     Spacer(minLength: 6)
                     hideMenu
-                    Button("Open", action: openApp)
-                        .buttonStyle(.notch)
-                        .font(.notch(size: 11, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 9)
-                        .frame(height: 18)
-                        .background(Capsule().fill(Color.white.level(0.16)))
+                    Button(action: openApp) {
+                        Text("Open")
+                            .font(.notch(size: 11, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 9)
+                            .frame(height: 18)
+                            .background(Capsule().fill(Color.white.level(0.16)))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.notch)
+                    .notchHover(.capsule)
                 }
                 .padding(.horizontal, 12)
                 .frame(height: 34)

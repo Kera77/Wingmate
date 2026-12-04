@@ -149,6 +149,7 @@ final class ScreenshotEditorWindows: NSObject, NSWindowDelegate {
     /// After the last window the app from before gets the keyboard back (spec SH-7b).
     private func finished(_ window: NSWindow) {
         remember(window)
+        ColorPanelBridge.shared.editorClosed()
         guard windows.isEmpty else { return }
         let before = appBefore
         appBefore = nil

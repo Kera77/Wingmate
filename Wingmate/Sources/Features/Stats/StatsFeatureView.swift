@@ -69,14 +69,27 @@ struct StatsFeatureView: View {
 
     /// The local IP and the traffic graph; the speeds have their own tile (spec SY-13).
     private var networkCard: some View {
-        StatsCard(title: "Network", symbol: "network", value: service.snapshot.address ?? "–") {
+        StatsCard(title: "Network", symbol: "network", value: "") {
             ZStack {
                 StatsSparkline(values: service.downloadHistory, color: Theme.blue)
                 StatsSparkline(values: service.uploadHistory, color: Theme.green.opacity(0.8))
             }
             .frame(height: 34)
-            StatsDetail("Local IP · Wi-Fi and Ethernet")
+            // A line of its own, so the whole address always fits (spec SY-16).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) { StatsDetail("Local IP"); Spacer(minLength: 4); addressText }
+                addressText
+            }
         }
+    }
+
+    private var addressText: some View {
+        Text(service.snapshot.address ?? "–")
+            .font(.notch(size: 13, weight: .bold, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .help("Local IP on Wi-Fi or Ethernet")
     }
 
     /// Download and upload speed in a sixth tile (spec SY-13).
@@ -106,12 +119,15 @@ struct StatsFeatureView: View {
         let used = disk.map { 1 - Double($0.free) / Double(max($0.total, 1)) } ?? 0
         return StatsCard(title: "Disk", symbol: "internaldrive", value: disk.map { StatsFormat.bytes(Double($0.free)) + " free" } ?? "–") {
             StatsBar(fraction: used, color: used > 0.95 ? Theme.red : Theme.blue)
-            HStack(spacing: 6) {
-                StatsDetail("Read \(StatsFormat.rate(service.snapshot.diskRead)) · Write \(StatsFormat.rate(service.snapshot.diskWrite))")
-                Spacer(minLength: 4)
-                // The Cleaner opens in place of the Stats (spec TT-8).
-                CleanButton()
+            // Both speeds in full: under each other when one line is too short (spec SY-16).
+            let read = "Read " + StatsFormat.rate(service.snapshot.diskRead)
+            let write = "Write " + StatsFormat.rate(service.snapshot.diskWrite)
+            ViewThatFits(in: .horizontal) {
+                StatsDetail(read + " · " + write)
+                VStack(alignment: .leading, spacing: 2) { StatsDetail(read); StatsDetail(write) }
             }
+            // The Cleaner opens in place of the Stats (spec TT-8).
+            CleanButton()
         }
     }
 

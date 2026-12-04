@@ -88,6 +88,7 @@ struct StatsCard<Content: View>: View {
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .foregroundStyle(Color.white.level(0.6))
             content

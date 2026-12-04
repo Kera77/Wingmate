@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.23 elfogadva** · Utolsó módosítás: 2026-12-04 (v1.23.1)
+> Állapot: **v1.24 elfogadva** · Utolsó módosítás: 2026-12-04 (v1.24.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -845,6 +845,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-38 | (v1.20.0, hiba, D-37 javítása) **Fókuszált mezőn kívül nyíl:** ha egy beviteli mezőben villog a szövegkurzor, de az egér nem a mező fölött van, a nyíl látszik. I csak a mező látható része fölött, illetve szövegkijelölés közben jelenik meg; a mező szerkesztője, ami a szöveggel együtt a mezőn túlra nyúlhat, nem számít. |
 | D-39 | (hiba, D-14d javítása) **Nincs sötét villanás modulváltáskor:** a Black to glass (és a többi fekete tetejű) dizájn fekete felső sávja és átmenete pontokban, a panel tetejétől van méretezve, nem a magasság arányában. Eddig két eltérő méretű modul közti váltáskor az új magasság arányai a még régi méretű panelre rajzolódtak, a fekete átmenet egy pillanatra lejjebb ért, és a panel sötétebbnek tűnt. |
 | D-40 | (v1.21.2, hiba, BP-23 általánosítása) **Minden szöveg éles, minden kijelzőn:** a panel szélessége és magassága minden kijelzőn páros egész pont (eddig a notch-os kijelzőn tört is lehetett), a Home csempéi egész pont méretűek és egész pontra kerülnek, és a számolt eltolások, pozíciók (idővonal, sávok, jelvények, ikonsor, szárnyak, csúszkák) egész pontra kerekítve állnak. 1× (nem Retina) külső kijelzőn a fél pontra eső réteg homályos volt. Fejlesztői szabály a `CLAUDE.md`-ben: számolt méret és eltolás egész pontra kerekítve. |
+| D-41 | (v1.24.0, hiba, D-15k módosítása) **A hover a saját dobozában marad:** a gombok hover-kiemelése nem lóg túl a gomb keretén, kapszuláján vagy dobozán (pl. a feladat időpontjának nyilai). Csak a keret nélküli kis ikon és szövegsor körül van 3 pt ráhagyás. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -1189,6 +1190,7 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | SY-13 | **Fejléc nélkül, hatodik csempe (SY-1, SY-2, MG-2 módosítása):** a System modulban nincs „System” felirat. Összevonva az **Options** menü a *System \| Batteries* választó sorában, jobb oldalt áll (a Batteries fülön nincs), így nincs külön fejlécsor; összevonás nélkül az Options egyedül áll a csempék fölött jobbra. A **Network** csempe a helyi IP-címet és a forgalom grafikonját mutatja; egy új, hatodik **Speed** csempe a **le- és feltöltési sebességet** írja ki, két sorban. |
 | SY-14 | **Ki a hibás? (SY-10 bővítése):** a notch melletti figyelmeztetésre mutatva lenyíló sor alatt a **5 legtöbbet fogyasztó app** látszik, mint a modul folyamatlistájában (SY-6): ikon, név, érték, és az **X**, amely első kattintásra „Quit”-re vált, a másodikra kilépteti az appot. A rangsor a figyelmeztetéshez illik: kevés memória, swap és tele lemez esetén **memória** szerint, lassítás hő miatt **CPU** szerint (több figyelmeztetésnél a memória). Minden ilyen rendszer-figyelmeztetésre érvényes. A folyamatokat csak addig olvassa (2 mp-enként), amíg a lenyíló nyitva van (RF-szabályok). |
 | SY-15 | (v1.18.0, SY-6 módosítása) **Memória elöl:** a *Top processes* rendezőjében a sorrend *Memory \| CPU*, és alapból a **memória** szerint rendez; a Home *Top processes* csempéje is a választott értéket mutatja (memóriát vagy CPU-t). |
+| SY-16 | (v1.24.0, SY-2, SY-3, TT-8 módosítása) **Minden érték kifér:** a *Network* kártyán a helyi IP-cím saját sorban, a *Disk* kártyán az olvasási és írási sebesség mindig teljesen látszik (ha kell, két sorban); a **Clean** gomb ezek alatt van. |
 
 ## 4ő. Képmetsző (v0.57)
 
@@ -1240,6 +1242,7 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | SH-38 | (v1.20.2) **Mi kerül a felvételre:** felvétel közben a notch melletti piros pötty és idő mellett kis hangszóró- és/vagy mikrofonikon jelzi, ha a Mac hangja, illetve a mikrofon is felvételre kerül. |
 | SH-39 | (v1.20.2) **Mikrofonengedély:** a hangsáv Microphone gombja első bekapcsoláskor elkéri a macOS mikrofonengedélyt; elutasításnál kikapcsolva marad. Ha az engedély nincs meg, a gomb áthúzott mikrofont és „Allow in Settings” feliratot mutat, kattintásra a Rendszerbeállítások mikrofon-adatvédelmi oldala nyílik. |
 | SH-40 | (v1.20.2) **Kikapcsolható hangsáv:** *Settings › Screenshots › Screen recording*: „Ask about sound before recording” (alapból be). Kikapcsolva a felvétel a választás után azonnal indul (Area Recording-nál a kijelöléssel), a hangot a két beállítás adja. |
+| SH-41 | (v1.24.0, SH-15 kivétele) **Színpanel mellett nyitva marad:** amíg a képszerkesztő színpanele (SH-17) nyitva van, a notchban nyíló szerkesztő kívülre vagy másik appba kattintva sem záródik be, és a színpanel is látszik. A szerkesztő bezárásakor a színpanel is bezárul. |
 
 ## 4ő+. Menüsor-hézagok (v0.62)
 
@@ -1798,6 +1801,7 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | R-32 | (v1.14.5, R-31 módosítása) **Csak akkora, amekkora kell:** a feladat részleteinél a notch csak a mezők szélességére (640 pt + margó) és **magasságára** nyílik (fejléc + mezők + alsó margó, a kijelzőhöz igazítva), üres sáv nélkül; ha a mezők nőnek (pl. kinyílik a dátum naptára), a notch velük nő. |
 | R-33 | (v1.18.0, hiba, R-5, R-12, R-30 javítása) **Kipipálás ugrálás nélkül:** a feladatszámláló lenyílójában kipipált feladat egyszer tűnik el, finoman (elhalványul, a többi sor felzárkózik), és nem jön vissza egy pillanatra a mentés és az újraolvasás között (a mentett feladat a friss listából is kimarad, amíg az újraolvasás utol nem éri). Ha a mai utolsó feladatot pipálod ki, a lista ugyanígy finoman a többi nyitott feladatra vált; ha nem marad feladat, a lenyíló simán visszacsukódik, és a számláló helyére lépő ikon nem nyitja le a saját részleteit, amíg az egér el nem hagyja a helyet. |
 | R-34 | (v1.22.0, hiba, R-24, R-25 javítása) **Az egész hónap kiválasztható:** a feladat részleteiben lenyíló havi naptárban mindig az egész hónap látszik és kattintható, az első hét is (nem vágódik le). Ha a notch a naptár kinyílásakor nő, a görgetés a növekedés után is igazodik, hogy a naptár teljesen látsszon. |
+| R-35 | (v1.24.0, hiba, R-32 módosítása) **Nincs sötét villanás a részleteknél:** amíg az üveg mérete animálódik, a rendszer sötétebben rajzolja; ezért a feladat részleteinél a notch animáció nélkül, egyből veszi fel az új méretét. |
 | TT-17 | (TT-16 módosítása) **Uninstall belépés nélkül:** a sor piros *Uninstall* gombja nem nyitja meg az appot: a sor helyén megerősítő kérdés jelenik meg („Uninstall Slack and its files (1.2 GB)?”, *Cancel* és piros *Uninstall*), és jóváhagyásra az app **minden hozzá tartozó fájljával** a Kukába kerül (TT-4, TT-5, TT-12). Futó appnál a sorban az Uninstall helyén **kék *Quit*** gomb áll, ami kérdés nélkül kilépteti az appot; utána jelenik meg az Uninstall. A részletekben is a *Quit* kék, és kérdés nélkül léptet ki. |
 | TT-18 | **Lemezsáv:** a Cleaner fejléce alatt vékony, színes sáv a lemezről: az átnézett **appok**, **gyorsítótárak**, **maradványok**, egyéb foglalt hely és a **szabad** hely aránya, alatta kis jelmagyarázat a méretekkel. Átnézés előtt csak a foglalt és a szabad hely. |
 | TT-19 | **Második oszlop az app részleteinek:** az *Apps* fülön egy appra kattintva a lista a helyén marad (keskenyebben), és **jobbról beúszik** a második oszlop az app részleteivel: ikon, név, méret, utolsó használat, futó appnál kék *Quit*, piros *Uninstall* és a hozzá tartozó fájlok jelölőkkel. A kiválasztott app sora kiemelt; az X vagy a swipe (TT-14) visszacsukja az oszlopot. A részletek megnyitva a sorok Uninstall gombja és mérete helyet ad (a második oszlopban látszik). Ha a modul túl keskeny (480 pt alatt), a részletek a lista helyén nyílnak, mint eddig. |
@@ -2068,6 +2072,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.24.0** | Publikus kiadás: az 1.23.1 teszt build újdonságai, valamint nyitva maradó képszerkesztő a színpanel mellett (SH-41), sötét villanás nélküli feladatrészletek (R-35), dobozon belül maradó hover (D-41), teljes IP-cím és lemezsebesség a Statsban (SY-16) |
 | **v1.23.1** | Teszt build: hívás a notch sorában (P-8), fényerő csúszka javítása (ES-6), azonnal gépelhető és a szokásos módon csukódó terminál (TE-10, TE-11), Google Chat vissza a Kezdőlapra olvasás után (GW-36), Gmail nélküli Mail-jelvény (GM-19) |
 | **v1.23.0** | Publikus kiadás: az időfoglalás naptárválasztó mezője csak a szövege végéig ér (K-39) |
 | **v1.22.0** | Publikus kiadás: az 1.21.1–1.21.4 teszt buildek újdonságai (pinch-nyitás, gyors első váltás, éles szöveg, időfoglalás a Naptárból, deploy a usage karikán), valamint alapértelmezett naptár a foglalás űrlapján (K-38), az egész hónap kiválasztható a feladat dátumánál (R-34), letöltés után a Tray nyílik elsőként (SO-12) |

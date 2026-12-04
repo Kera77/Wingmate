@@ -159,6 +159,7 @@ struct ReminderTimePicker: View {
             }
         }
         .padding(.horizontal, 6)
+        .padding(.vertical, 3)
         .background(RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous).fill(Color.white.level(0.08)))
     }
 
@@ -182,6 +183,7 @@ struct ReminderTimePicker: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
+        .notchHover(.capsule) // Inside the clock's box (spec D-41).
         .help(help.prefix(1).uppercased() + help.dropFirst())
         .accessibilityLabel(help)
     }
