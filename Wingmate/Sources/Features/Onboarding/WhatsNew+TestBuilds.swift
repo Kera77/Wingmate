@@ -3,6 +3,14 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.24.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.24.6", items: [
+            WhatsNewItem(symbol: "menubar.rectangle", title: "Menu bar colour on the menu bar",
+                         text: "The colour sits on the menu bar again, not in a strip below it."),
+            WhatsNewItem(symbol: "battery.25percent", title: "Current battery level",
+                         text: "The low battery warning shows the Mac's level right now."),
+            WhatsNewItem(symbol: "rectangle.3.group", title: "Spencer layouts that fit",
+                         text: "Layouts made for other displays are greyed out and never restored by themselves.")
+        ]),
         WhatsNewRelease(version: "1.24.5", items: [
             WhatsNewItem(symbol: "menubar.rectangle", title: "Menu bar colour fixes",
                          text: "Titles stay white over the colour on macOS 26+; a gradient's middle colour shows beside the notch."),

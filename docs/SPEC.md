@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.24 elfogadva** · Utolsó módosítás: 2026-12-05 (v1.24.5)
+> Állapot: **v1.24 elfogadva** · Utolsó módosítás: 2026-12-05 (v1.24.6)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -735,6 +735,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | BT-5 | (v0.43) **Feltöltve:** értesítés, amikor egy eszköz eléri a 100%-ot. |
 | BT-6 | (v0.43) A becsukott notch melletti alacsony-akku jelzés hover-címkéjén kis grafikon (utolsó 24 óra) és a becsült hátralévő idő. |
 | BT-7 | (v0.82) **Akku-küszöb eszközönként (BT-3 kiegészítése):** a Beállítások › Notifications „Low battery” részében minden ismert eszközhöz (a Mac, billentyűzet, egér, AirPods és tokja…) külön választható, hány %-on jelezzen a notch (Off, 5…50%, alapból 20%). A jelző: **bal oldalt az eszköz ikonja, jobb oldalt piros karika** a töltöttségnek megfelelően kitöltve, közepén az aktuális szint (mint a többi szintkarika, H-3). Kiikszelve akkor jön újra, ha az eszköz a küszöb fölé 10 ponttal feltöltődött. |
+| BT-8 | (v1.24.6, hiba, BT-3 javítása) **Friss Mac-akkuszint:** a Mac saját akkujának szintje minden százalékváltozáskor (a rendszer áramforrás-értesítésére) frissül, nem csak az 5 (akkun 15) percenkénti lekérdezéskor, így az alacsony-akku jelzés a mostani szintet mutatja. A többi eszköz marad a lekérdezésnél. |
 
 ## 4q. Frissítés és telepítés (v0.27)
 
@@ -1276,6 +1277,7 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | MB-19 | (v1.24.3, MB-7 és MB-9 módosítása) **Tömör menüsor-szín:** az átlátszóság csúszkája 10–100%. Ha a macOS *Show menu bar background* beállítása ki van kapcsolva, a színréteg a menüsor feliratai és ikonjai **alá** kerül (a menüsor fölé, minden ablak fölé), így 100%-on semmi nem látszik át rajta, sima színnél és átmenetnél is. Bekapcsolt háttérnél a réteg marad a menüsor fölött, és legfeljebb 80% (különben eltakarná a feliratokat); a beállítások lábjegyzete ezt elmagyarázza. A beállítás megnyitásakor újraolvassa. |
 | MB-20 | (v1.24.4, MB-11 és MB-19 módosítása) **Mindig fehér feliratok:** amíg a színréteg a feliratok alatt van (*Show menu bar background* ki), a Wingmate minden kijelzőn a háttérkép olyan másolatát állítja be, amelynek a menüsor alatti sávja fekete; a macOS ezért mindig teljes erősségű fehér feliratokat és ikonokat rajzol, bármilyen színű (akár 100%-os fekete) réteg és bármilyen háttérkép mellett. A szín kikapcsolásakor, a háttér bekapcsolásakor és kilépéskor az eredeti háttérkép visszaáll. Space-enként az első látogatáskor cserél; a másolat kitölti a kijelzőt (Fit/Center beállítás ilyenkor nem marad meg), dinamikus háttérkép addig állóképpé válik. A beállítás lábjegyzete leírja. |
 | MB-21 | (v1.24.5, hiba, MB-19 és MB-15 módosítása) **macOS 26+ és a notch:** ha a `SLSMenuBarUseBlurredAppearance` kulcs hiányzik, macOS 26-tól ez kikapcsolt háttért jelent (az ottani alapértelmezés), korábban bekapcsoltat; így kikapcsolt háttérnél a színréteg a feliratok alá kerül, és azok nem halványulnak el. Vízszintes és *Center* átmenet csak a látható menüsoron fut, a notch helyét kihagyva: a középső szín a notch két szélén látszik, nem a notch mögött. |
+| MB-22 | (v1.24.6, hiba, MB-19 javítása) **A színréteg a menüsoron marad:** a feliratok alá tett réteget (a menüsor szintje alatt) az AppKit a menüsor alá tolta, így a szín a menüsor alatti csíkban jelent meg; a réteg ablaka most nem tolható el, pontosan a menüsoron ül. |
 
 ## 4ő++. Modulok összevonása (v0.66)
 
@@ -1729,6 +1731,7 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | SL-13 | (v1.10.8, SL-12 módosítása) **Csak az illő elrendezés választható:** a *Layouts* alatt csak az az elrendezés választható, amelynek az előfeltétele teljesül, a többi szürke: amelyik **pontosan a most csatlakoztatott kijelzőkre** készült (a beépített kijelző lehet plusz, ha az elrendezés lecsukott fedéllel készült, pl. *2 Monitors*), vagy amelyiket ehhez az összeállításhoz megjegyezte a Wingmate (SL-2). Egy másik összeállításhoz megjegyzett elrendezés máshol nem választható, akkor sem, ha a Spencer más kijelzőkkel mentette (pl. az iPaddal együtt mentett *MacBook* iPad mellett szürke). Ha így egy sem marad, az SL-12 szabálya él (legalább egy kijelzője itt van), hogy a menü ne legyen csupa szürke. Az automatikus váltás (SL-9) is csak illő elrendezést választ. Minden jövőbeli Spencer-elrendezésre automatikusan igaz. |
 | SL-14 | (v1.16.1, hiba) **Bekapcsolás után is felismeri a kijelzőket:** a kijelző-összeállítást a rendszer aktív kijelzőlistájából (CoreGraphics) olvassa, nem a még frissítetlen képernyőlistából, így a gép indulása után, csak a MacBook kijelzőjével is helyes. Ha a kijelzők azonosítója (UUID) még nem olvasható, az összeállítás ismeretlennek számít, és pár másodperc múlva újra megnézi. A *Layouts* menü **sosem teljesen szürke**: ha az SL-13 szerint egy elrendezés sem illik, és egyiknek sincs itt kijelzője, mind választható. `spencer.log`: a kijelzők és a beépített kijelző száma, a választható elrendezések száma menünyitáskor. |
 | SL-15 | (v1.16.1) **Automatikus beállítás bejelentkezés után:** ha a Wingmate a bejelentkezéskor indul (a Finder pár perccel korábban indult, vagy a gép frissen indult), **1 perc múlva** újra felismeri a csatlakoztatott kijelzőket, és ha *Switch automatically* be van kapcsolva, a hozzájuk rendelt vagy rájuk készült elrendezésre vált (SL-4 visszaszámlálással, SL-9), akkor is, ha az összeállítás az indulás óta nem változott. `spencer.log`: „login check”. |
+| SL-16 | (v1.24.6, hiba, SL-12…SL-14 módosítása) **Csak olyan elrendezés, amit a Spencer el is fogad:** a Spencer „Your display setup has changed. The saved layout can't be applied.” hibával visszautasítja azt az elrendezést, amelynek egyik kijelzője sincs most csatlakoztatva, vagy amely már nem létezik. Ezért a megjegyzett elrendezés is csak akkor kerül automatikus váltásra (SL-4, SL-15), ha legalább egy kijelzője itt van és még létezik; különben az illő elrendezés jön (SL-9), vagy semmi (`spencer.log`: „remembered one does not fit”). A menüben az ilyen elrendezés szürke, akkor is, ha így minden szürke (az SL-14 „minden választható” tartaléka csak ismeretlen kijelzőknél vagy olvashatatlan adatbázisnál él). *Update Workspace* nem fut, ha az aktív (legutóbb használt) elrendezés más kijelzőkre készült: a Spencer azt ezekre a kijelzőkre mentené át, és a saját kijelzőin utána visszautasítaná; a menü ezt kiírja. |
 
 ## 4ő+++++++++++++++. Claude Code munkamenetek, válasz a notchból, tesztlista
 
@@ -2113,6 +2116,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.24.6** | Teszt build: menüsor-szín a menüsoron (MB-22), friss Mac-akkuszint (BT-8), Spencer csak elfogadható elrendezést állít vissza (SL-16) |
 | **v1.24.5** | Teszt build: menüsor-szín macOS 26+ kikapcsolt háttérnél a feliratok alatt, átmenet a notch kihagyásával (MB-21); azonnali nyitás tétlenség után (N-38) |
 | **v1.24.4** | Teszt build: munkamenet-állapot a usage karika jobb oldalán (CS-30); mindig fehér menüsor-feliratok a háttérkép fekete sávjával (MB-20) |
 | **v1.24.3** | Teszt build: My Day modul, reggel magától lenyílik (MD-1…MD-8); munkamenet-állapot a usage karika mellett külön hoverrel, feladatszámláló a notch mellett, karika a szélen (CS-27…CS-29); tömör menüsor-szín (MB-19) |

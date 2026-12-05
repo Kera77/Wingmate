@@ -50,7 +50,19 @@ final class BatteryService {
         self.timer = Poller.start(
             every: Self.interval, isActive: { settings.isEnabled(.battery) }, action: { [weak self] in self?.refresh() }
         )
+        PowerMonitor.shared.powerSourceListeners.append { [weak self] in self?.refreshMac() }
         refresh()
+    }
+
+    /// The Mac's own level as soon as it changes, not at the next poll, so the low-battery warning
+    /// shows the level now (spec BT-8).
+    func refreshMac() {
+        guard settings.isEnabled(.battery), let mac = BatteryReader.internalBattery(),
+              let index = devices.firstIndex(where: { $0.id == mac.id }), devices[index] != mac
+        else { return }
+        let before = devices[index]
+        if mac.level >= 100, before.level < 100, before.isCharging || mac.isCharging { onCharged(mac) }
+        devices[index] = mac
     }
 
     func refresh() {

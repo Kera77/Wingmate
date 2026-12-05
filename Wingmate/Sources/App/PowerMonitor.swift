@@ -27,6 +27,8 @@ final class PowerMonitor {
     /// Told of every change, with the state before it: the HUD announcements and the morning
     /// forecast (spec HA-2, WX-7).
     var listeners: [@MainActor (_ old: PowerConditions, _ new: PowerConditions) -> Void] = []
+    /// Told of every power-source change, each percent of the Mac's battery included (spec BT-8).
+    var powerSourceListeners: [@MainActor () -> Void] = []
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
     private var powerSource: CFRunLoopSource?
     private var gateCheckQueued = false
@@ -64,7 +66,10 @@ final class PowerMonitor {
 
     private func watchPowerSource() {
         let callback: IOPowerSourceCallbackType = { _ in
-            MainActor.assumeIsolated { PowerMonitor.shared.update { _ in } }
+            MainActor.assumeIsolated {
+                PowerMonitor.shared.update { _ in }
+                PowerMonitor.shared.powerSourceListeners.forEach { $0() }
+            }
         }
         guard let source = IOPSNotificationCreateRunLoopSource(callback, nil)?.takeRetainedValue() else { return }
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .defaultMode)

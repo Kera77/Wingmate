@@ -161,10 +161,12 @@ final class SpencerService {
     /// The remembered layout, or else the one made for exactly these displays (spec SL-9).
     private func decide(for now: DisplaySetup) {
         guard setup?.key == now.key else { return }
-        let assigned = assignments[now.key]
+        // A remembered layout Spencer would refuse is skipped (spec SL-16).
+        let assigned = assignments[now.key].flatMap { layoutDisplays.canRestore($0, connected: now.uuids) ? $0 : nil }
         let matched = assigned == nil ? layoutDisplays.matching(now, assignments: assignments, order: layouts) : nil
         let source = assigned != nil ? "assigned" : matched != nil ? "matched" : "none"
-        DiagnosticsLog.append("spencer", "display setup changed: \(now.count) display(s), layout=\(source)")
+        let stale = assignments[now.key] != nil && assigned == nil ? " (remembered one does not fit)" : ""
+        DiagnosticsLog.append("spencer", "display setup changed: \(now.count) display(s), layout=\(source)\(stale)")
         guard autoSwitch, isInstalled, let layout = assigned ?? matched else { return }
         if let last = lastRestore, last.layout == layout, last.setupKey == now.key, Date().timeIntervalSince(last.date) < 60 {
             DiagnosticsLog.append("spencer", "skipped: just restored")
@@ -259,7 +261,15 @@ final class SpencerService {
     }
 
     /// Update Workspace › All Spaces, or › Current Space Only.
+    /// Not when the active layout was made for other displays: Spencer would save it for these and
+    /// refuse it on its own displays from then on (spec SL-16).
     func updateActive(currentSpaceOnly: Bool) {
+        if let active = layoutDisplays.active, let setup, setup.isKnown,
+           !layoutDisplays.canRestore(active, connected: setup.uuids) {
+            failure = "\(active) was saved for other displays. Restore a layout for these displays first."
+            DiagnosticsLog.append("spencer", "update refused: the active layout is for other displays")
+            return
+        }
         Task {
             guard let result = await execute([currentSpaceOnly ? "--update-active-desktop" : "--update-active"]) else { return }
             DiagnosticsLog.append("spencer", "updated the active layout (space only: \(currentSpaceOnly)): ok=\(result.succeeded)")
