@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.24 elfogadva** · Utolsó módosítás: 2026-12-05 (v1.24.6)
+> Állapot: **v1.25 elfogadva** · Utolsó módosítás: 2026-12-05 (v1.25.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2116,6 +2116,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.25.0** | Publikus kiadás: az 1.24.1–1.24.6 teszt buildek újdonságai |
 | **v1.24.6** | Teszt build: menüsor-szín a menüsoron (MB-22), friss Mac-akkuszint (BT-8), Spencer csak elfogadható elrendezést állít vissza (SL-16) |
 | **v1.24.5** | Teszt build: menüsor-szín macOS 26+ kikapcsolt háttérnél a feliratok alatt, átmenet a notch kihagyásával (MB-21); azonnali nyitás tétlenség után (N-38) |
 | **v1.24.4** | Teszt build: munkamenet-állapot a usage karika jobb oldalán (CS-30); mindig fehér menüsor-feliratok a háttérkép fekete sávjával (MB-20) |
