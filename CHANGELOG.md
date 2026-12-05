@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.25.0] - 2026-12-05
+
+Public release: everything from the 1.24.1–1.24.6 test builds.
+
 ## [1.24.6] - 2026-12-05
 
 ### Fixed
