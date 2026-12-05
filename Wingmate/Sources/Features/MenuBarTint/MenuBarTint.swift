@@ -34,7 +34,7 @@ struct MenuBarTintStyle: Codable, Equatable, Sendable {
     var light = Pair(start: "#7F5AF0", end: "#2CB1BC")
     var dark = Pair(start: "#3A1C71", end: "#1B6CA8")
     var sameInBoth = true
-    /// 0.1…0.8: the menu bar's titles and icons show through the tint (spec MB-9).
+    /// 0.1…1; over the menu bar at most 0.8, so its titles and icons show through (spec MB-9, MB-19).
     var opacity: Double = 0.5
     /// Where the middle colour stands in Center, 0.1…0.9 (spec MB-17); missing in older settings.
     var middleStop: Double?
@@ -47,7 +47,20 @@ struct MenuBarTintStyle: Codable, Equatable, Sendable {
 
     static let defaultMiddle = "#FFFFFF"
 
-    static let opacityRange = 0.1...0.8
+    static let opacityRange = 0.1...1.0
+    /// Lying over the menu bar the tint lets its titles and icons through (spec MB-9).
+    static let overMenuBarLimit = 0.8
+
+    /// The menu bar's own background (System Settings › Menu Bar › Show menu bar background) hides
+    /// anything behind it; without it the tint lies under the titles and may be solid (spec MB-19).
+    static var menuBarHasBackground: Bool {
+        UserDefaults.standard.object(forKey: "SLSMenuBarUseBlurredAppearance") as? Bool ?? true
+    }
+
+    /// The opacity the tint is drawn with (spec MB-7, MB-19).
+    func shownOpacity(over: Bool) -> Double {
+        min(max(opacity, Self.opacityRange.lowerBound), over ? Self.overMenuBarLimit : Self.opacityRange.upperBound)
+    }
     static let middleStopRange = 0.1...0.9
     /// The marks the knobs snap to, and how near they have to come (spec MB-17).
     static let middleMarks: [Double] = [1.0 / 3, 0.5, 2.0 / 3]
@@ -258,9 +271,15 @@ final class MenuBarTintService {
         return start...end
     }
 
-    private func update() {
+    /// The tint lies over the menu bar (true) or under its titles (spec MB-9, MB-19).
+    private(set) var liesOver = true
+
+    // shortcut: the Show menu bar background setting is read on each update (settings shown,
+    // displays changed), not watched; turned off meanwhile, the tint moves under on the next one.
+    func update() {
         windows.forEach { $0.orderOut(nil) }
         windows = []
+        liesOver = MenuBarTintStyle.menuBarHasBackground
         guard style.kind != .off else { return }
         let drawn = Self.drawnMenuBars()
         for screen in NSScreen.screens {
@@ -281,8 +300,8 @@ final class MenuBarTintService {
         window.hasShadow = false
         window.ignoresMouseEvents = true
         // Over the menu bar (its own background hides anything behind it), under its menus and
-        // under the notch's panel.
-        window.level = .statusBar
+        // under the notch's panel; without that background under its titles, over the windows (spec MB-19).
+        window.level = liesOver ? .statusBar : NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue - 1)
         // Every Space, but not a full-screen app's (spec MB-10).
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         window.isReleasedWhenClosed = false
@@ -323,7 +342,7 @@ struct MenuBarTintView: View {
             stops: style.stops(dark: colorScheme == .dark),
             startPoint: vertical ? .top : .leading, endPoint: vertical ? .bottom : .trailing
         )
-        .opacity(min(max(style.opacity, MenuBarTintStyle.opacityRange.lowerBound), MenuBarTintStyle.opacityRange.upperBound))
+        .opacity(style.shownOpacity(over: service.liesOver))
         .animation(.easeInOut(duration: 0.3), value: colorScheme)
         .animation(.easeInOut(duration: 0.3), value: style)
         .ignoresSafeArea()

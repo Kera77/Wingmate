@@ -176,6 +176,8 @@ struct ClaudeSessionStateCapsule: View {
     let state: ClaudeSession.State
     /// A deploy's phase stands in for the state (spec CS-18, CS-21, CS-22).
     var deploy: DeployProgress.Phase?
+    /// In place of the title: a deploy's step beside the ring (spec CS-27).
+    var text: String?
 
     var body: some View {
         HStack(spacing: 3) {
@@ -184,7 +186,7 @@ struct ClaudeSessionStateCapsule: View {
             } else {
                 stateMark
             }
-            Text(deploy?.title ?? state.title)
+            Text(text ?? deploy?.title ?? state.title)
                 .font(.notch(size: 10, weight: .semibold))
         }
         .padding(.horizontal, 6)

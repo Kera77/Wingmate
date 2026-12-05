@@ -48,7 +48,9 @@ enum OnboardingTips {
             + "Before a meeting a countdown waits beside the "
             + "closed notch; hover it for the name and Join.",
         "weather": "Now, the next 24 hours and the next 7 days. Choose your current location or saved places in "
-            + "Settings › Calendar › Weather, where the morning forecast at the first unlock is set too.",
+            + "Settings › Calendar › Weather.",
+        "myDay": "Meetings, what is due today and the weather, side by side; click a column's title to open its module. "
+            + "It drops down at the first unlock of the day and stays until you swipe up; set it in Settings › Calendar › Weather.",
         "notifications.all": "Everything that arrived, grouped by app and sender; click one to open its app. "
             + "Swipe a notification up or click × to dismiss it, right-click to snooze it. Swipe over the tab row to "
             + "switch tabs. On a chat card under the notch, swipe down to type a reply.",

@@ -16,15 +16,14 @@ struct WeatherSettingsSection: View {
             }
             .disabled(!settings.isOn)
             savedPlaces.disabled(!settings.isOn)
-            Toggle("Morning forecast", isOn: $settings.morningOn)
-                .disabled(!settings.isOn)
+            Toggle("Open My Day on the first unlock", isOn: $settings.morningOn)
             DatePicker("Not before", selection: $settings.notBeforeDate, displayedComponents: .hourAndMinute)
-                .disabled(!settings.isOn || !settings.morningOn)
+                .disabled(!settings.morningOn)
         } header: {
             Text("Weather")
         } footer: {
-            Text("From Open-Meteo: only the place, rounded to about 1 km, is sent. The morning forecast comes once a day, "
-                + "at the first unlock after the time set.")
+            Text("From Open-Meteo: only the place, rounded to about 1 km, is sent. My Day drops down once a day, "
+                + "at the first unlock after the time set, even when its module is off; swipe up to close it.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

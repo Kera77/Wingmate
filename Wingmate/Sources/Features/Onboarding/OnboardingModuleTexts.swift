@@ -10,8 +10,10 @@ enum OnboardingModuleTexts {
     private static let texts: [FeatureID: String] = [
         .calendar: "Today's events and the days ahead, with a strip to jump between days; block time with +. "
             + "Meetings get a Join button and a countdown beside the closed notch before they start.",
+        .myDay: "Your day at a glance: today's meetings, what is due today and the weather, side by side. "
+            + "It drops down by itself at the first unlock of the day, even when switched off here.",
         .weather: "Now, the next 24 hours and 7 days, as a tab of the Calendar. "
-            + "Use your current location or a saved place; a morning forecast can greet you at the first unlock.",
+            + "Use your current location or a saved place.",
         .notifications: "Your messages and alerts in one place, grouped by app, also from Beeper, Google Chat, Teams and Mail. "
             + "New ones drop down under the notch, and you can reply or dismiss them right there.",
         .reminders: "Your Apple Reminders as a quick to-do list. "

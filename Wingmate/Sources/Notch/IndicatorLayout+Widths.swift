@@ -79,8 +79,7 @@ extension IndicatorItem {
         guard let hovered, items.indices.contains(hovered) else { return items }
         var unfolded = items
         switch items[hovered] {
-        // With sessions the hover drops down to list them (spec CS-6).
-        case .usage(let limits, false, let sessions) where wings && sessions.isEmpty: unfolded[hovered] = .usage(limits, unfolded: true)
+        case .usage(let limits, false) where wings: unfolded[hovered] = .usage(limits, unfolded: true)
         case .meeting(let event, false) where wings: unfolded[hovered] = .meeting(event, unfolded: true)
         case .battery(let device, false) where wings: unfolded[hovered] = .battery(device, unfolded: true)
         // The Tools' controls (spec TM-19).
@@ -182,5 +181,34 @@ struct ClockwiseCapsule: Shape {
         )
         path.closeSubpath()
         return path
+    }
+}
+
+// MARK: - The current session beside the ring (spec CS-27)
+
+extension IndicatorItem {
+    /// The session shown beside the ring: one running a deploy, else one at work, else the newest.
+    static func currentSession(_ sessions: [ClaudeSession], now: Date = Date()) -> ClaudeSession? {
+        sessions.first { $0.deploy?.isOnRing(now: now) == true } ?? sessions.first { $0.isAtWork(now: now) } ?? sessions.first
+    }
+}
+
+extension IndicatorLayout {
+    /// The longest a deploy step's name may be beside the ring.
+    static let sessionStepLimit = 26
+
+    /// "Working", or a deploy's "5/7 CI and release build" (spec CS-27).
+    static func sessionGlanceText(_ session: ClaudeSession, now: Date = Date()) -> String {
+        guard let deploy = session.deploy, deploy.isOnRing(now: now) else { return session.state.title }
+        guard deploy.phase(now: now) == .deploying, deploy.step > 0 else { return deploy.phase(now: now).title }
+        let name = deploy.stepNames.indices.contains(deploy.step - 1) ? deploy.stepNames[deploy.step - 1] : "Step \(deploy.step)"
+        let short = name.count > sessionStepLimit ? name.prefix(sessionStepLimit - 1) + "…" : Substring(name)
+        return deploy.stepCount > 0 ? "\(deploy.step)/\(deploy.stepCount) \(short)" : String(short)
+    }
+
+    /// The capsule: its mark, the text and the padding of `ClaudeSessionStateCapsule`.
+    static func sessionGlanceWidth(_ sessions: [ClaudeSession], now: Date = Date()) -> CGFloat {
+        guard let session = IndicatorItem.currentSession(sessions, now: now) else { return 0 }
+        return textWidth(sessionGlanceText(session, now: now), size: 10, weight: .semibold) + 12 + 3 + 12 + 2
     }
 }

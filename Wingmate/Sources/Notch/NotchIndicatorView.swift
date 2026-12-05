@@ -200,8 +200,8 @@ struct NotchIndicatorView: View {
                 .foregroundStyle(color)
         case .battery(let device, _):
             BatteryDeviceIcon(kind: device.kind, size: 14)
-        case .usage:
-            // No icon: the rings are enough (spec CL-21).
+        case .usage, .sessions:
+            // No icon: the rings are enough (spec CL-21); the sessions stand beside them (CS-27).
             EmptyView()
         case .working:
             // Always white (spec CL-6).
@@ -235,13 +235,8 @@ struct NotchIndicatorView: View {
         switch item {
         case .meeting(let event, let unfolded):
             meetingCapsule(item, event: event, unfolded: unfolded, now: now)
-        case .usage(let limits, let unfolded, _):
-            let rings = usageRings(IndicatorItem.usageRings(limits), providers: IndicatorItem.usageRingProviders(limits))
-            if unfolded {
-                unfoldedUsage(item, limits: limits, ring: rings, now: now)
-            } else {
-                rings
-            }
+        case .usage, .sessions:
+            aiCapsule(item, now: now)
         case .working:
             WorkingDots()
                 .frame(width: IndicatorLayout.ringSlotWidth, height: LevelRing.size)
@@ -261,7 +256,7 @@ struct NotchIndicatorView: View {
 
     /// One ring per AI shown, side by side (spec CL-20); white digits until 70 % (CL-22), a
     /// deploy's steps in place of the line (CL-23).
-    private func usageRings(_ used: [Double], providers: [AIProvider]) -> some View {
+    func usageRings(_ used: [Double], providers: [AIProvider]) -> some View {
         HStack(spacing: 0) {
             ForEach(Array(used.enumerated()), id: \.offset) { index, value in
                 let level = UsageLevel(utilization: value)
@@ -300,12 +295,12 @@ extension NotchIndicatorView {
         switch item {
         case .meeting(let event, false):
             meetingLabel(for: event, now: now)
-        case .usage(let limits, false, let sessions):
-            usageLabel(for: limits, sessions: sessions, now: now)
+        case .usage(_, false), .sessions:
+            aiLabel(item, now: now)
         case .battery(let device, false):
             batteryLabel(device, item: item)
         // Unfolded beside the notch, nothing drops down (spec PV-58, PV-69).
-        case .meeting(_, true), .usage(_, true, _), .battery(_, true):
+        case .meeting(_, true), .usage(_, true), .battery(_, true):
             EmptyView()
         case .tasks(let count):
             tasksLabel(count, item: item)

@@ -101,6 +101,11 @@ final class NotchManager {
         }.count
     }
 
+    /// My Day at the first unlock of the day, on the display the pointer is on (spec MD-5).
+    func openMyDay() -> Bool {
+        controllerUnderPointer()?.openMyDay() ?? false
+    }
+
     /// A shortcut opens the feature on the display the pointer is on (spec SC-1).
     func open(_ feature: FeatureID, pinned: Bool) {
         controllerUnderPointer()?.toggle(feature, pinned: pinned)

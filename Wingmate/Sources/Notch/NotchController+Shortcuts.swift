@@ -53,6 +53,22 @@ extension NotchController {
 }
 
 extension NotchController {
+    /// My Day at the first unlock: it opens even when its module is off, and stays until a swipe
+    /// up closes it (spec MD-5, MD-6). False while it cannot open (a call shows, the tour runs).
+    func openMyDay() -> Bool {
+        guard !callIsShown, !OnboardingController.isRunning else { return false }
+        if !settings.isSwitchedOn(.myDay) {
+            if model.isExpanded, model.isShowingNotifications { collapse() }
+            settings.visitingFeature = .myDay
+        }
+        open(.myDay, pinned: false)
+        guard model.isExpanded else { return false }
+        model.holdsForMyDay = true
+        return true
+    }
+}
+
+extension NotchController {
     /// Pins the open panel or releases it; a closed panel opens pinned (spec SC-3).
     func togglePin() {
         guard !callIsShown else { return }

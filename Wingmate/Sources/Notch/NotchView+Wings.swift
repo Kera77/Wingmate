@@ -20,6 +20,7 @@ extension NotchView {
         case .music: musicWingLeft
         case .stats: statsWingLeftV2
         case .home: TimelineView(.everyMinute) { WingText($0.date.formatted(date: .omitted, time: .shortened), bold: true) }
+        case .myDay: WingLabel(symbol: "sun.horizon.fill", text: "My Day")
         case .terminal: WingLabel(symbol: "apple.terminal", text: TerminalStore.shared.selected?.title ?? "Terminal")
         case .tools: toolsWingLeft
         case .weather: weatherWingLeft
@@ -43,7 +44,7 @@ extension NotchView {
         case .tray: trayWingRight
         case .music: musicWingRight
         case .stats: statsWingRightV2
-        case .home: WingText(Date().formatted(.dateTime.weekday(.wide).month(.wide).day()), dim: true)
+        case .home, .myDay: WingText(Date().formatted(.dateTime.weekday(.wide).month(.wide).day()), dim: true)
         case .terminal: WingText(TerminalWing.tabs(TerminalStore.shared.sessions.count), dim: true)
         case .tools: toolsWingRight
         case .weather: weatherWingRight

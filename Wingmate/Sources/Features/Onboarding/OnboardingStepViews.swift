@@ -6,7 +6,7 @@ struct OnboardingModulesStep: View {
     @Bindable var settings: AppSettings
 
     static let groups: [(String, [FeatureID])] = [
-        ("Everyday", [.calendar, .weather, .notifications, .reminders, .notes, .calculator]),
+        ("Everyday", [.myDay, .calendar, .weather, .notifications, .reminders, .notes, .calculator]),
         ("Work", [.clipboard, .tray, .tools, .terminal, .appleShortcuts]),
         ("AI", [.claudeChat, .claudeUsage, .claudeSessions]),
         ("Mac", [.stats, .battery, .music, .home])

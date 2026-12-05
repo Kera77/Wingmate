@@ -3,6 +3,8 @@ import Foundation
 /// A function shown in the notch panel's top menu bar.
 enum FeatureID: String, CaseIterable, Identifiable, Sendable {
     case home
+    /// Today's meetings, tasks and weather (spec MD-1).
+    case myDay
     case calendar
     case notifications
     case calculator
@@ -26,6 +28,7 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .home: "Home"
+        case .myDay: "My Day"
         case .calendar: "Calendar"
         case .notifications: "Notifications"
         case .calculator: "Calculator"
@@ -49,6 +52,7 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
     var symbolName: String {
         switch self {
         case .home: "house.fill"
+        case .myDay: "sun.horizon.fill"
         case .calendar: "calendar"
         case .notifications: "bell.fill"
         case .calculator: "plus.forwardslash.minus"

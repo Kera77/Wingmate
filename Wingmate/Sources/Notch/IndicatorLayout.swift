@@ -8,8 +8,11 @@ enum IndicatorItem: Identifiable, Equatable {
     /// time, Join and an X (spec PV-69).
     case meeting(CalendarEvent, unfolded: Bool = false)
     /// All usage limits; the capsule shows the fullest one. Unfolded: in Wings mode the hovered
-    /// ring widens to the right with the reset time and an X (spec PV-58). Sessions: listed under them (CS-6).
-    case usage([UsageLimit], unfolded: Bool = false, sessions: [ClaudeSession] = [])
+    /// ring widens to the right with the reset time and an X (spec PV-58).
+    case usage([UsageLimit], unfolded: Bool = false)
+    /// The Claude Code sessions: the current one's state or deploy step beside the ring, all of
+    /// them in its drop-down (spec CS-27, CS-28).
+    case sessions([ClaudeSession])
     /// Claude is writing an answer in the chat (spec CC-4).
     case working
     /// A device whose battery is low (spec BT-3).
@@ -36,6 +39,7 @@ enum IndicatorItem: Identifiable, Equatable {
         switch self {
         case .meeting(let event, _): "meeting-\(event.id)"
         case .usage: "claude-usage"
+        case .sessions: "claude-sessions"
         case .working: "claude-working"
         case .battery(let device, _): "battery-\(device.id)"
         case .tasks: "tasks"
@@ -51,7 +55,7 @@ enum IndicatorItem: Identifiable, Equatable {
 
     var isClaude: Bool {
         switch self {
-        case .usage, .working: true
+        case .usage, .working, .sessions: true
         case .meeting, .battery, .tasks, .music, .stats, .recording, .tools, .teams, .cleaner, .focus: false
         }
     }
@@ -74,10 +78,11 @@ enum IndicatorItem: Identifiable, Equatable {
         switch self {
         case .meeting(let event, let unfolded):
             IndicatorLayout.slotWidth + (unfolded ? IndicatorLayout.meetingUnfoldWidth(for: event) : 0)
-        case .usage(let limits, let unfolded, _):
+        case .usage(let limits, let unfolded):
             IndicatorLayout.ringsWidth(IndicatorItem.usageRings(limits).count)
                 + (unfolded ? IndicatorLayout.usageUnfoldWidth(for: limits) : 0)
         case .working: IndicatorLayout.ringSlotWidth
+        case .sessions(let sessions): IndicatorLayout.sessionGlanceWidth(sessions)
         case .battery(let device, let unfolded):
             IndicatorLayout.batterySlotWidth + (unfolded ? IndicatorLayout.batteryUnfoldWidth(for: device) : 0)
         case .tasks(let count): count.count > 9 ? IndicatorLayout.tasksSlotWidth + 7 : IndicatorLayout.tasksSlotWidth
@@ -112,8 +117,9 @@ enum IndicatorItem: Identifiable, Equatable {
             IndicatorLayout.labelHeight + (count.isSplit ? IndicatorLayout.taskPickerExtra : 0)
                 + CGFloat(min(count.rows, IndicatorLayout.taskRows)) * IndicatorLayout.taskRowHeight + 6
         // Unfolded beside the notch, nothing drops down (spec PV-58).
-        case .usage(_, true, _): 0
-        case .usage(let limits, false, let sessions): IndicatorLayout.usageLabelHeight(limits, sessions)
+        case .usage(_, true): 0
+        case .usage(let limits, false): IndicatorLayout.usageLabelHeight(limits, [])
+        case .sessions(let sessions): IndicatorLayout.usageLabelHeight([], sessions)
         }
     }
 
@@ -123,8 +129,8 @@ enum IndicatorItem: Identifiable, Equatable {
         return labelHeight
     }
 
-    /// The cover next to the notch, then meetings, the usage, low batteries, the stats, and the
-    /// tasks at the far right.
+    /// The cover left of the notch; on the right the tasks next to it, the others, and the
+    /// sessions and the usage ring at the far right (spec CS-29).
     static func items(
         meetings: [CalendarEvent], usage: [UsageLimit]?, sessions: [ClaudeSession] = [],
         working: Bool = false, lowBatteries: [BatteryDevice] = [], tasks: TaskCount? = nil,
@@ -136,12 +142,13 @@ enum IndicatorItem: Identifiable, Equatable {
         let soon = tools?.clock?.endsSoon(at: now) == true
         let toolsItem = tools.map { [IndicatorItem.tools($0)] } ?? []
         return (recording.map { [.recording($0)] } ?? [])
-            + (music.map { [.music($0)] } ?? []) + (teams.map { [.teams($0.0, since: $0.1)] } ?? [])
+            + (music.map { [.music($0)] } ?? []) + (tasks.map { [.tasks($0)] } ?? [])
+            + (teams.map { [.teams($0.0, since: $0.1)] } ?? [])
             + meetings.map { .meeting($0) } + (soon ? toolsItem : [])
-            + (usage.map { [.usage($0, sessions: sessions)] } ?? [])
-            + (working ? [.working] : []) + lowBatteries.map { .battery($0) } + (stats.map { [.stats($0)] } ?? [])
-            + (tasks.map { [.tasks($0)] } ?? []) + (soon ? [] : toolsItem) + (cleaner.map { [.cleaner($0)] } ?? [])
-            + (focus.map { [.focus($0)] } ?? [])
+            + lowBatteries.map { .battery($0) } + (stats.map { [.stats($0)] } ?? [])
+            + (soon ? [] : toolsItem) + (cleaner.map { [.cleaner($0)] } ?? [])
+            + (focus.map { [.focus($0)] } ?? []) + (working ? [.working] : [])
+            + (sessions.isEmpty ? [] : [.sessions(sessions)]) + (usage.map { [.usage($0)] } ?? [])
     }
 
     /// The slot of each icon left of the notch, from the notch outwards: the meeting icon stands

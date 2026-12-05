@@ -98,7 +98,7 @@ extension NotchView {
             switch item {
             case .meeting(let event, _): calendar.dismissIndicator(event)
             // The pop-up for new sessions closes; otherwise hidden until the next 10 % (spec CS-7).
-            case .usage where notices.sessions.popupShown: notices.sessions.closePopup()
+            case .sessions: notices.sessions.closePopup()
             case .usage: claudeUsage.dismissIndicator()
             case .working: break
             case .battery(let device, _): battery.dismissWarning(for: device)
@@ -109,11 +109,10 @@ extension NotchView {
         }
     }
 
-    /// A new Claude Code session drops the usage down with the sessions, unless a notice is
-    /// written there (spec CS-7).
+    /// A new Claude Code session drops the sessions down, unless a notice is written there (spec CS-7, CS-28).
     var usagePopupIndex: Int? {
         guard notices.sessions.popupShown, notices.notice == nil else { return nil }
-        return indicatorItems.firstIndex { if case .usage = $0 { true } else { false } }
+        return indicatorItems.firstIndex { if case .sessions = $0 { true } else { false } }
     }
 
     /// A hovered badge's list under the row (spec B-10).
@@ -130,7 +129,7 @@ extension NotchView {
     var indicatorItems: [IndicatorItem] {
         let items = IndicatorItem.items(
             meetings: calendarIndicator.events, usage: claudeUsage.notchLimits(sessionsPopup: notices.sessions.popupShown),
-            sessions: ClaudeSessionSettings.shared.listsSessions ? notices.sessions.running() : [], working: chatIndicator.isWorking,
+            sessions: notices.sessions.notchSessions(), working: chatIndicator.isWorking,
             lowBatteries: battery.warnings, tasks: tasks.shown,
             music: musicIndicator.glance, stats: statsIndicator.slotValues, recording: screenshots.recording,
             tools: ToolsService.shared.glance, teams: TeamsService.shared.indicator, cleaner: CleanerService.shared.notchGlance,

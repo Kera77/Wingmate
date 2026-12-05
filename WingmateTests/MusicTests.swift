@@ -72,7 +72,8 @@ struct MusicTests {
         let items = IndicatorItem.items(
             meetings: [], usage: nil, tasks: TaskCount(count: 2, isToday: true), music: glance, stats: 2
         )
-        #expect(items.map(\.id) == ["music", "stats", "tasks"])
+        // The tasks next to the notch (spec CS-29).
+        #expect(items.map(\.id) == ["music", "tasks", "stats"])
         // The cover is on the left, next to the notch, and drops its player down (spec MU-2).
         #expect(items[0].opensModule == nil)
         #expect(items[0].slotWidth == 0)
@@ -80,7 +81,7 @@ struct MusicTests {
         let layout = IndicatorLayout(items: items)
         #expect(layout.rightWidth == IndicatorLayout.statsWidth(values: 2) + IndicatorLayout.tasksSlotWidth
             + IndicatorLayout.spacing + 2 * IndicatorLayout.padding)
-        #expect(items[1].opensModule == .stats)
-        #expect(items[2].opensModule == nil)
+        #expect(items[2].opensModule == .stats)
+        #expect(items[1].opensModule == nil)
     }
 }
