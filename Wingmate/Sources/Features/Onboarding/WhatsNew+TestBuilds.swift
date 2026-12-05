@@ -3,6 +3,12 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.24.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.24.4", items: [
+            WhatsNewItem(symbol: "terminal", title: "Session state at the far end",
+                         text: "The session's state now stands right of the usage ring."),
+            WhatsNewItem(symbol: "menubar.rectangle", title: "White menu bar titles",
+                         text: "Under a solid menu bar colour the titles and icons stay fully white, even on pure black.")
+        ]),
         WhatsNewRelease(version: "1.24.3", items: [
             WhatsNewItem(symbol: "sun.horizon.fill", title: "My Day",
                          text: "Today's meetings, tasks and weather side by side; it drops down at the first unlock of the day."),

@@ -230,7 +230,18 @@ final class MenuBarTintService {
         ) { _ in
             MainActor.assumeIsolated { MenuBarTintService.shared.update() }
         })
+        // Every Space has its own wallpaper: its menu bar strip follows on the first visit (spec MB-20).
+        observers.append(NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
+        ) { _ in
+            MainActor.assumeIsolated { MenuBarTintService.shared.update() }
+        })
         update()
+    }
+
+    /// On quit the original wallpaper comes back (spec MB-20).
+    func stop() {
+        MenuBarWallpaper.apply(false, bars: [])
     }
 
     /// Mission Control: the strip goes with the notch (spec MB-10).
@@ -280,11 +291,14 @@ final class MenuBarTintService {
         windows.forEach { $0.orderOut(nil) }
         windows = []
         liesOver = MenuBarTintStyle.menuBarHasBackground
-        guard style.kind != .off else { return }
         let drawn = Self.drawnMenuBars()
+        var bars: [(NSScreen, CGFloat)] = []
+        defer { MenuBarWallpaper.apply(style.kind != .off && !liesOver, bars: bars) }
+        guard style.kind != .off else { return }
         for screen in NSScreen.screens {
             guard let frame = Self.menuBarFrame(screen: screen.frame, visible: screen.visibleFrame, drawn: drawn[screen.frame.minX])
             else { continue }
+            bars.append((screen, frame.height))
             let gap = Self.notchGap(
                 screenWidth: frame.width, left: screen.auxiliaryTopLeftArea, right: screen.auxiliaryTopRightArea,
                 screenMinX: screen.frame.minX

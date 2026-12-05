@@ -33,7 +33,7 @@ numbers. A test checks this.
   tasks counter, app badges, the current song, low batteries and small notices. Swipe down with two
   fingers on a chat app's badge (or on a sender in its list) to open that conversation, ready to
   answer. On the right the tasks counter stands right next to the notch, then the rest, and the
-  Claude Code session's state and the AI usage ring always at the far end. It never covers the
+  AI usage ring and the Claude Code session's state always at the far end. It never covers the
   menu bar: if a side does not fit, only a short white line stands beside the notch; move the pointer
   onto it and that side opens.
 - When the app badges do not fit left of the notch, the icons there (meeting, Claude…) step aside for
@@ -362,7 +362,10 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   Center gradient, Color stops has three knobs: up to where the start colour stays solid, where the
   middle colour stands, and from where the end colour stays solid. Opacity goes up to 100% (no
   wallpaper through it) when System Settings › Menu Bar › Show menu bar background is off; with that
-  background on, the colour lies over the menu bar and stays see-through, at most 80%.
+  background on, the colour lies over the menu bar and stays see-through, at most 80%. With that
+  background off, the wallpaper's menu bar strip turns black while the colour is on, so the menu bar's
+  titles and icons always stay fully white; the original wallpaper comes back when you turn the colour
+  off or quit Wingmate.
 - An iPad can be used as a display from the notch.
 - Updates: Settings › About › Install updates automatically, Check Now; Beta updates gets test
   builds early.

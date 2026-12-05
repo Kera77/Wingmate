@@ -28,6 +28,18 @@ struct MenuBarTintTests {
         #expect(MenuBarTintService.notchGap(screenWidth: 1512, left: nil, right: nil, screenMinX: 0) == nil)
         // A menu bar that hides by itself leaves no room: no strip.
         #expect(MenuBarTintService.menuBarFrame(screen: screen, visible: screen) == nil)
+        // The black strip over a white wallpaper (spec MB-20).
+        let white = FileManager.default.temporaryDirectory.appendingPathComponent("mb20-white.png")
+        let canvas = try #require(CGContext(data: nil, width: 4, height: 4, bitsPerComponent: 8, bytesPerRow: 0,
+                                            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        canvas.setFillColor(CGColor(gray: 1, alpha: 1))
+        canvas.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        let whiteImage = try #require(canvas.makeImage())
+        try #require(NSBitmapImageRep(cgImage: whiteImage).representation(using: .png, properties: [:])).write(to: white)
+        let image = try #require(MenuBarWallpaper.blackened(white, size: CGSize(width: 10, height: 10), bar: 3))
+        let rep = NSBitmapImageRep(cgImage: image)
+        #expect(rep.colorAt(x: 5, y: 1)?.usingColorSpace(.deviceGray)?.whiteComponent ?? 1 < 0.05)
+        #expect(rep.colorAt(x: 5, y: 8)?.usingColorSpace(.deviceGray)?.whiteComponent ?? 0 > 0.95)
     }
 
     @Test func darkModeUsesItsOwnPairUnlessShared() {
