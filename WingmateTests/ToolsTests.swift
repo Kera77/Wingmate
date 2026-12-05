@@ -123,6 +123,9 @@ struct ToolsTests {
         let later = IndicatorItem.items(meetings: [], usage: [], tasks: nil, tools: glance, now: now)
         // After everything but the usage ring at the far right (spec CS-29).
         #expect(later.map(\.id) == ["tools", "claude-usage"])
+        // The session state right of the ring, at the very end (spec CS-30).
+        let session = ClaudeSession(id: "s", project: "W", state: .working, since: now, lastEvent: now)
+        #expect(IndicatorItem.items(meetings: [], usage: [], sessions: [session]).map(\.id) == ["claude-usage", "claude-sessions"])
     }
 
     @Test func hoverControlsFollowTheShownTool() {

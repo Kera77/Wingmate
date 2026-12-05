@@ -45,7 +45,8 @@ struct MenuBarTintSection: View {
                 + (tint.liesOver
                     ? "The tint lies over the menu bar, so it stays see-through (at most 80 %). For a solid color, turn off "
                         + "System Settings › Menu Bar › Show menu bar background."
-                    : "The tint lies under the titles and icons, so it can be fully solid."))
+                    : "The tint lies under the titles and icons, so it can be fully solid. Meanwhile the wallpaper's menu bar "
+                        + "strip is black so the titles stay white; turning the color off brings the wallpaper back."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

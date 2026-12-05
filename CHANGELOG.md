@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.24.4] - 2026-12-05
+
+### Changed
+- The session state stands right of the usage ring, at the far end (CS-30). User guide and What's new updated.
+- Menu bar colour under the titles: the wallpaper's menu bar strip turns black meanwhile, so the titles
+  and icons stay fully white over any colour; the original comes back when the colour is off or on quit (MB-20).
+  Settings footer, user guide and What's new updated.
+
 ## [1.24.3] - 2026-12-05
 
 ### Added

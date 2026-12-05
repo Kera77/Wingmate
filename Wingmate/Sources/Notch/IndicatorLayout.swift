@@ -130,7 +130,7 @@ enum IndicatorItem: Identifiable, Equatable {
     }
 
     /// The cover left of the notch; on the right the tasks next to it, the others, and the
-    /// sessions and the usage ring at the far right (spec CS-29).
+    /// usage ring and the sessions at the far right (spec CS-29, CS-30).
     static func items(
         meetings: [CalendarEvent], usage: [UsageLimit]?, sessions: [ClaudeSession] = [],
         working: Bool = false, lowBatteries: [BatteryDevice] = [], tasks: TaskCount? = nil,
@@ -148,7 +148,7 @@ enum IndicatorItem: Identifiable, Equatable {
             + lowBatteries.map { .battery($0) } + (stats.map { [.stats($0)] } ?? [])
             + (soon ? [] : toolsItem) + (cleaner.map { [.cleaner($0)] } ?? [])
             + (focus.map { [.focus($0)] } ?? []) + (working ? [.working] : [])
-            + (sessions.isEmpty ? [] : [.sessions(sessions)]) + (usage.map { [.usage($0)] } ?? [])
+            + (usage.map { [.usage($0)] } ?? []) + (sessions.isEmpty ? [] : [.sessions(sessions)])
     }
 
     /// The slot of each icon left of the notch, from the notch outwards: the meeting icon stands
