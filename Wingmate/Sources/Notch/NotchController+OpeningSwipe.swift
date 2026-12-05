@@ -55,6 +55,9 @@ extension NotchController {
               screenshots.audioPrompt == nil, devices.current == nil,
               openingSwipeZone.contains(NSEvent.mouseLocation), revealDirection(of: event, in: \.opening) == .open
         else { return false }
+        // A late event shows the app was held back (spec N-38).
+        let lag = ProcessInfo.processInfo.systemUptime - event.timestamp
+        if lag > 0.1 { DiagnosticsLog.append("notch", "swipe open event came \(Int(lag * 1000)) ms late") }
         hideStrip()
         setHoveredIndicator(nil)
         setHoveredBadge(nil)

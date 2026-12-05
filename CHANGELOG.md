@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.24.5] - 2026-12-05
+
+### Fixed
+- After a minute or two of not using the notch, the first swipe down (or hover) opened it late; it now opens at once every time (N-38).
+- Menu bar colour on macOS 26 and later: with *Show menu bar background* off (the default there) the colour now lies under the titles, which stay fully white, instead of over them (MB-21).
+- A horizontal or Center gradient skips the notch, so its middle colour shows at the notch's edges (MB-21). Help updated.
+
 ## [1.24.4] - 2026-12-05
 
 ### Changed

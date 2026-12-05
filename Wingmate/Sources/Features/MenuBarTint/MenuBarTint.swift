@@ -53,8 +53,11 @@ struct MenuBarTintStyle: Codable, Equatable, Sendable {
 
     /// The menu bar's own background (System Settings › Menu Bar › Show menu bar background) hides
     /// anything behind it; without it the tint lies under the titles and may be solid (spec MB-19).
+    /// macOS 26 and later leave the key out while the background is off (their default); before 26
+    /// the menu bar always had one (spec MB-21).
     static var menuBarHasBackground: Bool {
-        UserDefaults.standard.object(forKey: "SLSMenuBarUseBlurredAppearance") as? Bool ?? true
+        UserDefaults.standard.object(forKey: "SLSMenuBarUseBlurredAppearance") as? Bool
+            ?? !ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0))
     }
 
     /// The opacity the tint is drawn with (spec MB-7, MB-19).
@@ -336,7 +339,12 @@ struct MenuBarTintView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        tint.mask {
+        GeometryReader { proxy in
+            strip(width: proxy.size.width)
+        }
+        .opacity(service.style.shownOpacity(over: service.liesOver))
+        .ignoresSafeArea()
+        .mask {
             GeometryReader { proxy in
                 Path { path in
                     path.addRect(CGRect(origin: .zero, size: proxy.size))
@@ -349,6 +357,23 @@ struct MenuBarTintView: View {
         }
     }
 
+    /// A horizontal gradient runs over the visible strip only, skipping the notch, so its middle colour
+    /// lands at the notch's edges rather than behind it (spec MB-21).
+    @ViewBuilder
+    private func strip(width: CGFloat) -> some View {
+        if let gap, !service.style.direction.isVertical, gap.upperBound <= width {
+            let visible = width - (gap.upperBound - gap.lowerBound)
+            ZStack(alignment: .leading) {
+                tint.frame(width: visible).offset(x: gap.upperBound - gap.lowerBound)
+                tint.frame(width: visible).frame(width: gap.lowerBound, alignment: .leading).clipped()
+            }
+            .frame(width: width, alignment: .leading)
+            .compositingGroup()
+        } else {
+            tint
+        }
+    }
+
     private var tint: some View {
         let style = service.style
         let vertical = style.direction.isVertical
@@ -356,9 +381,7 @@ struct MenuBarTintView: View {
             stops: style.stops(dark: colorScheme == .dark),
             startPoint: vertical ? .top : .leading, endPoint: vertical ? .bottom : .trailing
         )
-        .opacity(style.shownOpacity(over: service.liesOver))
         .animation(.easeInOut(duration: 0.3), value: colorScheme)
         .animation(.easeInOut(duration: 0.3), value: style)
-        .ignoresSafeArea()
     }
 }

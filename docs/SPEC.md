@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.24 elfogadva** · Utolsó módosítás: 2026-12-05 (v1.24.4)
+> Állapot: **v1.24 elfogadva** · Utolsó módosítás: 2026-12-05 (v1.24.5)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -67,6 +67,7 @@
 | N-35 | (v1.24.1, N-2 módosítása) **Lenyitás swipe-ra:** *Settings › General*: „Open the notch with a swipe down” (v1.24.2-től alapból ki; mellette a *Close delay*). Bekapcsolva a csukott notch rámutatásra nem nyílik le, csak **kicsit megnő** (8 pt szélesebb, 5 pt magasabb), és két ujjas lefelé swipe-ra (Magic Mouse: lefelé pöccintés) nyílik. Kikapcsolva rámutatásra nyílik (N-2). Wings módban a hover marad; a notch alatti értesítésekre a DS-5 kapcsolója érvényes; a fájl ráhúzása és a gyorsbillentyűk nem változnak. Teljes képernyős app fölött a felső szélre mutatva a notch megjelenik és jelzi, hogy lehúzható. |
 | N-36 | (v1.24.2, TE-11 általánosítása) **Csukás felfelé swipe-ra:** kétujjas felfelé swipe a nyitott notchon bármelyik modulnál azonnal becsukja. Ha a mutató alatti lista lefelé még görgethető, a swipe görget; görgetés után csak 0,7 mp szünettel indított új swipe csuk. A felső soron mindig csuk (Wings módban ott a PV-12 szerint visszahajt). A lakattal rögzített notchot, a beállításokat és a Toggles oldalt nem csukja. Csukás után a notch addig nem nyílik magától, amíg a mutató el nem hagyja; addig lefelé swipe nyitja. |
 | N-37 | (v1.24.2, N-35 javítása) **Gyorsabb lenyitás:** a lefelé swipe már 8 pt után nyit (eddig 20), a nyitás rugója kb. 0,17 s (eddig 0,23), és swipe-os nyitásnál a modul már rámutatáskor, láthatatlanul felépül. |
+| N-38 | (v1.24.5, hiba, N-14 és N-37 javítása) **Azonnali nyitás tétlenség után is:** 1–2 perc tétlenség után az első lefelé swipe és a rámutatásos nyitás is késett. A Wingmate késleltetésre érzékenyként (latency-critical) jelzi magát a macOS-nek, így a rendszer tétlenség után sem fogja vissza; a swipe és a rámutatás mindig azonnal nyit. A 100 ms-nál később érkező nyitó swipe-ot a napló jelzi. |
 
 > Javaslat (nem kötelező): *Nyitási késleltetés* beállítás (alapból 0 s), ha a véletlen nyitások zavarnak, például amikor a menüsor közepére mész az egérrel.
 
@@ -1274,6 +1275,7 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | MB-18 | (v1.20.2, MB-17 módosítása) **Három csúszkagomb:** *Center* irányban a *Color stops* csúszkán **három karika** van, mindegyik a saját színében: a **kezdő szín** karikájáig a kezdő szín tömören tart, a **középső szín** karikája a középső szín helye, a **záró szín** karikájától a záró szín tart a végéig; köztük az átmenetek. A karikák nem előzhetik meg egymást (legalább 5% köztük), húzáskor a fogáshoz legközelebbi mozdul, mindegyik odaragad a harmadokhoz és a feléhez (MB-17). Alapból 0% / 50% / 100%, így a korábbi beállítás ugyanúgy néz ki; mellette a három érték százalékban. |
 | MB-19 | (v1.24.3, MB-7 és MB-9 módosítása) **Tömör menüsor-szín:** az átlátszóság csúszkája 10–100%. Ha a macOS *Show menu bar background* beállítása ki van kapcsolva, a színréteg a menüsor feliratai és ikonjai **alá** kerül (a menüsor fölé, minden ablak fölé), így 100%-on semmi nem látszik át rajta, sima színnél és átmenetnél is. Bekapcsolt háttérnél a réteg marad a menüsor fölött, és legfeljebb 80% (különben eltakarná a feliratokat); a beállítások lábjegyzete ezt elmagyarázza. A beállítás megnyitásakor újraolvassa. |
 | MB-20 | (v1.24.4, MB-11 és MB-19 módosítása) **Mindig fehér feliratok:** amíg a színréteg a feliratok alatt van (*Show menu bar background* ki), a Wingmate minden kijelzőn a háttérkép olyan másolatát állítja be, amelynek a menüsor alatti sávja fekete; a macOS ezért mindig teljes erősségű fehér feliratokat és ikonokat rajzol, bármilyen színű (akár 100%-os fekete) réteg és bármilyen háttérkép mellett. A szín kikapcsolásakor, a háttér bekapcsolásakor és kilépéskor az eredeti háttérkép visszaáll. Space-enként az első látogatáskor cserél; a másolat kitölti a kijelzőt (Fit/Center beállítás ilyenkor nem marad meg), dinamikus háttérkép addig állóképpé válik. A beállítás lábjegyzete leírja. |
+| MB-21 | (v1.24.5, hiba, MB-19 és MB-15 módosítása) **macOS 26+ és a notch:** ha a `SLSMenuBarUseBlurredAppearance` kulcs hiányzik, macOS 26-tól ez kikapcsolt háttért jelent (az ottani alapértelmezés), korábban bekapcsoltat; így kikapcsolt háttérnél a színréteg a feliratok alá kerül, és azok nem halványulnak el. Vízszintes és *Center* átmenet csak a látható menüsoron fut, a notch helyét kihagyva: a középső szín a notch két szélén látszik, nem a notch mögött. |
 
 ## 4ő++. Modulok összevonása (v0.66)
 
@@ -2111,6 +2113,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.24.5** | Teszt build: menüsor-szín macOS 26+ kikapcsolt háttérnél a feliratok alatt, átmenet a notch kihagyásával (MB-21); azonnali nyitás tétlenség után (N-38) |
 | **v1.24.4** | Teszt build: munkamenet-állapot a usage karika jobb oldalán (CS-30); mindig fehér menüsor-feliratok a háttérkép fekete sávjával (MB-20) |
 | **v1.24.3** | Teszt build: My Day modul, reggel magától lenyílik (MD-1…MD-8); munkamenet-állapot a usage karika mellett külön hoverrel, feladatszámláló a notch mellett, karika a szélen (CS-27…CS-29); tömör menüsor-szín (MB-19) |
 | **v1.24.2** | Teszt build: csukás felfelé swipe-ra (N-36), gyorsabb lenyitás (N-37), a swipe-os nyitás alapból ki (N-35), Keep Awake minden AI-munkamenet végéig (KA-18) |

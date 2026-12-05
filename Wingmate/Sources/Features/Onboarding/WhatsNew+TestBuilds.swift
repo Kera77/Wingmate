@@ -3,6 +3,12 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.24.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.24.5", items: [
+            WhatsNewItem(symbol: "menubar.rectangle", title: "Menu bar colour fixes",
+                         text: "Titles stay white over the colour on macOS 26+; a gradient's middle colour shows beside the notch."),
+            WhatsNewItem(symbol: "hand.draw", title: "Instant opening",
+                         text: "The notch opens at once also after a few idle minutes, by swipe or by pointing.")
+        ]),
         WhatsNewRelease(version: "1.24.4", items: [
             WhatsNewItem(symbol: "terminal", title: "Session state at the far end",
                          text: "The session's state now stands right of the usage ring."),
