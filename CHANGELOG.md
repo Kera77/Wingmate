@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.24.6] - 2026-12-05
+
+### Fixed
+- Menu bar colour under the titles showed in a strip below the menu bar; it now sits on the menu bar (MB-22).
+- The low-battery warning showed an old level (read every 5, on battery 15 minutes); the Mac's own level now updates with every percent (BT-8).
+- Spencer: "Your display setup has changed" came up because a remembered layout made for other displays, or one that no longer exists, was restored. Such layouts are now skipped and greyed out, and Update Workspace does not overwrite a layout made for other displays (SL-16). User guide and What's new updated.
+
 ## [1.24.5] - 2026-12-05
 
 ### Fixed

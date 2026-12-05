@@ -311,7 +311,7 @@ final class MenuBarTintService {
     }
 
     private func makeWindow(frame: CGRect, gap: ClosedRange<CGFloat>?) -> NSWindow {
-        let window = NSPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        let window = MenuBarTintPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         window.isOpaque = false
         window.backgroundColor = .clear
         window.hasShadow = false
@@ -328,6 +328,13 @@ final class MenuBarTintService {
         window.setFrame(frame, display: true)
         window.orderFrontRegardless()
         return window
+    }
+}
+
+/// Under the menu bar's level AppKit would push the strip below the menu bar: it stays on it (spec MB-22).
+private final class MenuBarTintPanel: NSPanel {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        frameRect
     }
 }
 

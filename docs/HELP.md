@@ -62,7 +62,9 @@ numbers. A test checks this.
 - The i before the gear opens Wingmate Help in the AI module: ask how anything in Wingmate works.
 - The keyboard button locks the keyboard (for cleaning it); click it again to unlock.
 - With Spencer installed, its button switches your window layouts, restores or updates the workspace,
-  and can switch by itself when your displays change, and a minute after you log in.
+  and can switch by itself when your displays change, and a minute after you log in. A layout saved for
+  other displays is greyed out, since Spencer would refuse it: save one in Spencer for the displays you
+  use now.
 
 ## Modules
 

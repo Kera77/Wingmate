@@ -6,24 +6,28 @@ import Foundation
 struct SpencerLayoutDisplays: Equatable, Sendable {
     /// Layout name → the display UUIDs (upper case) it was made for.
     var displays: [String: Set<String>] = [:]
+    /// The most recently used layout, the one Restore/Update Workspace works on (spec SL-16).
+    var active: String?
 
     nonisolated static let databasePath = NSHomeDirectory() + "/Library/Application Support/Spencer/WindowsManager.sqlite"
     nonisolated static let query = """
         SELECT p.ZNAME, m.ZUUID FROM ZWMPROFILE p JOIN ZWMMONITOR m ON m.ZPROFILE = p.Z_PK \
-        WHERE p.ZNAME IS NOT NULL AND m.ZUUID IS NOT NULL;
+        WHERE p.ZNAME IS NOT NULL AND m.ZUUID IS NOT NULL ORDER BY p.ZLASTACTIVITYDATE DESC;
         """
 
     /// `sqlite3 -separator "\t"` output: one `name<TAB>uuid` line per display of a layout.
     nonisolated static func parse(_ output: String) -> SpencerLayoutDisplays {
         var displays: [String: Set<String>] = [:]
+        var active: String?
         for line in output.split(whereSeparator: \.isNewline) {
             let parts = line.split(separator: "\t", omittingEmptySubsequences: false)
             guard parts.count == 2 else { continue }
             let uuid = parts[1].trimmingCharacters(in: .whitespaces).uppercased()
             guard !parts[0].isEmpty, !uuid.isEmpty else { continue }
             displays[String(parts[0]), default: []].insert(uuid)
+            if active == nil { active = String(parts[0]) }
         }
-        return SpencerLayoutDisplays(displays: displays)
+        return SpencerLayoutDisplays(displays: displays, active: active)
     }
 
     /// A layout can be restored when one of its displays is connected (Spencer puts the windows
@@ -31,6 +35,12 @@ struct SpencerLayoutDisplays: Equatable, Sendable {
     func isAvailable(_ layout: String, connected: Set<String>) -> Bool {
         guard let needed = displays[layout], !needed.isEmpty else { return true }
         return !needed.isDisjoint(with: connected)
+    }
+
+    /// Spencer refuses a layout none of whose displays is here, or one it no longer has ("Your display
+    /// setup has changed"), spec SL-16; with its database unreadable nothing is known, so any can.
+    func canRestore(_ layout: String, connected: Set<String>) -> Bool {
+        displays.isEmpty || !(displays[layout] ?? []).isDisjoint(with: connected)
     }
 
     /// Made for exactly these displays; the built-in one may be extra, for a layout saved with the
@@ -43,18 +53,17 @@ struct SpencerLayoutDisplays: Equatable, Sendable {
     /// The layouts to offer for the displays connected now (spec SL-13): the one remembered for this
     /// setup, and the ones that fit its displays unless they are remembered for another setup (that
     /// is where they belong, whatever Spencer saved with them). When none is left, every layout with
-    /// one of its displays here (SL-12), so the menu is never all grey.
-    /// If not even those are left (or the displays are not known yet), every layout (spec SL-14).
+    /// one of its displays here (SL-12). Never one Spencer would refuse (SL-16), even if the menu is
+    /// all grey then; with the displays not known yet, every layout (spec SL-14).
     func available(_ layouts: [String], in setup: DisplaySetup?, assignments: [String: String]) -> Set<String> {
         guard let setup, !setup.uuids.isEmpty else { return Set(layouts) }
         let mine = assignments[setup.key]
         let elsewhere = Set(assignments.filter { $0.key != setup.key }.values).subtracting([mine].compactMap { $0 })
-        let strict = layouts.filter { layout in
+        let loose = layouts.filter { canRestore($0, connected: setup.uuids) }
+        let strict = loose.filter { layout in
             layout == mine || (!elsewhere.contains(layout) && fits(layout, connected: setup.uuids, builtin: setup.builtin))
         }
-        guard strict.isEmpty else { return Set(strict) }
-        let loose = layouts.filter { isAvailable($0, connected: setup.uuids) }
-        return Set(loose.isEmpty ? layouts : loose)
+        return Set(strict.isEmpty ? loose : strict)
     }
 
     /// The layout made for these displays and not remembered for another setup, in the menu's order

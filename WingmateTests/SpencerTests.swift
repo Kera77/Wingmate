@@ -104,6 +104,7 @@ struct SpencerLayoutDisplayTests {
         let output = "Mac+iPad\t37d8832a\nMac+iPad\tB545\nMacBook\t37D8832A\n2 Monitors\tAAA\n2 Monitors\tBBB\nbroken line\n"
         let found = SpencerLayoutDisplays.parse(output)
         #expect(found.displays["Mac+iPad"] == ["37D8832A", "B545"])
+        #expect(found.active == "Mac+iPad")
         let order = ["2 Monitors", "Mac+iPad", "MacBook"]
         let mac = DisplaySetup(key: "builtin", title: "", count: 1, uuids: ["37D8832A"], builtin: ["37D8832A"])
         let ipad = DisplaySetup(key: "builtin+ipad", title: "", count: 2, uuids: ["37D8832A", "B545"], builtin: ["37D8832A"])
@@ -140,8 +141,12 @@ struct SpencerLayoutDisplayTests {
         #expect(found.available(order, in: setup("two+mac", ["A", "B", "MAC"]), assignments: remembered) == ["2 Monitors"])
         // Nothing fits: the ones with a display here, so the menu is never all grey (SL-12).
         #expect(found.available(order, in: setup("new", ["A", "Z"]), assignments: remembered) == ["2 Monitors"])
-        // No layout has a display here: every layout, never all grey (SL-14).
-        #expect(found.available(order, in: setup("other", ["Q"]), assignments: remembered) == Set(order))
+        // No layout has a display here: none, Spencer would refuse them all (SL-16).
+        #expect(found.available(order, in: setup("other", ["Q"]), assignments: remembered).isEmpty)
+        // Remembered but Spencer would refuse it (no display here, or gone): not offered (SL-16).
+        #expect(!found.canRestore("MacBook", connected: ["A", "B"]))
+        #expect(!found.canRestore("Gone", connected: ["MAC"]))
+        #expect(SpencerLayoutDisplays().canRestore("Gone", connected: ["MAC"]))
         // The displays' UUIDs not read yet (just after login): every layout (SL-14).
         #expect(found.available(order, in: setup("builtin", []), assignments: remembered) == Set(order))
         // Spencer's database unreadable: every layout (SL-8).
