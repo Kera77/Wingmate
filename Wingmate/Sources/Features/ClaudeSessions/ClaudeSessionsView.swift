@@ -222,7 +222,9 @@ struct ClaudeSessionStateCapsule: View {
             }
     }
 
-    private var color: Color {
+    private var color: Color { Self.color(state) }
+
+    static func color(_ state: ClaudeSession.State) -> Color {
         switch state {
         case .working, .asks, .needsYou: .orange
         case .finished: .green

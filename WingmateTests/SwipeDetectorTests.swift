@@ -155,3 +155,39 @@ struct GlassAccentTests {
         #expect(GlassFill<Rectangle>.accent(blend: true, strength: 1).wash > GlassFill<Rectangle>.accent(blend: true, strength: 0.5).wash)
     }
 }
+
+/// The Space swipe read from the trackpad, and the session icon beside the ring (spec N-39, CS-31, CS-32).
+@MainActor
+struct SpaceSwipeAndSessionGlanceTests {
+    @Test func onlyAClearlySidewaysMoveIsASpaceSwipe() {
+        #expect(SpaceSwipe.isSideways(across: 0.07, along: 0.01, distance: 0.06))
+        #expect(SpaceSwipe.isSideways(across: -0.07, along: 0.01, distance: 0.06))
+        #expect(!SpaceSwipe.isSideways(across: 0.03, along: 0, distance: 0.06))
+        #expect(!SpaceSwipe.isSideways(across: 0.07, along: 0.09, distance: 0.06))
+    }
+
+    @Test func theSystemFingerCountComesFromTheTrackpadSettings() throws {
+        let defaults = try #require(UserDefaults(suiteName: "wingmate.tests.trackpad"))
+        defaults.removePersistentDomain(forName: "wingmate.tests.trackpad")
+        #expect(SpaceSwipe.systemFingers(defaults) == 0)
+        defaults.set(2, forKey: "TrackpadThreeFingerHorizSwipeGesture")
+        #expect(SpaceSwipe.systemFingers(defaults) == 3)
+        defaults.set(2, forKey: "TrackpadFourFingerHorizSwipeGesture")
+        #expect(SpaceSwipe.systemFingers(defaults) == 4)
+        defaults.removePersistentDomain(forName: "wingmate.tests.trackpad")
+    }
+
+    @Test func theSessionIconUnfoldsItsTextOnHover() {
+        let now = Date()
+        let session = ClaudeSession(id: "a", project: "Wingmate", state: .working, since: now, lastEvent: now)
+        let folded = IndicatorLayout.sessionGlanceWidth([session], now: now)
+        #expect(folded == SessionGlanceCapsule.markSize + 14)
+        #expect(IndicatorLayout.sessionGlanceWidth([session], unfolded: true, now: now) > folded + 20)
+        let items = IndicatorItem.unfoldingUsage([.sessions([session])], hovered: 0, wings: false)
+        #expect(items == [.sessions([session], unfolded: true)])
+        var deploy = DeployProgress(project: "Wingmate", started: now, updated: now)
+        deploy.stepNames = ["a", "b", "c", "d"]
+        deploy.step = 2
+        #expect(IndicatorLayout.deployShare(deploy) == 0.5)
+    }
+}

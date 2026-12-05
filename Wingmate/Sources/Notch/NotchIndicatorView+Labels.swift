@@ -156,7 +156,11 @@ private struct WarningProcesses: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(service.warningProcesses) { process in
-                StatsProcessRow(process: process, byMemory: service.warningRanksByMemory, isConfirming: confirming == process.id) {
+                StatsProcessRow(
+                    process: process, byMemory: service.warningRanksByMemory, isConfirming: confirming == process.id,
+                    // Restarting an app frees what it swapped out (spec SY-17).
+                    restart: service.warningRanksByMemory && process.appPath != nil ? { service.restart(process) } : nil
+                ) {
                     if confirming == process.id {
                         service.quit(process)
                         confirming = nil

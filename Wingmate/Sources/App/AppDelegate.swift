@@ -203,14 +203,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let settings = switcher.settings
             TrackpadSwipe.fingers = settings.isOn ? settings.swipeFingers : 0
             TrackpadSwipe.upFingers = settings.moduleSwitcherOn ? settings.moduleFingers : 0
-            // The trackpad is only listened to while a switcher uses it (spec AS-12, QS-1).
-            guard TrackpadSwipe.fingers > 0 || TrackpadSwipe.upFingers > 0 else { return }
+            // The Space swipe draws the notch in (spec N-39); not needed with Reduce motion.
+            TrackpadSwipe.spaceFingers = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : SpaceSwipe.systemFingers()
+            // The trackpad is only listened to while a switcher or the Space swipe uses it (spec AS-12, QS-1, N-39).
+            guard TrackpadSwipe.fingers > 0 || TrackpadSwipe.upFingers > 0 || TrackpadSwipe.spaceFingers > 0 else { return }
             let modules = switcher.modules
-            TrackpadSwipe.start { event in
+            TrackpadSwipe.start { [weak manager] event in
                 MainActor.assumeIsolated {
                     // Moves and ends go to both: each acts only on its own gesture.
                     switch event {
                     case .touched: switcher.warmUp()
+                    case .spaceBegan: manager?.spaceSwipe(.began)
+                    case .spaceLifted: manager?.spaceSwipe(.ended)
                     case .began(.sideways, let latency): switcher.swipeBegan(latency: latency)
                     case .began(.upward, _): modules.swipeBegan()
                     case .moved(let travel):
@@ -274,7 +278,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsWindow.show()
         return false
     }
+}
 
+extension AppDelegate {
     /// Batteries, music, the stats and screenshots, with their own notifications.
     private func startDeviceAndMediaModules() {
         downloadWatcher.start()

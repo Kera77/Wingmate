@@ -49,12 +49,19 @@ final class TrackpadSwipe: @unchecked Sendable {
         /// Horizontal travel since the start, in trackpad widths (−1…1).
         case moved(Double)
         case ended(cancelled: Bool)
+        /// The system's Space-switching swipe started, and its fingers lifted (spec N-39).
+        case spaceBegan
+        case spaceLifted
     }
 
     /// Fingers that make the gesture; 0 turns it off. Read on the touch thread.
     nonisolated(unsafe) static var fingers = 3
     /// Fingers of the swipe up (spec QS-1); 0 turns it off.
     nonisolated(unsafe) static var upFingers = 0
+    /// Fingers of the system's Space-switching swipe (spec N-39); 0: not watched.
+    nonisolated(unsafe) static var spaceFingers = 0
+    nonisolated(unsafe) private static var spaceStart: (x: Float, y: Float)?
+    nonisolated(unsafe) private static var isSpaceSwiping = false
     nonisolated(unsafe) private static var handler: (@Sendable (Event) -> Void)?
     nonisolated(unsafe) private static var startX: Float?
     nonisolated(unsafe) private static var startY: Float = 0
@@ -103,11 +110,14 @@ final class TrackpadSwipe: @unchecked Sendable {
     /// Starts listening once; `handler` gets the events on the main queue.
     static func start(_ handler: @escaping @Sendable (Event) -> Void) {
         self.handler = handler
+        // Only the switchers need the quick first swipe; the Space swipe alone keeps App Nap (spec N-39).
+        if activity == nil, fingers > 0 || upFingers > 0 {
+            activity = ProcessInfo.processInfo.beginActivity(
+                options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical], reason: "Trackpad swipes switch windows at once"
+            )
+        }
         guard !started else { return }
         started = true
-        activity = ProcessInfo.processInfo.beginActivity(
-            options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical], reason: "Trackpad swipes switch windows at once"
-        )
         listen()
         // After sleep the trackpads may come back as new devices: listen to them afresh (spec AS-23).
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -165,10 +175,12 @@ final class TrackpadSwipe: @unchecked Sendable {
         lastTimestamp = timestamp
         let sideways = fingers
         let upward = upFingers
-        guard sideways > 0 || upward > 0, let data else { return }
+        guard sideways > 0 || upward > 0 || spaceFingers > 0, let data else { return }
         let all = data.bindMemory(to: Touch.self, capacity: max(count, 1))
         let touches = (0..<count).map { all[$0] }.filter { downStates.contains($0.state) }
         let count = touches.count
+        spaceFrame(touches)
+        guard sideways > 0 || upward > 0 else { return }
         let wanted = wantedFingers(count: count, sideways: sideways, upward: upward)
         // A finger more or less: the average jumps, so the gesture starts over from here.
         if count != lastCount, mode == nil {
@@ -285,5 +297,29 @@ final class TrackpadSwipe: @unchecked Sendable {
     private static func send(_ event: Event) {
         guard let handler else { return }
         DispatchQueue.main.async { handler(event) }
+    }
+}
+
+extension TrackpadSwipe {
+    /// The Space swipe: its fingers moved sideways far enough, then lifted (spec N-39).
+    private static func spaceFrame(_ touches: [Touch]) {
+        let wanted = spaceFingers
+        guard wanted > 0 else { return }
+        guard touches.count == wanted else {
+            if touches.count < wanted, isSpaceSwiping { send(.spaceLifted) }
+            if touches.count < wanted || !isSpaceSwiping { isSpaceSwiping = false }
+            spaceStart = nil
+            return
+        }
+        let x = touches.reduce(0) { $0 + $1.normalizedX } / Float(wanted)
+        let y = touches.reduce(0) { $0 + $1.normalizedY } / Float(wanted)
+        guard let start = spaceStart else {
+            spaceStart = (x, y)
+            return
+        }
+        if !isSpaceSwiping, SpaceSwipe.isSideways(across: x - start.x, along: y - start.y, distance: openDistance) {
+            isSpaceSwiping = true
+            send(.spaceBegan)
+        }
     }
 }

@@ -250,7 +250,7 @@ final class NotchManager {
 
     /// The swipe moves the Spaces of the display under the pointer, or of every display when
     /// they share their Spaces.
-    private func spaceSwipe(_ phase: SpaceSwipe.Phase) {
+    func spaceSwipe(_ phase: SpaceSwipe.Phase) {
         let pointer = NSEvent.mouseLocation
         let affected = NSScreen.screensHaveSeparateSpaces
             ? controllers.filter { $0.model.geometry.screenFrame.contains(pointer) }

@@ -141,4 +141,29 @@ enum ProcessReadings {
         }
         DiagnosticsLog.append("stats", "quit requested for \(process.pids.count) process(es)")
     }
+
+    /// Quits the app and opens it again in the background once it is gone: what it had swapped
+    /// out is freed (spec SY-17). Waits at most a minute (a save prompt); still running, it stays.
+    @MainActor
+    static func restart(_ process: ProcessUsage) {
+        guard let path = process.appPath else { return }
+        let apps = NSWorkspace.shared.runningApplications.filter { $0.bundleURL?.path == path }
+        apps.forEach { $0.terminate() }
+        Task { @MainActor in
+            var waited = 0
+            while apps.contains(where: { !$0.isTerminated }), waited < 300 {
+                try? await Task.sleep(for: .milliseconds(200))
+                waited += 1
+            }
+            guard apps.allSatisfy(\.isTerminated) else {
+                DiagnosticsLog.append("stats", "restart: the app did not quit, not reopened")
+                return
+            }
+            let configuration = NSWorkspace.OpenConfiguration()
+            configuration.activates = false
+            NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: path), configuration: configuration) { _, error in
+                DiagnosticsLog.append("stats", error == nil ? "restart: reopened" : "restart: reopening failed")
+            }
+        }
+    }
 }

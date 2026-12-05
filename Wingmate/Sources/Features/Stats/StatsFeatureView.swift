@@ -195,6 +195,8 @@ struct StatsProcessRow: View {
     let process: ProcessUsage
     let byMemory: Bool
     let isConfirming: Bool
+    /// Quit and reopen, under a memory warning (spec SY-17).
+    var restart: (() -> Void)?
     let tapX: () -> Void
 
     var body: some View {
@@ -210,6 +212,18 @@ struct StatsProcessRow: View {
                 .font(.notch(size: 11, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(Color.white.level(0.7))
+            if let restart, !isConfirming {
+                Button(action: restart) {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.notch(size: 9, weight: .bold))
+                        .foregroundStyle(Color.white.level(0.6))
+                        .frame(width: 20, height: 18)
+                        .background(Capsule().fill(Color.white.level(0.1)))
+                }
+                .buttonStyle(.notch)
+                .notchHover(.capsule)
+                .help("Restart \(process.name) to free its memory and swap")
+            }
             Button(action: tapX) {
                 Text(isConfirming ? "Quit" : "✕")
                     .font(.notch(size: 10, weight: .bold))

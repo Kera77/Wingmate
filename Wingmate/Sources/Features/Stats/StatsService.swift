@@ -210,6 +210,11 @@ final class StatsService {
         indicator.warnings = Self.shown(active, dismissed: &dismissed)
     }
 
+    func restart(_ process: ProcessUsage) {
+        ProcessReadings.restart(process)
+        warningProcesses.removeAll { $0.id == process.id }
+    }
+
     func quit(_ process: ProcessUsage) {
         ProcessReadings.quit(process)
         processes.removeAll { $0.id == process.id }
