@@ -40,7 +40,7 @@ struct TileSize: Hashable, Sendable {
 enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     case clock = "home.clock"
     case worldClock = "home.worldClock"
-    case today = "home.today"
+    case today = "myDay.today"
     case month = "calendar.month"
     case nextEvent = "calendar.nextEvent"
     case week = "calendar.week"
@@ -110,7 +110,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     private static let info: [HomeTile: Info] = [
         .clock: Info(feature: .home, title: "Clock", sizes: [.small, .wide, .large], keywords: "time date óra"),
         .worldClock: Info(feature: .home, title: "World clock", sizes: [.small, .wide], keywords: "time zone city"),
-        .today: Info(feature: .home, title: "Today", sizes: [.large, .wideLarge], keywords: "summary overview ma"),
+        .today: Info(feature: .myDay, title: "Today", sizes: [.large, .wideLarge], keywords: "summary overview ma"),
         .month: Info(feature: .calendar, title: "Month", sizes: [.wide, .large], keywords: "naptár hónap"),
         .nextEvent: Info(feature: .calendar, title: "Next event", sizes: [.small, .wide, .large], keywords: "meeting join"),
         .week: Info(feature: .calendar, title: "Week", sizes: [.wide, .wideLarge], keywords: "hét"),
@@ -205,12 +205,12 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     static let withOptions: Set<HomeTile> = [.worldClock, .run]
 
     /// Saved ids back to tiles: unknown ones and repeats are left out (spec HT-15, HT-23).
-    /// A saved id, also from before the Info module went (spec M-27).
+    /// A saved id, also from before the Info module went (spec M-27) and the Today tile moved to My Day (MD-8).
     init?(saved id: String) {
         if let old = Self.legacy[id] {
             self = old.tile
         } else {
-            self.init(rawValue: id == "info.version" ? Self.version.rawValue : id)
+            self.init(rawValue: ["info.version": Self.version.rawValue, "home.today": Self.today.rawValue][id] ?? id)
         }
     }
 

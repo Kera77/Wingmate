@@ -117,9 +117,12 @@ struct ToolsTests {
         glance.clock = ToolsGlance.Clock(tab: .timer, symbol: "hourglass", endDate: now.addingTimeInterval(30), total: 60)
         let soon = IndicatorItem.items(meetings: [], usage: [], tasks: nil, tools: glance, now: now)
         #expect(soon.first?.id == "tools")
+        #expect(IndicatorItem.items(meetings: [], usage: [], tasks: TaskCount(count: 1, isToday: true), tools: glance, now: now)
+            .first?.id == "tasks")
         glance.clock = ToolsGlance.Clock(tab: .timer, symbol: "hourglass", endDate: now.addingTimeInterval(600), total: 900)
         let later = IndicatorItem.items(meetings: [], usage: [], tasks: nil, tools: glance, now: now)
-        #expect(later.last?.id == "tools")
+        // After everything but the usage ring at the far right (spec CS-29).
+        #expect(later.map(\.id) == ["tools", "claude-usage"])
     }
 
     @Test func hoverControlsFollowTheShownTool() {

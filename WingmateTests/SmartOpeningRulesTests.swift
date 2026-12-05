@@ -21,20 +21,10 @@ struct SmartOpeningRulesTests {
         #expect(SmartOpening.calculation(in: "12*3") == "12*3")
     }
 
-    @Test func morningIsFiveToNoon() {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
-        let day = calendar.date(from: DateComponents(year: 2026, month: 11, day: 19, hour: 0)) ?? Date()
-        #expect(SmartOpening.morningKey(now: day.addingTimeInterval(4 * 3600), calendar: calendar) == nil)
-        #expect(SmartOpening.morningKey(now: day.addingTimeInterval(7 * 3600), calendar: calendar) == "2026-11-19")
-        #expect(SmartOpening.morningKey(now: day.addingTimeInterval(12 * 3600), calendar: calendar) == nil)
-    }
-
     @Test func theNewRulesKeepTheirPlace() {
         var context = SmartContext(battery: "mouse")
         context.code = ("123456", 7)
         context.download = URL(fileURLWithPath: "/tmp/a.zip")
-        context.morning = "2026-11-19"
         // A fresh download leads, even before a meeting (SO-12); once per file.
         context.meeting = "m1"
         #expect(SmartOpening.choose(context, isOn: { _ in true }, used: [])?.feature == .tray)
@@ -44,8 +34,8 @@ struct SmartOpeningRulesTests {
         #expect(SmartOpening.choose(context, isOn: { $0 != .download }, used: [])?.feature == .clipboard)
         #expect(SmartOpening.choose(context, isOn: { _ in true }, used: ["code:7", "download:/tmp/a.zip"])?.feature == .battery)
         let used: Set<String> = ["code:7", "download:/tmp/a.zip", "battery:mouse"]
-        #expect(SmartOpening.choose(context, isOn: { _ in true }, used: used)?.feature == .calendar)
-        #expect(SmartOpening.choose(context, isOn: { $0 != .morning }, used: used) == nil)
+        // The morning no longer opens the Calendar: My Day drops down instead (spec MD-7).
+        #expect(SmartOpening.choose(context, isOn: { _ in true }, used: used) == nil)
     }
 
     @Test func onlyFinishedRecentDownloadsCount() throws {

@@ -11,7 +11,6 @@ enum SmartRule: String, CaseIterable, Sendable {
     case download
     case battery
     case usage
-    case morning
 
     var title: String {
         switch self {
@@ -21,7 +20,6 @@ enum SmartRule: String, CaseIterable, Sendable {
         case .code: "Clipboard with a code just copied"
         case .clipboard: "Calculator with a calculation just copied"
         case .download: "Tray with a file just downloaded"
-        case .morning: "Calendar on the first opening of the morning"
         case .battery: "Batteries when a device runs low"
         case .usage: "AI usage above 90%"
         }
@@ -44,8 +42,6 @@ struct SmartContext: Equatable, Sendable {
     var code: (text: String, change: Int)?
     /// A file downloaded in the last 2 minutes (spec SO-6).
     var download: URL?
-    /// Today, while it is morning (spec SO-7).
-    var morning: String?
     /// The latest notification or notice, while its window lasts (spec SO-9).
     var notice: RecentNotice.Entry?
 
@@ -53,7 +49,7 @@ struct SmartContext: Equatable, Sendable {
         lhs.meeting == rhs.meeting && lhs.reminder == rhs.reminder && lhs.clipboard?.text == rhs.clipboard?.text
             && lhs.clipboard?.change == rhs.clipboard?.change && lhs.battery == rhs.battery && lhs.usage == rhs.usage
             && lhs.code?.text == rhs.code?.text && lhs.code?.change == rhs.code?.change && lhs.download == rhs.download
-            && lhs.morning == rhs.morning && lhs.notice == rhs.notice
+            && lhs.notice == rhs.notice
     }
 }
 
@@ -69,7 +65,7 @@ enum SmartOpening {
     }
 
     /// The first rule that applies, in this order: file downloaded (spec SO-12), meeting, reminder, code copied,
-    /// calculation copied, battery, AI usage, morning (spec SO-2, SO-8); the latest notification
+    /// calculation copied, battery, AI usage (spec SO-2, SO-8; the morning's went, MD-7); the latest notification
     /// right after the meeting, and on every opening while it lasts, not once (spec SO-9, SO-10).
     static func choose(_ context: SmartContext, isOn: (SmartRule) -> Bool, used: Set<String>) -> Choice? {
         var candidates: [(SmartRule, Choice)] = []
@@ -90,7 +86,6 @@ enum SmartOpening {
         if let usage = context.usage, usage >= usageThreshold {
             candidates.append((.usage, Choice(feature: .claudeUsage, key: "usage:\(Int(usage / 10))")))
         }
-        if let morning = context.morning { candidates.append((.morning, Choice(feature: .calendar, key: "morning:" + morning))) }
         return candidates.first { isOn($0.0) && (opensEveryTime($0.1) || !used.contains($0.1.key)) }?.1
     }
 
@@ -129,14 +124,6 @@ extension SmartOpening {
               digits.allSatisfy({ $0.isASCII && $0.isNumber })
         else { return nil }
         return line
-    }
-
-    /// The day's key while it is morning, 5:00–12:00 (spec SO-7).
-    static func morningKey(now: Date, calendar: Calendar = .current) -> String? {
-        let hour = calendar.component(.hour, from: now)
-        guard (5..<12).contains(hour) else { return nil }
-        let day = calendar.dateComponents([.year, .month, .day], from: now)
-        return "\(day.year ?? 0)-\(day.month ?? 0)-\(day.day ?? 0)"
     }
 
     /// The newest finished file in Downloads from the last 2 minutes (spec SO-6). Read only

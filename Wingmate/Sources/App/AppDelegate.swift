@@ -313,7 +313,8 @@ extension AppDelegate {
         }
         toggleHotkeys.start()
         self.toggleHotkeys = toggleHotkeys
-        WeatherService.shared.start(settings: settings, notices: services.notices)
+        WeatherService.shared.openMyDay = { [weak self] in self?.notchManager?.openMyDay() ?? false }
+        WeatherService.shared.start(settings: settings)
     }
 }
 

@@ -94,7 +94,7 @@ extension NotchView {
             ClaudeChatFeatureView(service: chat, isActive: model.isExpanded && model.currentFeature == .claudeChat)
         case .battery:
             BatteryFeatureView(service: battery, isActive: model.isExpanded && model.currentFeature == .battery)
-        case .clipboard, .tray, .music, .stats, .terminal, .tools, .weather, .claudeSessions, .appleShortcuts:
+        case .clipboard, .tray, .music, .stats, .terminal, .tools, .weather, .claudeSessions, .appleShortcuts, .myDay:
             morePage(for: feature)
         }
     }
@@ -322,8 +322,16 @@ extension NotchView {
 }
 
 extension NotchView {
-    /// The module morePage leaves: Shortcuts (spec AK-1).
+    /// The modules morePage leaves: My Day and Shortcuts (spec MD-1, AK-1).
     @ViewBuilder func otherPage(for feature: FeatureID) -> some View {
+        if feature == .myDay {
+            MyDayView(calendar: calendar, reminders: reminders, open: openModule)
+        } else {
+            appleShortcutsPage
+        }
+    }
+
+    private var appleShortcutsPage: some View {
         AppleShortcutsFeatureView(
             store: .shared, isActive: model.isExpanded && !model.isPreview && model.currentFeature == .appleShortcuts,
             close: collapsePanel

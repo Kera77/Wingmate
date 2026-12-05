@@ -31,18 +31,26 @@ struct MenuBarTintSection: View {
                         }
                     }
                 }
-                SettingsSlider(title: "Opacity", value: $tint.style.opacity, range: MenuBarTintStyle.opacityRange) {
+                SettingsSlider(
+                    title: "Opacity", value: $tint.style.opacity,
+                    range: MenuBarTintStyle.opacityRange.lowerBound...(tint.liesOver ? MenuBarTintStyle.overMenuBarLimit : 1)
+                ) {
                     "\(Int(($0 * 100).rounded())) %"
                 }
             }
         } header: {
             Text("Menu bar color")
         } footer: {
-            Text("Tints the whole menu bar on every display, see-through so its titles and icons stay visible and "
-                + "clickable; the notch stays black. Hidden in full screen and Mission Control.")
+            Text("Tints the whole menu bar on every display; the notch stays black. Hidden in full screen and Mission Control. "
+                + (tint.liesOver
+                    ? "The tint lies over the menu bar, so it stays see-through (at most 80 %). For a solid color, turn off "
+                        + "System Settings › Menu Bar › Show menu bar background."
+                    : "The tint lies under the titles and icons, so it can be fully solid."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+        // The menu bar background may have changed in System Settings meanwhile (spec MB-19).
+        .onAppear { tint.update() }
     }
 
     private var preview: some View {

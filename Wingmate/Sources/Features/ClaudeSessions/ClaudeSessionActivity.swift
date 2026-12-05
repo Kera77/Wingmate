@@ -113,6 +113,15 @@ extension ClaudeSessionService {
         return lastWork.map { now.timeIntervalSince($0) < Self.idleAfter }
     }
 
+    /// The sessions beside the usage ring: while one works, a deploy shows or a new one dropped
+    /// them down; gone five minutes after the last work, like the ring (spec CS-27, CL-24).
+    func notchSessions(now: Date = Date()) -> [ClaudeSession] {
+        guard ClaudeSessionSettings.shared.listsSessions else { return [] }
+        let rows = running(now: now)
+        guard popupShown || isBusy(now: now) == true || rows.contains(where: { $0.deploy?.isOnRing(now: now) == true }) else { return [] }
+        return rows
+    }
+
     /// A session is at work or a deploy runs: Keep Awake waits for them (spec KA-17).
     func hasUnfinishedWork(now: Date = Date()) -> Bool {
         sessions.contains { $0.isAtWork(now: now) } || deploys.contains { $0.phase(now: now) == .deploying }

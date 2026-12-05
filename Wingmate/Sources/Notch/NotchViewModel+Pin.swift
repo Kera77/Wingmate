@@ -32,3 +32,10 @@ extension NotchViewModel {
         .calculator, .notes, .reminders, .notifications, .claudeChat, .clipboard, .tray, .terminal, .appleShortcuts
     ]
 }
+
+extension NotchViewModel {
+    var isShowingOverlayPage: Bool {
+        (isShowingClipboardPicker && !isClipboardInline) || isShowingDropZone || isShowingSwitcher || editor != nil || !whatsNew.isEmpty
+            || showsTour
+    }
+}

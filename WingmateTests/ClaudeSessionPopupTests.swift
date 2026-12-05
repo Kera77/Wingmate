@@ -47,7 +47,7 @@ struct ClaudeSessionPopupTests {
         service.handle(event("Stop", "b", at: start))
         #expect(service.running(now: start.addingTimeInterval(60)).count == 2)
         #expect(service.running(now: start.addingTimeInterval(11 * 60)).map(\.id) == ["a"])
-        let item = IndicatorItem.usage([], sessions: service.running(now: start))
+        let item = IndicatorItem.sessions(service.running(now: start))
         #expect(item.labelHeight > IndicatorItem.usage([]).labelHeight)
     }
 }

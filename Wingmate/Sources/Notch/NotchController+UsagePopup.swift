@@ -6,7 +6,7 @@ extension NotchController {
     /// not down or the pointer is not on it.
     func handleUsagePopupScroll(_ event: NSEvent, items: [IndicatorItem], layout: IndicatorLayout) -> Bool? {
         guard notices.sessions.popupShown, notices.notice == nil,
-              let index = items.firstIndex(where: { if case .usage = $0 { true } else { false } })
+              let index = items.firstIndex(where: { if case .sessions = $0 { true } else { false } })
         else { return nil }
         let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
             .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)

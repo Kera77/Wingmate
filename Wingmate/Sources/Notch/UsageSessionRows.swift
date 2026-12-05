@@ -206,13 +206,53 @@ extension NotchIndicatorView {
                         .padding(.top, limits.isEmpty ? 0 : 4)
                 }
             }
-            dismissButton(
-                for: .usage(limits),
-                help: usagePopup ? "Hide until the next session starts" : "Hide until usage reaches the next 10%"
-            )
+            dismissButton(for: .usage(limits), help: "Hide until usage reaches the next 10%")
         }
         .padding(.horizontal, 12)
         .padding(.top, 4)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    /// The usage rings, or the current session's state beside them (spec CL-20, CS-27).
+    @ViewBuilder
+    func aiCapsule(_ item: IndicatorItem, now: Date) -> some View {
+        switch item {
+        case .usage(let limits, let unfolded):
+            let rings = usageRings(IndicatorItem.usageRings(limits), providers: IndicatorItem.usageRingProviders(limits))
+            if unfolded { unfoldedUsage(item, limits: limits, ring: rings, now: now) } else { rings }
+        case .sessions(let sessions):
+            if let session = IndicatorItem.currentSession(sessions, now: now) {
+                ClaudeSessionStateCapsule(
+                    state: session.state, deploy: session.deploy.flatMap { $0.isOnRing(now: now) ? $0.phase(now: now) : nil },
+                    text: IndicatorLayout.sessionGlanceText(session, now: now)
+                )
+                .frame(width: item.slotWidth, height: LevelRing.size)
+            }
+        default:
+            EmptyView()
+        }
+    }
+
+    /// Hovering the ring shows only the usage, hovering the state beside it the sessions (spec CS-28).
+    @ViewBuilder
+    func aiLabel(_ item: IndicatorItem, now: Date) -> some View {
+        switch item {
+        case .usage(let limits, _): usageLabel(for: limits, sessions: [], now: now)
+        case .sessions(let sessions): sessionsLabel(sessions, now: now)
+        default: EmptyView()
+        }
+    }
+
+    /// Every running session, under the state beside the ring (spec CS-28); the X only on the
+    /// drop-down a new session opened (CS-7).
+    func sessionsLabel(_ sessions: [ClaudeSession], now: Date) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            UsageSessionRows(sessions: sessions, now: now, open: openSession, expand: expandSession, release: releaseSessions)
+            if usagePopup {
+                dismissButton(for: .sessions(sessions), help: "Hide until the next session starts")
+            }
+        }
+        .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 

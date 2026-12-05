@@ -3,6 +3,16 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.24.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds112: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.24.3", items: [
+            WhatsNewItem(symbol: "sun.horizon.fill", title: "My Day",
+                         text: "Today's meetings, tasks and weather side by side; it drops down at the first unlock of the day."),
+            WhatsNewItem(symbol: "terminal", title: "Session state beside the ring",
+                         text: "Working, Ready or the deploy's step beside the usage ring; hover it for every session."),
+            WhatsNewItem(symbol: "checklist", title: "Tasks next to the notch",
+                         text: "The tasks counter stands right beside the notch, the usage ring at the far end."),
+            WhatsNewItem(symbol: "menubar.rectangle", title: "Solid menu bar colour",
+                         text: "Up to 100% when the menu bar's own background is off in System Settings.")
+        ]),
         WhatsNewRelease(version: "1.24.2", items: [
             WhatsNewItem(symbol: "hand.draw", title: "Swipe up to close",
                          text: "A two-finger swipe up over a module closes the notch; it also opens faster."),

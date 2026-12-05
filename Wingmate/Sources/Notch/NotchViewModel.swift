@@ -61,6 +61,8 @@ final class NotchViewModel {
     @ObservationIgnored var holdsForTyping = false
     /// A reply being typed: the panel closes 5 s after the pointer left it (spec E-41).
     @ObservationIgnored var holdsForReply = false
+    /// My Day opened by itself stays until a swipe up (spec MD-6).
+    @ObservationIgnored var holdsForMyDay = false
     /// A tray file's Quick Look is open: the notch stays whatever the pointer does (spec FT-8b).
     @ObservationIgnored var holdsForPreview = false
     /// Countdown beside the closed notch under the pointer (spec K-8d).
@@ -278,6 +280,7 @@ final class NotchViewModel {
             holdsForSettings = false
             holdsForTyping = false
             holdsForReply = false
+            holdsForMyDay = false
             isArrangingHome = false
             isTileDrawerOpen = false
             holdsForPreview = false
@@ -389,12 +392,6 @@ extension NotchViewModel {
     /// Anything that keeps the open panel from closing when the pointer leaves.
     var keepsOpen: Bool {
         isPinned || isHeldByClick || holdsForPreview || isShowingClipboardPicker || editor != nil || showsTour
-    }
-}
-
-extension NotchViewModel {
-    var isShowingOverlayPage: Bool {
-        (isShowingClipboardPicker && !isClipboardInline) || isShowingDropZone || isShowingSwitcher || editor != nil || !whatsNew.isEmpty
-            || showsTour
+            || holdsForMyDay && currentFeature == .myDay
     }
 }

@@ -22,7 +22,6 @@ final class WeatherService {
     private(set) var status = Status.idle
 
     @ObservationIgnored private var appSettings: AppSettings?
-    @ObservationIgnored private var notices: NoticeService?
     @ObservationIgnored private var poller: Poller?
     @ObservationIgnored private let locator = WeatherLocator()
     @ObservationIgnored private var loading: Task<Bool, Never>?
@@ -34,9 +33,8 @@ final class WeatherService {
     nonisolated static let interval: TimeInterval = 30 * 60
     nonisolated static let staleAfter: TimeInterval = 15 * 60
 
-    func start(settings appSettings: AppSettings, notices: NoticeService) {
+    func start(settings appSettings: AppSettings) {
         self.appSettings = appSettings
-        self.notices = notices
         loadCached()
         poller = Poller.start(
             every: Self.interval, isActive: { [weak self] in self?.isActive == true },
@@ -64,10 +62,13 @@ final class WeatherService {
         refreshIfStale()
     }
 
-    /// The tab is on and the calendar too (spec WX-1).
+    /// The tab is on and the calendar or My Day too (spec WX-1, MD-4).
     var isActive: Bool {
-        settings.isOn && appSettings?.isEnabled(.calendar) == true
+        settings.isOn && (appSettings?.isEnabled(.calendar) == true || appSettings?.isEnabled(.myDay) == true)
     }
+
+    /// Opens My Day on the display under the pointer; false while it cannot (a call shows) (spec MD-5).
+    @ObservationIgnored var openMyDay: (() -> Bool)?
 
     /// When the tab opens (spec WX-4).
     func refreshIfStale() {
@@ -173,44 +174,33 @@ final class WeatherService {
         placeName = UserDefaults.standard.string(forKey: "weatherPlaceName") ?? ""
     }
 
-    // MARK: - Morning forecast (spec WX-7, WX-8)
+    // MARK: - My Day at the first unlock (spec MD-5, MD-7)
 
     private var lastMorning: String {
         get { UserDefaults.standard.string(forKey: "weatherLastMorning") ?? "" }
         set { UserDefaults.standard.set(newValue, forKey: "weatherLastMorning") }
     }
 
+    @ObservationIgnored private var morningRetry: Task<Void, Never>?
+
+    /// The first unlock, login or wake of the day after the time set opens My Day, once a day,
+    /// even when its module is off; during a call it waits for the call to end.
     func checkMorning(now: Date = Date()) {
-        guard isActive, settings.morningOn, !PowerMonitor.shared.conditions.isPaused else { return }
+        guard settings.morningOn, !PowerMonitor.shared.conditions.isPaused, morningRetry == nil else { return }
         let today = PomodoroHistory.key(for: now)
         let minutes = Calendar.current.component(.hour, from: now) * 60 + Calendar.current.component(.minute, from: now)
         guard lastMorning != today, minutes >= settings.morningNotBefore else { return }
         lastMorning = today
-        Task {
-            // Fresh data first, waiting up to a minute for the network (spec WX-8).
-            var loaded = await refresh()
-            for _ in 0..<5 where !loaded {
-                try? await Task.sleep(for: .seconds(12))
-                loaded = await refresh()
+        guard openMyDay?() == false else { return }
+        morningRetry = Task { [weak self] in
+            // Up to two hours, every 20 seconds.
+            for _ in 0..<360 {
+                try? await Task.sleep(for: .seconds(20))
+                guard let self, !Task.isCancelled else { return }
+                if self.openMyDay?() != false { break }
             }
-            guard loaded, let forecast else { return }
-            showMorning(forecast, now: Date())
+            self?.morningRetry = nil
         }
-    }
-
-    private func showMorning(_ forecast: WeatherForecast, now: Date) {
-        let today = forecast.today
-        var detail = WeatherCode.text(forecast.now.code)
-        if let today { detail += " · H \(Self.degrees(today.high)) L \(Self.degrees(today.low))" }
-        if let (start, end) = MorningRain.window(in: forecast.hours, on: now) {
-            let from = start.formatted(date: .omitted, time: .shortened)
-            detail += " · Rain likely \(from)–\(end.formatted(date: .omitted, time: .shortened))"
-        }
-        let title = (placeName.isEmpty ? "" : "\(placeName) · ") + Self.degrees(forecast.now.temperature)
-        notices?.show(StickyNotice(
-            title: title, detail: detail, date: now, symbol: WeatherCode.symbol(forecast.now.code, isDay: forecast.now.isDay),
-            sourceName: "Weather", opens: .weather, stays: appSettings?.notificationDuration ?? 8
-        ))
     }
 
     nonisolated static func degrees(_ value: Double) -> String {

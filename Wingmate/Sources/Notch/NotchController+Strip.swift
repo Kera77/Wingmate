@@ -92,7 +92,6 @@ extension NotchController {
         if isOn(.code), settings.isEnabled(.clipboard) { context.code = ClipboardWatcher.shared.recentCode(now: now) }
         // Downloads is only looked at with its rule on: the first look asks for access (spec SO-6).
         if isOn(.download), settings.isEnabled(.tray) { context.download = SmartOpening.recentDownload(now: now) }
-        if settings.isEnabled(.calendar) { context.morning = SmartOpening.morningKey(now: now) }
         context.notice = RecentNotice.shared.live(now: now, listed: notifications.recent)
         guard let choice = SmartOpening.choose(context, isOn: isOn, used: model.smartUsed),
               settings.isEnabled(choice.feature)
@@ -127,8 +126,6 @@ extension NotchController {
             if let code = context.code { clipboard.highlight(code.text) }
         case .tray:
             if let file = context.download { tray.add([file]) }
-        case .calendar:
-            if choice.key.hasPrefix("morning:") { calendar.selectedDay = calendar.today }
         default:
             break
         }

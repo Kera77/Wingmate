@@ -124,7 +124,7 @@ extension NotchController {
     static func pinchFeature(of item: IndicatorItem) -> FeatureID? {
         switch item {
         case .meeting: .calendar
-        case .usage: .claudeUsage
+        case .usage, .sessions: .claudeUsage
         case .working: .claudeChat
         case .battery: .battery
         case .tasks: .reminders

@@ -24,7 +24,7 @@ extension NotchController {
     func collapsedRow() -> CollapsedRow {
         let found = IndicatorItem.items(
             meetings: calendar.indicatorEvents, usage: claudeUsage.notchLimits(sessionsPopup: notices.sessions.popupShown),
-            sessions: ClaudeSessionSettings.shared.listsSessions ? notices.sessions.running() : [], working: chat.isWorking,
+            sessions: notices.sessions.notchSessions(), working: chat.isWorking,
             lowBatteries: battery.warnings, tasks: tasks.shown, music: music.indicator.glance, stats: stats.indicator.slotValues,
             recording: screenshots.recording, tools: ToolsService.shared.glance, teams: TeamsService.shared.indicator,
             cleaner: CleanerService.shared.notchGlance, focus: FocusModeService.shared.active
@@ -125,8 +125,8 @@ extension NotchController {
         if let index = model.hoveredIndicator, items.indices.contains(index), case .tasks = items[index] {
             model.holdLabel(height: items[index].labelHeight)
         }
-        // Hovering the usage keeps its pop-up for another ten minutes (spec CS-7).
-        if let index = model.hoveredIndicator, items.indices.contains(index), case .usage = items[index] {
+        // Hovering the sessions keeps their pop-up (spec CS-7).
+        if let index = model.hoveredIndicator, items.indices.contains(index), case .sessions = items[index] {
             notices.sessions.touchPopup()
         }
     }
@@ -176,7 +176,7 @@ extension NotchController {
         }
         // The usage dropped down for a new session is under the pointer like a hovered one (spec CS-7).
         let popup = notices.sessions.popupShown && notices.notice == nil
-            ? items.firstIndex { if case .usage = $0 { true } else { false } } : nil
+            ? items.firstIndex { if case .sessions = $0 { true } else { false } } : nil
         // Overdue tasks' thin rows: moving onto them drops the tasks' list down (spec R-26).
         let overdue = notices.notice == nil && !settings.noticesBeside
             ? items.firstIndex { if case .tasks(let count) = $0 { !count.overdue.isEmpty } else { false } } : nil
@@ -267,12 +267,9 @@ extension NotchController {
         guard notifications.peek == nil, !callIsShown, !model.isExpanded else { return false }
         if handleOpeningSwipe(event) { return true }
         if let handled = handleBadgeChatSwipe(event) { return handled }
-        let items = IndicatorItem.items(
-            meetings: calendar.indicatorEvents, usage: claudeUsage.notchLimits(sessionsPopup: notices.sessions.popupShown),
-            sessions: ClaudeSessionSettings.shared.listsSessions ? notices.sessions.running() : [], working: chat.isWorking,
-            lowBatteries: battery.warnings, tasks: tasks.shown
-        )
-        let layout = IndicatorLayout(items: items, badges: badges.visible)
+        // The same row as the hover's, so the places match (spec CS-29).
+        let row = collapsedRow()
+        let (items, layout) = (row.items, row.layout)
         if let handled = handleDevicePeekScroll(event) ?? handleOverdueScroll(event, items: items, layout: layout)
             ?? handleTaskListScroll(event, items: items, layout: layout) {
             return handled

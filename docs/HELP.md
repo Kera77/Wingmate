@@ -32,7 +32,8 @@ numbers. A test checks this.
 - The closed notch shows what matters beside it: meeting countdowns, timers, the AI usage ring, the
   tasks counter, app badges, the current song, low batteries and small notices. Swipe down with two
   fingers on a chat app's badge (or on a sender in its list) to open that conversation, ready to
-  answer. It never covers the
+  answer. On the right the tasks counter stands right next to the notch, then the rest, and the
+  Claude Code session's state and the AI usage ring always at the far end. It never covers the
   menu bar: if a side does not fit, only a short white line stands beside the notch; move the pointer
   onto it and that side opens.
 - When the app badges do not fit left of the notch, the icons there (meeting, Claude…) step aside for
@@ -96,6 +97,14 @@ left. The one-row Quick toggles tile holds two rows of toggles, the two-row Mont
 the Days tile can be 5×2 or 5×3, listing all of the picked day's events under the strip. What a swipe
 pages on a tile stays inside the tile.
 
+### My Day
+Your day at a glance in three columns: today's meetings with their times (Join for online ones),
+what is due today with a time (below them, dimmer, what is due today without a time and what is
+overdue; tick them off with the circle), and today's weather. Click a column's title to open its
+module. At the first unlock of the day (after the time set in Settings › Calendar › Weather, 5:00 by
+default) My Day drops down by itself, even when the module is switched off, and stays until you
+swipe up over it with two fingers. Open My Day on the first unlock turns this off.
+
 ### Calendar
 - Reads all calendars of the macOS Calendar app (iCloud, and Google if the account is added in
   System Settings › Internet Accounts). Existing events are never changed.
@@ -120,7 +129,7 @@ pages on a tile stays inside the tile.
 
 ### Weather
 Now, the next 24 hours and 7 days, as a tab of the Calendar. Choose the current location or a saved
-place, and the morning forecast at the first unlock, in Settings › Calendar › Weather.
+place in Settings › Calendar › Weather. Today's weather is also in My Day.
 
 ### Notifications
 - Everything that arrived, grouped by app and sender; click one to open its app. Swipe a
@@ -226,8 +235,11 @@ use or pinned, two rings stand side by side, Claude's first. The number in the r
 from 70% and red from 90%. The ring goes after five minutes without a working
 session and comes back with the next one. In Wings, the AI tab shows the session's
 percentage on the left and the weekly limit on the right.
-Hover the ring to see your running Claude Code sessions and, beside the session, your weekly
-limit: how much is used and when it resets. A second Claude account can be added in
+Hover the ring to see your limits: the session and the weekly limit, how much is used and when it
+resets. Beside the ring the current Claude Code session's state stands in colour (Working, Asks,
+Ready…); during a deploy its step instead, for example "5/7 CI and release build". Hover the state to
+see every running session and how each one stands. When a new session starts this list drops down
+for a moment by itself. A second Claude account can be added in
 Settings › General › AI usage accounts.
 Wingmate uses Claude Code's sign-in and renews it by itself when it runs out, so the usage keeps
 showing even if you have not used Claude Code for days; Claude Code goes on with the renewed sign-in
@@ -247,7 +259,7 @@ line always appears under the notch, even during a Focus; it goes when you switc
 If Claude Code in another app (such as VS Code) asks at the same time, both lines stay, one under
 the other; the one with buttons stays on top.
 When a session deploys something, in any project, its row shows Deploying with a bar of the
-deploy's own steps and the step it is on, also in the usage ring's drop-down. Hover the row there,
+deploy's own steps and the step it is on, also in the sessions' drop-down beside the ring. Hover the row there,
 or click the small arrow in the Sessions tab, to see every step with its time and, while it waits for
 GitHub, the state of each GitHub build. A red Deploy failed names the step that broke; right-click ›
 Dismiss deploy clears it. Deployed stays there for ten minutes.
@@ -348,7 +360,9 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   A quick swipe switches at once, also after the Mac has been idle for a long time.
 - Menu bar: spaces between the menu bar icons and a menu bar colour (Settings › Menu bar). With the
   Center gradient, Color stops has three knobs: up to where the start colour stays solid, where the
-  middle colour stands, and from where the end colour stays solid.
+  middle colour stands, and from where the end colour stays solid. Opacity goes up to 100% (no
+  wallpaper through it) when System Settings › Menu Bar › Show menu bar background is off; with that
+  background on, the colour lies over the menu bar and stays see-through, at most 80%.
 - An iPad can be used as a display from the notch.
 - Updates: Settings › About › Install updates automatically, Check Now; Beta updates gets test
   builds early.

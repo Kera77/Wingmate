@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [1.24.3] - 2026-12-05
+
+### Added
+- My Day module: today's meetings, what is due today and the weather in three columns. It drops down
+  at the first unlock of the day, even when the module is off, and stays until a swipe up (MD-1…MD-8).
+  Replaces the morning weather notice and the morning Calendar opening. Module text, tip, tour list,
+  user guide and What's new updated; the Home's Today tile belongs to My Day now.
+- The current Claude Code session's state (or a deploy's step, "5/7 CI and release build") stands
+  beside the usage ring; hovering it lists every session, hovering the ring shows only the usage (CS-27, CS-28).
+
+### Changed
+- Right of the notch the tasks counter comes first, the session state and the usage ring last (CS-29).
+- Menu bar colour: opacity up to 100% when the menu bar's own background is off; the colour then lies
+  under the menu bar's titles (MB-19). User guide updated.
+
 ## [1.24.2] - 2026-12-04
 
 ### Added
