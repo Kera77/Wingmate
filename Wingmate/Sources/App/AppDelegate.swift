@@ -46,9 +46,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var switcherObserver: ChangeObservation?
     private var screenshotObserver: ChangeObservation?
     /// Keeps App Nap away: after a long idle time the first opening of the notch lagged while the
-    /// app woke up (spec N-14). Idle system sleep is still allowed.
+    /// app woke up (spec N-14). Latency-critical: after a minute or two idle the first swipe or hover
+    /// still waited for the throttled app (spec N-38). Idle system sleep is still allowed.
     private let noNap = ProcessInfo.processInfo.beginActivity(
-        options: [.userInitiatedAllowingIdleSystemSleep], reason: "The notch reacts to the pointer at once"
+        options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical], reason: "The notch reacts to the pointer at once"
     )
     private var hotkeys: HotkeyCenter?
     private var announcer: HUDAnnouncer?

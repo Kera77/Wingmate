@@ -365,7 +365,8 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   background on, the colour lies over the menu bar and stays see-through, at most 80%. With that
   background off, the wallpaper's menu bar strip turns black while the colour is on, so the menu bar's
   titles and icons always stay fully white; the original wallpaper comes back when you turn the colour
-  off or quit Wingmate.
+  off or quit Wingmate. A left-to-right, right-to-left or Center gradient runs over the visible menu
+  bar only, skipping the notch, so the middle colour shows at the notch's two edges.
 - An iPad can be used as a display from the notch.
 - Updates: Settings › About › Install updates automatically, Check Now; Beta updates gets test
   builds early.
