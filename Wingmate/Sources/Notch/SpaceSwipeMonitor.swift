@@ -29,6 +29,20 @@ enum SpaceSwipe {
         type == dockControlType && hidType == dockSwipeHIDType && motion == horizontalMotion
     }
 
+    /// Fingers that moved this far sideways, more than up or down, make a Space swipe (spec N-39).
+    static func isSideways(across: Float, along: Float, distance: Float) -> Bool {
+        abs(across) >= distance && abs(across) > abs(along)
+    }
+
+    /// Fingers of the system's Space-switching swipe in the trackpad settings (2: switch Spaces);
+    /// 0 if it is off. shortcut: read at launch and with the switcher's settings, a change in
+    /// System Settings counts after a relaunch.
+    static func systemFingers(_ defaults: UserDefaults? = UserDefaults(suiteName: "com.apple.AppleMultitouchTrackpad")) -> Int {
+        if defaults?.integer(forKey: "TrackpadFourFingerHorizSwipeGesture") == 2 { return 4 }
+        if defaults?.integer(forKey: "TrackpadThreeFingerHorizSwipeGesture") == 2 { return 3 }
+        return 0
+    }
+
     /// Gesture phases: 1 began, 2 changed, 4 ended, 8 cancelled.
     static func phase(fromRaw raw: Int64) -> Phase? {
         switch raw {

@@ -201,16 +201,15 @@ extension NotchController {
     }
 }
 
-// MARK: - Space switch (spec N-10)
+// MARK: - Space switch (spec N-10, N-39)
 
 extension NotchController {
-    /// Drawing in, as the swipe starts.
-    static let gatherDuration: TimeInterval = 0.16
-    static let gatherAnimation = Animation.easeOut(duration: gatherDuration)
-    /// The fingers lift about 0.1 s into the swipe, the Spaces slide on for about 0.4 s more:
-    /// the notch stays drawn in this long, then unfolds and has settled when they stop.
-    static let holdAfterLift: TimeInterval = 0.12
-    static var unfoldAnimation: Animation { Motion.spring }
+    /// Drawing in from both sides, as the swipe starts.
+    static let gatherDuration: TimeInterval = 0.1
+    static let gatherAnimation = Animation.easeIn(duration: gatherDuration)
+    /// The Space change unfolds it; with none (a swipe pulled back) it unfolds this long after the lift.
+    static let holdAfterLift: TimeInterval = 0.7
+    static let unfoldAnimation = Animation.easeOut(duration: 0.15)
     /// If the end of the swipe is missed, the notch unfolds by itself after this long.
     static let gatherTimeout: TimeInterval = 2.5
 
@@ -237,6 +236,10 @@ extension NotchController {
 
     /// Unfolds now (the Space changed, or the swipe's end was missed).
     func spaceSwipeEnded() {
+        if model.isGathered, let started = gatherStarted {
+            // How long the switch took, to tune the timing (spec N-39).
+            DiagnosticsLog.append("spaces", "notch unfolds \(Int(Date().timeIntervalSince(started) * 1000)) ms after the swipe began")
+        }
         gatherTask?.cancel()
         gatherTask = nil
         gatherStarted = nil

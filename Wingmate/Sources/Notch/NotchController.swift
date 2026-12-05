@@ -355,9 +355,9 @@ extension NotchController {
         spaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            // Only a safety net: the animation follows the swipe itself.
+            // The Space switch is over: the notch unfolds (spec N-39).
             MainActor.assumeIsolated {
-                self?.spaceSwipeLifted()
+                self?.spaceSwipeEnded()
                 self?.checkFullScreenNow()
             }
         }

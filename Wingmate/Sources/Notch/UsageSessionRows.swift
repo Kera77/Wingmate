@@ -220,13 +220,14 @@ extension NotchIndicatorView {
         case .usage(let limits, let unfolded):
             let rings = usageRings(IndicatorItem.usageRings(limits), providers: IndicatorItem.usageRingProviders(limits))
             if unfolded { unfoldedUsage(item, limits: limits, ring: rings, now: now) } else { rings }
-        case .sessions(let sessions):
+        case .sessions(let sessions, let unfolded):
             if let session = IndicatorItem.currentSession(sessions, now: now) {
-                ClaudeSessionStateCapsule(
-                    state: session.state, deploy: session.deploy.flatMap { $0.isOnRing(now: now) ? $0.phase(now: now) : nil },
-                    text: IndicatorLayout.sessionGlanceText(session, now: now)
+                let deploy = session.deploy.flatMap { $0.isOnRing(now: now) ? $0 : nil }
+                SessionGlanceCapsule(
+                    state: session.state, deploy: deploy?.phase(now: now), progress: deploy.map(IndicatorLayout.deployShare) ?? 0,
+                    text: IndicatorLayout.sessionGlanceText(session, now: now), unfolded: unfolded
                 )
-                .frame(width: item.slotWidth, height: LevelRing.size)
+                .frame(width: item.slotWidth, height: LevelRing.size, alignment: .leading)
             }
         default:
             EmptyView()
@@ -238,7 +239,7 @@ extension NotchIndicatorView {
     func aiLabel(_ item: IndicatorItem, now: Date) -> some View {
         switch item {
         case .usage(let limits, _): usageLabel(for: limits, sessions: [], now: now)
-        case .sessions(let sessions): sessionsLabel(sessions, now: now)
+        case .sessions(let sessions, _): sessionsLabel(sessions, now: now)
         default: EmptyView()
         }
     }

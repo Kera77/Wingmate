@@ -82,6 +82,8 @@ extension IndicatorItem {
         case .usage(let limits, false) where wings: unfolded[hovered] = .usage(limits, unfolded: true)
         case .meeting(let event, false) where wings: unfolded[hovered] = .meeting(event, unfolded: true)
         case .battery(let device, false) where wings: unfolded[hovered] = .battery(device, unfolded: true)
+        // The session's text, beside the notch and in the drop-down mode alike (spec CS-32).
+        case .sessions(let sessions, false): unfolded[hovered] = .sessions(sessions, unfolded: true)
         // The Tools' controls (spec TM-19).
         case .tools(var glance) where (toolsBeside ?? wings) && !glance.unfolded && !glance.controls.isEmpty:
             glance.unfolded = true
@@ -206,9 +208,15 @@ extension IndicatorLayout {
         return deploy.stepCount > 0 ? "\(deploy.step)/\(deploy.stepCount) \(short)" : String(short)
     }
 
-    /// The capsule: its mark, the text and the padding of `ClaudeSessionStateCapsule`.
-    static func sessionGlanceWidth(_ sessions: [ClaudeSession], now: Date = Date()) -> CGFloat {
+    /// The capsule: its mark, the padding of `SessionGlanceCapsule`, and the text while unfolded (spec CS-31, CS-32).
+    static func sessionGlanceWidth(_ sessions: [ClaudeSession], unfolded: Bool = false, now: Date = Date()) -> CGFloat {
         guard let session = IndicatorItem.currentSession(sessions, now: now) else { return 0 }
-        return textWidth(sessionGlanceText(session, now: now), size: 10, weight: .semibold) + 12 + 3 + 12 + 2
+        let text = unfolded ? textWidth(sessionGlanceText(session, now: now), size: 10, weight: .semibold) + 3 : 0
+        return SessionGlanceCapsule.markSize + 12 + 2 + text
+    }
+
+    /// Share of a deploy's steps done, for the ring around its mark (spec CS-31).
+    static func deployShare(_ deploy: DeployProgress) -> Double {
+        deploy.stepCount > 0 ? min(Double(deploy.step) / Double(deploy.stepCount), 1) : 0
     }
 }

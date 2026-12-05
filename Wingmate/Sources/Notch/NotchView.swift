@@ -189,7 +189,6 @@ struct NotchView: View {
                     // Laid out at full size and kept in place while the black area unfolds over it.
                     .frame(width: naturalCollapsedSize.width, height: naturalCollapsedSize.height, alignment: .top)
                     .sharpOffset(x: isGathered ? indicatorLayout.horizontalOffset : 0)
-                    .blur(radius: isGathered ? 6 : 0)
                     .opacity(isGathered ? 0 : 1)
                     // After the Wings' content has gone, the row swims out of the notch (spec PV-26).
                     .transition(settings.hoverPreview ? .notchItemsOut : .opacity)

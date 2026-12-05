@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.25 elfogadva** · Utolsó módosítás: 2026-12-05 (v1.25.0)
+> Állapot: **v1.25 elfogadva** · Utolsó módosítás: 2026-12-05 (v1.25.1)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -68,6 +68,7 @@
 | N-36 | (v1.24.2, TE-11 általánosítása) **Csukás felfelé swipe-ra:** kétujjas felfelé swipe a nyitott notchon bármelyik modulnál azonnal becsukja. Ha a mutató alatti lista lefelé még görgethető, a swipe görget; görgetés után csak 0,7 mp szünettel indított új swipe csuk. A felső soron mindig csuk (Wings módban ott a PV-12 szerint visszahajt). A lakattal rögzített notchot, a beállításokat és a Toggles oldalt nem csukja. Csukás után a notch addig nem nyílik magától, amíg a mutató el nem hagyja; addig lefelé swipe nyitja. |
 | N-37 | (v1.24.2, N-35 javítása) **Gyorsabb lenyitás:** a lefelé swipe már 8 pt után nyit (eddig 20), a nyitás rugója kb. 0,17 s (eddig 0,23), és swipe-os nyitásnál a modul már rámutatáskor, láthatatlanul felépül. |
 | N-38 | (v1.24.5, hiba, N-14 és N-37 javítása) **Azonnali nyitás tétlenség után is:** 1–2 perc tétlenség után az első lefelé swipe és a rámutatásos nyitás is késett. A Wingmate késleltetésre érzékenyként (latency-critical) jelzi magát a macOS-nek, így a rendszer tétlenség után sem fogja vissza; a swipe és a rámutatás mindig azonnal nyit. A 100 ms-nál később érkező nyitó swipe-ot a napló jelzi. |
+| N-39 | (v1.25.1, hiba, N-10 javítása és módosítása) **Space-váltás újra látszik:** a rendszer Space-swipe eseménye (dock-vezérlő esemény) a macOS 27-en nem jut el a Wingmate-hez, így a behúzódás sosem indult el. Mostantól a trackpad érintéseiből ismeri fel (mint az ablakváltó, AS-11), a rendszerbeállításban a Space-váltásra beállított ujjszámmal (3 vagy 4): ha annyi ujj elmozdul oldalra, a becsukott notch mellett álló jelzők **0,1 s alatt két oldalról** a notchba csukódnak (elmosás nélkül), és **amikor a Space-váltás véget ért** (a rendszer jelzi), 0,15 s alatt kinyílnak a notchból. Ha nem lett váltás (visszahúzott swipe), az ujjak felemelése után 0,7 s-mal nyílik ki; legkésőbb 2,5 s után mindenképp. Csak csukott notchnál; „Mozgás csökkentése” esetén nincs animáció. A trackpadot csak érintés közben olvassa (nincs időzítő), és a Space-felismerés miatt nem tartja ébren az appot (az App Nap tiltása csak az ablakváltóé). |
 
 > Javaslat (nem kötelező): *Nyitási késleltetés* beállítás (alapból 0 s), ha a véletlen nyitások zavarnak, például amikor a menüsor közepére mész az egérrel.
 
@@ -1197,6 +1198,7 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | SY-14 | **Ki a hibás? (SY-10 bővítése):** a notch melletti figyelmeztetésre mutatva lenyíló sor alatt a **5 legtöbbet fogyasztó app** látszik, mint a modul folyamatlistájában (SY-6): ikon, név, érték, és az **X**, amely első kattintásra „Quit”-re vált, a másodikra kilépteti az appot. A rangsor a figyelmeztetéshez illik: kevés memória, swap és tele lemez esetén **memória** szerint, lassítás hő miatt **CPU** szerint (több figyelmeztetésnél a memória). Minden ilyen rendszer-figyelmeztetésre érvényes. A folyamatokat csak addig olvassa (2 mp-enként), amíg a lenyíló nyitva van (RF-szabályok). |
 | SY-15 | (v1.18.0, SY-6 módosítása) **Memória elöl:** a *Top processes* rendezőjében a sorrend *Memory \| CPU*, és alapból a **memória** szerint rendez; a Home *Top processes* csempéje is a választott értéket mutatja (memóriát vagy CPU-t). |
 | SY-16 | (v1.24.0, SY-2, SY-3, TT-8 módosítása) **Minden érték kifér:** a *Network* kártyán a helyi IP-cím saját sorban, a *Disk* kártyán az olvasási és írási sebesség mindig teljesen látszik (ha kell, két sorban); a **Clean** gomb ezek alatt van. |
+| SY-17 | (v1.25.1, SY-14 bővítése) **Swap enyhítése újraindítással:** a swap nem üríthető közvetlenül (a `purge` csak a fájlcache-t üríti, rendszergazdai jogot kér); a swap akkor fogy, ha a lapjait birtokló folyamat kilép. Ezért a memória szerint rendezett figyelmeztetés (kevés memória, swap, lemez) appjai mellett az X előtt egy **Restart** (↻) gomb áll: az appot szabályosan kilépteti, és ha kilépett (legfeljebb 1 percig vár, pl. egy mentési kérdésre), a háttérben újra megnyitja. Ha nem lépett ki, nem nyitja újra. Csak kézi, automatikus újraindítás nincs (mentetlen munka). Új figyelő vagy időzítő nincs: csak a gomb megnyomása után figyel a kilépésre. |
 
 ## 4ő. Képmetsző (v0.57)
 
@@ -1846,6 +1848,8 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | CS-28 | (v1.24.3, CS-6, CS-7 és CL-16 módosítása) **Külön hover:** a karikára mutatva **csak a usage** (session és heti keret) nyílik le; az állapotkapszulára mutatva **a munkamenetek listája** (CS-6, CS-10…CS-14), több munkamenetnél mindegyik a saját állapotával. Új munkamenetnél (CS-7) ez a lista nyílik le magától, X-szel és felfelé swipe-pal zárható. Wings módban a karika hovere mindig oldalra nyílik (PV-58). |
 | CS-29 | (v1.24.3, CL-6 és R-10 módosítása) **Sorrend a notch jobb oldalán:** közvetlenül a notch mellett a **feladatszámláló**, utána a többi (Teams, meeting-visszaszámlálás, akkuk, statisztika, eszközök, Cleaner, Fókusz, a chat „working” jelzése), a sor **végén** a munkamenet-állapot, és **leghátul, a szélen a usage karika**. |
 | CS-30 | (v1.24.4, CS-27 és CS-29 módosítása) **Állapot a karika jobb oldalán:** a munkamenet-állapot kapszulája a usage karika **jobb** oldalán áll, így a sor legvégén, a szélen a munkamenet-állapot van, előtte a usage karika. |
+| CS-31 | (v1.25.1, CS-27 módosítása) **Állapot piktogrammal:** a karika melletti kapszula csak egy színes **ikont** mutat, szöveg nélkül: Working `ellipsis` (narancs), Asks `questionmark`, Needs you `hand.raised`, Ready és kész `checkmark` (szürke, ill. zöld), háttérben `moon.zzz`; deploy közben `shippingbox` a lépések szerint teltebb **vékony gyűrűben** (n/m), majd Deployed `checkmark.seal`, Deploy failed `xmark.octagon`. Az ikon nem animálódik (nincs folyamatos újrarajzolás a menüsorban), a gyűrű csak lépésváltáskor változik. |
+| CS-32 | (v1.25.1, CS-28 kiegészítése) **Hoverre kinyílik jobbra:** a kapszulára mutatva az ikon a helyén marad, a kapszula **jobbra kiszélesedik** és a teljes szöveget mutatja (Working, „5/7 CI and release build”…); a munkamenetek listája közben ugyanúgy lenyílik (CS-28). Az egér elvitelére visszacsukódik. |
 | TT-28 | (TT-23 módosítása) **A Free mindig a végén:** a lemezsávban és a feliratai között a **Free** mindig a jobb szélen, utolsóként áll; a többi rész továbbra is a legnagyobbtól a legkisebbig. |
 | TT-29 | (TT-25 javítása) **Visszacsukódó karika:** ha a jobbról beúszó app-részletekben egy karikát (Open/Quit vagy Uninstall) megnyomtunk, majd a részleteket bezárjuk (X, ‹ vagy másik app), a karika visszacsukódik; a lista sorában sem marad kinyitva. |
 | TT-30 | (D-15j kivétele) **Hover nagyítással a Cleanerben:** a Cleaner minden gombja (Stats, Scan, pipák, karikák, Cancel, Move to Trash, Clean, X, ‹) hoverre szürke kiemelés helyett **kicsit megnő** (kb. 8%), nyomásra halványul. |
@@ -2116,6 +2120,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.25.1** | Teszt build: Space-váltás újra látszik, trackpadról felismerve (N-39); munkamenet-állapot ikonnal, hoverre jobbra kinyíló szöveggel (CS-31, CS-32); Restart gomb a swap enyhítésére (SY-17) |
 | **v1.25.0** | Publikus kiadás: az 1.24.1–1.24.6 teszt buildek újdonságai |
 | **v1.24.6** | Teszt build: menüsor-szín a menüsoron (MB-22), friss Mac-akkuszint (BT-8), Spencer csak elfogadható elrendezést állít vissza (SL-16) |
 | **v1.24.5** | Teszt build: menüsor-szín macOS 26+ kikapcsolt háttérnél a feliratok alatt, átmenet a notch kihagyásával (MB-21); azonnali nyitás tétlenség után (N-38) |

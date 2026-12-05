@@ -238,9 +238,11 @@ from 70% and red from 90%. The ring goes after five minutes without a working
 session and comes back with the next one. In Wings, the AI tab shows the session's
 percentage on the left and the weekly limit on the right.
 Hover the ring to see your limits: the session and the weekly limit, how much is used and when it
-resets. Beside the ring the current Claude Code session's state stands in colour (Working, Asks,
-Ready…); during a deploy its step instead, for example "5/7 CI and release build". Hover the state to
-see every running session and how each one stands. When a new session starts this list drops down
+resets. Beside the ring the current Claude Code session's state stands as a coloured icon (dots while
+working, a question mark when it asks, a raised hand when it needs you, a tick when ready); during a
+deploy a box with a ring that fills step by step, then a seal when deployed or a red sign when it failed.
+Hover the icon: the full text unfolds to the right (for example "5/7 CI and release build") and the
+list of every running session and how each one stands drops down. When a new session starts this list drops down
 for a moment by itself. A second Claude account can be added in
 Settings › General › AI usage accounts.
 Wingmate uses Claude Code's sign-in and renews it by itself when it runs out, so the usage keeps
@@ -276,7 +278,10 @@ steps with the wingmate-deploy command that Wingmate keeps in its own folder.
 
 ### System and Batteries
 CPU, memory, network, disk and battery, with the busiest processes (sorted by memory, or by CPU with
-the switch above them); click × twice to quit one.
+the switch above them); click × twice to quit one. Under a memory, swap or disk warning beside the notch
+the busiest apps are listed; ↻ quits one and opens it again in the background, which frees the memory
+it had swapped out (an app that asks to save first is not reopened until it has quit). Swap cannot be
+emptied directly, only by quitting what uses it.
 Clean on the Disk card opens the Cleaner: leftovers of removed apps, caches, removing an app with its
 files, and files over 500 MB, all to the Trash. Options picks what shows beside the closed notch and
 which warnings you get. The Batteries tab lists your Mac and connected devices with their charge;

@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.25.1] - 2026-12-05
+
+### Fixed
+- Space switch: the notch never drew in, because macOS 27 no longer passes the system's Space swipe to Wingmate. It is now recognised from the trackpad touches with the finger count set for Space switching. The notch closes in from both sides in 0.1 s, without blur, and opens from the notch in 0.15 s when the Space switch has finished. Only with the notch closed; it does not keep the app awake (N-39).
+
+### Changed
+- The session state beside the usage ring is now a coloured icon. During a deploy a box with a ring fills step by step. Hovering it unfolds the full text to the right, and the session list drops down as before. Nothing animates by itself in the menu bar (CS-31, CS-32).
+
+### Added
+- Restart (↻) beside the busiest apps under a memory, swap or disk warning: quits the app and reopens it in the background, which frees its swap (SY-17).
+- User guide and What's new updated for all three. The onboarding needed no change.
+
 ## [1.25.0] - 2026-12-05
 
 Public release: everything from the 1.24.1–1.24.6 test builds.
