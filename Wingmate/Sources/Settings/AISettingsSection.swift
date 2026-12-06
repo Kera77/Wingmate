@@ -1,6 +1,8 @@
+import AppKit
 import SwiftUI
 
-/// Settings › General › AI: the services shown, the default service and model (spec AI-9, AI-42).
+/// Settings › General › AI: the services shown, the default service, and only the chosen service's settings
+/// (spec AI-9, AI-42, AI-46).
 struct AISettingsSection: View {
     @Bindable var chat: ClaudeChatService
 
@@ -21,15 +23,31 @@ struct AISettingsSection: View {
                 ForEach(chat.shownProviders, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
-            ForEach(chat.shownProviders.filter { $0 != .apple }, id: \.self) { provider in
-                Picker("\(provider.title) model", selection: Binding(
-                    get: { chat.model(for: provider) ?? "" },
-                    set: { chat.setDefaultModel($0.isEmpty ? nil : $0, for: provider) }
-                )) {
-                    Text("Default").tag("")
-                    ForEach(provider.models()) { Text($0.title).tag($0.id) }
-                }
+            providerSettings(chat.provider)
+        } header: {
+            Text("AI")
+        } footer: {
+            Text(footer(chat.provider) + " ⌃⌥A asks from anywhere.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .onAppear { GeminiCLI.refreshModels() }
+    }
+
+    /// Only the chosen service's settings (spec AI-46).
+    @ViewBuilder
+    private func providerSettings(_ provider: AIProvider) -> some View {
+        if provider != .apple {
+            Picker("\(provider.title) model", selection: Binding(
+                get: { chat.model(for: provider) ?? "" },
+                set: { chat.setDefaultModel($0.isEmpty ? nil : $0, for: provider) }
+            )) {
+                Text("Default").tag("")
+                ForEach(provider.models()) { Text($0.title).tag($0.id) }
             }
+        }
+        switch provider {
+        case .chatgpt:
             Picker("ChatGPT answers", selection: Binding(get: { chat.chatGPTMode }, set: { chat.chatGPTMode = $0 })) {
                 ForEach(ChatGPTMode.allCases, id: \.self) { Text($0.title).tag($0) }
             }
@@ -37,21 +55,34 @@ struct AISettingsSection: View {
                 Button("Sign in to ChatGPT…", action: chat.signInToChatGPT)
                     .disabled(CodexCLI.locate() == nil)
             }
+        case .gemini:
+            // The Antigravity app does not ship agy, so a missing CLI gets an install link (spec AI-45).
             LabeledContent("Gemini account") {
-                Button("Sign in to Gemini…", action: GeminiCLI.signIn)
-                    .disabled(GeminiCLI.locate() == nil)
+                if GeminiCLI.locate() == nil {
+                    Button("Install Antigravity CLI…") { NSWorkspace.shared.open(GeminiCLI.installPage) }
+                } else {
+                    Button("Sign in to Gemini…", action: GeminiCLI.signIn)
+                }
             }
-        } header: {
-            Text("AI")
-        } footer: {
-            Text("Claude runs through Claude Code, ChatGPT through Codex in the ChatGPT app, Gemini through Google's "
-                + "Antigravity CLI (agy), each with the account this Mac is signed in with. Codex answers in the notch "
-                + "(sign in once with the button, or open Codex in the ChatGPT app); with a free account without Codex "
-                + "choose ChatGPT, which opens chatgpt.com. Apple runs on this Mac, offline (macOS 26 and Apple "
-                + "Intelligence). ⌃⌥A asks from anywhere.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        case .claude, .apple:
+            EmptyView()
         }
-        .onAppear { GeminiCLI.refreshModels() }
+    }
+
+    private func footer(_ provider: AIProvider) -> String {
+        switch provider {
+        case .claude:
+            "Claude runs through Claude Code, with the account this Mac is signed in with."
+        case .chatgpt:
+            "ChatGPT runs through Codex in the ChatGPT app, with the account this Mac is signed in with. Codex answers "
+                + "in the notch (sign in once with the button, or open Codex in the ChatGPT app); with a free account "
+                + "without Codex choose ChatGPT, which opens chatgpt.com."
+        case .gemini:
+            GeminiCLI.locate() == nil
+                ? GeminiCLI.missing
+                : "Gemini runs through Google's Antigravity CLI (agy), with the Google account it is signed in with."
+        case .apple:
+            "Apple runs on this Mac, offline (macOS 26 and Apple Intelligence)."
+        }
     }
 }

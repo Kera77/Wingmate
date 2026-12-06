@@ -217,7 +217,8 @@ the list moves on to your other open tasks, or closes if none are left.
   service, the model, Think harder (the brain) and a template. They use the account already signed in
   on the Mac; no key is needed. Claude needs Claude Code installed; ChatGPT needs the ChatGPT app;
   Gemini needs Google's Antigravity command line tool (agy), signed in once with Settings › General › AI › Sign in
-  to Gemini.
+  to Gemini. The Antigravity app alone is not enough: the command line tool is a separate install. Without it the
+  same place shows a button to install it, which opens Google's install page.
 - Apple is Apple's on-device model: free, offline, nothing leaves the Mac. It needs macOS 26 and
   Apple Intelligence turned on. Its memory is short (only the last few questions go with a new one)
   and it does not read attachments; Wingmate Help with Apple opens the guide instead.
@@ -240,7 +241,8 @@ the list moves on to your other open tasks, or closes if none are left.
   under an answer that failed) shows this guide with a search field. Nothing is sent anywhere. With
   no AI on the Mac the guide opens by itself.
 - Settings › General › AI: which services the AI module shows (Services in the AI module, at least
-  one stays), the default service and the default model of each. AI Usage shows Claude and ChatGPT
+  one stays) and the default service. Below it only the chosen service's settings show: its default model,
+  for ChatGPT the answer mode and account, for Gemini the account. AI Usage shows Claude and ChatGPT
   only; Gemini and Apple have no limits shown.
 
 ### AI Usage
