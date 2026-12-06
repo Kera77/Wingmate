@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.27.3] - 2026-12-06
+
+### Added
+- Settings › Appearance › **Design refinements** (trial, off by default), to compare with the current look: a soft glow under the Black over glass line, a lighter blue instead of a white layer on hovered Toggles tiles that are on, a small springy squeeze on pressed buttons, hairlines instead of filled boxes between the calendar list and clipboard rows (Black and Black over glass), and a crossfade on the module's content when switching modules (D-43…D-48). The user guide mentions the toggle.
+
 ## [1.27.2] - 2026-12-06
 
 ### Removed

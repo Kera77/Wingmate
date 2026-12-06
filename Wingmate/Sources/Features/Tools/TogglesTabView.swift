@@ -17,6 +17,7 @@ struct TogglesTabView: View {
     @State private var lastMove = Date.distantPast
     /// The tile under the pointer: its circle lights up like every notch button (spec QT-19).
     @State private var hovered: QuickToggle?
+    @AppStorage(AppleStyle.refinedKey) private var refined = false
     /// Where the iPad, Spencer and Focus menus drop down (spec QT-14).
     @State private var anchors = Dictionary(uniqueKeysWithValues: QuickToggle.allCases.map { ($0, MenuAnchor()) })
     private static let space = "QuickToggles"
@@ -49,13 +50,16 @@ struct TogglesTabView: View {
     private func tile(_ toggle: QuickToggle) -> some View {
         let isOn = toggle.isNotchControl ? controls?.isOn(toggle) ?? false : toggles.isOn(toggle)
         let needsSetup = toggles.needsSetup(toggle)
+        // An on tile hovers to a lighter blue, not a white layer (spec D-45).
+        let accentHover = refined && isOn && !toggle.isAction
         return VStack(spacing: 6) {
             Image(systemName: toggle.symbol(isOn: isOn))
                 .font(.notch(size: 15, weight: .semibold))
                 .foregroundStyle(isOn ? Color.white : Color.white.opacity(needsSetup ? 0.35 : 0.85))
                 .frame(width: 38, height: 38)
-                .background(Circle().fill(isOn && !toggle.isAction ? Theme.blue : Theme.fill))
-                .overlay(Circle().fill(Color.white.opacity(hovered == toggle && !needsSetup ? 0.08 : 0)))
+                .background(Circle().fill(isOn && !toggle.isAction ? Theme.blue : Theme.fill)
+                    .brightness(accentHover && hovered == toggle ? 0.1 : 0))
+                .overlay(Circle().fill(Color.white.opacity(hovered == toggle && !needsSetup && !accentHover ? 0.08 : 0)))
                 .animation(Motion.hover, value: hovered)
             Text(toggle.shownTitle)
                 .font(.notch(size: 10, weight: .medium))
