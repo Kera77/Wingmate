@@ -179,7 +179,7 @@ struct ClipboardFeatureView: View {
         .font(.notch(size: 12))
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous).fill(Color.white.level(0.07)))
+        .rowBox(radius: AppleStyle.corner(8), level: 0.07)
         // A code just copied, opened by the smart opening (spec SO-5).
         .overlay {
             if tab == .history, store.highlighted == item.id {

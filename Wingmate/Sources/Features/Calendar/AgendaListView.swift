@@ -106,7 +106,7 @@ private struct AgendaEventRow: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
-            .background(RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous).fill(Color.white.level(0.06)))
+            .rowBox(radius: AppleStyle.corner(8), level: 0.06)
         }
         .opacity(event.hasEnded(at: now) ? 0.45 : 1)
     }

@@ -4,6 +4,7 @@ import SwiftUI
 struct AppearanceSettingsView: View {
     @Bindable var settings: AppSettings
     @AppStorage(AppleStyle.crispKey) private var crispLook = true
+    @AppStorage(AppleStyle.refinedKey) private var refined = false
     @AppStorage(SmartOpening.noticeMinutesKey) private var noticeMinutes = 5
 
     var body: some View {
@@ -35,6 +36,8 @@ struct AppearanceSettingsView: View {
                     .disabled(settings.design == .black || !settings.glassAccent)
                 // Trial (spec D-18): deeper clear glass over a full blur, lighter fills, stronger text.
                 Toggle("Crisp look", isOn: $crispLook)
+                // Trial (spec D-43): the finishing touches D-44…D-48, to compare with the current look.
+                Toggle("Design refinements", isOn: $refined)
                 Toggle("Resize modules from the bottom right corner", isOn: $settings.resizableModules)
                 Picker("Displays without a notch", selection: $settings.externalStyle) {
                     ForEach(ExternalNotchStyle.allCases, id: \.self) { Text($0.title).tag($0) }

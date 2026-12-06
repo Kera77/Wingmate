@@ -41,7 +41,8 @@ numbers. A test checks this.
   Hover it to see everything.
 - Design: Settings › Appearance › Design picks the look of the open notch (for example Liquid glass).
   Rounded notch, Round only the sides with something shown, Hide the notch over full-screen apps,
-  Crisp look and the accent colour in the glass are there too. The glass uses your Mac's accent
+  Crisp look and the accent colour in the glass are there too. Design refinements (a trial, off by
+  default) adds a few finishing touches, so you can compare them with the usual look. The glass uses your Mac's accent
   colour; under Accent colour, Choose… lets you pick the notch's own colour on a colour field or type
   it in the Hex field (for example #1E90FF), and Reset to Default goes back to the Mac's colour.
   A very light colour is dimmed in the glass, so the white text stays readable.

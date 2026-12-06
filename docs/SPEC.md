@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.27 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.27.2)
+> Állapot: **v1.27 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.27.3)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -854,6 +854,12 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-40 | (v1.21.2, hiba, BP-23 általánosítása) **Minden szöveg éles, minden kijelzőn:** a panel szélessége és magassága minden kijelzőn páros egész pont (eddig a notch-os kijelzőn tört is lehetett), a Home csempéi egész pont méretűek és egész pontra kerülnek, és a számolt eltolások, pozíciók (idővonal, sávok, jelvények, ikonsor, szárnyak, csúszkák) egész pontra kerekítve állnak. 1× (nem Retina) külső kijelzőn a fél pontra eső réteg homályos volt. Fejlesztői szabály a `CLAUDE.md`-ben: számolt méret és eltolás egész pontra kerekítve. |
 | D-41 | (v1.24.0, hiba, D-15k módosítása) **A hover a saját dobozában marad:** a gombok hover-kiemelése nem lóg túl a gomb keretén, kapszuláján vagy dobozán (pl. a feladat időpontjának nyilai). Csak a keret nélküli kis ikon és szövegsor körül van 3 pt ráhagyás. |
 | D-42 | (v1.27.2, D-24 módosítása) **Halkabb határ a Black over glassnál:** a fekete és az üveg közötti él ~9%-os fehér (eddig ~18%), az alatta lévő lágy árnyék ~16%-os (eddig ~28%); a helye változatlan. A v1.27.1 Liquid glass stílusa (LG-1…LG-9) megszűnt, a Wingmate designok maradnak, a Glass design neve újra *Liquid glass*. |
+| D-43 | (v1.27.3) **Design refinements kapcsoló (próba):** Settings › Appearance › *Design refinements*, alapból ki. Bekapcsolva a D-44…D-48 finomítások élnek, kikapcsolva minden a mostani, így a kettő összevethető. |
+| D-44 | (v1.27.3) **Lágy fény a Black over glass határán:** D-43 mellett a határvonal alatt ~1,5 pt-os, felül ~7%-os, lefelé eltűnő fehér sáv kerül az üveg tetejére, hogy az üveg pereme ragyogjon. |
+| D-45 | (v1.27.3) **Accent hover:** D-43 mellett a bekapcsolt (kék) Toggles-csempék hoverre világosabb kéket kapnak a fehér réteg helyett. |
+| D-46 | (v1.27.3) **Nyomás-rugózás:** D-43 mellett a notch gombjai nyomásra rugósan 0,96-ra húzódnak össze az átlátszóság-váltás mellett; csökkentett mozgásnál nem. |
+| D-47 | (v1.27.3) **Elválasztók a listákban:** D-43 mellett Black és Black over glass designban a naptár-lista és a vágólap sorai kitöltött doboz helyett alul 0,5 pt-os, 6%-os vonalat kapnak. |
+| D-48 | (v1.27.3) **Crossfade modulváltáskor:** D-43 mellett modulváltáskor a régi modul tartalma elhalványul, az új előtűnik, a csúszás mellett (S-5); húzás közben nem. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -2152,6 +2158,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.27.3** | Teszt build: Design refinements próbakapcsoló (D-43…D-48): lágy fény a Black over glass határán, accent hover, nyomás-rugózás, elválasztók a listákban, crossfade modulváltáskor |
 | **v1.27.2** | Teszt build: a Liquid glass stílus (LG-1…LG-9) megszűnt, a régi Liquid glass design neve visszaáll; halkabb határvonal a Black over glassnál (D-42); hover a Toggles csempéin (QT-19) |
 | **v1.27.1** | Teszt build: Liquid glass stílus a Wingmate designok fölött (LG-1…LG-9): Clear ↔ Tinted csúszka, üveg vezérlők, cseppként szétváló modul-ikonsor, lágy görgetési szél, kerekebb sarkok; a régi Liquid glass design neve Glass (LG-2) |
 | **v1.27.0** | Publikus kiadás: az 1.26.1–1.26.2 teszt buildek újdonságai; Gemini fogyasztás és notch-kör (AI-49), Gemini sessionfigyelés (AI-50), Apple Intelligence ikon (AI-47), az Apple modell újra válaszol (AI-48) |

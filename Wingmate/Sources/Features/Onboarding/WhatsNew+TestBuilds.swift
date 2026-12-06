@@ -3,6 +3,10 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.27.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds128: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.27.3", items: [
+            WhatsNewItem(symbol: "sparkles", title: "Design refinements",
+                         text: "Settings › Appearance: a trial switch for softer edges, springy buttons, hairline lists and crossfades.")
+        ]),
         WhatsNewRelease(version: "1.27.2", items: [
             WhatsNewItem(symbol: "paintpalette", title: "Back to the Wingmate designs",
                          text: "The separate Liquid glass style is gone; the designs are as before, Liquid glass included."),
