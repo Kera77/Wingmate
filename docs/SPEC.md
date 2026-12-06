@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.25 elfogadva** · Utolsó módosítás: 2026-12-05 (v1.25.1)
+> Állapot: **v1.26 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.26.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1157,6 +1157,7 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | AS-24 | (v1.14.3, hiba, AS-23 javítása) **Az első swipe is azonnal:** amíg a trackpad figyelése be van kapcsolva, a Wingmate nem megy App Nap-be (a gép ettől még elalhat), így hosszú szünet után sem lassul le. Amikor a váltó ujjai a trackpadre kerülnek, a Wingmate már a swipe előtt elkészíti az ablaklistát és az ikonokat, és (ha az előnézetek be vannak kapcsolva) felébreszti a képernyőrögzítő szolgáltatást (csak ablaklista, kép nem készül, így nincs rögzítésjelző). Az előnézetek egyszerre készülnek, nem egymás után; a lenyíló a legutóbbi előnézeteket azonnal mutatja, és frissíti őket, ahogy megjönnek. A napló rögzíti, hány ms-mal az érintés után indult a swipe, mennyi szünet után, és ha a választott app 150 ms-nál lassabban jött előre. |
 | AS-25 | (v1.19.5, hiba, AS-23 javítása) **Azonnali váltás a window serveren át:** a váltó (swipe, lenyíló, billentyű) a választott appot és ablakát a window server privát hívásával (`_SLPSSetFrontProcessWithOptions`, ahogy az AltTab) azonnal előre hozza, nem várja meg, hogy az alvó app válaszoljon; az ablak előrehozása (AXRaise) a háttérben fut, utána az ablak még egyszer kulcsablak lesz. Nincs 80 ms-os, illetve a lenyílóból választva 50 ms-os várakozás. Ha a privát hívás hiányzik vagy visszautasítják (vagy minimalizált ablakot kell visszahozni), a régi út (`activate()`) marad. A napló (`spaces.log`) fázisonként mutatja: a swipe felismerése az érintéstől, az előrehozás útja és ideje („skylight N ms” / „activate”), és ha az AXRaise 150 ms-nál tovább tartott. |
 | AS-26 | (hiba, AS-23…AS-25 javítása) **A cél app ébren van:** hosszú szünet után a macOS a takart appot App Nap-be teszi, és az ablaka csak akkor kerül előre, ha az app felébred. Ezért, amíg a váltó be van kapcsolva, a Wingmate 20 mp-enként egy olcsó Accessibility kérdéssel (a fókuszban lévő ablak) felébreszti az előző appot (amelyik a mostani előtt volt elöl), és amikor a váltó ujjai a trackpadre kerülnek, a lista első két másik appját is, még a swipe vége előtt. A háttérben fut, a főszálat nem tartja fel. A napló (`spaces.log`) már azt méri, mikor lesz a választott app ablaka ténylegesen a legfelső a képernyőn („window in front after N ms”), ha 150 ms-nál tovább tartott. |
+| AS-27 | (hiba, AS-14, AS-16, AS-25 javítása) **Az első swipe is mindig vált:** ha az *Only covered windows* szűrő után egy ablak sem marad (pl. hosszú szünet után az elöl lévő app semmit nem takar), a váltó az összes ablakot listázza, és az előző ablakon nyílik, így a swipe nem marad hatástalan. A rövid swipe az előző appot (*Short swipe switches to previous app*) az összes ablak közül választja, nem csak a takartak közül. Ha a választott app ablaka a window serveres váltás után 300 ms-mal sincs elöl (alvó app), a Wingmate egyszer a nyilvános úton (`activate()`) is előrehozza; csak a legutolsó váltást próbálja újra. A napló (`spaces.log`) jelzi a tartalékot („nothing covered”, „retry”). |
 | AS-13 | Az ablaklista és a váltás Accessibility-vel (már megvan); a váltás a kiválasztott ablakot hozza előre (AXRaise), és az appját aktiválja. |
 
 ---
@@ -2120,6 +2121,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.26.0** | Publikus kiadás: az 1.25.1 teszt build újdonságai, és a váltó első swipe-ja is mindig vált (AS-27) |
 | **v1.25.1** | Teszt build: Space-váltás újra látszik, trackpadról felismerve (N-39); munkamenet-állapot ikonnal, hoverre jobbra kinyíló szöveggel (CS-31, CS-32); Restart gomb a swap enyhítésére (SY-17) |
 | **v1.25.0** | Publikus kiadás: az 1.24.1–1.24.6 teszt buildek újdonságai |
 | **v1.24.6** | Teszt build: menüsor-szín a menüsoron (MB-22), friss Mac-akkuszint (BT-8), Spencer csak elfogadható elrendezést állít vissza (SL-16) |
