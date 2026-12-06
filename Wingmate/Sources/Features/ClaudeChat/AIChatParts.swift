@@ -369,8 +369,15 @@ struct AIGlyph: View {
             Image(nsImage: icon).resizable().scaledToFit().frame(width: size + 2, height: size + 2)
         } else if provider == .claude {
             BrandGlyphView(glyph: .claude, size: size)
-        } else if provider == .gemini || provider == .apple {
-            Image(systemName: provider == .apple ? "apple.logo" : "sparkle")
+        } else if provider == .apple {
+            // Apple Intelligence's mark in its colours (spec AI-47).
+            Image(systemName: "apple.intelligence")
+                .font(.notch(size: size * 0.85, weight: .semibold))
+                .foregroundStyle(LinearGradient(
+                    colors: [.orange, .pink, .purple, .blue], startPoint: .topLeading, endPoint: .bottomTrailing
+                ))
+        } else if provider == .gemini {
+            Image(systemName: "sparkle")
                 .font(.notch(size: size * 0.85, weight: .semibold))
                 .foregroundStyle(.white)
         } else {

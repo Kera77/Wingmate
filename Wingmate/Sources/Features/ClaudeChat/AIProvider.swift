@@ -18,8 +18,8 @@ enum AIProvider: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    /// The services whose limits Wingmate reads (spec AI-44).
-    static let metered: [AIProvider] = [.claude, .chatgpt]
+    /// The services whose limits Wingmate reads (spec AI-44, AI-49).
+    static let metered: [AIProvider] = [.claude, .chatgpt, .gemini]
 
     /// The program a chat continues in, in Terminal (spec AI-12); none for Apple's model.
     var programName: String {

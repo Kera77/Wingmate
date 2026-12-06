@@ -8,9 +8,16 @@ enum AISessionLogs {
 
     nonisolated static func anyAtWork(now: Date = Date()) -> Bool {
         // Only the AIs that write session logs (spec AI-44).
-        [AIProvider.claude, .chatgpt].contains { provider in
+        let logged = [AIProvider.claude, .chatgpt].contains { provider in
             recentLogs(of: provider, now: now).contains { isAtWork(provider, log: tail(of: $0)) }
         }
+        return logged || geminiAtWork(lastWritten: GeminiUsage.lastWritten(), now: now)
+    }
+
+    /// agy keeps its conversations in databases Wingmate does not read: one written within the last
+    /// minute is a turn in progress (spec AI-50).
+    nonisolated static func geminiAtWork(lastWritten: Date?, now: Date) -> Bool {
+        lastWritten.map { now.timeIntervalSince($0) < 60 } ?? false
     }
 
     /// - Parameter log: the end of a session's log, whole lines.

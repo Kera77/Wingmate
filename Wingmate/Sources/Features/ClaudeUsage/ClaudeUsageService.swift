@@ -33,6 +33,11 @@ final class ClaudeUsageService {
     /// ChatGPT's limits, from Codex's logs (spec AI-6).
     var gptLimits: [UsageLimit] = []
     private(set) var gptUpdated: Date?
+    /// Gemini's limits, from `agy usage` (spec AI-49).
+    var gemLimits: [UsageLimit] = []
+    var gemUpdated: Date?
+    /// When agy last wrote a conversation: Gemini is in use (spec AI-49).
+    var gemActivity: Date?
     /// "limit key|10 % step" of the fullest limit when its notch indicator was hidden (spec CL-6).
     var dismissedIndicator: String? {
         didSet { settings.defaults.set(dismissedIndicator, forKey: Self.dismissedKey) }
@@ -65,6 +70,7 @@ final class ClaudeUsageService {
         self.notify = notify
         dismissedIndicator = settings.defaults.string(forKey: Self.dismissedKey)
         gptSessionPinned = settings.defaults.bool(forKey: Self.gptPinnedKey)
+        gemSessionPinned = settings.defaults.bool(forKey: Self.gemPinnedKey)
         let saved = settings.defaults.data(forKey: Self.accountsKey)
             .flatMap { try? JSONDecoder().decode([ClaudeAccount].self, from: $0) } ?? []
         let claudeCode = saved.first(where: \.isClaudeCode) ?? .claudeCode
@@ -125,6 +131,11 @@ final class ClaudeUsageService {
         didSet { settings.defaults.set(gptSessionPinned, forKey: Self.gptPinnedKey) }
     }
     static let gptPinnedKey = "gptSessionPinned"
+    /// Gemini's weekly limit pinned beside the notch (spec AI-49).
+    var gemSessionPinned = false {
+        didSet { settings.defaults.set(gemSessionPinned, forKey: Self.gemPinnedKey) }
+    }
+    static let gemPinnedKey = "gemSessionPinned"
     /// A Claude Code session is working or waiting; nil while unknown (set by the app, spec CL-20, CL-24).
     @ObservationIgnored var claudeCodeBusy: () -> Bool? = { nil }
     /// What the ring showed at the last look; a change redraws the notch (spec CL-24).

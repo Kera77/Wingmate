@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Each AI app's session and weekly limit, side by side (spec HT-75): Claude and ChatGPT.
+/// Each AI app's session and weekly limit, side by side (spec HT-75): Claude, ChatGPT and Gemini.
 struct AIAppsTileContent: View {
     var usage: ClaudeUsageService
     let isLarge: Bool
@@ -16,7 +16,8 @@ struct AIAppsTileContent: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(provider.title).font(.notch(size: 11, weight: .semibold))
                     HStack(spacing: 10) {
-                        meter(usage.session(of: provider), title: "Session")
+                        // Gemini has only a weekly window (spec AI-49).
+                        meter(provider == .gemini ? nil : usage.session(of: provider), title: "Session")
                         meter(Self.weekly(of: provider, in: usage), title: "Week")
                     }
                 }
@@ -28,7 +29,11 @@ struct AIAppsTileContent: View {
 
     /// Claude's weekly limit of the shown account, ChatGPT's weekly window (spec CL-20).
     static func weekly(of provider: AIProvider, in usage: ClaudeUsageService) -> UsageLimit? {
-        provider == .claude ? AITileContent.weekly(in: usage.limits) : usage.gptLimits.first(where: \.isWeekly)
+        switch provider {
+        case .claude: AITileContent.weekly(in: usage.limits)
+        case .gemini: usage.session(of: .gemini)
+        default: usage.gptLimits.first(where: \.isWeekly)
+        }
     }
 
     private func meter(_ limit: UsageLimit?, title: String) -> some View {

@@ -360,7 +360,7 @@ struct AIWing: View {
         switch provider {
         case .claude: usage.limits.first(where: \.isWeekly)
         case .chatgpt: usage.gptLimits.first(where: \.isWeekly)
-        case .gemini, .apple: nil
+        case .gemini, .apple: nil // Gemini's weekly is its session (spec AI-49).
         }
     }
 
@@ -369,7 +369,8 @@ struct AIWing: View {
         switch provider {
         case .claude: usage.limits.first { $0.id == "five_hour" } ?? usage.session
         case .chatgpt: usage.gptLimits.first { $0.id == "gpt_primary" } ?? usage.gptLimits.first
-        case .gemini, .apple: nil
+        case .gemini: usage.session(of: .gemini)
+        case .apple: nil
         }
     }
 
@@ -387,7 +388,7 @@ struct AIWing: View {
             .help("Current session")
         } else {
             WingLabel(symbol: "gauge.with.dots.needle.50percent", text: "No usage loaded")
-                .onAppear { if provider == .chatgpt { usage.refreshChatGPT() } }
+                .onAppear { if provider != .claude { usage.refresh(provider) } }
         }
     }
 }

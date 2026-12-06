@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.26 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.26.2)
+> Állapot: **v1.27 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.27.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2093,9 +2093,13 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | AI-41 | **Apple (on-device)** negyedik szolgáltatóként: az Apple Foundation Models a gépen fut, ingyenes, offline, semmi nem megy ki. Csak macOS 26+ és bekapcsolt Apple Intelligence mellett válaszol; különben a válasz helyén az ok áll („Apple Intelligence is off…”, „This Mac does not support Apple Intelligence”). Kis kontextusa miatt az előző kérdés-válaszokból csak az utolsó néhány megy vele; csatolmányt, *Think harder*-t, modellválasztót és *Continue in Terminal*-t nem kínál. |
 | AI-42 | **Látható szolgáltatók:** *Settings › General › AI › Services in the AI module*: szolgáltatónként kapcsoló (alapból mind be). A kikapcsolt nem jelenik meg az AI fejlécének választójában és az alapértelmezett szolgáltató választójában; legalább egy bekapcsolva marad. Ha az alapértelmezett lett rejtett, az első látható veszi át. Egy rejtett szolgáltató meglévő beszélgetése a listában megmarad és folytatható. |
 | AI-43 | **Súgó (AI-21) az új szolgáltatókkal:** Geminivel az útmutató és a szabályok az első kérdés elé kerülnek; az Apple modellnek az útmutató túl nagy, ezért a súgó gomb ott rögtön a beépített útmutatót nyitja (mint AI-29). |
-| AI-44 | **Fogyasztás csak ahol van:** az AI usage fül, a notch melletti kör és a sessionfigyelés (AI-6, CL-20) továbbra is csak Claude-ot és ChatGPT-t mutat; a Geminihez és az Apple modellhez nincs keretkijelzés. |
+| AI-44 | (AI-49, AI-50 módosítja: a Gemini már látszik) **Fogyasztás csak ahol van:** az AI usage fül, a notch melletti kör és a sessionfigyelés (AI-6, CL-20) továbbra is csak Claude-ot és ChatGPT-t mutat; a Geminihez és az Apple modellhez nincs keretkijelzés. |
 | AI-45 | (AI-40 javítása) **Hiányzó `agy`:** az Antigravity asztali app nem tartalmazza az `agy` CLI-t, azt külön kell telepíteni. Ha az `agy` nincs meg, *Settings › General › AI* (Gemini kiválasztva) *Sign in to Gemini…* helyett *Install Antigravity CLI…* gombot mutat, ami a Google telepítési oldalát nyitja (antigravity.google/docs/cli/install), alatta: „The Antigravity app does not include the agy command line tool; install it separately, then sign in.” A hibaüzenet ugyanezt mondja. |
 | AI-46 | (AI-9 bővítése) **Szolgáltatónkénti beállítások:** *Settings › General › AI*-ban a *Default service* választó alatt csak a kiválasztott szolgáltató beállításai látszanak (modell; ChatGPT-nél a válaszmód és a fiók; Geminin a fiók vagy a telepítés), és a lábjegyzet is csak róla szól. A *Services in the AI module* kapcsolók mindig látszanak. |
+| AI-47 | (AI-41 módosítása) **Apple Intelligence ikon:** az Apple on-device modell ikonja mindenhol (AI modul választója, chatlista, beállítások) az Apple Intelligence jele (`apple.intelligence`, narancs–rózsaszín–lila–kék átmenettel), nem az Apple logó. |
+| AI-48 | (AI-41 javítása) **Apple modell válaszol:** a korábbi körök nem szövegként mennek a kérdés elé (azt a modell védőszűrője gyakran „unsafe”-nek ítélte, vagy visszaismételte a kérdést), hanem a modell saját beszélgetés-előzményeként (utolsó 3 kör). Az utasítás megmondja neki, hogy a Wingmate-ben, a Macen, offline fut: a naptárt, a leveleket, a fájlokat, a webet és az időjárást nem látja; ha ilyet kérdeznek, ezt röviden mondja meg, és ajánlja, miben segíthet. A kérdés nyelvén válaszol, a mai dátumot ismeri. |
+| AI-49 | (AI-44 és AI-6 módosítása) **Gemini fogyasztás:** az AI usage modul választója Claude \| ChatGPT \| Gemini. A Gemini keretei az `agy usage --json` kimenetéből jönnek (csoportonként a heti keret: felhasznált %, visszaállás; pl. „Gemini · 7 days”), a fül megnyitásakor, a frissítés gombra, és amíg a Gemini használatban van, legfeljebb 5 percenként. A Geminin nincs 5 órás session: a notch melletti **körében a heti kerete áll** (CL-20 szerint: ha használatban van – az Antigravity CLI 12 percen belül írt egy beszélgetésébe –, kitűzve vagy 70% felett; harmadik körként Claude és ChatGPT után). Saját „Show at notch” pinje van; az X ezt is elrejti. A Home AI csempéjén és a Wings nézetben is a heti kerete látszik. |
+| AI-50 | (KA-18 bővítése) **Gemini sessionfigyelés:** az *Until session ends* a Gemini (Antigravity CLI) munkameneteire is vár: dolgozónak számít, amíg az `agy` 1 percen belül írt valamelyik beszélgetésébe (`~/.gemini/antigravity-cli/conversations`). A beszélgetések tartalmát a Wingmate nem olvassa. |
 
 
 ---
@@ -2146,6 +2150,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.27.0** | Publikus kiadás: az 1.26.1–1.26.2 teszt buildek újdonságai; Gemini fogyasztás és notch-kör (AI-49), Gemini sessionfigyelés (AI-50), Apple Intelligence ikon (AI-47), az Apple modell újra válaszol (AI-48) |
 | **v1.26.2** | Teszt build: hiányzó Antigravity CLI esetén telepítési gomb (AI-45); az AI beállításokban csak a kiválasztott szolgáltató beállításai látszanak (AI-46) |
 | **v1.26.1** | Teszt build: felugrók modulonként Pop up / Quiet / Off fokozattal (E-44…E-48); Gemini az Antigravity CLI-n és Apple on-device modell az AI modulban, látható szolgáltatók választása (AI-40…AI-44) |
 | **v1.26.0** | Publikus kiadás: az 1.25.1 teszt build újdonságai, és a váltó első swipe-ja is mindig vált (AS-27) |

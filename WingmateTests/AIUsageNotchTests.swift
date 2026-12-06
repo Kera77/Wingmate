@@ -35,4 +35,30 @@ struct AIUsageNotchTests {
         service.gptActivity = Date().addingTimeInterval(-6 * 60)
         #expect(service.notchLimits == nil)
     }
+
+    /// Spec AI-49, AI-50: Gemini's weekly bucket from `agy usage --json` is its session, a third ring.
+    @Test @MainActor func geminiWeeklyStandsAsItsRing() throws {
+        let json = #"{"command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[{"id":"gemini-weekly","#
+            + #""window":"weekly","remaining_fraction":0.25,"reset_time":"2026-12-13T19:19:53Z"}]}]}}}"#
+        let limits = GeminiUsage.limits(from: Data(json.utf8))
+        let limit = try #require(limits.first)
+        #expect(limit.id == "gem_gemini-weekly" && limit.title == "Gemini · 7 days" && limit.utilization == 75)
+        #expect(limit.provider == .gemini && !limit.isWeekly && limit.resetsAt != nil)
+        #expect(GeminiUsage.limits(from: Data("{}".utf8)).isEmpty)
+
+        let defaults = UserDefaults(suiteName: "WingmateTests-\(UUID().uuidString)") ?? .standard
+        let service = ClaudeUsageService(settings: AppSettings(defaults: defaults)) { _, _ in }
+        service.gemLimits = limits
+        #expect(service.notchLimits == nil)
+        service.gemActivity = Date()
+        #expect(service.notchLimits?.map(\.id) == ["gem_gemini-weekly"])
+        #expect(IndicatorItem.usageRingProviders(service.notchLimits ?? []) == [.gemini])
+        service.togglePinned(.gemini)
+        #expect(service.isPinned(.gemini) && !service.isPinned(.chatgpt))
+
+        let now = Date()
+        #expect(AISessionLogs.geminiAtWork(lastWritten: now.addingTimeInterval(-20), now: now))
+        #expect(!AISessionLogs.geminiAtWork(lastWritten: now.addingTimeInterval(-120), now: now))
+        #expect(!AISessionLogs.geminiAtWork(lastWritten: nil, now: now))
+    }
 }

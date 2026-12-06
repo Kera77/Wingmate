@@ -84,7 +84,7 @@ enum OnboardingTips {
             + "The i on the right of the header (also before the gear in the top row) asks Wingmate Help how anything in Wingmate works, "
             + "a second click goes back to a new chat; "
             + "Browse the guide searches the user guide without any AI.",
-        "claudeUsage": "How much of your Claude or ChatGPT limits is used and when they reset. Show at notch keeps "
+        "claudeUsage": "How much of your Claude, ChatGPT or Gemini limits is used and when they reset. Show at notch keeps "
             + "the open tab's AI beside the closed notch while you use it; "
             + "above 70% the AI in use shows there by itself. With a second account "
             + "(Settings › General › AI usage accounts) Auto shows the one in use, or pick one. Hover the ring to see your "

@@ -134,20 +134,17 @@ extension IndicatorLayout {
 }
 
 extension IndicatorItem {
-    /// The fullest session of each AI shown, Claude's first: one ring each (spec CL-20).
+    /// The fullest session of each AI shown, Claude's first, Gemini's last: one ring each (spec CL-20, AI-49).
     static func usageRings(_ limits: [UsageLimit]) -> [Double] {
         let sessions = limits.filter { !$0.isWeekly }
-        let claude = sessions.filter { !$0.isChatGPT }.map(\.utilization).max()
-        let gpt = sessions.filter(\.isChatGPT).map(\.utilization).max()
-        let rings = [claude, gpt].compactMap { $0 }
+        let rings = AIProvider.metered.compactMap { owner in sessions.filter { $0.provider == owner }.map(\.utilization).max() }
         return rings.isEmpty ? [0] : rings
     }
 
     /// Whose each ring is, in `usageRings`' order (spec CL-23).
     static func usageRingProviders(_ limits: [UsageLimit]) -> [AIProvider] {
         let sessions = limits.filter { !$0.isWeekly }
-        let found = [(AIProvider.claude, sessions.contains { !$0.isChatGPT }), (.chatgpt, sessions.contains(where: \.isChatGPT))]
-            .filter(\.1).map(\.0)
+        let found = AIProvider.metered.filter { owner in sessions.contains { $0.provider == owner } }
         return found.isEmpty ? [.claude] : found
     }
 
