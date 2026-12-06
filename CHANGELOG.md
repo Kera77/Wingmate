@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.27.1] - 2026-12-06
+
+### Added
+- Settings › Appearance › Style: **Wingmate** (the designs so far) or **Liquid glass** (macOS 26), and each shows only its own settings. Liquid glass makes the whole open panel the system's glass with its own bright edge. Capsule and round buttons, the chosen tab and module capsule, and the module strip's circles are interactive glass, and the strip's circles part from the notch like drops. Scrolled content fades softly at the top, and corners are a step rounder (8/10/16). There is one Clear ↔ Tinted slider instead of opacity, Crisp look and accent. Switching back brings back the Wingmate design (LG-1, LG-3…LG-9).
+
+### Changed
+- The Wingmate style's *Liquid glass* design is now called **Glass** (LG-2).
+- The tour's Make it yours step shows the Style picker, with the designs under it in the Wingmate style; the user guide is updated too (OB-20).
+
 ## [1.27.0] - 2026-12-06
 
 Public release: everything from the 1.26.1 and 1.26.2 test builds, and:

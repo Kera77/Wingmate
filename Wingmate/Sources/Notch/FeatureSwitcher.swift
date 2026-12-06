@@ -19,6 +19,7 @@ struct FeatureSwitcher: View {
     @State private var dragOffset: CGFloat = 0
     /// The icon under the pointer: the same grey highlight as the buttons right of the notch (spec M-25, M-26).
     @State private var hovered: FeatureID?
+    @Environment(\.notchDesign) private var design
 
     /// The features shown, with their index in `features`.
     private var shown: [(index: Int, feature: FeatureID)] {
@@ -104,6 +105,8 @@ struct FeatureSwitcher: View {
             .background(
                 Capsule(style: .continuous)
                     .fill(capsuleFill(isSelected: isSelected, isDragged: isDragged, isHovered: hovered == feature))
+                    // The chosen module's capsule is glass in the Liquid glass style (spec LG-5).
+                    .liquidControl(design == .liquid && isSelected, in: Capsule(style: .continuous), selected: true)
             )
             .scaleEffect(isDragged ? 1.12 : 1)
             .contentShape(Rectangle())

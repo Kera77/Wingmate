@@ -120,7 +120,10 @@ struct OnboardingLookStep: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            DesignPicker(selection: $settings.design)
+            StylePicker(settings: settings)
+            if !settings.liquidGlass {
+                DesignPicker(selection: $settings.design)
+            }
             Picker("Open settings", selection: $settings.settingsPresentation) {
                 Text("In the notch").tag(SettingsPresentation.notch)
                 Text("In a window").tag(SettingsPresentation.window)
