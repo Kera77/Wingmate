@@ -1,12 +1,35 @@
 import SwiftUI
 
-/// Wingmate's own notifications, each kind can be turned off (spec E-25, SY-12b).
+/// What one kind of Wingmate's own pop-up does (spec E-44, E-45).
+enum AlertLevel: String, CaseIterable, Sendable {
+    case popUp
+    case quiet
+    case off
+
+    var title: String {
+        switch self {
+        case .popUp: "Pop up"
+        case .quiet: "Quiet"
+        case .off: "Off"
+        }
+    }
+}
+
+/// Wingmate's own pop-ups, each set per module (spec E-25, E-44, E-46, SY-12b).
 enum WingmateAlert: String, CaseIterable, Sendable {
     case memory
     case swap
     case system
     case aiUsage
     case batteries
+    case aiAnswered
+    case aiFinished
+    case track
+    case meeting
+    case download
+    case timer
+    case pomodoro
+    case spencer
     case updates
 
     var title: String {
@@ -16,28 +39,86 @@ enum WingmateAlert: String, CaseIterable, Sendable {
         case .system: "Disk full, Mac slowing down"
         case .aiUsage: "AI usage"
         case .batteries: "Batteries charged"
+        case .aiAnswered: "Answer ready"
+        case .aiFinished: "Claude or Codex finished"
+        case .track: "New track"
+        case .meeting: "Meeting soon"
+        case .download: "Download finished"
+        case .timer: "Timer finished"
+        case .pomodoro: "Pomodoro phase done"
+        case .spencer: "Layout switch"
         case .updates: "Wingmate updated"
+        }
+    }
+
+    /// The module it belongs to; nil: Wingmate itself (spec E-46).
+    var module: FeatureID? {
+        switch self {
+        case .memory, .swap, .system: .stats
+        case .aiUsage: .claudeUsage
+        case .batteries: .battery
+        case .aiAnswered: .claudeChat
+        case .aiFinished: .claudeSessions
+        case .track: .music
+        case .meeting: .calendar
+        case .download: .tray
+        case .timer, .pomodoro: .tools
+        case .spencer, .updates: nil
+        }
+    }
+
+    /// The group it is listed under (spec E-44).
+    var groupTitle: String {
+        switch self {
+        case .spencer: "Spencer"
+        case .updates: "Wingmate"
+        default: module?.title ?? "Wingmate"
+        }
+    }
+
+    /// A new track has nothing to list: it pops up or not (spec E-45).
+    var levels: [AlertLevel] { self == .track ? [.popUp, .off] : AlertLevel.allCases }
+
+    /// Shown in this module's options (spec E-48); Batteries and AI Usage are tabs of their host.
+    func belongs(to feature: FeatureID) -> Bool {
+        module == feature || module?.mergeHost == feature
+    }
+}
+
+/// One pop-up's Pop up / Quiet / Off (spec E-44, E-48).
+struct AlertLevelPicker: View {
+    let alert: WingmateAlert
+    var preferences: NotificationPreferences
+
+    var body: some View {
+        Picker(alert.title, selection: Binding(get: { preferences.level(alert) }, set: { preferences.set(alert, level: $0) })) {
+            ForEach(alert.levels, id: \.self) { Text($0.title).tag($0) }
         }
     }
 }
 
-/// Settings › Notifications › Wingmate alerts (spec E-25).
+/// Settings › Notifications › Pop-ups, grouped by module (spec E-44, E-47).
 struct WingmateAlertsSection: View {
     var preferences: NotificationPreferences
 
+    private var groups: [String] {
+        WingmateAlert.allCases.map(\.groupTitle).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+    }
+
     var body: some View {
         Section {
-            ForEach(WingmateAlert.allCases, id: \.self) { alert in
-                Toggle(alert.title, isOn: Binding(
-                    get: { preferences.isOn(alert) },
-                    set: { preferences.set(alert, isOn: $0) }
-                ))
+            ForEach(groups, id: \.self) { group in
+                Text(group).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                ForEach(WingmateAlert.allCases.filter { $0.groupTitle == group }, id: \.self) { alert in
+                    AlertLevelPicker(alert: alert, preferences: preferences).padding(.leading, 12)
+                }
             }
         } header: {
-            Text("Wingmate alerts")
+            Text("Pop-ups")
         } footer: {
-            Text("Turned off, that kind does not pop up in the notch and is not listed; for the system "
-                + "warnings neither is the red dot beside the notch.")
+            Text("Pop up: drops down at the notch. Quiet: no pop-up, only listed in Notifications (a meeting keeps its "
+                + "mark beside the notch). Off: nothing; for the system warnings neither the red dot beside the notch. "
+                + "Claude's questions and errors always pop up.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

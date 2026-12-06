@@ -34,6 +34,8 @@ struct StickyNotice: Equatable, Sendable {
     var answer: String?
     /// The Claude Code session that finished: its next prompt takes the notice away (spec CN-19).
     var sessionID: String?
+    /// Which of Wingmate's pop-ups it is: set to Quiet or Off it does not pop up (spec E-44).
+    var alert: WingmateAlert?
 
     /// Both wait for an answer, each in its own app (spec CQ-9).
     func asksElsewhere(than other: StickyNotice) -> Bool {
@@ -47,13 +49,13 @@ struct StickyNotice: Equatable, Sendable {
     static func downloaded(_ file: URL) -> StickyNotice {
         StickyNotice(
             title: "Downloaded", detail: String(file.lastPathComponent.prefix(60)), date: Date(),
-            symbol: "arrow.down.circle.fill", sourceName: "Downloads", download: file
+            symbol: "arrow.down.circle.fill", sourceName: "Downloads", download: file, alert: .download
         )
     }
 
     /// The chat in the notch answered (spec CC-5).
     static func answered(by service: String, in chat: String) -> StickyNotice {
-        StickyNotice(title: "\(service) answered", detail: chat, date: Date(), opensChat: true, sourceName: service)
+        StickyNotice(title: "\(service) answered", detail: chat, date: Date(), opensChat: true, sourceName: service, alert: .aiAnswered)
     }
 
     /// Claude Code's or Codex's "finished", which a swipe down opens (spec CN-10, CN-11).

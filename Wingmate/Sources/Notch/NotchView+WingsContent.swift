@@ -360,6 +360,7 @@ struct AIWing: View {
         switch provider {
         case .claude: usage.limits.first(where: \.isWeekly)
         case .chatgpt: usage.gptLimits.first(where: \.isWeekly)
+        case .gemini, .apple: nil
         }
     }
 
@@ -368,6 +369,7 @@ struct AIWing: View {
         switch provider {
         case .claude: usage.limits.first { $0.id == "five_hour" } ?? usage.session
         case .chatgpt: usage.gptLimits.first { $0.id == "gpt_primary" } ?? usage.gptLimits.first
+        case .gemini, .apple: nil
         }
     }
 

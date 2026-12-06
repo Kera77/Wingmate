@@ -29,8 +29,10 @@ final class NotchManager {
     func start() {
         rebuildIfNeeded()
         // The open Music module or the dropped-down player shows the new track itself (spec MU-10).
+        let preferences = services.notifications.preferences
         services.music.holdsAnnouncement = { [weak self] in
-            self?.controllers.contains {
+            // A new track set to Off is not announced (spec E-46).
+            preferences.level(.track) != .popUp || self?.controllers.contains {
                 ($0.model.isExpanded && $0.model.currentFeature == .music) || $0.showsMusicDropdown
             } ?? false
         }

@@ -1,15 +1,33 @@
-import Foundation
+import AppKit
 
-/// The AI module's two services (spec AI-1): Claude through Claude Code, ChatGPT through the
-/// Codex program in the ChatGPT app, each with the account the Mac is signed in with.
+/// The AI module's services (spec AI-1, AI-40, AI-41): Claude through Claude Code, ChatGPT through the
+/// Codex program in the ChatGPT app, Gemini through the Antigravity CLI, each with the account the Mac
+/// is signed in with, and Apple's on-device model.
 enum AIProvider: String, Codable, CaseIterable, Sendable {
     case claude
     case chatgpt
+    case gemini
+    case apple
 
     var title: String {
         switch self {
         case .claude: "Claude"
         case .chatgpt: "ChatGPT"
+        case .gemini: "Gemini"
+        case .apple: "Apple"
+        }
+    }
+
+    /// The services whose limits Wingmate reads (spec AI-44).
+    static let metered: [AIProvider] = [.claude, .chatgpt]
+
+    /// The program a chat continues in, in Terminal (spec AI-12); none for Apple's model.
+    var programName: String {
+        switch self {
+        case .claude: "Claude Code"
+        case .chatgpt: "Codex"
+        case .gemini: "Antigravity CLI"
+        case .apple: "Apple's on-device model"
         }
     }
 
@@ -26,6 +44,10 @@ enum AIProvider: String, Codable, CaseIterable, Sendable {
             ]
         case .chatgpt:
             CodexCLI.models()
+        case .gemini:
+            GeminiCLI.models()
+        case .apple:
+            []
         }
     }
 }
@@ -169,5 +191,33 @@ enum CodexUsage {
             for nested in array { if let found = find(key, in: nested) { return found } }
         }
         return nil
+    }
+}
+
+extension AIProvider {
+    /// The app's identifiers, newest first: the ChatGPT app now runs as `com.openai.codex`.
+    var bundleIdentifiers: [String] {
+        switch self {
+        case .claude: ["com.anthropic.claudefordesktop"]
+        case .chatgpt: ["com.openai.codex", "com.openai.chat"]
+        case .gemini: ["com.google.antigravity"]
+        case .apple: []
+        }
+    }
+
+    private var appPath: String {
+        switch self {
+        case .claude: "/Applications/Claude.app"
+        case .chatgpt: "/Applications/ChatGPT.app"
+        case .gemini: "/Applications/Antigravity.app"
+        case .apple: ""
+        }
+    }
+
+    /// The installed app's icon, if the app is there.
+    var appIcon: NSImage? {
+        let url = bundleIdentifiers.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
+            ?? (FileManager.default.fileExists(atPath: appPath) ? URL(fileURLWithPath: appPath) : nil)
+        return url.map { NSWorkspace.shared.icon(forFile: $0.path) }
     }
 }

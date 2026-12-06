@@ -38,7 +38,8 @@ enum CodexHook {
         guard project != ClaudeCLI.folderName else { return nil }
         let app = items.first { $0.name == "app" }?.value.flatMap { $0.isEmpty ? nil : $0 } ?? "com.openai.codex"
         return StickyNotice(
-            title: "ChatGPT finished", detail: String(project.prefix(60)), date: now, appIdentifier: app, iconApp: "com.openai.codex"
+            title: "ChatGPT finished", detail: String(project.prefix(60)), date: now, appIdentifier: app, iconApp: "com.openai.codex",
+            alert: .aiFinished
         )
     }
 

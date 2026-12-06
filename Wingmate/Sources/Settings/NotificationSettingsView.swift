@@ -3,6 +3,7 @@ import SwiftUI
 struct NotificationSettingsView: View {
     @Bindable var settings: AppSettings
     var service: NotificationService
+    var devices: DeviceWatcher
 
     var body: some View {
         form
@@ -55,6 +56,7 @@ struct NotificationSettingsView: View {
             }
 
             WingmateAlertsSection(preferences: service.preferences)
+            DeviceSettingsSection(devices: devices)
 
             Section {
                 PeekSettingsRows(preferences: service.preferences)

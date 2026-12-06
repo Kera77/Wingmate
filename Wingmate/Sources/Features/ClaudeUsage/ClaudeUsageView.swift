@@ -14,7 +14,7 @@ struct ClaudeUsageView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 CapsulePicker(
-                    items: AIProvider.allCases,
+                    items: AIProvider.metered,
                     selection: Binding(get: { AIProvider(rawValue: provider) ?? .claude }, set: { item in
                         provider = item.rawValue
                         if item == .chatgpt { service.refreshChatGPT() }

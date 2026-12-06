@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings › General › Connected devices (spec DV-7).
+/// Settings › Notifications › Connected devices (spec DV-7, E-47).
 struct DeviceSettingsSection: View {
     @Bindable var devices: DeviceWatcher
 

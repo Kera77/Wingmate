@@ -113,13 +113,15 @@ final class NotificationService {
 
     /// Wingmate's own notifications (e.g. Claude usage, spec CL-5) shown like any other one.
     func present(title: String, body: String, appIdentifier: String, kind: WingmateAlert? = nil) {
-        // A kind turned off neither pops up nor is listed (spec E-25).
-        if let kind, !preferences.isOn(kind) { return }
+        // A kind turned off neither pops up nor is listed; a quiet one is only listed (spec E-25, E-45).
+        let level = kind.map(preferences.level) ?? .popUp
+        if level == .off { return }
         internalID -= 1
         let notification = AppNotification(
             id: internalID, appIdentifier: appIdentifier, title: title, subtitle: "", body: body, date: Date()
         )
         recent = Array(([notification] + recent).prefix(Self.historyLimit))
+        guard level == .popUp else { return }
         unseen = Array((unseen + [notification]).suffix(Self.unseenLimit))
         showPeek(notification)
     }

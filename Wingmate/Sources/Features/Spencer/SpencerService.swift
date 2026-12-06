@@ -186,9 +186,11 @@ final class SpencerService {
         let notice = StickyNotice(
             title: "Switching to \(layout)", detail: setup.title, date: start,
             symbol: SpencerMenu.symbol, sourceName: "Spencer",
-            countdown: DateInterval(start: start, duration: Self.countdown)
+            countdown: DateInterval(start: start, duration: Self.countdown), alert: .spencer
         )
         notices.show(notice)
+        // Quiet or Off: no countdown to cancel, it switches right away (spec E-46).
+        guard notices.level(.spencer) == .popUp else { return restore(layout) }
         DiagnosticsLog.append("spencer", "countdown started")
         let task = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Self.countdown))

@@ -99,6 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         startDeviceAndMediaModules()
         services.updates.start()
         let notices = services.notices
+        wirePopUpLevels(notices, services: services)
         services.chat.onAnswerReady = { notices.show(.answered(by: $0.service.title, in: $0.title)) }
         showsReplyProblems(services.notifications.chatWeb, in: notices)
         NSApp.mainMenu = EditMenu.make()
@@ -381,7 +382,9 @@ extension AppDelegate {
         onboarding.startIfNeeded()
         // After an update: what arrived since the last version, from a notice under the notch (spec WN-6).
         let notifications = services.notifications
-        WhatsNewAnnouncer.showIfNeeded(settings: settings, notices: services.notices) { notifications.preferences.isOn(.updates) }
+        WhatsNewAnnouncer.showIfNeeded(settings: settings, notices: services.notices) {
+            notifications.preferences.level(.updates) == .popUp
+        }
         RenameWelcome.showIfNeeded(notifications: notifications, settings: settings)
     }
 }

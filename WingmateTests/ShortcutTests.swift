@@ -53,7 +53,7 @@ struct ShortcutTests {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let url = try #require(URL(string: "wingmate://claude-finished?project=My%20App"))
         let notice = ClaudeHook.notice(from: url, now: now)
-        #expect(notice == StickyNotice(title: "Claude finished", detail: "My App", date: now))
+        #expect(notice == StickyNotice(title: "Claude finished", detail: "My App", date: now, alert: .aiFinished))
         let bare = try #require(URL(string: "wingmate://claude-finished"))
         #expect(ClaudeHook.notice(from: bare, now: now)?.detail.isEmpty == true)
         let other = try #require(URL(string: "wingmate://something-else"))

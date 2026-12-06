@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.26 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.26.0)
+> Állapot: **v1.26 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.26.1)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2073,6 +2073,29 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | MD-7 | **A mostani reggeli jelzések helyett (WX-7, WX-8, SO-7, SO-8 és HT-19 módosítása):** a reggeli időjárás-értesítés és az első hover-nyitás Naptárra ugrása megszűnik. A *Morning forecast* kapcsoló helyén „Open My Day on the first unlock” áll a *Not before* idővel; a korábbi állását átveszi. |
 | MD-8 | A modul átméretezhető (RS-1…RS-6), az oszlopok vele nőnek, és külön görgethetők. Modulleírás, első használati tipp, súgó és What's new sor készül hozzá. |
 
+## 4ő-Y. Felugrók modulonként, Gemini és Apple on-device AI (v1.26.1)
+
+### Felugrók testreszabása modulonként
+
+| # | Követelmény |
+|---|-------------|
+| E-44 | (E-25 módosítása) **Felugrók modulonként, három fokozattal:** a *Settings › Notifications* oldalon a *Wingmate alerts* helyett **Pop-ups** szakasz, modulonként csoportosítva (a csoport fejléce a modul ikonja és neve). Minden eseménynek egy választója van: **Pop up** (lenyílik, mint eddig), **Quiet** (nem ugrik fel, de bekerül az Értesítések listába, E-45), **Off** (semmi). Alapból minden Pop up; ami az E-25 szerint ki volt kapcsolva, az Off lesz. Más appok értesítései (Beeper, Gmail…) maradnak az appra lebontott szabályaikkal (E-2, E-15). |
+| E-45 | **Quiet:** az esemény nem nyitja le a notchot, nem áll a notch alá, és nincs hangja, de **bekerül az Értesítések listába** (E-5) a Wingmate ikonjával, a címével és a szövegével. Kivételek: a **meeting** Quiet-ben csak a notch melletti jelzőt mutatja (K-8f lenyílás nélkül, a listába nem kerül); a **zenénél** nincs Quiet (új szám: Pop up vagy Off). |
+| E-46 | **Az események** (modul › esemény): *System* › Low memory, Swap above the limit, Disk full / Mac slowing down · *AI Usage* › AI usage (keret közelében, session reset) · *Batteries* › Batteries charged · *AI* › Answer ready (CC-5) · *Claude Code sessions* › Claude or Codex finished (CN-10) · *Music* › New track (PV-68, MU-4) · *Calendar* › Meeting soon (K-8f) · *Tray* › Download finished (PV-57) · *Tools* › Timer finished (TM-5), Pomodoro phase done · *Spencer* › Layout switch (SL-4) · *Wingmate* › Wingmate updated (U-5, What's new). |
+| E-47 | **Mindig felugrik, nem kapcsolható:** a Claude Code / Codex kérdései (CQ-1, választ várnak), a Google Chat küldési hibája (GW-31) és a hibajelzések. A **csatlakozó eszközök** beállításai (DV-7) a *Settings › General* oldalról ide, a Pop-ups alá költöznek, változatlan kapcsolókkal. A HUD-bejelentések (HA-3) a *Settings › Tools* alatt maradnak (nem értesítések). |
+| E-48 | **A modul opcióiban is:** a *Settings › Modules* listában egy modul › opcióiban a modul eseményei (E-46) ugyanazzal a háromállású választóval szerepelnek (*Pop-ups*), ugyanazt a beállítást írják, mint a Notifications oldal. |
+
+### Gemini és Apple on-device az AI modulban
+
+| # | Követelmény |
+|---|-------------|
+| AI-40 | (AI-1 bővítése) **Gemini** harmadik szolgáltatóként, a Google **Antigravity CLI**-n (`agy`, a Gemini CLI utódja) keresztül, a Mac-en bejelentkezett Google-fiókkal, API-kulcs nélkül: `agy -p … --output-format stream-json`, a folytatás `--conversation <id>`-vel (az `init`/`result` sor `conversation_id`-je), modell `--model` (lista: `agy models`), *Think harder* = `--effort high`. Engedélyt kérő eszközt nem kap (headless módban ezek elutasítódnak), tehát fájlt nem módosít. Ha az `agy` nincs meg: „Gemini needs the Antigravity CLI (agy). Install it and sign in.” *Settings › General › AI*: *Sign in to Gemini…* (Terminálban `agy`). *Continue in Terminal*: `agy --conversation <id>`. |
+| AI-41 | **Apple (on-device)** negyedik szolgáltatóként: az Apple Foundation Models a gépen fut, ingyenes, offline, semmi nem megy ki. Csak macOS 26+ és bekapcsolt Apple Intelligence mellett válaszol; különben a válasz helyén az ok áll („Apple Intelligence is off…”, „This Mac does not support Apple Intelligence”). Kis kontextusa miatt az előző kérdés-válaszokból csak az utolsó néhány megy vele; csatolmányt, *Think harder*-t, modellválasztót és *Continue in Terminal*-t nem kínál. |
+| AI-42 | **Látható szolgáltatók:** *Settings › General › AI › Services in the AI module*: szolgáltatónként kapcsoló (alapból mind be). A kikapcsolt nem jelenik meg az AI fejlécének választójában és az alapértelmezett szolgáltató választójában; legalább egy bekapcsolva marad. Ha az alapértelmezett lett rejtett, az első látható veszi át. Egy rejtett szolgáltató meglévő beszélgetése a listában megmarad és folytatható. |
+| AI-43 | **Súgó (AI-21) az új szolgáltatókkal:** Geminivel az útmutató és a szabályok az első kérdés elé kerülnek; az Apple modellnek az útmutató túl nagy, ezért a súgó gomb ott rögtön a beépített útmutatót nyitja (mint AI-29). |
+| AI-44 | **Fogyasztás csak ahol van:** az AI usage fül, a notch melletti kör és a sessionfigyelés (AI-6, CL-20) továbbra is csak Claude-ot és ChatGPT-t mutat; a Geminihez és az Apple modellhez nincs keretkijelzés. |
+
+
 ---
 
 ## 5. Nyitott kérdések
@@ -2121,6 +2144,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.26.1** | Teszt build: felugrók modulonként Pop up / Quiet / Off fokozattal (E-44…E-48); Gemini az Antigravity CLI-n és Apple on-device modell az AI modulban, látható szolgáltatók választása (AI-40…AI-44) |
 | **v1.26.0** | Publikus kiadás: az 1.25.1 teszt build újdonságai, és a váltó első swipe-ja is mindig vált (AS-27) |
 | **v1.25.1** | Teszt build: Space-váltás újra látszik, trackpadról felismerve (N-39); munkamenet-állapot ikonnal, hoverre jobbra kinyíló szöveggel (CS-31, CS-32); Restart gomb a swap enyhítésére (SY-17) |
 | **v1.25.0** | Publikus kiadás: az 1.24.1–1.24.6 teszt buildek újdonságai |

@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.26.1] - 2026-12-06
+
+### Added
+- Pop-ups per module: Settings › Notifications › Pop-ups lists Wingmate's own pop-ups grouped by module (System, AI Usage, Batteries, AI, Claude Code sessions, Music, Calendar, Tray, Tools, Spencer, Wingmate), each Pop up / Quiet / Off. Quiet only lists it in Notifications; a meeting keeps its mark beside the notch; a new track is Pop up or Off. The same choices are in each module's options in Settings › Modules. Settings that were off stay off. Claude's questions and errors always pop up (E-44…E-48).
+- Gemini in the AI module through Google's Antigravity CLI (agy), with the signed-in Google account: streaming answers, continuing a chat, models from `agy models`, Think harder, Continue in Terminal, Sign in to Gemini in Settings (AI-40).
+- Apple's on-device model in the AI module (macOS 26, Apple Intelligence): free and offline, the last few turns as context, no attachments; a clear message when it is not available (AI-41).
+- Settings › General › AI › Services in the AI module: hide the services you don't use; at least one stays (AI-42). Wingmate Help works with Gemini; with Apple it opens the guide (AI-43). AI Usage stays Claude and ChatGPT only (AI-44).
+
+### Changed
+- Wingmate alerts became the Pop-ups section; Connected devices moved from Settings › General to Settings › Notifications (E-47).
+- User guide, What's new, the AI module's description and first-use tip updated. The tour needed no change.
+
 ## [1.26.0] - 2026-12-06
 
 Public release: everything from the 1.25.1 test build, and:

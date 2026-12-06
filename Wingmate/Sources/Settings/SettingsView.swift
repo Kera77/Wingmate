@@ -72,11 +72,11 @@ struct SettingsView: View {
         case .appearance:
             AppearanceSettingsView(settings: settings)
         case .features:
-            FeatureSettingsView(settings: settings, shortcuts: shortcuts, switcher: switcher)
+            FeatureSettingsView(settings: settings, shortcuts: shortcuts, switcher: switcher, alerts: notifications.preferences)
         case .calendar:
             CalendarSettingsView(settings: settings, calendar: calendar)
         case .notifications:
-            NotificationSettingsView(settings: settings, service: notifications)
+            NotificationSettingsView(settings: settings, service: notifications, devices: devices)
         case .chats:
             ChatSettingsView(settings: settings, service: notifications, beeper: beeper)
         case .badges:
@@ -176,8 +176,7 @@ private struct GeneralSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            DeviceSettingsSection(devices: devices)
-            // Under the devices, not Notifications (spec SD-7).
+            // The low battery warning stays here, the devices moved to Notifications (spec SD-7, E-47).
             if let battery { LowBatterySettingsSection(battery: battery) }
             Section {
                 Toggle("Haptic feedback on the trackpad", isOn: $settings.hapticsEnabled)
