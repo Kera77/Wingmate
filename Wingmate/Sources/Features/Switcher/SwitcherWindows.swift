@@ -167,7 +167,17 @@ enum SwitcherWindows {
     /// with the path it took (spec AS-24, AS-25, AS-26): that is what the eye sees, not only
     /// the app being marked active.
     private static func noteActivation(of pid: pid_t, started: Date, path: String) {
+        activations += 1
+        let token = activations
         func check(_ attempt: Int) {
+            // A newer switch took over: this one is no longer wanted.
+            guard token == activations else { return }
+            if attempt == 6, frontWindowOwner() != pid {
+                // Still not in front after 300 ms (a napping app ignored the window server):
+                // the public way once more, so the switch never stays undone (spec AS-27).
+                NSRunningApplication(processIdentifier: pid)?.activate()
+                DiagnosticsLog.append("spaces", "switcher retry: activate after 300 ms (\(path))")
+            }
             if frontWindowOwner() == pid {
                 let elapsed = Int(Date().timeIntervalSince(started) * 1000)
                 if elapsed > 150 { DiagnosticsLog.append("spaces", "switcher window in front after \(elapsed) ms (\(path))") }
@@ -179,6 +189,9 @@ enum SwitcherWindows {
         }
         check(0)
     }
+
+    /// Counts the switches, so only the latest one is checked and retried.
+    private static var activations = 0
 
     /// The app of the topmost normal window on screen.
     private static func frontWindowOwner() -> pid_t? {

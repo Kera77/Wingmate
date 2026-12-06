@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-06
+
+Public release: everything from the 1.25.1 test build, and:
+
+### Fixed
+- Window switcher: the first swipe after a pause sometimes did nothing, because "Only covered windows" left no window when the front app covered none; it then lists every window. A short swipe picks the previous app from every window, and a switch that a napping app ignores is retried once after 300 ms (AS-27). What's new updated; user guide and onboarding needed no change.
+
 ## [1.25.1] - 2026-12-05
 
 ### Fixed

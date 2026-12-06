@@ -76,14 +76,19 @@ final class SwitcherController {
         guard settings.isOn, !isShown, !isPending else { return false }
         let started = Date()
         defer { Self.noteIfSlow(since: started) }
-        let options = settings.windowOptions(
-            display: settings.currentDisplayOnly ? displayFrame() : nil,
-            focusedPID: NSWorkspace.shared.frontmostApplication?.processIdentifier
-        )
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        var options = settings.windowOptions(display: settings.currentDisplayOnly ? displayFrame() : nil, focusedPID: front)
         items = SwitcherWindows.list(options)
+        if items.isEmpty, options.onlyCovered {
+            // Nothing covered enough (e.g. the front app has no window over the others after a
+            // pause): every window instead, so a swipe always switches (spec AS-27).
+            options.onlyCovered = false
+            items = SwitcherWindows.list(options)
+            DiagnosticsLog.append("spaces", "switcher: nothing covered, all windows listed")
+        }
         guard !items.isEmpty else { return false }
         // Covered windows only: the front one is not listed, so the first is the way back (spec AS-14).
-        selection = items.count > 1 && !settings.onlyCovered ? 1 : 0
+        selection = items.count > 1 && !options.onlyCovered && items[0].pid == front ? 1 : 0
         previews = [:]
         return true
     }
@@ -187,7 +192,8 @@ final class SwitcherController {
         DiagnosticsLog.append("spaces", "switcher quick swipe: travel=\(String(format: "%.2f", lastTravel)) cancelled=\(cancelled)")
         guard !cancelled else { return }
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        let target = settings.quickSwipeToPreviousApp ? Self.previousApp(items, front: front) : selected
+        // The previous app from every window, not only the covered ones: it may lie beside the front one (spec AS-27).
+        let target = settings.quickSwipeToPreviousApp ? Self.previousApp(allWindows(front: front), front: front) : selected
         if let target {
             SwitcherWindows.activate(target)
         }
@@ -312,6 +318,13 @@ final class SwitcherController {
 }
 
 extension SwitcherController {
+    /// Every window, covered or not (spec AS-27).
+    private func allWindows(front: pid_t?) -> [SwitcherItem] {
+        var options = settings.windowOptions(display: settings.currentDisplayOnly ? displayFrame() : nil, focusedPID: front)
+        options.onlyCovered = false
+        return SwitcherWindows.list(options)
+    }
+
     /// A slow listing goes into the log, to find what holds the switcher up (spec AS-23).
     private static func noteIfSlow(since start: Date) {
         let elapsed = Date().timeIntervalSince(start)
