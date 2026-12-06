@@ -26,35 +26,7 @@ struct DesignTests {
         #expect(settings.keepsPhoneInDock)
         settings.design = .blend
         #expect(AppSettings(defaults: defaults).design == .blend)
-        #expect(NotchDesign.wingmate.map(\.title) == ["Black", "Glass", "Black to glass", "Black over glass"])
-    }
-
-    /// The Liquid glass style above the designs gives back the Wingmate design when turned off (spec LG-1).
-    @Test func liquidGlassStyleKeepsTheWingmateDesign() {
-        let defaults = makeDefaults()
-        let settings = AppSettings(defaults: defaults)
-        settings.design = .split
-        settings.liquidGlass = true
-        #expect(settings.design == .liquid)
-        #expect(AppSettings(defaults: defaults).liquidGlass)
-        settings.liquidGlass = false
-        #expect(settings.design == .split)
-        #expect(!NotchDesign.wingmate.contains(.liquid))
-    }
-
-    /// Clear to tinted follows the wallpaper and stays readable; corners a step rounder (spec LG-3, LG-8).
-    @Test func liquidGlassTintBlurAndCorners() {
-        typealias Background = DesignBackground<Rectangle>
-        #expect(abs(Background.liquidTint(wallpaper: 0.45, tinted: 0.5) - 0.45) < 0.0001)
-        #expect(Background.liquidTint(wallpaper: 0.45, tinted: 0) < Background.liquidTint(wallpaper: 0.45, tinted: 1))
-        #expect(Background.liquidTint(wallpaper: 0.1, tinted: 0) == 0.05)
-        #expect(Background.liquidTint(wallpaper: 0.7, tinted: 1) == 0.85)
-        #expect(abs(Background.liquidBlur(tinted: 0) - 0.2) < 0.0001)
-        #expect(Background.liquidBlur(tinted: 1) == 1)
-        #expect(AppleStyle.corner(12, liquid: true) == 16)
-        #expect(AppleStyle.corner(8, liquid: true) == 10)
-        #expect(AppleStyle.corner(12, liquid: false) == 12)
-        #expect(AppleStyle.corner(20, liquid: true) == 20)
+        #expect(NotchDesign.allCases.map(\.title) == ["Black", "Liquid glass", "Black to glass", "Black over glass"])
     }
 
     @Test func blurFollowsTheDesign() {

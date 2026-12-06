@@ -19,60 +19,55 @@ struct ModuleStripView: View {
     var hoverSwitchDelay: Double = 0
 
     @State private var hovered: FeatureID?
-    @Environment(\.notchDesign) private var design
     @State private var isOut = false
     @State private var dragged: FeatureID?
     @State private var dragX: CGFloat = 0
     @State private var hoverOpen: Task<Void, Never>?
 
     var body: some View {
-        // One glass container: the circles part from the notch like drops (spec LG-6).
-        LiquidContainer(isOn: design == .liquid, spacing: NotchGeometry.stripSpacing) {
-            HStack(spacing: NotchGeometry.stripSpacing) {
-                ForEach(Array(features.enumerated()), id: \.element) { index, feature in
-                    Button {
-                        open(feature)
-                    } label: {
-                        Image(symbol: feature.symbolName)
-                            .font(.notch(size: 14, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
-                            .frame(width: NotchGeometry.stripIconSize, height: NotchGeometry.stripIconSize)
-                            .modifier(StripCircle(isLiquid: design == .liquid, isHovered: hovered == feature))
-                            .scaleEffect(hovered == feature ? 1.1 : 1)
-                            .contentShape(Circle())
+        HStack(spacing: NotchGeometry.stripSpacing) {
+            ForEach(Array(features.enumerated()), id: \.element) { index, feature in
+                Button {
+                    open(feature)
+                } label: {
+                    Image(symbol: feature.symbolName)
+                        .font(.notch(size: 14, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
+                        .frame(width: NotchGeometry.stripIconSize, height: NotchGeometry.stripIconSize)
+                        .background(Circle().fill(.ultraThinMaterial))
+                        .background(Circle().fill(Color.black.opacity(hovered == feature ? 0.35 : 0.15)))
+                        .overlay(Circle().stroke(Color.white.level(hovered == feature ? 0.5 : 0.22), lineWidth: 1))
+                        .scaleEffect(hovered == feature ? 1.1 : 1)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.notch)
+                .notchHover(.custom)
+                // No tooltip with the name on hover (spec M-22).
+                .accessibilityLabel(feature.title)
+                .sharpOffset(x: dragOffset(of: feature, at: index))
+                .zIndex(dragged == feature ? 1 : 0)
+                .highPriorityGesture(drag(feature, from: index))
+                .sharpOffset(x: isOut || fromAbove ? 0 : origin - slotX(index), y: isOut || !fromAbove ? 0 : -NotchGeometry.stripIconSize)
+                .scaleEffect(isOut ? 1 : fromAbove ? 0.8 : 0.4)
+                .opacity(isOut ? 1 : 0)
+                .animation(
+                    fromAbove ? Motion.spring
+                        : Motion.quick,
+                    value: isOut
+                )
+                .onHover { inside in
+                    withAnimation(Motion.hover) {
+                        if inside {
+                            hovered = feature
+                        } else if hovered == feature {
+                            hovered = nil
+                        }
                     }
-                    .buttonStyle(.notch)
-                    .notchHover(.custom)
-                    // No tooltip with the name on hover (spec M-22).
-                    .accessibilityLabel(feature.title)
-                    .sharpOffset(x: dragOffset(of: feature, at: index))
-                    .zIndex(dragged == feature ? 1 : 0)
-                    .highPriorityGesture(drag(feature, from: index))
-                    .sharpOffset(
-                        x: isOut || fromAbove ? 0 : origin - slotX(index),
-                        y: isOut || !fromAbove ? 0 : -NotchGeometry.stripIconSize
-                    )
-                    .scaleEffect(isOut ? 1 : fromAbove ? 0.8 : 0.4)
-                    .opacity(isOut ? 1 : 0)
-                    .animation(
-                        fromAbove ? Motion.spring
-                            : Motion.quick,
-                        value: isOut
-                    )
-                    .onHover { inside in
-                        withAnimation(Motion.hover) {
-                            if inside {
-                                hovered = feature
-                            } else if hovered == feature {
-                                hovered = nil
-                            }
-                        }
-                        if let hoverSwitch {
-                            scheduleHoverAction(inside && dragged == nil ? feature : nil, delay: hoverSwitchDelay, hoverSwitch)
-                        } else {
-                            scheduleHoverAction(inside ? feature : nil, delay: hoverOpenDelay, open)
-                        }
+                    if let hoverSwitch {
+                        scheduleHoverAction(inside && dragged == nil ? feature : nil, delay: hoverSwitchDelay, hoverSwitch)
+                    } else {
+                        scheduleHoverAction(inside ? feature : nil, delay: hoverOpenDelay, open)
                     }
                 }
             }
@@ -154,22 +149,5 @@ enum ModuleStripChoice {
     static func features(from active: [FeatureID]) -> [FeatureID] {
         let hidden = hidden
         return active.filter { !hidden.contains($0) }
-    }
-}
-
-/// A strip icon's circle: frosted with a rim, or the system's glass in the Liquid glass style (spec LG-5).
-private struct StripCircle: ViewModifier {
-    let isLiquid: Bool
-    let isHovered: Bool
-
-    func body(content: Content) -> some View {
-        if isLiquid, !AppleStyle.reducesTransparency, #available(macOS 26.0, *) {
-            content.liquidControl(true, in: Circle())
-        } else {
-            content
-                .background(Circle().fill(.ultraThinMaterial))
-                .background(Circle().fill(Color.black.opacity(isHovered ? 0.35 : 0.15)))
-                .overlay(Circle().stroke(Color.white.level(isHovered ? 0.5 : 0.22), lineWidth: 1))
-        }
     }
 }

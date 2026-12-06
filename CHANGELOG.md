@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.27.2] - 2026-12-06
+
+### Removed
+- The Liquid glass style from 1.27.1 (LG-1…LG-9) is gone: Appearance shows the Wingmate designs as before, and the *Glass* design is called **Liquid glass** again. The tour and the user guide are back to the design picker. A stored Liquid glass style falls back to Black.
+
+### Changed
+- Black over glass: the line between the black and the glass, and its shadow, are about half as strong (D-42).
+- Toggles page: every tile's circle lights up on hover, like the other notch buttons (QT-19).
+
 ## [1.27.1] - 2026-12-06
 
 ### Added

@@ -15,6 +15,8 @@ struct TogglesTabView: View {
     @State private var pointer = CGPoint.zero
     @State private var grab = CGSize.zero
     @State private var lastMove = Date.distantPast
+    /// The tile under the pointer: its circle lights up like every notch button (spec QT-19).
+    @State private var hovered: QuickToggle?
     /// Where the iPad, Spencer and Focus menus drop down (spec QT-14).
     @State private var anchors = Dictionary(uniqueKeysWithValues: QuickToggle.allCases.map { ($0, MenuAnchor()) })
     private static let space = "QuickToggles"
@@ -53,6 +55,8 @@ struct TogglesTabView: View {
                 .foregroundStyle(isOn ? Color.white : Color.white.opacity(needsSetup ? 0.35 : 0.85))
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(isOn && !toggle.isAction ? Theme.blue : Theme.fill))
+                .overlay(Circle().fill(Color.white.opacity(hovered == toggle && !needsSetup ? 0.08 : 0)))
+                .animation(Motion.hover, value: hovered)
             Text(toggle.shownTitle)
                 .font(.notch(size: 10, weight: .medium))
                 .foregroundStyle(.white.opacity(needsSetup ? 0.4 : 0.8))
@@ -69,6 +73,9 @@ struct TogglesTabView: View {
         .frame(maxWidth: .infinity)
         .background { if toggle.opensMenu, let anchor = anchors[toggle] { MenuAnchorView(anchor: anchor) } }
         .contentShape(Rectangle())
+        .onHover { inside in
+            if inside { hovered = toggle } else if hovered == toggle { hovered = nil }
+        }
         .onTapGesture { press(toggle, needsSetup: needsSetup) }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)

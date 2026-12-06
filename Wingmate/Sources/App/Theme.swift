@@ -17,11 +17,10 @@ enum Theme {
     static var fill: Color { Color.white.level(0.1) }
     static var selectedFill: Color { Color.white.level(0.16) }
 
-    /// Rounder in the Liquid glass style (spec LG-8).
     enum Radius {
-        static var small: CGFloat { AppleStyle.corner(6) }
-        static var medium: CGFloat { AppleStyle.corner(8) }
-        static var large: CGFloat { AppleStyle.corner(12) }
+        static let small: CGFloat = 6
+        static let medium: CGFloat = 8
+        static let large: CGFloat = 12
     }
 }
 
@@ -66,7 +65,6 @@ struct CapsulePicker<Item: Hashable>: View {
     let title: (Item) -> String
     var badge: (Item) -> Int? = { _ in nil }
     @Namespace private var namespace
-    @Environment(\.notchDesign) private var design
     @State private var hoverID = UUID()
     @State private var isHovered = false
 
@@ -93,7 +91,9 @@ struct CapsulePicker<Item: Hashable>: View {
                     .frame(height: 22)
                     .background {
                         if item == selection {
-                            selectionMark
+                            Capsule().fill(Color.white.opacity(0.24))
+                                .shadow(color: .black.opacity(0.25), radius: 1.5, y: 0.5)
+                                .matchedGeometryEffect(id: "selection", in: namespace)
                         }
                     }
                     .contentShape(Capsule())
@@ -115,19 +115,6 @@ struct CapsulePicker<Item: Hashable>: View {
         .onChange(of: selection) { if isHovered { HoveredTabs.shared.enter(hoverID, step: step) } }
         .onChange(of: items) { if isHovered { HoveredTabs.shared.enter(hoverID, step: step) } }
         .onDisappear { isHovered = false; HoveredTabs.shared.leave(hoverID) }
-    }
-
-    /// The sliding segment; glass in the Liquid glass style (spec LG-5, LG-6).
-    @ViewBuilder private var selectionMark: some View {
-        if design == .liquid {
-            Color.clear
-                .liquidControl(true, in: Capsule(), selected: true)
-                .matchedGeometryEffect(id: "selection", in: namespace)
-        } else {
-            Capsule().fill(Color.white.opacity(0.24))
-                .shadow(color: .black.opacity(0.25), radius: 1.5, y: 0.5)
-                .matchedGeometryEffect(id: "selection", in: namespace)
-        }
     }
 
     /// The tab `offset` away, without wrapping around; false at either end.
