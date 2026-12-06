@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-06
+
+Public release: everything from the 1.26.1 and 1.26.2 test builds, and:
+
+### Added
+- AI Usage has a Gemini tab: its limits come from `agy usage --json` (weekly per model group). Gemini's weekly limit stands as its ring beside the notch while the Antigravity CLI is in use, pinned, or above 70%, after Claude's and ChatGPT's; its own Show at notch; also on the Home AI tile and in Wings (AI-49).
+- Keep awake's Until session ends waits for Gemini sessions too (the CLI wrote a conversation within the last minute; contents are not read) (AI-50).
+
+### Changed
+- Apple's on-device model shows the Apple Intelligence mark instead of the Apple logo (AI-47).
+
+### Fixed
+- Apple's on-device model answered almost nothing: earlier turns written into the prompt tripped its guardrails ("unsafe") or made it repeat the question. They now go in as its own conversation, and its instructions say it runs offline and cannot see the calendar, mail, files, web or weather (AI-48).
+- User guide, the AI Usage tip and description, and What's new updated; the tour needed no change.
+
 ## [1.26.2] - 2026-12-06
 
 ### Changed

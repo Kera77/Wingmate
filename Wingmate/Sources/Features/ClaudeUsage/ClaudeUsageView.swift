@@ -7,7 +7,7 @@ struct ClaudeUsageView: View {
 
     static var blue: Color { Theme.blue }
 
-    /// Claude or ChatGPT (spec AI-6).
+    /// Claude, ChatGPT or Gemini (spec AI-6, AI-49).
     @AppStorage("usageProvider") private var provider = AIProvider.claude.rawValue
 
     var body: some View {
@@ -17,7 +17,7 @@ struct ClaudeUsageView: View {
                     items: AIProvider.metered,
                     selection: Binding(get: { AIProvider(rawValue: provider) ?? .claude }, set: { item in
                         provider = item.rawValue
-                        if item == .chatgpt { service.refreshChatGPT() }
+                        if item != .claude { service.refresh(item) }
                     }),
                     title: \.title
                 )
@@ -28,6 +28,8 @@ struct ClaudeUsageView: View {
             Group {
                 if provider == AIProvider.chatgpt.rawValue {
                     chatGPT
+                } else if provider == AIProvider.gemini.rawValue {
+                    gemini
                 } else {
                     claude
                 }
@@ -38,10 +40,13 @@ struct ClaudeUsageView: View {
 
     /// Updated, "Show at notch" and refresh, for Claude and ChatGPT alike (spec AI-6b).
     private var headerControls: some View {
-        let isChatGPT = provider == AIProvider.chatgpt.rawValue
-        let updated = isChatGPT ? service.gptUpdated : service.lastUpdated
-        // Each AI has its own pin: the one whose tab is open (spec CL-20).
-        let shownAI: AIProvider = isChatGPT ? .chatgpt : .claude
+        // Each AI has its own pin: the one whose tab is open (spec CL-20, AI-49).
+        let shownAI = AIProvider(rawValue: provider) ?? .claude
+        let updated = switch shownAI {
+        case .chatgpt: service.gptUpdated
+        case .gemini: service.gemUpdated
+        default: service.lastUpdated
+        }
         let pinned = service.isPinned(shownAI)
         return HStack(spacing: 8) {
             if let updated {
@@ -62,7 +67,7 @@ struct ClaudeUsageView: View {
             .help("Keep \(shownAI.title)'s usage next to the notch, also below 70%")
             .accessibilityLabel("Keep \(shownAI.title)'s usage next to the notch")
             Button {
-                isChatGPT ? service.refreshChatGPT() : service.refresh()
+                service.refresh(shownAI)
             } label: {
                 Image(systemName: "arrow.clockwise")
                     .font(.notch(size: 11, weight: .semibold))
@@ -88,6 +93,24 @@ struct ClaudeUsageView: View {
             }
         }
         .onAppear { service.refreshChatGPT() }
+    }
+
+    /// Gemini's limits from the Antigravity CLI (spec AI-49).
+    private var gemini: some View {
+        Group {
+            if service.gemLimits.isEmpty {
+                message(GeminiCLI.locate() == nil ? GeminiCLI.missing
+                    : "Gemini's limits appear once the Antigravity CLI (agy) is signed in.")
+            } else {
+                ScrollView(.vertical) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(service.gemLimits) { UsageRow(limit: $0) }
+                    }
+                }
+                .scrollIndicators(.never)
+            }
+        }
+        .onAppear { service.refreshGemini() }
     }
 
     private var claude: some View {

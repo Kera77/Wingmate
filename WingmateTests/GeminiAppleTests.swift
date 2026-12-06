@@ -27,10 +27,11 @@ struct GeminiAppleTests {
 
     @Test func appleKeepsOnlyTheLastTurns() {
         let messages = (1...10).map { ChatMessage(role: $0.isMultiple(of: 2) ? .assistant : .user, text: "m\($0)") }
-        let prompt = AppleOnDevice.prompt("Next?", after: messages)
-        #expect(prompt.contains("m10") && prompt.contains("m5") && !prompt.contains("m4"))
-        #expect(prompt.hasSuffix("User: Next?"))
-        #expect(AppleOnDevice.prompt("Hi", after: []) == "Hi")
+        let history = AppleOnDevice.history(messages)
+        #expect(history.map(\.text) == ["m5", "m6", "m7", "m8", "m9", "m10"])
+        #expect(history.first?.role == .user)
+        #expect(AppleOnDevice.history([]).isEmpty)
+        #expect(AppleOnDevice.instructions().contains("offline"))
     }
 
     @Test func atLeastOneServiceStaysShown() throws {

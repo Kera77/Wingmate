@@ -19,6 +19,9 @@ struct UsageLimit: Identifiable, Equatable, Sendable {
 
     /// ChatGPT's limits come from Codex's logs with a "gpt_" id (spec AI-6).
     var isChatGPT: Bool { id.hasPrefix("gpt_") }
+
+    /// Whose limit it is: ChatGPT's "gpt_", Gemini's "gem_" ids, Claude's otherwise (spec AI-49).
+    var provider: AIProvider { isChatGPT ? .chatgpt : id.hasPrefix("gem_") ? .gemini : .claude }
 }
 
 enum UsageLevel: Equatable, Sendable {

@@ -12,7 +12,10 @@ extension ClaudeUsageService {
         let isOn = { [settings] in settings.isEnabled(.claudeUsage) }
         ringPollers = [
             Poller.start(every: 10, isActive: isOn) { [weak self] in self?.checkRing() },
-            Poller.start(every: 60, isActive: isOn) { [weak self] in self?.checkCodex() }
+            Poller.start(every: 60, isActive: isOn) { [weak self] in
+                self?.checkCodex()
+                self?.checkGemini()
+            }
         ]
     }
 
@@ -36,6 +39,36 @@ extension ClaudeUsageService {
         }
     }
 
+    /// Whether agy is at work; its limits are read again at most every five minutes while it is (spec AI-49).
+    private func checkGemini() {
+        Task { [weak self] in
+            let written = await Task.detached(priority: .utility) { GeminiUsage.lastWritten() }.value
+            guard let self else { return }
+            if gemActivity != written { gemActivity = written }
+            let stale = gemUpdated.map { Date().timeIntervalSince($0) > 5 * 60 } ?? true
+            if isActive(.gemini), stale { refreshGemini() }
+        }
+    }
+
+    /// Gemini's limits from agy (spec AI-49).
+    func refreshGemini() {
+        gemUpdated = Date()
+        Task { [weak self] in
+            let (found, written) = await Task.detached { (GeminiUsage.read(), GeminiUsage.lastWritten()) }.value
+            if self?.gemLimits != found, !found.isEmpty { self?.gemLimits = found }
+            if self?.gemActivity != written { self?.gemActivity = written }
+        }
+    }
+
+    /// Reads the AI's limits again (spec AI-6, AI-49).
+    func refresh(_ provider: AIProvider) {
+        switch provider {
+        case .chatgpt: refreshChatGPT()
+        case .gemini: refreshGemini()
+        default: refresh()
+        }
+    }
+
     /// Claude's session nearest its limit (spec CL-13).
     var claudeNearest: UsageLimit? { sessions.max { $0.utilization < $1.utilization } }
 
@@ -48,7 +81,9 @@ extension ClaudeUsageService {
         switch provider {
         case .claude: claudeNearest
         case .chatgpt: gptSession
-        case .gemini, .apple: nil
+        // Gemini has only a weekly window: it stands as its session (spec AI-49).
+        case .gemini: gemLimits.max { $0.utilization < $1.utilization }
+        case .apple: nil
         }
     }
 
@@ -58,12 +93,17 @@ extension ClaudeUsageService {
         switch provider {
         case .claude: claudeCodeBusy() ?? accounts.contains { isConsuming($0.id, now: now) }
         case .chatgpt: gptActivity.map { now.timeIntervalSince($0) < ClaudeSessionService.idleAfter } ?? false
-        case .gemini, .apple: false
+        case .gemini: gemActivity.map { now.timeIntervalSince($0) < ClaudeSessionService.idleAfter } ?? false
+        case .apple: false
         }
     }
 
     func isPinned(_ provider: AIProvider) -> Bool {
-        provider == .claude ? settings.claudeSessionPinned : gptSessionPinned
+        switch provider {
+        case .claude: settings.claudeSessionPinned
+        case .gemini: gemSessionPinned
+        default: gptSessionPinned
+        }
     }
 
     /// The AIs beside the notch (spec CL-20): one with a deploy (CL-23) always; otherwise only an AI
@@ -94,7 +134,7 @@ extension ClaudeUsageService {
     }
 
     func sessionLimits(of provider: AIProvider, named: Bool) -> [UsageLimit] {
-        guard provider == .claude else { return gptSession.map { [$0] } ?? [] }
+        guard provider == .claude else { return session(of: provider).map { [$0] } ?? [] }
         guard let nearest = claudeNearest else { return [] }
         guard hasSeveralAccounts else { return [named ? Self.named(nearest, "Claude") : nearest] }
         let others = sessions.filter { $0.id != nearest.id && $0.utilization > 0 }
@@ -110,7 +150,7 @@ extension ClaudeUsageService {
     /// and after its X too; without usage data it shows empty, for the sessions.
     /// The shown AIs' weekly limits come after them, for the hover only (spec CL-16, CL-20).
     func notchLimits(sessionsPopup: Bool) -> [UsageLimit]? {
-        if let limits = notchLimits { return limits + weeklies(for: Set(limits.map { $0.isChatGPT ? AIProvider.chatgpt : .claude })) }
+        if let limits = notchLimits { return limits + weeklies(for: Set(limits.map(\.provider))) }
         guard sessionsPopup, settings.isEnabled(.claudeUsage), settings.claudeRingVisible else { return nil }
         return (claudeNearest.map { [$0] } ?? []) + weeklies(for: [.claude])
     }
@@ -140,11 +180,15 @@ extension ClaudeUsageService {
     }
 
     /// Any AI pinned beside the notch (spec CL-6b, CL-20).
-    var isSessionPinned: Bool { isPinned(.claude) || isPinned(.chatgpt) }
+    var isSessionPinned: Bool { AIProvider.metered.contains(where: isPinned) }
 
     /// Pins or unpins the AI whose tab is open in the AI Usage view (spec CL-20).
     func togglePinned(_ provider: AIProvider) {
-        if provider == .claude { settings.claudeSessionPinned.toggle() } else { gptSessionPinned.toggle() }
+        switch provider {
+        case .claude: settings.claudeSessionPinned.toggle()
+        case .gemini: gemSessionPinned.toggle()
+        default: gptSessionPinned.toggle()
+        }
     }
 
     /// Hides the notch indicator until each shown session reaches its next 10 % (or resets),
@@ -153,6 +197,7 @@ extension ClaudeUsageService {
         let shown = shownAIs()
         settings.claudeSessionPinned = false
         gptSessionPinned = false
+        gemSessionPinned = false
         let markers = shown.compactMap { session(of: $0) }.map(UsageAlerts.dismissMarker(for:))
         guard !markers.isEmpty else { return }
         dismissedIndicator = markers.joined(separator: "\n")

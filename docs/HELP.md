@@ -221,7 +221,9 @@ the list moves on to your other open tasks, or closes if none are left.
   same place shows a button to install it, which opens Google's install page.
 - Apple is Apple's on-device model: free, offline, nothing leaves the Mac. It needs macOS 26 and
   Apple Intelligence turned on. Its memory is short (only the last few questions go with a new one)
-  and it does not read attachments; Wingmate Help with Apple opens the guide instead.
+  and it does not read attachments; Wingmate Help with Apple opens the guide instead. It cannot see
+  your calendar, mail, files, the web or the weather, and says so when you ask for them. Its icon is
+  the Apple Intelligence mark.
 - ChatGPT can answer in the notch (Codex mode) or open the question on chatgpt.com.
 - Above the field: add the clipboard, the selected text of the front app, or a file (drop it on the
   field too). The microphone starts dictation.
@@ -242,15 +244,17 @@ the list moves on to your other open tasks, or closes if none are left.
   no AI on the Mac the guide opens by itself.
 - Settings › General › AI: which services the AI module shows (Services in the AI module, at least
   one stays) and the default service. Below it only the chosen service's settings show: its default model,
-  for ChatGPT the answer mode and account, for Gemini the account. AI Usage shows Claude and ChatGPT
-  only; Gemini and Apple have no limits shown.
+  for ChatGPT the answer mode and account, for Gemini the account. AI Usage shows Claude, ChatGPT
+  and Gemini; Apple has no limits.
 
 ### AI Usage
-The Usage tab of the AI module shows how much of your Claude or ChatGPT limits is used and when they
-reset. The ring beside the closed notch follows the AI you are using: Claude while a Claude Code
-session works, ChatGPT while Codex does; above 70% it shows there by itself. Show at notch keeps
-the ring there below 70% too for the AI whose tab is open, Claude and ChatGPT each on their own. When both are in
-use or pinned, two rings stand side by side, Claude's first. The number in the ring is white, orange
+The Usage tab of the AI module shows how much of your Claude, ChatGPT or Gemini limits is used and when they
+reset. Gemini's limits come from the Antigravity command line tool once it is signed in; Gemini has only a
+weekly limit, so its ring shows the week. The ring beside the closed notch follows the AI you are using: Claude
+while a Claude Code session works, ChatGPT while Codex does, Gemini while the Antigravity command line tool does;
+above 70% it shows there by itself. Show at notch keeps the ring there below 70% too for the AI whose tab is
+open, each AI on its own. When several are in use or pinned, their rings stand side by side: Claude, ChatGPT,
+Gemini. Keep awake's Until session ends waits for Gemini sessions too. The number in the ring is white, orange
 from 70% and red from 90%. The ring goes after five minutes without a working
 session and comes back with the next one. In Wings, the AI tab shows the session's
 percentage on the left and the weekly limit on the right.
