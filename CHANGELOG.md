@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.26.2] - 2026-12-06
+
+### Changed
+- Settings › General › AI shows only the chosen service's settings (model; ChatGPT answer mode and account; Gemini account) and a footer about that service (AI-46).
+
+### Fixed
+- Gemini: the Antigravity app does not include the agy CLI; without it Settings shows Install Antigravity CLI (opens Google's install page) instead of a disabled Sign in button, and the error says so (AI-45).
+- User guide and What's new updated; the tour and the AI module's tip needed no change.
+
 ## [1.26.1] - 2026-12-06
 
 ### Added

@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.26 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.26.1)
+> Állapot: **v1.26 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.26.2)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2094,6 +2094,8 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | AI-42 | **Látható szolgáltatók:** *Settings › General › AI › Services in the AI module*: szolgáltatónként kapcsoló (alapból mind be). A kikapcsolt nem jelenik meg az AI fejlécének választójában és az alapértelmezett szolgáltató választójában; legalább egy bekapcsolva marad. Ha az alapértelmezett lett rejtett, az első látható veszi át. Egy rejtett szolgáltató meglévő beszélgetése a listában megmarad és folytatható. |
 | AI-43 | **Súgó (AI-21) az új szolgáltatókkal:** Geminivel az útmutató és a szabályok az első kérdés elé kerülnek; az Apple modellnek az útmutató túl nagy, ezért a súgó gomb ott rögtön a beépített útmutatót nyitja (mint AI-29). |
 | AI-44 | **Fogyasztás csak ahol van:** az AI usage fül, a notch melletti kör és a sessionfigyelés (AI-6, CL-20) továbbra is csak Claude-ot és ChatGPT-t mutat; a Geminihez és az Apple modellhez nincs keretkijelzés. |
+| AI-45 | (AI-40 javítása) **Hiányzó `agy`:** az Antigravity asztali app nem tartalmazza az `agy` CLI-t, azt külön kell telepíteni. Ha az `agy` nincs meg, *Settings › General › AI* (Gemini kiválasztva) *Sign in to Gemini…* helyett *Install Antigravity CLI…* gombot mutat, ami a Google telepítési oldalát nyitja (antigravity.google/docs/cli/install), alatta: „The Antigravity app does not include the agy command line tool; install it separately, then sign in.” A hibaüzenet ugyanezt mondja. |
+| AI-46 | (AI-9 bővítése) **Szolgáltatónkénti beállítások:** *Settings › General › AI*-ban a *Default service* választó alatt csak a kiválasztott szolgáltató beállításai látszanak (modell; ChatGPT-nél a válaszmód és a fiók; Geminin a fiók vagy a telepítés), és a lábjegyzet is csak róla szól. A *Services in the AI module* kapcsolók mindig látszanak. |
 
 
 ---
@@ -2144,6 +2146,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.26.2** | Teszt build: hiányzó Antigravity CLI esetén telepítési gomb (AI-45); az AI beállításokban csak a kiválasztott szolgáltató beállításai látszanak (AI-46) |
 | **v1.26.1** | Teszt build: felugrók modulonként Pop up / Quiet / Off fokozattal (E-44…E-48); Gemini az Antigravity CLI-n és Apple on-device modell az AI modulban, látható szolgáltatók választása (AI-40…AI-44) |
 | **v1.26.0** | Publikus kiadás: az 1.25.1 teszt build újdonságai, és a váltó első swipe-ja is mindig vált (AS-27) |
 | **v1.25.1** | Teszt build: Space-váltás újra látszik, trackpadról felismerve (N-39); munkamenet-állapot ikonnal, hoverre jobbra kinyíló szöveggel (CS-31, CS-32); Restart gomb a swap enyhítésére (SY-17) |

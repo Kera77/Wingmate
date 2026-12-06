@@ -11,7 +11,11 @@ enum GeminiCLI {
         return candidates.first(where: FileManager.default.isExecutableFile(atPath:)).map { URL(fileURLWithPath: $0) }
     }
 
-    static let missing = "Gemini needs the Antigravity CLI (agy). Install it and sign in."
+    static let missing = "Gemini needs the Antigravity CLI (agy). The Antigravity app does not include it: "
+        + "install it separately, then sign in."
+
+    /// Google's install page for agy (spec AI-45).
+    static let installPage = URL(string: "https://antigravity.google/docs/cli/install")!
 
     /// One headless turn: tools that need approval are refused, so nothing is changed (spec AI-40).
     static func arguments(prompt: String, conversation: String?, model: String?, thinksHarder: Bool) -> [String] {
