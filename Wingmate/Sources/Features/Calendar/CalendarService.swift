@@ -167,6 +167,9 @@ final class CalendarService {
         CalendarAgenda.agenda(from: events, startingAt: day)
     }
 
+    /// Whether a meeting soon drops the notch down (spec E-46).
+    @ObservationIgnored var announces: () -> Bool = { true }
+
     /// Announces a meeting when it enters the lead time; drops the announcement when the meeting
     /// is no longer counted down.
     private func updateAnnouncement(now: Date) {
@@ -175,7 +178,8 @@ final class CalendarService {
         }
         let result = CalendarAgenda.newAnnouncement(in: indicatorEvents, announced: announced, now: now)
         if let event = result.event {
-            announcement = event
+            // Quiet or Off: the mark beside the notch only, no drop-down (spec E-45).
+            if announces() { announcement = event }
             RecentNotice.shared.note(.calendar, id: "meeting:" + event.id)
         }
         if result.announced != announced { announced = result.announced }

@@ -34,7 +34,7 @@ enum OnboardingModuleTexts {
             + "Search by typing, pin favourites to the top, and + makes a new one in the Shortcuts app.",
         .terminal: "A real shell inside the notch. "
             + "Run a quick command without opening a Terminal window.",
-        .claudeChat: "Ask Claude or ChatGPT without leaving the app you are in. "
+        .claudeChat: "Ask Claude, ChatGPT, Gemini or Apple's on-device model without leaving the app you are in. "
             + "The Usage tab shows how much of your Claude limits is left and when they reset.",
         .claudeSessions: "Every Claude Code session in Terminal, VS Code or the Claude app, with what it is doing now. "
             + "A tab of the AI module; click a session to jump to its window.",

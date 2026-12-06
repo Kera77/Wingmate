@@ -22,37 +22,42 @@ struct AIChatHeader: View {
     var body: some View {
         HStack(spacing: 6) {
             CapsulePicker(
-                items: AIProvider.allCases,
+                items: service.shownProviders.contains(service.shownProvider)
+                    ? service.shownProviders : service.shownProviders + [service.shownProvider],
                 selection: Binding(get: { service.shownProvider }, set: { service.choose(provider: $0) }),
                 title: \.title
             )
-            if service.shownProvider == .chatgpt { chatGPTModeMenu } else { modelMenu }
-            Button {
-                service.thinksHarder.toggle()
-            } label: {
-                Image(systemName: "brain")
-                    .foregroundStyle(service.thinksHarder ? ClaudeUsageView.blue : Color.white.level(0.55))
-            }
-            .buttonStyle(.notch)
-            .help(service.thinksHarder ? "Thinking harder: on" : "Think harder")
+            if service.shownProvider == .chatgpt { chatGPTModeMenu } else if service.shownProvider != .apple { modelMenu }
+            if service.shownProvider != .apple { thinkButton }
             Spacer(minLength: 4)
             // Right of the gap, so it unfolds to the left into it and nothing else moves (spec AI-34).
             WingmateHelpButton(service: service)
             templatesMenu
             // A help chat never goes to Terminal, where it would have tools (spec AI-23).
-            if let chat = service.selected, chat.sessionID != nil, chat.isHelp != true {
+            if let chat = service.selected, chat.sessionID != nil, chat.isHelp != true, chat.service != .apple {
                 Button {
                     service.continueInTerminal(chat)
                 } label: {
                     Image(systemName: "terminal").foregroundStyle(Color.white.level(0.65))
                 }
                 .buttonStyle(.notch)
-                .help("Continue in Terminal (\(chat.service == .claude ? "Claude Code" : "Codex"))")
+                .help("Continue in Terminal (\(chat.service.programName))")
             }
             MergedTabsPicker()
         }
         .font(.notch(size: 12))
         .foregroundStyle(.white)
+    }
+
+    private var thinkButton: some View {
+        Button {
+            service.thinksHarder.toggle()
+        } label: {
+            Image(systemName: "brain")
+                .foregroundStyle(service.thinksHarder ? ClaudeUsageView.blue : Color.white.level(0.55))
+        }
+        .buttonStyle(.notch)
+        .help(service.thinksHarder ? "Thinking harder: on" : "Think harder")
     }
 
     private var modelMenu: some View {
@@ -364,34 +369,14 @@ struct AIGlyph: View {
             Image(nsImage: icon).resizable().scaledToFit().frame(width: size + 2, height: size + 2)
         } else if provider == .claude {
             BrandGlyphView(glyph: .claude, size: size)
+        } else if provider == .gemini || provider == .apple {
+            Image(systemName: provider == .apple ? "apple.logo" : "sparkle")
+                .font(.notch(size: size * 0.85, weight: .semibold))
+                .foregroundStyle(.white)
         } else {
             Image(systemName: "bubble.left.and.text.bubble.right.fill")
                 .font(.notch(size: size * 0.85, weight: .semibold))
                 .foregroundStyle(.white)
         }
-    }
-}
-
-extension AIProvider {
-    /// The app's identifiers, newest first: the ChatGPT app now runs as `com.openai.codex`.
-    var bundleIdentifiers: [String] {
-        switch self {
-        case .claude: ["com.anthropic.claudefordesktop"]
-        case .chatgpt: ["com.openai.codex", "com.openai.chat"]
-        }
-    }
-
-    private var appPath: String {
-        switch self {
-        case .claude: "/Applications/Claude.app"
-        case .chatgpt: "/Applications/ChatGPT.app"
-        }
-    }
-
-    /// The installed app's icon, if the app is there.
-    var appIcon: NSImage? {
-        let url = bundleIdentifiers.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
-            ?? (FileManager.default.fileExists(atPath: appPath) ? URL(fileURLWithPath: appPath) : nil)
-        return url.map { NSWorkspace.shared.icon(forFile: $0.path) }
     }
 }

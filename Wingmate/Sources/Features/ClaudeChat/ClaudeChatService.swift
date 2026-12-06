@@ -50,6 +50,12 @@ final class ClaudeChatService {
     var provider: AIProvider {
         didSet { defaults.set(provider.rawValue, forKey: Self.providerKey) }
     }
+    /// Services left out of the AI module's choices (spec AI-42).
+    var hiddenProviders: Set<AIProvider> {
+        didSet { defaults.set(hiddenProviders.map(\.rawValue).sorted(), forKey: Self.hiddenKey) }
+    }
+    static let hiddenKey = "aiHiddenProviders"
+
     /// Answers with more thinking (spec AI-2).
     var thinksHarder = false
     /// The next new chat is a Wingmate Help chat (spec AI-21).
@@ -70,6 +76,8 @@ final class ClaudeChatService {
 
     private let file: URL
     @ObservationIgnored var process: Process?
+    /// Apple's on-device answer being written (spec AI-41).
+    @ObservationIgnored var appleTask: Task<Void, Never>?
     /// Called when an answer is ready while the chat is not on screen (spec CC-5).
     @ObservationIgnored var onAnswerReady: (ClaudeChat) -> Void = { _ in }
 
@@ -87,6 +95,7 @@ final class ClaudeChatService {
         self.defaults = defaults
         showsSidebar = !defaults.bool(forKey: Self.sidebarKey)
         provider = defaults.string(forKey: Self.providerKey).flatMap(AIProvider.init(rawValue:)) ?? .claude
+        hiddenProviders = Set((defaults.stringArray(forKey: Self.hiddenKey) ?? []).compactMap(AIProvider.init(rawValue:)))
         if let data = try? Data(contentsOf: file), let stored = try? JSONDecoder().decode([ClaudeChat].self, from: data) {
             chats = stored.sorted { $0.updated > $1.updated }
         }
@@ -115,7 +124,7 @@ final class ClaudeChatService {
         selectedID = nil
         startsHelp = true
         // No AI on this Mac to ask: the guide opens at once (spec AI-29).
-        showsGuide = !WingmateGuide.hasAnyAI
+        showsGuide = !WingmateGuide.hasAnyAI || provider == .apple
         if showsGuide { guideQuery = "" }
     }
 
@@ -217,6 +226,10 @@ final class ClaudeChatService {
             askOnChatGPTWeb(prompt: prompt, chatID: id)
         case .chatgpt:
             runCodex(prompt: prompt, files: files, chatID: id)
+        case .gemini:
+            runGemini(prompt: AIPrompt.withFiles(prompt, files), chatID: id)
+        case .apple:
+            runAppleOnDevice(prompt: prompt, files: files, chatID: id)
         }
     }
 
@@ -272,7 +285,7 @@ final class ClaudeChatService {
         let chat = chats.first { $0.id == chatID }
         let partial = chat?.messages.last?.text ?? ""
         let reason = errorOutput.removeValue(forKey: chatID) ?? "code \(status)"
-        let name = chat?.service == .chatgpt ? "ChatGPT" : "Claude Code"
+        let name = chat?.service == .claude ? "Claude Code" : chat?.service.title ?? "Claude Code"
         finish(chatID, text: partial.isEmpty ? "\(name) ended without an answer (\(reason))." : partial,
                sessionID: nil, isError: partial.isEmpty)
     }
@@ -281,6 +294,7 @@ final class ClaudeChatService {
         guard workingID == chatID else { return }
         workingID = nil
         process = nil
+        appleTask = nil
         update(chatID) { chat in
             if let last = chat.messages.indices.last, chat.messages[last].role == .assistant {
                 // The result repeats the streamed text; an error replaces it.
@@ -298,13 +312,6 @@ final class ClaudeChatService {
         save()
         if !isVisible, !isVisibleInMenuBar, let chat = chats.first(where: { $0.id == chatID }) { onAnswerReady(chat) }
     }
-
-    func stop() {
-        guard let id = workingID else { return }
-        process?.terminate()
-        let partial = chats.first { $0.id == id }?.messages.last?.text ?? ""
-        finish(id, text: partial.isEmpty ? "Stopped." : partial, sessionID: nil, isError: false)
-    }
 }
 
 // MARK: - Running Claude Code or Codex
@@ -321,13 +328,6 @@ extension ClaudeChatService {
             prompt: prompt, sessionID: chat?.sessionID, fork: chat?.needsFork == true, model: AIModel.current(chat?.model), canRead: canRead
         )
         launch(program, arguments: arguments, folder: folder, chatID: chatID, parse: ClaudeStream.event(fromLine:))
-    }
-
-    /// The folder the chats run in.
-    static var chatFolder: URL {
-        let folder = defaultFolder.appendingPathComponent(ClaudeCLI.folderName, isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder
     }
 
     /// Runs Claude Code or Codex and feeds its lines to the chat.

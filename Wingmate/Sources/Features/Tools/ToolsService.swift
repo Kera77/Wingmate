@@ -215,7 +215,7 @@ final class ToolsService {
         let detail = late
             ? "Finished at \(end.formatted(date: .omitted, time: .shortened))" : "Time is up · \(ClockText.duration(timer.duration))"
         let notice = StickyNotice(
-            title: timer.title, detail: detail, date: now, symbol: "hourglass", sourceName: "Timer", opens: .tools, stays: 60
+            title: timer.title, detail: detail, date: now, symbol: "hourglass", sourceName: "Timer", opens: .tools, stays: 60, alert: .timer
         )
         notices?.show(notice)
         settings.tab = .timer
@@ -243,7 +243,7 @@ final class ToolsService {
         notices?.show(StickyNotice(
             title: late ? "\(finished.title) finished at \(end.formatted(date: .omitted, time: .shortened))" : "\(finished.title) done",
             detail: detail, date: now, symbol: next.isBreak ? "cup.and.saucer.fill" : "circle.circle", sourceName: "Pomodoro",
-            opens: .tools, stays: 30
+            opens: .tools, stays: 30, alert: .pomodoro
         ))
         settings.tab = .pomodoro
         guard !late else { return }

@@ -52,7 +52,22 @@ final class NotificationPreferences {
         didSet { defaults.set(Array(alertsOff).sorted(), forKey: "wingmateAlertsOff") }
     }
 
+    /// Kinds listed without popping up (spec E-45).
+    private(set) var alertsQuiet: Set<String> {
+        didSet { defaults.set(Array(alertsQuiet).sorted(), forKey: "wingmateAlertsQuiet") }
+    }
+
     func isOn(_ alert: WingmateAlert) -> Bool { !alertsOff.contains(alert.rawValue) }
+
+    func level(_ alert: WingmateAlert) -> AlertLevel {
+        if alertsOff.contains(alert.rawValue) { return .off }
+        return alertsQuiet.contains(alert.rawValue) ? .quiet : .popUp
+    }
+
+    func set(_ alert: WingmateAlert, level: AlertLevel) {
+        if level == .off { alertsOff.insert(alert.rawValue) } else { alertsOff.remove(alert.rawValue) }
+        if level == .quiet { alertsQuiet.insert(alert.rawValue) } else { alertsQuiet.remove(alert.rawValue) }
+    }
 
     /// v0.70 split "System" into memory, swap and the rest (spec SY-12b): whoever had it off had it
     /// off for the memory warning, so that stays off; swap starts on.
@@ -64,7 +79,7 @@ final class NotificationPreferences {
     }
 
     func set(_ alert: WingmateAlert, isOn: Bool) {
-        if isOn { alertsOff.remove(alert.rawValue) } else { alertsOff.insert(alert.rawValue) }
+        set(alert, level: isOn ? .popUp : .off)
     }
 
     /// Lines of each message in the pop-up before hovering shows all of it.
@@ -77,6 +92,7 @@ final class NotificationPreferences {
     init(defaults: UserDefaults) {
         self.defaults = defaults
         alertsOff = Self.splitSystemAlert(Set(defaults.stringArray(forKey: "wingmateAlertsOff") ?? []), defaults: defaults)
+        alertsQuiet = Set(defaults.stringArray(forKey: "wingmateAlertsQuiet") ?? [])
         peekLines = defaults.object(forKey: "notificationPeekLines") as? Int ?? 4
         sites = defaults.dictionary(forKey: Self.sitesKey) as? [String: String] ?? [:]
         webAppSites = defaults.dictionary(forKey: Self.webAppSitesKey) as? [String: String] ?? [:]

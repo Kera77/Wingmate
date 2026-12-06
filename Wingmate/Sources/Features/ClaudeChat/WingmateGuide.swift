@@ -52,7 +52,7 @@ enum WingmateGuide {
     }
 
     /// Is there an AI on the Mac to ask (spec AI-29)?
-    static var hasAnyAI: Bool { ClaudeCLI.locate() != nil || CodexCLI.locate() != nil }
+    static var hasAnyAI: Bool { ClaudeCLI.locate() != nil || CodexCLI.locate() != nil || GeminiCLI.locate() != nil }
 }
 
 extension ClaudeChatService {

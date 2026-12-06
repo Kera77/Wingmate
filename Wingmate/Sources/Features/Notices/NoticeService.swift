@@ -33,9 +33,13 @@ final class NoticeService {
         return NoticeTaskRows.height(of: notice)
     }
 
+    /// The level of each of Wingmate's pop-ups, and where a quiet one is listed (spec E-44, E-45).
+    @ObservationIgnored var level: (WingmateAlert) -> AlertLevel = { _ in .popUp }
+    @ObservationIgnored var listQuietly: (StickyNotice) -> Void = { _ in }
+
     func show(_ notice: StickyNotice) {
         // Nothing pops up during the tour (spec OB-11).
-        guard !OnboardingController.isRunning else { return }
+        guard !OnboardingController.isRunning, popsUp(notice) else { return }
         revealsTask = false
         let stack = Self.stacked(top: self.notice, second: second, new: notice)
         self.notice = stack.top
@@ -99,6 +103,7 @@ final class NoticeService {
     func showDownload(_ file: URL) {
         if let notice, notice.download == nil { return }
         let shown = StickyNotice.downloaded(file)
+        guard popsUp(shown) else { return }
         notice = shown
         RecentNotice.shared.note(.tray, file: file, id: "download:" + file.path)
         downloadExpiry?.cancel()
@@ -208,7 +213,7 @@ enum ClaudeHook {
         guard project != ClaudeCLI.folderName else { return nil }
         // The app Claude Code ran in, brought forward by a click (spec CN-6).
         let app = items.first { $0.name == "app" }?.value.flatMap { $0.isEmpty ? nil : $0 }
-        return StickyNotice(title: "Claude finished", detail: String(project.prefix(60)), date: now, appIdentifier: app)
+        return StickyNotice(title: "Claude finished", detail: String(project.prefix(60)), date: now, appIdentifier: app, alert: .aiFinished)
     }
 
     // MARK: - Claude Code settings

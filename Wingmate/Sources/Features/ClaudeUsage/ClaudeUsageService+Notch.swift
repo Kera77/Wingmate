@@ -45,7 +45,11 @@ extension ClaudeUsageService {
     }
 
     func session(of provider: AIProvider) -> UsageLimit? {
-        provider == .claude ? claudeNearest : gptSession
+        switch provider {
+        case .claude: claudeNearest
+        case .chatgpt: gptSession
+        case .gemini, .apple: nil
+        }
     }
 
     /// The AI in use within the last five minutes: a Claude Code session at work (Claude's usage
@@ -54,6 +58,7 @@ extension ClaudeUsageService {
         switch provider {
         case .claude: claudeCodeBusy() ?? accounts.contains { isConsuming($0.id, now: now) }
         case .chatgpt: gptActivity.map { now.timeIntervalSince($0) < ClaudeSessionService.idleAfter } ?? false
+        case .gemini, .apple: false
         }
     }
 
@@ -65,7 +70,7 @@ extension ClaudeUsageService {
     /// in use (CL-24), pinned or from 70 % and not after its X.
     func shownAIs(now: Date = Date()) -> [AIProvider] {
         let deploying = deployingAIs()
-        return AIProvider.allCases.filter { provider in
+        return AIProvider.metered.filter { provider in
             guard let session = session(of: provider) else { return false }
             if deploying.contains(provider) { return true }
             guard isActive(provider, now: now) else { return false }

@@ -284,4 +284,18 @@ struct WingmateAlertTests {
         preferences.set(.system, isOn: true)
         #expect(NotificationPreferences(defaults: defaults).isOn(.system))
     }
+
+    @Test func aQuietKindIsKeptAndStaysOn() throws {
+        let defaults = try #require(UserDefaults(suiteName: "WingmateAlertTests-\(UUID().uuidString)"))
+        let preferences = NotificationPreferences(defaults: defaults)
+        #expect(preferences.level(.track) == .popUp)
+        preferences.set(.download, level: .quiet)
+        #expect(NotificationPreferences(defaults: defaults).level(.download) == .quiet)
+        #expect(preferences.isOn(.download))
+        preferences.set(.download, level: .off)
+        #expect(NotificationPreferences(defaults: defaults).level(.download) == .off)
+        // Batteries is a tab of System: its pop-up is in System's options (spec E-48).
+        #expect(WingmateAlert.batteries.belongs(to: .stats))
+        #expect(!WingmateAlert.track.levels.contains(.quiet))
+    }
 }

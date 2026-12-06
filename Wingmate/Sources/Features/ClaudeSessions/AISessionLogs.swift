@@ -7,7 +7,8 @@ enum AISessionLogs {
     static let quietLimit: TimeInterval = 15 * 60
 
     nonisolated static func anyAtWork(now: Date = Date()) -> Bool {
-        AIProvider.allCases.contains { provider in
+        // Only the AIs that write session logs (spec AI-44).
+        [AIProvider.claude, .chatgpt].contains { provider in
             recentLogs(of: provider, now: now).contains { isAtWork(provider, log: tail(of: $0)) }
         }
     }
@@ -35,14 +36,14 @@ enum AISessionLogs {
             }
             // A long turn: its start is further back than what was read.
             return !lines.isEmpty
+        case .gemini, .apple:
+            return false
         }
     }
 
     private nonisolated static func recentLogs(of provider: AIProvider, now: Date) -> [URL] {
-        let folder = switch provider {
-        case .claude: ClaudeCodeHistory.projectsFolder
-        case .chatgpt: CodexCLI.home.appendingPathComponent("sessions")
-        }
+        guard provider == .claude || provider == .chatgpt else { return [] }
+        let folder = provider == .claude ? ClaudeCodeHistory.projectsFolder : CodexCLI.home.appendingPathComponent("sessions")
         let keys: [URLResourceKey] = [.contentModificationDateKey]
         guard let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: keys) else { return [] }
         return files.compactMap { $0 as? URL }.filter { file in

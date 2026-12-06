@@ -148,6 +148,14 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
 - Settings › Notifications: which apps show, pop-up or not, name only or with the message, Allow
   during Focus, Hide native macOS banners, how long they stay. Reading notifications needs Full Disk
   Access, shown there with a button.
+- Wingmate's own pop-ups are set per module in Settings › Notifications › Pop-ups (and in each
+  module's options in Settings › Modules): low memory, swap, disk; AI usage; batteries charged; AI
+  answer ready; Claude or Codex finished; new track; meeting soon; download finished; timer and
+  Pomodoro; Spencer's layout switch; Wingmate updated. Pop up drops down at the notch, Quiet only
+  lists it in Notifications (a meeting keeps its mark beside the notch), Off shows nothing. Claude's
+  questions and errors always pop up.
+- Connected devices (which kinds show when they connect or disconnect) are set in Settings ›
+  Notifications too.
 - Black notifications under the notch and small notices beside the notch are in Settings › Appearance.
 
 ### Chats: Beeper, Google Chat, Teams, Mail
@@ -205,9 +213,14 @@ Tasks). Hover it to see the tasks and tick them off right there; when you tick t
 the list moves on to your other open tasks, or closes if none are left.
 
 ### AI
-- Ask Claude or ChatGPT without leaving the app you are in. The header picks the service, the model,
-  Think harder (the brain) and a template. Both use the account already signed in on the Mac; no key
-  is needed. Claude needs Claude Code installed; ChatGPT needs the ChatGPT app.
+- Ask Claude, ChatGPT, Gemini or Apple without leaving the app you are in. The header picks the
+  service, the model, Think harder (the brain) and a template. They use the account already signed in
+  on the Mac; no key is needed. Claude needs Claude Code installed; ChatGPT needs the ChatGPT app;
+  Gemini needs Google's Antigravity command line tool (agy), signed in once with Settings › General › AI › Sign in
+  to Gemini.
+- Apple is Apple's on-device model: free, offline, nothing leaves the Mac. It needs macOS 26 and
+  Apple Intelligence turned on. Its memory is short (only the last few questions go with a new one)
+  and it does not read attachments; Wingmate Help with Apple opens the guide instead.
 - ChatGPT can answer in the notch (Codex mode) or open the question on chatgpt.com.
 - Above the field: add the clipboard, the selected text of the front app, or a file (drop it on the
   field too). The microphone starts dictation.
@@ -226,7 +239,9 @@ the list moves on to your other open tasks, or closes if none are left.
 - Without Claude or ChatGPT, Wingmate Help still works: Browse the guide (also Search the guide
   under an answer that failed) shows this guide with a search field. Nothing is sent anywhere. With
   no AI on the Mac the guide opens by itself.
-- Settings › General › AI: the default service and the default model of each.
+- Settings › General › AI: which services the AI module shows (Services in the AI module, at least
+  one stays), the default service and the default model of each. AI Usage shows Claude and ChatGPT
+  only; Gemini and Apple have no limits shown.
 
 ### AI Usage
 The Usage tab of the AI module shows how much of your Claude or ChatGPT limits is used and when they

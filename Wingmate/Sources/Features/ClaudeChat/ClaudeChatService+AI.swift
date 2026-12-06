@@ -103,6 +103,7 @@ extension ClaudeChatService {
     /// Another service: a chat with messages cannot change it, so a new chat starts.
     func choose(provider newProvider: AIProvider) {
         provider = newProvider
+        if newProvider == .gemini { GeminiCLI.refreshModels() }
         if let chat = selected, chat.service != newProvider { newChat() }
     }
 
@@ -216,6 +217,11 @@ extension ClaudeChatService {
         case .chatgpt:
             program = CodexCLI.locate()
             command = ["resume", session]
+        case .gemini:
+            program = GeminiCLI.locate()
+            command = ["--conversation", session]
+        case .apple:
+            return
         }
         guard let program else { return }
         // Every word quoted, so nothing in them reaches the shell as code (spec RF-6).

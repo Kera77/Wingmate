@@ -8,6 +8,8 @@ struct FeatureSettingsView: View {
     var shortcuts: ShortcutStore
     /// The module switcher's settings (spec QS-13); nil before the switcher is set up.
     var switcher: SwitcherSettings?
+    /// The modules' pop-ups, in their options (spec E-48).
+    var alerts: NotificationPreferences
 
     /// The row being dragged to a new place (spec M-3, SD-4).
     @State private var dragged: FeatureID?
@@ -29,7 +31,9 @@ struct FeatureSettingsView: View {
             Section {
                 // Batteries and AI Usage are always tabs of System and AI: not listed (spec MG-9).
                 ForEach(settings.featureOrder.filter { $0.mergeHost == nil }, id: \.self) { feature in
-                    FeatureRow(feature: feature, settings: settings, shortcuts: shortcuts, isOpen: isOpen(feature)) { musicOptions }
+                    FeatureRow(
+                        feature: feature, settings: settings, shortcuts: shortcuts, alerts: alerts, isOpen: isOpen(feature)
+                    ) { musicOptions }
                         .reorderable(feature, in: settings.featureOrder, dragged: $dragged, id: feature.rawValue) {
                             settings.moveFeatures(from: $0, to: $1)
                         }
@@ -86,6 +90,7 @@ private struct FeatureRow<Music: View>: View {
     let feature: FeatureID
     @Bindable var settings: AppSettings
     var shortcuts: ShortcutStore
+    var alerts: NotificationPreferences
     @Binding var isOpen: Bool
     @ViewBuilder let musicOptions: () -> Music
 
@@ -192,6 +197,10 @@ private struct FeatureRow<Music: View>: View {
                 .disabled(!isOn)
             }
             if feature == .music { musicOptions() }
+            // The module's pop-ups, the same setting as Settings › Notifications (spec E-48).
+            ForEach(WingmateAlert.allCases.filter { $0.belongs(to: feature) }, id: \.self) { alert in
+                AlertLevelPicker(alert: alert, preferences: alerts)
+            }
             if feature == .calculator {
                 Toggle("Auto-sum blocks", isOn: $autoSum)
                     .disabled(!isOn)

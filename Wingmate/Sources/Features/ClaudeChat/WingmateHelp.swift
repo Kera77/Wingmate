@@ -148,6 +148,17 @@ extension ClaudeChatService {
                 prompt: prompt, threadID: chat?.sessionID, model: chat?.model, thinksHarder: thinksHarder, guide: guide
             )
             launch(program, arguments: arguments, folder: WingmateHelp.folder, chatID: chatID, parse: CodexStream.event(fromLine:))
+        case .gemini:
+            guard let program = GeminiCLI.locate() else { return finish(chatID, text: GeminiCLI.missing, sessionID: nil, isError: true) }
+            // No system prompt flag: the guide and the rules go before the first question (spec AI-43).
+            let question = chat?.sessionID == nil ? WingmateHelp.instructions(guide: guide) + "\n\n---\n\n" + prompt : prompt
+            let arguments = GeminiCLI.arguments(prompt: question, conversation: chat?.sessionID, model: model, thinksHarder: thinksHarder)
+            launch(program, arguments: arguments, folder: WingmateHelp.folder, chatID: chatID, parse: GeminiStream.event(fromLine:))
+        case .apple:
+            // The guide does not fit its context: the guide opens instead (spec AI-43).
+            finish(chatID, text: "Apple's on-device model cannot read the whole guide. Browse the guide instead.", sessionID: nil,
+                   isError: true)
+            openGuide()
         }
     }
 }

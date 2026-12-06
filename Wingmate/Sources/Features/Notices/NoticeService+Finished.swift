@@ -50,3 +50,13 @@ extension NoticeService {
         }
     }
 }
+
+extension NoticeService {
+    /// Pops up unless set to Quiet (then only listed) or Off (spec E-44, E-45).
+    func popsUp(_ notice: StickyNotice) -> Bool {
+        guard let alert = notice.alert else { return true }
+        let level = level(alert)
+        if level == .quiet { listQuietly(notice) }
+        return level == .popUp
+    }
+}
