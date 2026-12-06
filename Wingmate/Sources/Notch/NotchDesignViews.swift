@@ -136,8 +136,6 @@ struct DesignBackground<S: Shape>: View {
     @AppStorage(AppleStyle.crispKey) private var crisp = true
     /// The notch's own accent colour, "#RRGGBB"; empty: the system's (spec D-17g).
     @AppStorage(AccentColorPicker.key) private var accentHex = ""
-    /// Clear (0) to tinted (1) in the Liquid glass style (spec LG-3).
-    @AppStorage(AppSettings.liquidTintKey) private var liquidTint = 0.5
     /// The accent colour set in macOS, followed live (spec D-17b).
     private let systemAccent = SystemAccent.shared
 
@@ -151,7 +149,7 @@ struct DesignBackground<S: Shape>: View {
     nonisolated static func topFade(design: NotchDesign, isPeek: Bool) -> CGFloat? {
         switch design {
         case .black: nil
-        case .glass, .liquid: isPeek ? 12 : nil
+        case .glass: isPeek ? 12 : nil
         case .blend: isPeek ? 20 : 80
         case .split: 0
         }
@@ -184,88 +182,53 @@ struct DesignBackground<S: Shape>: View {
         return openOpacity < 1 ? min(1, openOpacity + 0.15) : 0
     }
 
-    /// The Liquid glass style's tint: the wallpaper's, deepened or lightened by the Clear ↔ Tinted
-    /// slider (spec LG-3).
-    nonisolated static func liquidTint(wallpaper: Double, tinted: Double) -> Double {
-        min(max(wallpaper + (tinted - 0.5) * 0.6, 0.05), 0.85)
-    }
-
-    /// The blur under the Liquid glass: light under clear glass, full under tinted (spec LG-3).
-    nonisolated static func liquidBlur(tinted: Double) -> Double { 0.2 + 0.8 * min(max(tinted, 0), 1) }
-
     var body: some View {
         let glass = isOpen && design != .black
-        // The Liquid glass style has no opacity of its own: clear to tinted does it (spec LG-3).
-        let open = isOpen && design != .liquid ? openOpacity : 1
+        let open = isOpen ? openOpacity : 1
         switch layer {
         case .glass:
-            if design == .liquid {
-                liquidGlass(isOpen: isOpen, open: open)
-            } else {
-                wingmateGlass(glass: glass, open: open)
+            ZStack {
+                // A see-through black panel blurs what is behind it, the blur fading with the
+                // opacity so the background shows through; under the glass it makes the
+                // system's glass blur stronger (spec D-13b, D-13c).
+                BehindWindowBlur()
+                    .clipShape(shape)
+                    .opacity(Self.blurOpacity(glass: glass, isOpen: isOpen, openOpacity: openOpacity, crisp: crisp))
+                // Both glass designs keep the regular, lighter glass of Black to glass: deepened, it
+                // turned as black as the top (spec D-18b), and Liquid glass lost its glass (spec D-14f).
+                let accent = GlassFill<S>.accent(blend: true, strength: accentStrength)
+                GlassFill(
+                    shape: shape, tint: glassTint,
+                    // A light accent is dimmed so white text stays readable (spec D-17i).
+                    accent: glassAccent ? AccentContrast.readable(AccentColorPicker.color(accentHex) ?? systemAccent.color) : nil,
+                    accentShare: accent.share, accentWash: accent.wash
+                )
+                    .opacity(glass ? open : 0)
             }
         case .content:
-            content(glass: glass, open: open)
-        }
-    }
-
-    /// The Liquid glass style's panel: the system's glass all over, clear or regular, without
-    /// an accent in it (spec LG-3, LG-4).
-    private func liquidGlass(isOpen: Bool, open: Double) -> some View {
-        ZStack {
-            BehindWindowBlur()
-                .clipShape(shape)
-                .opacity(isOpen ? Self.liquidBlur(tinted: liquidTint) * open : 0)
-            GlassFill(shape: shape, tint: Self.liquidTint(wallpaper: glassTint, tinted: liquidTint), crisp: liquidTint < 0.5)
-                .opacity(isOpen ? open : 0)
-        }
-    }
-
-    private func wingmateGlass(glass: Bool, open: Double) -> some View {
-        ZStack {
-            // A see-through black panel blurs what is behind it, the blur fading with the
-            // opacity so the background shows through; under the glass it makes the
-            // system's glass blur stronger (spec D-13b, D-13c).
-            BehindWindowBlur()
-                .clipShape(shape)
-                .opacity(Self.blurOpacity(glass: glass, isOpen: isOpen, openOpacity: openOpacity, crisp: crisp))
-            // Both glass designs keep the regular, lighter glass of Black to glass: deepened, it
-            // turned as black as the top (spec D-18b), and Liquid glass lost its glass (spec D-14f).
-            let accent = GlassFill<S>.accent(blend: true, strength: accentStrength)
-            GlassFill(
-                shape: shape, tint: glassTint,
-                // A light accent is dimmed so white text stays readable (spec D-17i).
-                accent: glassAccent ? AccentContrast.readable(AccentColorPicker.color(accentHex) ?? systemAccent.color) : nil,
-                accentShare: accent.share, accentWash: accent.wash
-            )
-                .opacity(glass ? open : 0)
-        }
-    }
-
-    private func content(glass: Bool, open: Double) -> some View {
-        ZStack {
-            shape.fill(solid)
-                .opacity(glass ? 0 : open)
-            // Always there and faded: inserted, it would stand at the open size before the
-            // panel has grown into it (spec PV-49).
-            if refined, design == .black {
-                // Pure black at the top, merging with the notch; a touch lighter at the bottom.
-                shape.fill(LinearGradient(colors: [.clear, .white.level(0.045)], startPoint: .top, endPoint: .bottom))
-                    .opacity(isOpen ? open : 0)
-            }
-            if let fade = Self.topFade(design: design, isPeek: isPeek) {
+            ZStack {
                 shape.fill(solid)
-                    .mask { blackTopMask(fade: fade) }
-                    .opacity(glass ? open : 0)
-            }
-            if design == .split {
-                SplitLine(topRow: topRow)
-                    .opacity(glass ? open : 0)
-            }
-            // The system's glass has a bright edge of its own (spec LG-4).
-            if refined, design != .liquid {
-                RimLight(shape: shape, topRow: topRow)
-                    .opacity(isOpen ? 1 : 0)
+                    .opacity(glass ? 0 : open)
+                // Always there and faded: inserted, it would stand at the open size before the
+                // panel has grown into it (spec PV-49).
+                if refined, design == .black {
+                    // Pure black at the top, merging with the notch; a touch lighter at the bottom.
+                    shape.fill(LinearGradient(colors: [.clear, .white.level(0.045)], startPoint: .top, endPoint: .bottom))
+                        .opacity(isOpen ? open : 0)
+                }
+                if let fade = Self.topFade(design: design, isPeek: isPeek) {
+                    shape.fill(solid)
+                        .mask { blackTopMask(fade: fade) }
+                        .opacity(glass ? open : 0)
+                }
+                if design == .split {
+                    SplitLine(topRow: topRow)
+                        .opacity(glass ? open : 0)
+                }
+                if refined {
+                    RimLight(shape: shape, topRow: topRow)
+                        .opacity(isOpen ? 1 : 0)
+                }
             }
         }
     }
@@ -303,8 +266,8 @@ struct SplitLine: View {
     var body: some View {
         VStack(spacing: 0) {
             Color.clear.frame(height: max(topRow, 0))
-            Rectangle().fill(Color.white.opacity(0.18)).frame(height: 0.5)
-            LinearGradient(colors: [.black.opacity(0.28), .clear], startPoint: .top, endPoint: .bottom)
+            Rectangle().fill(Color.white.opacity(0.09)).frame(height: 0.5)
+            LinearGradient(colors: [.black.opacity(0.16), .clear], startPoint: .top, endPoint: .bottom)
                 .frame(height: 6)
             Spacer(minLength: 0)
         }

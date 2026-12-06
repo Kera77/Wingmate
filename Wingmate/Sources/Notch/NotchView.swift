@@ -276,8 +276,6 @@ struct NotchView: View {
         .animation(NotchController.animation, value: settings.externalStyle)
         .environment(\.colorScheme, .dark)
         .environment(\.notchDesign, settings.design)
-        // Scrolled content fades softly under the panel's top (spec LG-7).
-        .liquidScrollEdge(settings.design == .liquid)
         .notchHolds(model)
         .environment(\.closeNotch) { [model] in model.requestCollapse() }
         .environment(\.openHelpLink) { [model] link in model.requestHelpLink(link) }

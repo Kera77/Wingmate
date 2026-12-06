@@ -13,28 +13,19 @@ enum SettingsPresentation: String, CaseIterable, Sendable {
 enum NotchDesign: String, CaseIterable, Sendable {
     /// Black, like the notch itself.
     case black
-    /// Glass (macOS 26 and later; black before); called Liquid glass before the Liquid glass style (spec LG-2).
+    /// Liquid glass (macOS 26 and later; black before).
     case glass
     /// Black at the top, turning into glass downwards.
     case blend
     /// Black top row, glass below it, split by a sharp line (spec D-24).
     case split
-    /// The Liquid glass style, apart from the Wingmate designs above (spec LG-1).
-    case liquid
-
-    /// The designs of the Wingmate style (spec LG-1).
-    static let wingmate: [NotchDesign] = [.black, .glass, .blend, .split]
-
-    /// Whether the Liquid glass style is on, read where no settings object is at hand (spec LG-8).
-    nonisolated static var isLiquid: Bool { UserDefaults.standard.string(forKey: "design") == NotchDesign.liquid.rawValue }
 
     var title: String {
         switch self {
         case .black: "Black"
-        case .glass: "Glass"
+        case .glass: "Liquid glass"
         case .blend: "Black to glass"
         case .split: "Black over glass"
-        case .liquid: "Liquid glass"
         }
     }
 }

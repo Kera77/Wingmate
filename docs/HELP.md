@@ -39,14 +39,8 @@ numbers. A test checks this.
 - When the app badges do not fit left of the notch, the icons there (meeting, Claude…) step aside for
   them; if they still do not fit, the badges nearest the notch stay and the rest wait behind "‹ +N".
   Hover it to see everything.
-- Style: Settings › Appearance › Style picks Wingmate or Liquid glass. Liquid glass (macOS 26) follows
-  Apple's own glass: the whole open notch is glass, the round buttons, the chosen tab and the module
-  strip's circles are glass that answers the pointer, and corners are a little rounder. Its only
-  setting is the Clear ↔ Tinted slider: clear lets the background show through, tinted is darker and
-  easier to read. Switching back to Wingmate brings back the design you had.
-- Design (Wingmate style): Settings › Appearance › Design picks the look of the open notch: Black,
-  Glass, Black to glass or Black over glass. Open panel opacity, Crisp look and the accent colour
-  are only there in the Wingmate style. Rounded notch, Round only the sides with something shown, Hide the notch over full-screen apps,
+- Design: Settings › Appearance › Design picks the look of the open notch (for example Liquid glass).
+  Rounded notch, Round only the sides with something shown, Hide the notch over full-screen apps,
   Crisp look and the accent colour in the glass are there too. The glass uses your Mac's accent
   colour; under Accent colour, Choose… lets you pick the notch's own colour on a colour field or type
   it in the Hex field (for example #1E90FF), and Reset to Default goes back to the Mac's colour.
@@ -203,7 +197,7 @@ block shows its end result (= 345) instead of a sum. ans or _ is the previous re
 first line is only a word (Shopping:), its sum can be used by that name below (shopping * 2).
 Lines starting with // are comments. Selecting several lines shows their sum, average and count
 under the calculator; with two or more sums the grand total shows there. Auto-sum blocks can be
-turned off under Settings › Modules › Calculator. With the glass designs and Liquid glass the results and
+turned off under Settings › Modules › Calculator. With the Liquid glass designs the results and
 sums are lighter so they stay readable.
 
 ### Notes

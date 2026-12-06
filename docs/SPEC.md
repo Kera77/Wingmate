@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.27 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.27.1)
+> Állapot: **v1.27 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.27.2)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -853,20 +853,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-39 | (hiba, D-14d javítása) **Nincs sötét villanás modulváltáskor:** a Black to glass (és a többi fekete tetejű) dizájn fekete felső sávja és átmenete pontokban, a panel tetejétől van méretezve, nem a magasság arányában. Eddig két eltérő méretű modul közti váltáskor az új magasság arányai a még régi méretű panelre rajzolódtak, a fekete átmenet egy pillanatra lejjebb ért, és a panel sötétebbnek tűnt. |
 | D-40 | (v1.21.2, hiba, BP-23 általánosítása) **Minden szöveg éles, minden kijelzőn:** a panel szélessége és magassága minden kijelzőn páros egész pont (eddig a notch-os kijelzőn tört is lehetett), a Home csempéi egész pont méretűek és egész pontra kerülnek, és a számolt eltolások, pozíciók (idővonal, sávok, jelvények, ikonsor, szárnyak, csúszkák) egész pontra kerekítve állnak. 1× (nem Retina) külső kijelzőn a fél pontra eső réteg homályos volt. Fejlesztői szabály a `CLAUDE.md`-ben: számolt méret és eltolás egész pontra kerekítve. |
 | D-41 | (v1.24.0, hiba, D-15k módosítása) **A hover a saját dobozában marad:** a gombok hover-kiemelése nem lóg túl a gomb keretén, kapszuláján vagy dobozán (pl. a feladat időpontjának nyilai). Csak a keret nélküli kis ikon és szövegsor körül van 3 pt ráhagyás. |
-
-### 4t.1 Liquid glass stílus (v1.27.1)
-
-| # | Követelmény |
-|---|-------------|
-| LG-1 | **Felső szintű stílusválasztó:** *Settings › Appearance* tetején **Style**: **Wingmate** (alap, a mostani designok D-1…D-41 szerint) vagy **Liquid glass** (az Apple Liquid Glass felé igazított külön stílus, LG-3…LG-9). Wingmate stílusban a régi beállítások látszanak (Design, Open panel opacity, accent, Crisp look); Liquid glass stílusban **csak a hozzá tartozók** (LG-3), plusz a mindkettőre érvényesek (fekete értesítések, átméretezés, notch nélküli kijelzők). Visszaváltáskor a korábban választott Wingmate design tér vissza. macOS 26 alatt a Liquid glass nem választható (szürke, magyarázattal). Az első indítás túrájának design-lépése is a stílusválasztót mutatja. |
-| LG-2 | A Wingmate stílus eddigi *Liquid glass* designjának neve **Glass** lesz, hogy ne keveredjen a LG-1 stílussal (működése változatlan). |
-| LG-3 | **Clear ↔ Tinted csúszka** (0–100%, alap 50%), az Apple *Clear / Tinted* kapcsolójának folyamatos változata. 50% alatt tiszta (*clear*) rendszerüveg, onnan a normál üveg; a sötét tinta a háttérkép fényességét követi (D-14c) és a csúszkával együtt nő (±0,3, 0,05–0,85 között); az üveg alatti elmosás 20%-ról 100%-ra nő. Ezt a csúszkát mutatja a Liquid glass stílus az *Open panel opacity*, a *Crisp look* és az accent beállítások helyett. |
-| LG-4 | **A panel egésze üveg**, fekete felső sáv nélkül (mint a Glass design); a saját fényperem (D-14a) elmarad, mert a rendszerüvegnek saját fényes széle van; az árnyék marad. Az üvegbe nem kerül accent: a kiemelőszín csak a kiemelt gombokon (`glassProminent`) jelenik meg. A becsukott notch fekete marad (D-3); a notch alá lógó kis értesítés teteje fekete (D-25). |
-| LG-5 | **A vezérlők valódi, interaktív üvegek:** a kapszula és kör alakú saját hátterű gombok (chipek, kerek ikongombok; a lekerekített téglalap sorok és kártyák tartalomnak számítanak, LG-7), a kapszula-választó (D-10) kijelölt szegmense, a felső sor modulváltójának kijelölt kapszulája és a modul-ikonsor (MS-1) körei rendszerüveget kapnak, amely hoverre és nyomásra a rendszer saját fényével és rugózásával felel. A sávok (a választó háttere) nem üvegek, hogy üveg ne kerüljön üvegre. |
-| LG-6 | **Folyékony mozgás:** a kapszula-választó és a modulváltó kijelölt üvege csúszva követi a választást; a modul-ikonsor körei egy közös üvegtartóban vannak, így előbújáskor a notchból cseppként válnak szét, és egymáshoz közel összeolvadnak. |
-| LG-7 | **A tartalom nem üveg:** listák, kártyák, sorok a szokásos halvány kitöltést tartják. A görgetett tartalom a panel tetején lágyan elhalványul (rendszer *soft scroll edge*), nem éles vágással. |
-| LG-8 | **Koncentrikus sarkok:** Liquid glass stílusban a sarkok egy lépcsővel kerekebbek, hogy a panel nagy sarkához illeszkedjenek: vezérlő 8, sor 10, kártya 16 (D-15d: 6/8/12). A modul következő megnyitásakor frissül. |
-| LG-9 | *Átlátszóság csökkentése* mellett a Liquid glass is tömör sötét (D-15f), a vezérlők üveg nélkül, a megszokott kitöltéssel. |
+| D-42 | (v1.27.2, D-24 módosítása) **Halkabb határ a Black over glassnál:** a fekete és az üveg közötti él ~9%-os fehér (eddig ~18%), az alatta lévő lágy árnyék ~16%-os (eddig ~28%); a helye változatlan. A v1.27.1 Liquid glass stílusa (LG-1…LG-9) megszűnt, a Wingmate designok maradnak, a Glass design neve újra *Liquid glass*. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -1567,7 +1554,7 @@ Kilenc lépés; a gyakorlók (●) addig nem engednek tovább magától, amíg a
 | OB-17 | **4. Choose your modules** | „Pick what lives in your notch…” A modulok kétoszlopos rácsban, csoportosítva (*Everyday:* Calendar, Weather, Notifications, Reminders, Notes, Calculator; *Work:* Clipboard, Tray, Tools, Terminal; *AI:* AI, AI Usage; *Mac:* System, Batteries, Music, Home); csempénként ikon, név, pár szavas leírás és kapcsoló, a jelenlegi állapottal. Ugyanaz a beállítás, mint a *Settings › Modules* kapcsolója (G-4). |
 | OB-18 | **5. Beside the closed notch** | Soronként ikon, cím, egy mondat: **értesítések** lelógnak, **app-jelvények**, **jelzők** (meeting-visszaszámlálás, időzítők, Claude befejezte), **hívások**, **modul-ikonsor** (a notch alsó szélén megállva, MS-1), **hangerő és fényerő** kapcsolóval (A-1, `hudEnabled`). |
 | OB-19 | **6. Power moves** | **Three-finger swipe up** kapcsolóval (QS-1) és a Mission Control-ütközés megjegyzésével (QS-9); **Window switcher** kapcsolóval (AS); **Smart opening** (SO-1); **Shortcuts and pinning** (⌘1–⌘9, modulonkénti gyorsbillentyűk a *Settings › Modules*-ban); **Resize** (RS-1). |
-| OB-20 | **7. Make it yours** | Stílusválasztó (*Wingmate* / *Liquid glass*, LG-1), Wingmate stílusban alatta a design-választó (*Black*, *Glass*, *Black to glass*, *Black over glass*, D-1); választásra a bemutató háttere is azonnal átvált. Alatta: *Open settings: In the notch / In a window* (C-2), és egy sor a *Settings › Appearance* további beállításairól. |
+| OB-20 | **7. Make it yours** | Design-választó (*Black*, *Liquid glass*, *Black to glass*, D-1); választásra a bemutató háttere is azonnal átvált. Alatta: *Open settings: In the notch / In a window* (C-2), és egy sor a *Settings › Appearance* további beállításairól. |
 | OB-21 | **8. Permissions** | „Wingmate only asks for what your modules need. Nothing here is required.” Az egységes hozzáférés-sor (SD-8, C-8b) a bekapcsolt modulok engedélyeivel: Accessibility mindig; Full Disk Access (Notifications), Calendars (Calendar), Reminders (Reminders), Bluetooth (Batteries), Contacts (ha a hívások be vannak kapcsolva). Lent: „You can grant these later in Settings › Permissions.” A sorok 2 mp-enként frissülnek. |
 | OB-22 | **9. You're ready** | „Settings live behind the gear icon…” Kapcsoló: *Launch at login* (a jelenlegi állapottal). Sor: „Replay this tour any time in Settings › General.” *Done* → késznek jelöl, a panel eltűnik. |
 
@@ -2047,6 +2034,7 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | QT-16 | (hiba, QT-8 javítása) **Áthúzás bármerre:** a Tools csempéi húzáskor követik a mutatót bármely irányban (átlósan is), és elengedéskor a mutató alatti (vagy a hézagban a legközelebbi) csempe helyére kerülnek. |
 | QT-17 | (v1.19.2, hiba, QT-16 javítása) **Nem fagy be húzáskor:** a Tools csempéjének áthúzása nem fagyasztja le az alkalmazást. Ok: a húzott csempe helyét a saját eltolásán belül mérte, így a mért hely és az eltolás egymást kergette (végtelen újrarajzolás). A hely mérése az eltoláson kívül történik. |
 | QT-18 | (v1.19.3, QT-16 módosítása) **Nyugodtabb átrendezés:** a Tools csempéinek áthúzásakor a félrecsúszó csempék normális, nyugodt tempóban mozognak (lágy rugó), nem villámgyorsan; két átrendezés között is több idő telik. |
+| QT-19 | (v1.27.2) **Hover a csempéken:** a Toggles lap minden csempéjének köre hoverre kivilágosodik, ugyanúgy, mint az app többi gombja (D-15j); a beállítást igénylő (szürke) csempe nem. |
 | E-41 | (v1.19.2, E-11c módosítása) **Válasz közben 5 mp után becsukódik:** ha egy csevegésre (értesítés, Beeper, Teams kártya, emoji-választó) válasz írása közben az egér elhagyja a notchot, a lenyílt notch **5 másodperc múlva** becsukódik, hacsak az egér addig vissza nem tér (akkor marad). A notchon kívüli kattintás továbbra is azonnal csukja (E-21). A Home csempék beviteli mezői és a beállítások maradnak, ahogy eddig. |
 | E-42 | (v1.19.4, hiba) **Éles értesítésszöveg:** a notch alatti értesítések, a lenyitott értesítéslista és a kártyák szövege 1×-es (nem Retina) kijelzőn is éles: a notch alatt középre igazított felületek szélessége páros egész pont, a panel mérete egész pont, így semmi nem esik fél képpontra. |
 | E-43 | (v1.19.5, BP-29, GW-34 kiegészítése) **Összecsukódó „Marked as read”:** ha a pipa után nem nyúlunk a sorhoz, a 3 mp vége felé a *Marked as read* sor alulról felfelé összecsukódik (kb. 0,35 mp), és mire az olvasottság érvényes, el is tűnik; az alatta lévő kártyák felcsúsznak. A ✕ közben is visszavonja. |
@@ -2164,6 +2152,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.27.2** | Teszt build: a Liquid glass stílus (LG-1…LG-9) megszűnt, a régi Liquid glass design neve visszaáll; halkabb határvonal a Black over glassnál (D-42); hover a Toggles csempéin (QT-19) |
 | **v1.27.1** | Teszt build: Liquid glass stílus a Wingmate designok fölött (LG-1…LG-9): Clear ↔ Tinted csúszka, üveg vezérlők, cseppként szétváló modul-ikonsor, lágy görgetési szél, kerekebb sarkok; a régi Liquid glass design neve Glass (LG-2) |
 | **v1.27.0** | Publikus kiadás: az 1.26.1–1.26.2 teszt buildek újdonságai; Gemini fogyasztás és notch-kör (AI-49), Gemini sessionfigyelés (AI-50), Apple Intelligence ikon (AI-47), az Apple modell újra válaszol (AI-48) |
 | **v1.26.2** | Teszt build: hiányzó Antigravity CLI esetén telepítési gomb (AI-45); az AI beállításokban csak a kiválasztott szolgáltató beállításai látszanak (AI-46) |

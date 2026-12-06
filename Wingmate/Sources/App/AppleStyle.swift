@@ -55,10 +55,8 @@ enum AppleStyle {
 
     // MARK: - Corners (spec D-15d)
 
-    /// Concentric corners: controls 6, rows 8, cards 12, the panel's own larger ones untouched;
-    /// a step rounder in the Liquid glass style: 8, 10, 16 (spec LG-8).
-    nonisolated static func corner(_ radius: CGFloat, liquid: Bool = NotchDesign.isLiquid) -> CGFloat {
-        if liquid, let rounder = liquidCorner(radius) { return rounder }
+    /// Concentric corners: controls 6, rows 8, cards 12, the panel's own larger ones untouched.
+    nonisolated static func corner(_ radius: CGFloat) -> CGFloat {
         switch radius {
         case ..<4: return radius
         case 4..<5.5: return 4
@@ -66,16 +64,6 @@ enum AppleStyle {
         case 7..<10: return 8
         case 10..<15: return 12
         default: return radius
-        }
-    }
-
-    /// The Liquid glass style's step: controls 8, rows 10, cards 16 (spec LG-8).
-    nonisolated static func liquidCorner(_ radius: CGFloat) -> CGFloat? {
-        switch radius {
-        case 5.5..<7: 8
-        case 7..<10: 10
-        case 10..<15: 16
-        default: nil
         }
     }
 
@@ -163,7 +151,6 @@ private struct AppleHoverButtonStyle: ButtonStyle {
         let configuration: ButtonStyleConfiguration
         @Environment(\.isEnabled) private var isEnabled
         @Environment(\.notchHover) private var hover
-        @Environment(\.notchDesign) private var design
         @State private var isHovered = false
 
         var body: some View {
@@ -180,26 +167,10 @@ private struct AppleHoverButtonStyle: ButtonStyle {
                     case .grow, .custom: EmptyView()
                     }
                 }
-                .modifier(LiquidHover(hover: hover, isOn: design == .liquid))
                 .scaleEffect(grows && isHovered ? 1.08 : 1)
                 .opacity(configuration.isPressed ? 0.7 : 1)
                 .onHover { isHovered = isEnabled && $0 }
                 .animation(Motion.hover, value: isHovered)
-        }
-    }
-}
-
-/// In the Liquid glass style a capsule or round button is glass that answers the pointer itself
-/// (spec LG-5); rows and cards stay content, not glass (spec LG-7).
-private struct LiquidHover: ViewModifier {
-    let hover: NotchHover
-    let isOn: Bool
-
-    func body(content: Content) -> some View {
-        switch hover {
-        case .capsule: content.liquidControl(isOn, in: Capsule(style: .continuous))
-        case .circle: content.liquidControl(isOn, in: Circle())
-        default: content
         }
     }
 }
