@@ -46,7 +46,7 @@ enum OnboardingTips {
             + "The icon beside the Calendar and Weather tabs (or at the strip's end) opens the month view. "
             + "Click + or drag over the timeline to block time. "
             + "Before a meeting a countdown waits beside the "
-            + "closed notch; hover it for the name and Join.",
+            + "closed notch; hover it for the name and Join, or swipe up to hide it.",
         "weather": "Now, the next 24 hours and the next 7 days. Choose your current location or saved places in "
             + "Settings › Calendar › Weather.",
         "myDay": "Meetings, what is due today and the weather, side by side; click a column's title to open its module. "

@@ -64,13 +64,14 @@ struct TasksDropDown<Dismiss: View>: View {
         let groups = tasks.groups
         let selected = tasks.selectedGroup
         let items = groups.count > 1 ? selected?.items ?? [] : tasks.listed
+        let reserveActions = items.contains { tasks.isOverdueNotice($0) }
         VStack(spacing: 0) {
             header(groups: groups, selected: selected)
             ScrollView(.vertical) {
                 VStack(spacing: 0) {
                     ForEach(items) { task in
                         TaskDropDownRow(task: task) { tasks.complete(task) }
-                            .overdueActions(tasks.isOverdueNotice(task) ? tasks : nil, task: task)
+                            .overdueActions(tasks, task: task, reserve: reserveActions)
                             .transition(.opacity)
                     }
                 }
@@ -180,14 +181,19 @@ struct OverdueTaskRows: View {
 }
 
 private extension View {
-    /// Later and X on an overdue task's row in the drop-down (spec R-26).
+    /// Later and X on an overdue task's row in the drop-down (spec R-26). While any row has them,
+    /// the other rows keep their room empty so the due times stay in one column (spec R-37).
     @ViewBuilder
-    func overdueActions(_ tasks: TaskIndicator?, task: ReminderItem) -> some View {
-        if let tasks {
+    func overdueActions(_ tasks: TaskIndicator, task: ReminderItem, reserve: Bool) -> some View {
+        if reserve {
+            let shown = tasks.isOverdueNotice(task)
             HStack(spacing: 0) {
                 self
                 OverdueTaskButtons(task: task, tasks: tasks)
                     .padding(.trailing, 12)
+                    .opacity(shown ? 1 : 0)
+                    .allowsHitTesting(shown)
+                    .accessibilityHidden(!shown)
             }
         } else {
             self

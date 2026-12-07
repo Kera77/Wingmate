@@ -22,6 +22,25 @@ extension NotchController {
         return true
     }
 
+    /// A swipe up on a hovered meeting countdown hides it, as its X does (spec K-40); the
+    /// announced meeting keeps its own swipe (its row folds away, the countdown stays).
+    func handleMeetingCountdownScroll(_ event: NSEvent, items: [IndicatorItem], layout: IndicatorLayout) -> Bool? {
+        guard let index = model.hoveredIndicator, items.indices.contains(index),
+              case .meeting(let meeting, _) = items[index], meeting.id != calendar.announcement?.id else { return nil }
+        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
+            .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
+        guard area.contains(NSEvent.mouseLocation), abs(event.scrollingDeltaY) >= abs(event.scrollingDeltaX) else { return nil }
+        if isSwipeUp(event) {
+            Haptics.perform(.open, settings: settings)
+            suppressIndicatorHover = true
+            withAnimation(NotchView.quickAnimation) {
+                calendar.dismissIndicator(meeting)
+                setHoveredIndicator(nil)
+            }
+        }
+        return true
+    }
+
     /// Over the tasks drop-down with its list picker a sideways swipe changes the list (spec R-19);
     /// nil when the pointer is not on it.
     func handleTaskListScroll(_ event: NSEvent, items: [IndicatorItem], layout: IndicatorLayout) -> Bool? {
