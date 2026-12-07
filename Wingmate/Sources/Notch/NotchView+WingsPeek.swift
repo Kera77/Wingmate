@@ -304,7 +304,9 @@ extension NotchController {
         let shows = notifications.peek != nil || devices.current != nil || notices.notice != nil
             || calendar.announcement != nil || isAnnouncingTrack
         let inside = settings.noticesBeside && shows && !model.isExpanded && wingsPeekZone.contains(point)
-        notifications.holdPeek(inside && notifications.peek != nil, by: ObjectIdentifier(self))
+        // On the notch itself a new notification waits until the pointer leaves (spec PV-76).
+        let onNotch = settings.noticesBeside && !model.isExpanded && model.geometry.hoverZone.contains(point)
+        notifications.holdPeek(inside && notifications.peek != nil || onNotch, by: ObjectIdentifier(self))
         guard inside != isOverWingsPeek else { return }
         isOverWingsPeek = inside
         if inside { model.wingsLasting.peekHovers += 1 }
