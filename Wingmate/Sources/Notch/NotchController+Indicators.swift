@@ -150,7 +150,7 @@ extension NotchController {
     func openFromIndicator(_ feature: FeatureID) {
         guard settings.isEnabled(feature) else { return }
         noteEdgeOrigin()
-        setHoveredIndicator(nil)
+        setHoveredIndicator(nil, opening: true)
         setHoveredBadge(nil)
         // Opens on the module itself: nothing of the previous one under it (spec N-34).
         expand(fromEdge: true, into: feature)
@@ -192,11 +192,12 @@ extension NotchController {
 
     /// While a countdown is hovered the closed panel takes the mouse (for the X button) and the
     /// pointer is polled, since the panel then hides the mouse-moved events from the monitor.
-    func setHoveredIndicator(_ index: Int?) {
+    /// opening: the panel opens next, so the module built unseen stays through it (spec N-41).
+    func setHoveredIndicator(_ index: Int?, opening: Bool = false) {
         guard model.hoveredIndicator != index else { return }
         // As quick as a badge's list, so the drop-down keeps up with its shadow (spec B-17).
         withAnimation(NotchView.quickAnimation) { model.setHovered(indicator: index) }
-        prebuildModule(of: index)
+        if !opening { prebuildModule(of: index) }
         updateCollapsedInteraction()
     }
 

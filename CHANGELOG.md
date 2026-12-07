@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.28.6] - 2026-12-07
+
+### Changed
+- Hovering the session icon in the AI pill drops the sessions down with the current one already opened: while it deploys, every step with its state, otherwise its task, step and answer (CS-33).
+- In Wings mode, with the session icon in the AI pill, the usage's limits drop down under the number instead of widening to the right, so the pointer can move straight on to the session icon and its list opens (CL-30).
+
+### Fixed
+- Pinching open (or clicking) the tasks drop-down no longer opens an empty grey panel: the module built while the pointer waited stays through the opening (N-41).
+
+Tour unchanged; the AI usage tip and the user guide updated.
+
 ## [1.28.5] - 2026-12-07
 
 ### Changed

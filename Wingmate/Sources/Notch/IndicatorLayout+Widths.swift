@@ -79,7 +79,9 @@ extension IndicatorItem {
         guard let hovered, items.indices.contains(hovered) else { return items }
         var unfolded = items
         switch items[hovered] {
-        case .usage(let limits, false) where wings: unfolded[hovered] = .usage(limits, unfolded: true)
+        // With the session's icon after it the usage drops down: unfolding would push the icon from under the pointer (CL-30).
+        case .usage(let limits, false) where wings && !items.contains(where: { if case .sessions = $0 { true } else { false } }):
+            unfolded[hovered] = .usage(limits, unfolded: true)
         case .meeting(let event, false) where wings: unfolded[hovered] = .meeting(event, unfolded: true)
         case .battery(let device, false) where wings: unfolded[hovered] = .battery(device, unfolded: true)
         // The session's text, beside the notch and in the drop-down mode alike (spec CS-32).

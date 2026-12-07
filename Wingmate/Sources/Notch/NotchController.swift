@@ -267,7 +267,7 @@ final class NotchController {
         }
         OpenMenus.closeAll()
         stopWatchingClicksOutsideSettings()
-        Signposts.animate("close", Self.animation) { model.setExpanded(false) }
+        Signposts.animate("close", Self.animation) { model.setExpanded(false); model.reveal.prebuilds = false } // N-41
     }
 
     private func scheduleClose() {
