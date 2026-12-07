@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.28.4] - 2026-12-07
+
+### Fixed
+- The session ring beside the AI usage is drawn a point thinner, so it looks as thick as the usage ring; the shared background behind the two rings is now visible on the black notch; the ring's icon (also Working's three dots) sits exactly in the middle (CL-28). Tour, tips and user guide needed no change.
+
 ## [1.28.3] - 2026-12-07
 
 ### Changed
