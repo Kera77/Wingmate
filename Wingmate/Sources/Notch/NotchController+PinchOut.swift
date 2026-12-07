@@ -80,8 +80,21 @@ extension NotchController {
         let items = collapsedRow().items
         let feature = index.flatMap { items.indices.contains($0) ? Self.pinchFeature(of: items[$0]) : nil }
             .flatMap { settings.isEnabled($0) ? $0 : nil }
-        if let feature { model.select(feature, remember: false, exact: true) }
-        if model.reveal.prebuilds != (feature != nil) { model.reveal.prebuilds = feature != nil }
+        if let feature {
+            model.select(feature, remember: false, exact: true)
+            if !model.reveal.prebuilds { model.reveal.prebuilds = true }
+            return
+        }
+        guard model.reveal.prebuilds else { return }
+        // Torn down once the drop-down has folded: removing the module in the fold's frame stutters it (spec N-42).
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard let self, model.reveal.prebuilds, !model.isExpanded else { return }
+            let items = collapsedRow().items
+            let still = model.hoveredIndicator.flatMap { items.indices.contains($0) ? Self.pinchFeature(of: items[$0]) : nil }
+                .flatMap { settings.isEnabled($0) ? $0 : nil }
+            if still == nil { model.reveal.prebuilds = false }
+        }
     }
 
     /// Remembers the drop-down or badge under the pointer, for the pinch back (spec N-29). While
