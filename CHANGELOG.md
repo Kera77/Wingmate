@@ -2,53 +2,48 @@
 
 ## [Unreleased]
 
-## [1.28.7] - 2026-12-07
+## [1.29.0] - 2026-12-07
 
-### Changed
+Public release: everything from the 1.28.1–1.28.7 test builds, and:
+
+### Fixed
+- The sessions drop-down (and any drop-down with a module built behind it) folds smoothly after the pointer leaves: the hidden module and the held row height are released only once the fold has finished (N-42). Tour, tips and user guide needed no change.
+
+From the test builds:
+
+#### Changed
 - The AI pill keeps its frame, but the usage number has its own ring again, always showing the usage; with a session beside it, every other AI's ring gets a frame of its own and Claude's ring stands right before its session. The frame no longer shows progress. During a deploy a dot per step sits on a half circle left of the "3/7", from the top down (arcs over eight steps), all green for two seconds once deployed, red for a minute or until hovered after a failure; Codex deploys show the same (CL-31). Tour unchanged; the Sessions tip and the user guide updated.
 
-## [1.28.6] - 2026-12-07
-
-### Changed
+#### Changed
 - Hovering the session icon in the AI pill drops the sessions down with the current one already opened: while it deploys, every step with its state, otherwise its task, step and answer (CS-33).
 - In Wings mode, with the session icon in the AI pill, the usage's limits drop down under the number instead of widening to the right, so the pointer can move straight on to the session icon and its list opens (CL-30).
 
-### Fixed
+#### Fixed
 - Pinching open (or clicking) the tasks drop-down no longer opens an empty grey panel: the module built while the pointer waited stays through the opening (N-41).
 
 Tour unchanged; the AI usage tip and the user guide updated.
 
-## [1.28.5] - 2026-12-07
-
-### Changed
+#### Changed
 - The AI usage ring and the session ring are one pill: the usage number left, a thin divider, the session's icon in its colour right. The pill's outline shows the usage, or the Claude deploy's steps (fading between the two), with the step count ("3/7") in place of the icon; only the number without a session; a Codex deploy gets a small pill of its own (CL-29). Tour unchanged; the AI usage and Sessions tips, the AI module description and the user guide updated.
 
-### Fixed
+#### Fixed
 - Pinching open a drop-down's module (e.g. Tasks) is quicker: the module is built unseen while the pointer rests on the drop-down, so the panel opens on a ready module (N-40). Tour, tips and user guide needed no change.
 
-## [1.28.4] - 2026-12-07
-
-### Fixed
+#### Fixed
 - The session ring beside the AI usage is drawn a point thinner, so it looks as thick as the usage ring; the shared background behind the two rings is now visible on the black notch; the ring's icon (also Working's three dots) sits exactly in the middle (CL-28). Tour, tips and user guide needed no change.
 
-## [1.28.3] - 2026-12-07
-
-### Changed
+#### Changed
 - Hovering a meeting countdown beside the notch, a two-finger swipe up hides it, as its X does (K-40). The Calendar tip and the user guide mention it; the tour needed no change.
 
-### Fixed
+#### Fixed
 - In the tasks drop-down under the notch the due times stay in one column: rows without the clock and X of an overdue task keep their room empty (R-37).
 
-## [1.28.2] - 2026-12-07
-
-### Changed
+#### Changed
 - The Claude Code session's state beside the AI usage ring is now a ring of the same size (smaller in Pill mode too), with the state's icon in the middle; a soft shared background behind the two rings shows that both belong to the AI (CL-25, CL-26).
 - A deploy's steps show on the session ring instead of the usage ring; the usage ring always shows the real usage (CL-25). A Codex deploy gets its own ring after Claude's (CL-27).
 - When the work is done the session ring shows a green tick for two minutes, then goes; the usage ring also goes two minutes (was five) after the last working session (CL-27). The user guide is updated; the tour and the tips needed no change.
 
-## [1.28.1] - 2026-12-07
-
-### Changed
+#### Changed
 - With small notices *Beside the notch*, a notification that arrives while the pointer is on the closed notch waits and pops up once the pointer leaves the notch (PV-76). The user guide mentions it.
 - Where the **Join** button's text does not fit (e.g. on the wings beside the notch), only the camera icon shows; its tooltip says Join (PV-77).
 

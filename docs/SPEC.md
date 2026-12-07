@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.28 elfogadva** · Utolsó módosítás: 2026-12-07 (v1.28.7)
+> Állapot: **v1.29 elfogadva** · Utolsó módosítás: 2026-12-07 (v1.29.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -71,6 +71,7 @@
 | N-39 | (v1.25.1, hiba, N-10 javítása és módosítása) **Space-váltás újra látszik:** a rendszer Space-swipe eseménye (dock-vezérlő esemény) a macOS 27-en nem jut el a Wingmate-hez, így a behúzódás sosem indult el. Mostantól a trackpad érintéseiből ismeri fel (mint az ablakváltó, AS-11), a rendszerbeállításban a Space-váltásra beállított ujjszámmal (3 vagy 4): ha annyi ujj elmozdul oldalra, a becsukott notch mellett álló jelzők **0,1 s alatt két oldalról** a notchba csukódnak (elmosás nélkül), és **amikor a Space-váltás véget ért** (a rendszer jelzi), 0,15 s alatt kinyílnak a notchból. Ha nem lett váltás (visszahúzott swipe), az ujjak felemelése után 0,7 s-mal nyílik ki; legkésőbb 2,5 s után mindenképp. Csak csukott notchnál; „Mozgás csökkentése” esetén nincs animáció. A trackpadot csak érintés közben olvassa (nincs időzítő), és a Space-felismerés miatt nem tartja ébren az appot (az App Nap tiltása csak az ablakváltóé). |
 | N-40 | (v1.28.5, hiba, N-34 és N-37 javítása) **Kész modul pinch-nyitáskor:** amíg a mutató egy jelző lenyílóján áll (pl. feladatok), a jelző modulja láthatatlanul felépül, ahogy a swipe-os nyitásnál (N-37); a pinch out vagy a kattintás egy kész modulra nyit, nem a nyitás első képkockáiban épül. |
 | N-41 | (v1.28.6, hiba, N-40 javítása) **Pinch után is a tartalommal nyílik:** a jelző lenyílójáról (pl. feladatok) pinch outtal vagy kattintással nyitva a láthatatlanul felépített modul a nyitás alatt is megmarad és beúszik; a panel nem nyílik üresen (csak a szürke háttérrel). A rejtett modul a panel bezárásakor szűnik meg. |
+| N-42 | (v1.29.0, hiba, N-40 és CS-14 javítása) **Akadásmentes bezárás:** a jelző lenyílója (pl. a munkamenetek hover után) egyenletesen csukódik össze: a láthatatlanul felépített modul (N-40) és a munkamenet-sorok megtartott magassága (CS-14) csak a bezárás animációja **után** (~0,4 mp) bomlik le, ha addig nem nyílt újra; így a bezárás képkockáiban nincs modul-lebontás és nincs ugró sormagasság. |
 
 > Javaslat (nem kötelező): *Nyitási késleltetés* beállítás (alapból 0 s), ha a véletlen nyitások zavarnak, például amikor a menüsor közepére mész az egérrel.
 
@@ -2173,6 +2174,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.29.0** | Publikus kiadás: az 1.28.1–1.28.7 teszt buildek újdonságai (PV-76, PV-77, K-40, R-37, CL-25…CL-31, CS-33, N-40, N-41); akadásmentes bezárás a munkamenet-hover után (N-42) |
 | **v1.28.7** | Teszt build: usage karika vissza a pillben, deploy lépései pontokként félkörben a „3/7” mellett, más AI-nak saját keret (CL-31) |
 | **v1.28.6** | Teszt build: usage-ről a sessionre átmenet Wingsben (CL-30), a jelenlegi munkamenet kinyitva a lenyílóban (CS-33), pinch nyitás tartalommal (N-41) |
 | **v1.28.5** | Teszt build: AI pill a usage számmal és a session ikonjával, kereten a usage vagy a deploy lépései (CL-29); pinch-nyitás előre felépített modulra (N-40) |

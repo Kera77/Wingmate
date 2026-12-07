@@ -76,9 +76,17 @@ extension NotchView {
         row.usagePopup = notices.sessions.popupShown
         row.showsTaskList = model.shownIndicator != nil
         row.expandSession = { id in withAnimation(Self.quickAnimation) { notices.sessions.expandedID = id } }
-        row.releaseSessions = { notices.sessions.releaseHeldHeight() }
+        row.releaseSessions = releaseSessionsAfterFold
         row.openSession = openSessionFromRow
         return row
+    }
+
+    /// After the fold: a row reopening mid-fold would jump the closing drop-down (spec N-42).
+    func releaseSessionsAfterFold() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            if model.shownIndicator == nil { notices.sessions.releaseHeldHeight() }
+        }
     }
 
     /// A session's row clicked: its drop-down closes and its app comes forward (spec CS-10).
