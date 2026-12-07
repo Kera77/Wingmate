@@ -205,11 +205,20 @@ extension IndicatorLayout {
         guard end > 0 else { return [] }
         guard session > 0, rings > 1 else { return [-2...(end + 2)] }
         // Each own frame a point inside its slot, so the frames stay apart.
-        let slots = (0..<rings).map { $0 == 0 ? 0 : ringSlotWidth + CGFloat($0 - 1) * extraRingWidth }
-        let own = (0..<rings - 1).map { index in
-            (index == 0 ? -2 : slots[index] + 1)...(slots[index + 1] - 1)
+        var slots: [CGFloat] = [0]
+        for index in 1..<rings {
+            let x: CGFloat = ringSlotWidth + CGFloat(index - 1) * extraRingWidth
+            slots.append(x)
         }
-        return own + [(slots[rings - 1] + 1)...(end + 2)]
+        var frames: [ClosedRange<CGFloat>] = []
+        for index in 0..<(rings - 1) {
+            let left: CGFloat = index == 0 ? -2 : slots[index] + 1
+            let right: CGFloat = slots[index + 1] - 1
+            frames.append(left...right)
+        }
+        let last: CGFloat = slots[rings - 1] + 1
+        frames.append(last...(end + 2))
+        return frames
     }
 }
 
