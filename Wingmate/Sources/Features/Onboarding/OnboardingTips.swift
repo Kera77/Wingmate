@@ -95,7 +95,7 @@ enum OnboardingTips {
             + "Click one to "
             + "bring its window forward, also from the AI pill's "
             + "drop-down (rest on one for its task, step and answer); "
-            + "right-click to remove it. A running deploy splits the AI pill's outline into its steps. "
+            + "right-click to remove it. A running deploy shows a dot per step beside its count in the AI pill. "
             + "Needs Settings › General › Tell me when Claude Code asks.",
         "stats": "CPU, memory, network, disk and battery, with the busiest processes; click × twice to quit one. "
             + "Clean on the Disk card opens the Cleaner: leftovers of removed apps, caches, and removing an app "

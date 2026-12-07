@@ -253,18 +253,21 @@ struct NotchIndicatorView: View {
         }
     }
 
-    /// One number per AI shown, side by side (spec CL-20), inside the AI pill whose outline shows
-    /// the usage (CL-29); white digits until 70 % (CL-22).
+    /// One ring per AI shown, side by side (spec CL-20), inside the AI pill's frame (CL-29, CL-31);
+    /// white digits until 70 % (CL-22).
     func usageNumbers(_ used: [Double]) -> some View {
         HStack(spacing: 0) {
             ForEach(Array(used.enumerated()), id: \.offset) { index, value in
                 let level = UsageLevel(utilization: value)
+                let ring = AIPillFrame.inner(ringDiameter)
                 Text(LevelRing.label(for: value / 100))
                     .font(.notch(size: 11 * max(ringDiameter / LevelRing.size, 0.75), weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(UsageLevelStyle.color(level, normal: .white))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
+                    .frame(width: ring - 6)
+                    .background { LevelRing(fraction: value / 100, color: Self.color(for: level), label: "", diameter: ring) }
                     .frame(width: index == 0 ? IndicatorLayout.ringSlotWidth : IndicatorLayout.extraRingWidth, height: ringDiameter)
             }
         }

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.28.7] - 2026-12-07
+
+### Changed
+- The AI pill keeps its frame, but the usage number has its own ring again, always showing the usage; with a session beside it, every other AI's ring gets a frame of its own and Claude's ring stands right before its session. The frame no longer shows progress. During a deploy a dot per step sits on a half circle left of the "3/7", from the top down (arcs over eight steps), all green for two seconds once deployed, red for a minute or until hovered after a failure; Codex deploys show the same (CL-31). Tour unchanged; the Sessions tip and the user guide updated.
+
 ## [1.28.6] - 2026-12-07
 
 ### Changed

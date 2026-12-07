@@ -22,6 +22,8 @@ struct AIUsageNotchTests {
         #expect(both.map(\.id) == ["five_hour", "gpt_primary"])
         #expect(both.first?.account == "Claude")
         #expect(IndicatorItem.usageRings(both) == [75, 72])
+        // Beside a Claude session Claude's ring goes last, next to it (spec CL-31).
+        #expect(IndicatorItem.pillRings(both, claudeLast: true) == [72, 75])
         // Pinned on the ChatGPT tab: ChatGPT stays below 70 % while Claude alone is in use.
         service.setChatGPT([UsageLimit(id: "gpt_primary", title: "ChatGPT · 5 hours", utilization: 10, resetsAt: nil)], written: nil)
         #expect(service.notchLimits?.map(\.id) == ["five_hour"])

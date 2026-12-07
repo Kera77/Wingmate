@@ -3,6 +3,10 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.28.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds129: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.28.7", items: [
+            WhatsNewItem(symbol: "circle.dashed", title: "Usage ring and deploy dots",
+                         text: "The usage number has its ring back; a deploy shows a dot per step beside its count.")
+        ]),
         WhatsNewRelease(version: "1.28.6", items: [
             WhatsNewItem(symbol: "list.bullet.rectangle", title: "Session details at once",
                          text: "Hovering the session icon shows the current session opened, with every deploy step."),

@@ -218,7 +218,7 @@ extension NotchIndicatorView {
     func aiCapsule(_ item: IndicatorItem, now: Date) -> some View {
         switch item {
         case .usage(let limits, let unfolded):
-            let rings = usageNumbers(IndicatorItem.usageRings(limits))
+            let rings = usageNumbers(IndicatorItem.pillRings(limits, claudeLast: sessionInPill))
             if unfolded { unfoldedUsage(item, limits: limits, ring: rings, now: now) } else { rings }
         case .sessions(let sessions, let unfolded, let codex):
             SessionGlanceCapsule(
@@ -232,9 +232,17 @@ extension NotchIndicatorView {
         }
     }
 
-    /// The pill round the usage number and the current session (spec CL-29): its outline is the
-    /// fullest usage, or the Claude session's running deploy; a thin line parts the two hover zones.
-    /// Without a session only the number is in it.
+    /// The Claude session's part sits right after the usage, in the same pill (spec CL-29).
+    var sessionInPill: Bool {
+        let shown = items.filter { $0.slotWidth > 0 }
+        guard let usage = shown.firstIndex(where: { if case .usage = $0 { true } else { false } }),
+              shown.indices.contains(usage + 1) else { return false }
+        return IndicatorLayout.claudePillWidth(shown[usage + 1]) > 0
+    }
+
+    /// The frame round the usage rings and the current session (spec CL-29, CL-31); a thin line
+    /// parts the two hover zones. With a session, every other AI's ring has a frame of its own and
+    /// Claude's ring stands last, beside its session. Without a session only the rings are in it.
     @ViewBuilder var aiPill: some View {
         let shown = items.filter { $0.slotWidth > 0 }
         let usageAt = shown.firstIndex { if case .usage = $0 { true } else { false } }
@@ -245,24 +253,21 @@ extension NotchIndicatorView {
             // Right after the usage, or alone.
             let session = sessionsAt.flatMap { index in (usageAt.map { $0 + 1 } ?? index) == index ? shown[index] : nil }
             let claude = session.map { IndicatorLayout.claudePillWidth($0) } ?? 0
-            let width = usageWidth + (usageWidth > 0 && claude > 0 ? IndicatorLayout.spacing : 0) + claude
             let limits: [UsageLimit] = usageAt.flatMap { if case .usage(let limits, _) = shown[$0] { limits } else { nil } } ?? []
-            let fullest = IndicatorItem.usageRings(limits).max() ?? 0
-            if width > 0 {
-                AIPillOutline(
-                    fraction: usageAt == nil ? 0 : fullest / 100, color: Self.color(for: UsageLevel(utilization: fullest)),
-                    deploy: session.flatMap(IndicatorLayout.claudeDeploy), diameter: ringDiameter
-                )
-                .frame(width: (width + 4).rounded(), height: ringDiameter)
-                .overlay(alignment: .leading) {
-                    if usageWidth > 0, claude > 0 {
-                        Rectangle()
-                            .fill(Color.white.level(0.22))
-                            .frame(width: 1, height: (ringDiameter * 0.45).rounded())
-                            .offset(x: (usageWidth + 2 + IndicatorLayout.spacing / 2).rounded())
-                    }
+            let count = usageAt == nil ? 0 : IndicatorItem.usageRings(limits).count
+            let frames = IndicatorLayout.pillFrames(rings: count, usageWidth: usageWidth, session: claude)
+            ZStack(alignment: .leading) {
+                ForEach(Array(frames.enumerated()), id: \.offset) { _, frame in
+                    AIPillFrame()
+                        .frame(width: (frame.upperBound - frame.lowerBound).rounded(), height: ringDiameter)
+                        .offset(x: (start + frame.lowerBound).rounded())
                 }
-                .offset(x: (start - 2).rounded())
+                if usageWidth > 0, claude > 0 {
+                    Rectangle()
+                        .fill(Color.white.level(0.22))
+                        .frame(width: 1, height: (ringDiameter * 0.45).rounded())
+                        .offset(x: (start + usageWidth + IndicatorLayout.spacing / 2).rounded())
+                }
             }
         }
     }

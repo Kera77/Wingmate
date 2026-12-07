@@ -263,13 +263,15 @@ session and comes back with the next one. In Wings, the AI tab shows the session
 percentage on the left and the weekly limit on the right.
 Beside the closed notch the AI sits in one pill: the usage number on the left and, right of a thin
 line, the current Claude Code session's icon in its colour (dots while working, a question mark when it
-asks, a raised hand when it needs you, a green tick for two minutes once the work is done). The pill's
-outline shows the usage, filling clockwise from the top. Without a running session only the number is in
-the pill. Hover the number to see your limits: the session and the weekly limit, how much is used and
-when it resets. While a deploy runs, the outline turns into its steps, one coloured piece per step, and
-the icon becomes the step it is on (for example 5/7), then a seal when deployed or a red sign when it
-failed; the outline fades back to the usage afterwards. A deploy started from Codex gets a small pill
-of its own after it.
+asks, a raised hand when it needs you, a green tick for two minutes once the work is done). The number
+sits in its own ring that fills clockwise from the top as the usage grows. Without a running session only
+the ring is in the pill. When two AIs are in use, each number has its own ring; beside a session the
+other AI's ring gets a pill of its own and Claude's ring stands right before its session. Hover the number
+to see your limits: the session and the weekly limit, how much is used and when it resets. While a deploy
+runs, the icon becomes the step it is on (for example 5/7) with one dot per step on a half circle to its
+left, from the top down, then a seal when deployed or a red sign when it failed. Once deployed the dots
+turn green and fade after two seconds; after a failure they stay a minute or until you hover. A deploy
+started from Codex gets a small pill of its own after it, with the same dots.
 Hover the icon: the full text unfolds to the right (for example "CI and release build") and the
 list of every running session and how each one stands drops down, the current session already opened
 (while it deploys, every step with its state). Hover another row to open that one instead. In Wings, the
@@ -299,10 +301,9 @@ deploy's own steps and the step it is on, also in the sessions' drop-down beside
 Hover another row there, or click the small arrow in the Sessions tab, to see every step with its time and, while it waits for
 GitHub, the state of each GitHub build. A red Deploy failed names the step that broke; right-click ›
 Dismiss deploy clears it. Deployed stays there for ten minutes.
-While a deploy runs, the AI usage pill next to the notch shows it too: its outline splits into one
-part per step, green for done, blue and pulsing for the current step, grey for the rest, red where it
-failed, and all green for a minute once it is deployed; then the usage is back. The number stays the
-usage. The pill shows up during a deploy even below 70% or after you closed it with the ×. A deploy run
+While a deploy runs, the AI usage pill next to the notch shows it too: a dot per step on a half circle
+beside the step count, green for done, blue and pulsing for the current step, grey for the rest, red
+where it failed, all green for a moment once it is deployed. The ring keeps showing the usage. The pill shows up during a deploy even below 70% or after you closed it with the ×. A deploy run
 by Codex shows on a small ChatGPT pill; when both AIs deploy at once, both pills show their own.
 Claude Code reports its deploys in every project by itself while Settings › General › AI usage ›
 Track deploys in every project is on (it is by default). Any other tool or script can report its
