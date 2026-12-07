@@ -275,21 +275,23 @@ final class ClaudeSessionService {
     }
 
     private func listed(now: Date, expanded: String?) -> [ClaudeSession] {
-        withDeploys(now: now).filter {
+        let rows = withDeploys(now: now).filter {
             $0.deploy != nil || $0.state != .finished || now.timeIntervalSince($0.since) < Self.finishedListTime
         }
-            .map { session in
-                var session = session
-                session.isExpanded = session.id == expanded
-                return session
-            }
+        // No row hovered: the current session's details are open, its deploy's steps at once (spec CS-33).
+        let open = expanded ?? IndicatorItem.currentSession(rows, now: now)?.id
+        return rows.map { session in
+            var session = session
+            session.isExpanded = session.id == open
+            return session
+        }
     }
 
     /// The session row hovered long enough to show more (spec CS-13). While the drop-down is open
     /// it keeps the height it had, so the pointer stays on it when a shorter row opens (spec CS-14).
     var expandedID: String? {
         didSet {
-            guard oldValue != expandedID, oldValue != nil else { return }
+            guard oldValue != expandedID else { return }
             let before = IndicatorLayout.sessionRowsHeight(listed(now: Date(), expanded: oldValue))
             heldRowsHeight = max(heldRowsHeight, before)
         }

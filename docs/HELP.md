@@ -271,7 +271,10 @@ the icon becomes the step it is on (for example 5/7), then a seal when deployed 
 failed; the outline fades back to the usage afterwards. A deploy started from Codex gets a small pill
 of its own after it.
 Hover the icon: the full text unfolds to the right (for example "CI and release build") and the
-list of every running session and how each one stands drops down. When a new session starts this list drops down
+list of every running session and how each one stands drops down, the current session already opened
+(while it deploys, every step with its state). Hover another row to open that one instead. In Wings, the
+limits drop down under the number when the session icon is in the pill, so you can move straight on to the
+icon. When a new session starts this list drops down
 for a moment by itself. A second Claude account can be added in
 Settings › General › AI usage accounts.
 Wingmate uses Claude Code's sign-in and renews it by itself when it runs out, so the usage keeps
@@ -292,8 +295,8 @@ line always appears under the notch, even during a Focus; it goes when you switc
 If Claude Code in another app (such as VS Code) asks at the same time, both lines stay, one under
 the other; the one with buttons stays on top.
 When a session deploys something, in any project, its row shows Deploying with a bar of the
-deploy's own steps and the step it is on, also in the sessions' drop-down beside the usage. Hover the row there,
-or click the small arrow in the Sessions tab, to see every step with its time and, while it waits for
+deploy's own steps and the step it is on, also in the sessions' drop-down beside the usage, where the current session's steps show at once.
+Hover another row there, or click the small arrow in the Sessions tab, to see every step with its time and, while it waits for
 GitHub, the state of each GitHub build. A red Deploy failed names the step that broke; right-click ›
 Dismiss deploy clears it. Deployed stays there for ten minutes.
 While a deploy runs, the AI usage pill next to the notch shows it too: its outline splits into one

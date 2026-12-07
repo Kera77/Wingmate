@@ -65,7 +65,7 @@ extension NotchController {
 
     private func openPinched(_ feature: FeatureID) {
         noteEdgeOrigin()
-        setHoveredIndicator(nil)
+        setHoveredIndicator(nil, opening: true)
         setHoveredBadge(nil)
         if feature == .notifications { model.notificationsTab = .teams }
         // Opens on the module itself, quicker: nothing of the previous one under it (spec N-34).

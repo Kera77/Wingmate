@@ -3,6 +3,14 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.28.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds129: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.28.6", items: [
+            WhatsNewItem(symbol: "list.bullet.rectangle", title: "Session details at once",
+                         text: "Hovering the session icon shows the current session opened, with every deploy step."),
+            WhatsNewItem(symbol: "arrow.right", title: "From usage to session",
+                         text: "In Wings the limits drop down under the number, so you can move straight on to the session icon."),
+            WhatsNewItem(symbol: "arrow.up.left.and.arrow.down.right", title: "Pinch opens with content",
+                         text: "Pinching open Tasks or Reminders no longer shows an empty panel.")
+        ]),
         WhatsNewRelease(version: "1.28.5", items: [
             WhatsNewItem(symbol: "capsule", title: "One AI pill",
                          text: "Usage number and session icon share a pill; its outline shows the usage, or the deploy's steps."),
