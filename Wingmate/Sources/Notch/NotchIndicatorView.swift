@@ -74,8 +74,6 @@ struct NotchIndicatorView: View {
 
     /// The usage ring's size: smaller in a pill, so it stays inside it (spec D-31).
     var ringDiameter: CGFloat = LevelRing.size
-    /// The deploy each AI's usage ring shows (spec CL-23).
-    var ringDeploy: (AIProvider) -> DeployProgress? = { _ in nil }
 
     static let lineWidth: CGFloat = 2
 
@@ -227,6 +225,7 @@ struct NotchIndicatorView: View {
             }
         }
         .padding(.leading, IndicatorLayout.padding)
+        .background(alignment: .leading) { aiPairBackground }
         .frame(width: layout.rightWidth, alignment: .leading)
     }
 
@@ -254,16 +253,15 @@ struct NotchIndicatorView: View {
         }
     }
 
-    /// One ring per AI shown, side by side (spec CL-20); white digits until 70 % (CL-22), a
-    /// deploy's steps in place of the line (CL-23).
-    func usageRings(_ used: [Double], providers: [AIProvider]) -> some View {
+    /// One ring per AI shown, side by side (spec CL-20); white digits until 70 % (CL-22). Always
+    /// the usage: a deploy shows on the session's ring (spec CL-25).
+    func usageRings(_ used: [Double]) -> some View {
         HStack(spacing: 0) {
             ForEach(Array(used.enumerated()), id: \.offset) { index, value in
                 let level = UsageLevel(utilization: value)
-                let provider = providers.indices.contains(index) ? providers[index] : .claude
                 LevelRing(
                     fraction: value / 100, color: Self.color(for: level), label: LevelRing.label(for: value / 100),
-                    diameter: ringDiameter, labelColor: UsageLevelStyle.color(level, normal: .white), deploy: ringDeploy(provider)
+                    diameter: ringDiameter, labelColor: UsageLevelStyle.color(level, normal: .white)
                 )
                     .frame(width: index == 0 ? IndicatorLayout.ringSlotWidth : IndicatorLayout.extraRingWidth, height: ringDiameter)
             }

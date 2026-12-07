@@ -83,7 +83,7 @@ extension IndicatorItem {
         case .meeting(let event, false) where wings: unfolded[hovered] = .meeting(event, unfolded: true)
         case .battery(let device, false) where wings: unfolded[hovered] = .battery(device, unfolded: true)
         // The session's text, beside the notch and in the drop-down mode alike (spec CS-32).
-        case .sessions(let sessions, false): unfolded[hovered] = .sessions(sessions, unfolded: true)
+        case .sessions(let sessions, false, let codex): unfolded[hovered] = .sessions(sessions, unfolded: true, codex: codex)
         // The Tools' controls (spec TM-19).
         case .tools(var glance) where (toolsBeside ?? wings) && !glance.unfolded && !glance.controls.isEmpty:
             glance.unfolded = true
@@ -202,21 +202,39 @@ extension IndicatorLayout {
     /// "Working", or a deploy's "5/7 CI and release build" (spec CS-27).
     static func sessionGlanceText(_ session: ClaudeSession, now: Date = Date()) -> String {
         guard let deploy = session.deploy, deploy.isOnRing(now: now) else { return session.state.title }
+        return deployGlanceText(deploy, now: now)
+    }
+
+    static func deployGlanceText(_ deploy: DeployProgress, now: Date = Date()) -> String {
         guard deploy.phase(now: now) == .deploying, deploy.step > 0 else { return deploy.phase(now: now).title }
         let name = deploy.stepNames.indices.contains(deploy.step - 1) ? deploy.stepNames[deploy.step - 1] : "Step \(deploy.step)"
         let short = name.count > sessionStepLimit ? name.prefix(sessionStepLimit - 1) + "…" : Substring(name)
         return deploy.stepCount > 0 ? "\(deploy.step)/\(deploy.stepCount) \(short)" : String(short)
     }
 
-    /// The capsule: its mark, the padding of `SessionGlanceCapsule`, and the text while unfolded (spec CS-31, CS-32).
-    static func sessionGlanceWidth(_ sessions: [ClaudeSession], unfolded: Bool = false, now: Date = Date()) -> CGFloat {
-        guard let session = IndicatorItem.currentSession(sessions, now: now) else { return 0 }
-        let text = unfolded ? textWidth(sessionGlanceText(session, now: now), size: 10, weight: .semibold) + 3 : 0
-        return SessionGlanceCapsule.markSize + 12 + 2 + text
+    /// The Claude session's text, else the Codex deploy's (spec CL-27).
+    static func sessionsGlanceText(_ sessions: [ClaudeSession], codex: DeployProgress?, now: Date = Date()) -> String {
+        if let session = IndicatorItem.currentSession(sessions, now: now) { return sessionGlanceText(session, now: now) }
+        return codex.map { "ChatGPT · " + deployGlanceText($0, now: now) } ?? ""
     }
 
-    /// Share of a deploy's steps done, for the ring around its mark (spec CS-31).
-    static func deployShare(_ deploy: DeployProgress) -> Double {
-        deploy.stepCount > 0 ? min(Double(deploy.step) / Double(deploy.stepCount), 1) : 0
+    /// The rings, and the text while unfolded (spec CL-25, CS-32).
+    static func sessionGlanceWidth(
+        _ sessions: [ClaudeSession], unfolded: Bool = false, codex: DeployProgress? = nil, now: Date = Date()
+    ) -> CGFloat {
+        let rings = IndicatorItem.sessionRings(sessions, codex: codex, now: now)
+        guard !rings.isEmpty else { return 0 }
+        let text = unfolded ? textWidth(sessionsGlanceText(sessions, codex: codex, now: now), size: 10, weight: .semibold) + 2 : 0
+        return ringsWidth(rings.count) + text
+    }
+}
+
+extension IndicatorItem {
+    /// The current Claude session's ring, then a Codex deploy's (spec CL-25, CL-27).
+    static func sessionRings(_ sessions: [ClaudeSession], codex: DeployProgress?, now: Date = Date()) -> [SessionGlanceCapsule.Ring] {
+        let claude = currentSession(sessions, now: now).map {
+            SessionGlanceCapsule.Ring(state: $0.state, deploy: $0.deploy.flatMap { $0.isOnRing(now: now) ? $0 : nil })
+        }
+        return (claude.map { [$0] } ?? []) + (codex.map { [SessionGlanceCapsule.Ring(deploy: $0)] } ?? [])
     }
 }

@@ -11,8 +11,8 @@ enum IndicatorItem: Identifiable, Equatable {
     /// ring widens to the right with the reset time and an X (spec PV-58).
     case usage([UsageLimit], unfolded: Bool = false)
     /// The Claude Code sessions: the current one's state or deploy step beside the ring, all of
-    /// them in its drop-down (spec CS-27, CS-28); hovered, its text unfolds (spec CS-32).
-    case sessions([ClaudeSession], unfolded: Bool = false)
+    /// them in its drop-down (spec CS-27, CS-28); hovered, its text unfolds (spec CS-32); a Codex deploy's ring (CL-27).
+    case sessions([ClaudeSession], unfolded: Bool = false, codex: DeployProgress? = nil)
     /// Claude is writing an answer in the chat (spec CC-4).
     case working
     /// A device whose battery is low (spec BT-3).
@@ -82,7 +82,7 @@ enum IndicatorItem: Identifiable, Equatable {
             IndicatorLayout.ringsWidth(IndicatorItem.usageRings(limits).count)
                 + (unfolded ? IndicatorLayout.usageUnfoldWidth(for: limits) : 0)
         case .working: IndicatorLayout.ringSlotWidth
-        case .sessions(let sessions, let unfolded): IndicatorLayout.sessionGlanceWidth(sessions, unfolded: unfolded)
+        case .sessions(let list, let unfolded, let codex): IndicatorLayout.sessionGlanceWidth(list, unfolded: unfolded, codex: codex)
         case .battery(let device, let unfolded):
             IndicatorLayout.batterySlotWidth + (unfolded ? IndicatorLayout.batteryUnfoldWidth(for: device) : 0)
         case .tasks(let count): count.count > 9 ? IndicatorLayout.tasksSlotWidth + 7 : IndicatorLayout.tasksSlotWidth
@@ -119,7 +119,7 @@ enum IndicatorItem: Identifiable, Equatable {
         // Unfolded beside the notch, nothing drops down (spec PV-58).
         case .usage(_, true): 0
         case .usage(let limits, false): IndicatorLayout.usageLabelHeight(limits, [])
-        case .sessions(let sessions, _): IndicatorLayout.usageLabelHeight([], sessions)
+        case .sessions(let sessions, _, _): IndicatorLayout.usageLabelHeight([], sessions)
         }
     }
 
@@ -132,7 +132,7 @@ enum IndicatorItem: Identifiable, Equatable {
     /// The cover left of the notch; on the right the tasks next to it, the others, and the
     /// usage ring and the sessions at the far right (spec CS-29, CS-30).
     static func items(
-        meetings: [CalendarEvent], usage: [UsageLimit]?, sessions: [ClaudeSession] = [],
+        meetings: [CalendarEvent], usage: [UsageLimit]?, sessions: [ClaudeSession] = [], codexDeploy: DeployProgress? = nil,
         working: Bool = false, lowBatteries: [BatteryDevice] = [], tasks: TaskCount? = nil,
         music: MusicIndicator.Glance? = nil, stats: Int? = nil, recording: ScreenRecordingState? = nil,
         tools: ToolsGlance? = nil, teams: (TeamsMeeting, Date)? = nil, cleaner: CleanerService.NotchGlance? = nil,
@@ -148,7 +148,7 @@ enum IndicatorItem: Identifiable, Equatable {
             + lowBatteries.map { .battery($0) } + (stats.map { [.stats($0)] } ?? [])
             + (soon ? [] : toolsItem) + (cleaner.map { [.cleaner($0)] } ?? [])
             + (focus.map { [.focus($0)] } ?? []) + (working ? [.working] : [])
-            + (usage.map { [.usage($0)] } ?? []) + (sessions.isEmpty ? [] : [.sessions(sessions)])
+            + (usage.map { [.usage($0)] } ?? []) + (sessions.isEmpty && codexDeploy == nil ? [] : [.sessions(sessions, codex: codexDeploy)])
     }
 
     /// The slot of each icon left of the notch, from the notch outwards: the meeting icon stands
