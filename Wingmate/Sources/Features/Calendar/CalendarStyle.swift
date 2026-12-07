@@ -28,22 +28,34 @@ extension CalendarColor {
 }
 
 /// "Join" button; opens the meeting in the default browser. One look everywhere, the Days
-/// tile's: a blue capsule with a filled camera and white "Join" (spec K-27).
+/// tile's: a blue capsule with a filled camera and white "Join" (spec K-27). Where "Join" does
+/// not fit, only the camera shows (spec PV-77).
 struct JoinButton: View {
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Label("Join", systemImage: "video.fill")
-                .font(.notch(size: 10, weight: .semibold))
-                .padding(.horizontal, 7)
-                .frame(height: 17)
-                .foregroundStyle(.white)
-                .background(Capsule(style: .continuous).fill(CalendarStyle.joinBlue))
-                .contentShape(Capsule())
+            ViewThatFits(in: .horizontal) {
+                capsule(Label("Join", systemImage: "video.fill"))
+                capsule(Label("Join", systemImage: "video.fill").labelStyle(.iconOnly))
+            }
         }
         .buttonStyle(.notch)
         .notchHover(.capsule)
+        .help("Join")
+        // Join is offered the room before the title beside it truncates.
+        .layoutPriority(1)
+    }
+
+    private func capsule(_ label: some View) -> some View {
+        label
+            .font(.notch(size: 10, weight: .semibold))
+            .padding(.horizontal, 7)
+            .frame(height: 17)
+            .foregroundStyle(.white)
+            .background(Capsule(style: .continuous).fill(CalendarStyle.joinBlue))
+            .contentShape(Capsule())
+            .fixedSize()
     }
 }
 

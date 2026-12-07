@@ -157,6 +157,8 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
 - Connected devices (which kinds show when they connect or disconnect) are set in Settings ›
   Notifications too.
 - Black notifications under the notch and small notices beside the notch are in Settings › Appearance.
+  With notices beside the notch, a notification that comes while the pointer is on the notch waits
+  until the pointer leaves it.
 
 ### Chats: Beeper, Google Chat, Teams, Mail
 - Unread Beeper and Google Chat conversations as cards; click one to read it and reply here. An

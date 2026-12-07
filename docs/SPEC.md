@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.28 elfogadva** · Utolsó módosítás: 2026-12-07 (v1.28.0)
+> Állapot: **v1.28 elfogadva** · Utolsó módosítás: 2026-12-07 (v1.28.1)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -722,6 +722,8 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | PV-73 | (v0.104) **Kis értesítések a notch mellett, Wings nélkül (PV-66 helye):** a választó helyett *Settings › Appearance*, a **Wingmate Wings** alatt kapcsoló: **Small notices beside the notch**. Bekapcsolva minden kis lenyíló (értesítés, eszköz, Claude/ChatGPT kész, kérdés, frissítés, letöltés, meeting- és zeneszám-bejelentés, hover-részletek) a notch vonalában, két oldalt jelenik meg, mint Wings módban; a többi Wings-funkció (hoverre szétnyíló szárnyak) ettől nem kapcsol be. Kikapcsolva lenyílnak. A korábbi választás (vagy ha nem volt, a Wings mód) adja a kezdőállapotot. A bejövő hívás és a képernyőkép-bélyegkép továbbra is lenyílik. |
 | PV-74 | (v0.106) **Join a kinyíló rész elején (PV-67, PV-69, PV-9 módosítása):** a notch mellett kinyíló meeting-részletekben a **Join** gomb (ha van link) a kinyíló rész **notchhoz legközelebbi** helyére kerül, így hover után az egér rögtön odaér: a hoverre kinyíló visszaszámlálónál közvetlenül a visszaszámláló mellett (Join, név, idő, X), a bejelentett meeting jobb szárnyán legbelül (Join, idő, X), a Calendar Wings jobb szárnyán legbelül (Join, cím). A lenyíló (nem a notch melletti) meeting-sor (K-8h) nem változik. |
 | PV-75 | (v1.2) **Nagy kijelzőn több adat a Wingsben:** ha a kijelző legalább 1800 pt széles (pl. külső monitor), a szárnyak többet mutatnak: Calendar – a következő esemény után még legfeljebb 2 esemény (idő + cím); Notifications – legfeljebb 9 app (5 helyett); Clipboard – oldalanként 5 elem (3 helyett); Tray – 8 fájl (4 helyett); Batteries – 8 eszköz (4 helyett); Stats – 8 eszköz a „+N” előtt (4 helyett); Weather – a jelenlegi idő mellett a következő 6 óra hőmérséklete és a mai max/min. A 2/3-os szélességhatár (PV-4) marad. |
+| PV-76 | (v1.28.1, PV-39 kiterjesztése) **Értesítés vár, amíg az egér a notchon van:** ha a kis értesítések helye *Beside the notch* (PV-66), és az egér a (csukott) notchon áll, a közben érkező értesítés nem ugrik fel; amint az egér elhagyja a notchot, a legfrissebb megjelenik. |
+| PV-77 | (v1.28.1, K-27 kiegészítése) **Join helyhiányban csak kamera:** ha a Join gomb szövege nem fér ki (pl. a notch melletti szárnyon), a gombon csak a kis kamera ikon látszik; hoverre a súgó *Join*. |
 | C-5 | A Beállítások **App badges** és **Notifications** fülén keresőmező szűri az alkalmazások listáját. |
 
 ## 4p. Akkumulátorok (v0.26)
@@ -2159,6 +2161,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.28.1** | Teszt build: az értesítés vár, amíg az egér a notchon van, ha a kis értesítések a notch mellett állnak (PV-76); a Join gomb helyhiányban csak kamera ikon (PV-77) |
 | **v1.28.0** | Publikus kiadás: az 1.27.1–1.27.3 teszt buildek újdonságai; a design-finomítások alapból élnek, erősebb értékekkel (D-49); a notch melletti AI-kör el nem indult sessionnél a valós százalékot írja „Usage high” helyett (PV-58) |
 | **v1.27.3** | Teszt build: Design refinements próbakapcsoló (D-43…D-48): lágy fény a Black over glass határán, accent hover, nyomás-rugózás, elválasztók a listákban, crossfade modulváltáskor |
 | **v1.27.2** | Teszt build: a Liquid glass stílus (LG-1…LG-9) megszűnt, a régi Liquid glass design neve visszaáll; halkabb határvonal a Black over glassnál (D-42); hover a Toggles csempéin (QT-19) |

@@ -16,8 +16,8 @@ extension NotificationService {
         // During a Focus it is listed without popping up (spec E-20d). While the screen is shared it
         // still pops up: Wingmate's windows are left out of the share (spec N-31).
         guard popsUp(notification) else { return }
-        // The pointer rests on the one beside the notch: the newer one waits (spec PV-39).
-        if !peekHolders.isEmpty, peek != nil {
+        // The pointer rests on the one beside the notch, or on the notch: the newer one waits (spec PV-39, PV-76).
+        if !peekHolders.isEmpty {
             heldPeek = notification
             return
         }

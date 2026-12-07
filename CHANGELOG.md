@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.28.1] - 2026-12-07
+
+### Changed
+- With small notices *Beside the notch*, a notification that arrives while the pointer is on the closed notch waits and pops up once the pointer leaves the notch (PV-76). The user guide mentions it.
+- Where the **Join** button's text does not fit (e.g. on the wings beside the notch), only the camera icon shows; its tooltip says Join (PV-77).
+
 ## [1.28.0] - 2026-12-07
 
 Public release: everything from the 1.27.1–1.27.3 test builds, and:
