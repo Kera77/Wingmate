@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.28.5] - 2026-12-07
+
 ### Changed
 - The AI usage ring and the session ring are one pill: the usage number left, a thin divider, the session's icon in its colour right. The pill's outline shows the usage, or the Claude deploy's steps (fading between the two), with the step count ("3/7") in place of the icon; only the number without a session; a Codex deploy gets a small pill of its own (CL-29). Tour unchanged; the AI usage and Sessions tips, the AI module description and the user guide updated.
 
