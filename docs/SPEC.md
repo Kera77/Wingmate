@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.28 elfogadva** · Utolsó módosítás: 2026-12-07 (v1.28.2)
+> Állapot: **v1.28 elfogadva** · Utolsó módosítás: 2026-12-07 (v1.28.3)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1831,6 +1831,7 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | R-34 | (v1.22.0, hiba, R-24, R-25 javítása) **Az egész hónap kiválasztható:** a feladat részleteiben lenyíló havi naptárban mindig az egész hónap látszik és kattintható, az első hét is (nem vágódik le). Ha a notch a naptár kinyílásakor nő, a görgetés a növekedés után is igazodik, hogy a naptár teljesen látsszon. |
 | R-35 | (v1.24.0, hiba, R-32 módosítása) **Nincs sötét villanás a részleteknél:** amíg az üveg mérete animálódik, a rendszer sötétebben rajzolja; ezért a feladat részleteinél a notch animáció nélkül, egyből veszi fel az új méretét. |
 | R-36 | (v1.24.1, hiba, R-24 javítása) **A hónap a dobozában nyílik:** a feladat részleteiben a nap kinyitásakor a havi naptár a saját dobozán belül, levágva jelenik meg, nem csúszik át a többi szöveg felett. |
+| R-37 | (v1.28.3, hiba, R-26 javítása) **Egy oszlopban a határidők:** a notch alatti feladatlistában, ha bármelyik sorban látszik a lejárt feladat órája és X-e, a többi sor is kihagyja nekik a helyet, így a határidő-szövegek (pl. „today, 15:00”) egymás alatt egy vonalban maradnak. |
 | TT-17 | (TT-16 módosítása) **Uninstall belépés nélkül:** a sor piros *Uninstall* gombja nem nyitja meg az appot: a sor helyén megerősítő kérdés jelenik meg („Uninstall Slack and its files (1.2 GB)?”, *Cancel* és piros *Uninstall*), és jóváhagyásra az app **minden hozzá tartozó fájljával** a Kukába kerül (TT-4, TT-5, TT-12). Futó appnál a sorban az Uninstall helyén **kék *Quit*** gomb áll, ami kérdés nélkül kilépteti az appot; utána jelenik meg az Uninstall. A részletekben is a *Quit* kék, és kérdés nélkül léptet ki. |
 | TT-18 | **Lemezsáv:** a Cleaner fejléce alatt vékony, színes sáv a lemezről: az átnézett **appok**, **gyorsítótárak**, **maradványok**, egyéb foglalt hely és a **szabad** hely aránya, alatta kis jelmagyarázat a méretekkel. Átnézés előtt csak a foglalt és a szabad hely. |
 | TT-19 | **Második oszlop az app részleteinek:** az *Apps* fülön egy appra kattintva a lista a helyén marad (keskenyebben), és **jobbról beúszik** a második oszlop az app részleteivel: ikon, név, méret, utolsó használat, futó appnál kék *Quit*, piros *Uninstall* és a hozzá tartozó fájlok jelölőkkel. A kiválasztott app sora kiemelt; az X vagy a swipe (TT-14) visszacsukja az oszlopot. A részletek megnyitva a sorok Uninstall gombja és mérete helyet ad (a második oszlopban látszik). Ha a modul túl keskeny (480 pt alatt), a részletek a lista helyén nyílnak, mint eddig. |
@@ -2062,6 +2063,7 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | K-37 | (v1.21.4) A foglalás **elfoglaltként** kerül be, és a listában, az idővonalon és a visszaszámlálóban ugyanolyan, mint a többi esemény. |
 | K-38 | (v1.22.0, K-35 módosítása) **Alapértelmezett naptár a foglalásnál:** az időfoglalás űrlapján mindig látszik a célnaptár (naptár és fiók neve) választóként; amit ott választasz, az lesz az **alapértelmezett** a következő foglalásokhoz is. A *Settings › Calendar* alatt **Default calendar for blocked time** néven állítható. |
 | K-39 | (v1.23.0, hiba, K-38 javítása) Az űrlap naptárválasztó mezője csak a kiválasztott naptár nevének végéig ér; ha a név nem fér ki, levágódik, nem lóg túl. |
+| K-40 | (v1.28.3, K-8e bővítése) **Felpöccintés:** a meeting visszaszámlálóra hoverezve **két ujjal felfelé swipe**-olva a visszaszámláló eltűnik, ugyanúgy, mintha az X-re kattintanánk. A bejelentett meeting sora (PV-67) továbbra is csak összecsukódik, a visszaszámláló marad. |
 | AI-39 | (v1.19.2) **Sablonok gomb kiemelés nélkül:** az AI modul fejlécének sablon-gombja (előre beállított promptok) hoverre nem kap háttér-kiemelést; csak az ikon színe lesz kicsit erősebb. |
 
 ## 4ő-X. My Day: a nap áttekintése (v1.24.3)
@@ -2164,6 +2166,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.28.3** | Teszt build: meeting visszaszámláló eltüntetése felpöccintéssel (K-40); a feladatlista határidői egy oszlopban (R-37) |
 | **v1.28.2** | Teszt build: session karika a usage karika méretében, rajta a deploy, közös halvány alap (CL-25, CL-26); AI-nként külön Codex-deploy karika, zöld pipa és eltűnés 2 perc után (CL-27) |
 | **v1.28.1** | Teszt build: az értesítés vár, amíg az egér a notchon van, ha a kis értesítések a notch mellett állnak (PV-76); a Join gomb helyhiányban csak kamera ikon (PV-77) |
 | **v1.28.0** | Publikus kiadás: az 1.27.1–1.27.3 teszt buildek újdonságai; a design-finomítások alapból élnek, erősebb értékekkel (D-49); a notch melletti AI-kör el nem indult sessionnél a valós százalékot írja „Usage high” helyett (PV-58) |

@@ -272,7 +272,8 @@ extension NotchController {
         let row = collapsedRow()
         let (items, layout) = (row.items, row.layout)
         if let handled = handleDevicePeekScroll(event) ?? handleOverdueScroll(event, items: items, layout: layout)
-            ?? handleTaskListScroll(event, items: items, layout: layout) {
+            ?? handleTaskListScroll(event, items: items, layout: layout)
+            ?? handleMeetingCountdownScroll(event, items: items, layout: layout) {
             return handled
         }
         if let handled = handleBesideMeetingScroll(event) ?? handleUsagePopupScroll(event, items: items, layout: layout) {

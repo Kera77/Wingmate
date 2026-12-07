@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.28.3] - 2026-12-07
+
+### Changed
+- Hovering a meeting countdown beside the notch, a two-finger swipe up hides it, as its X does (K-40). The Calendar tip and the user guide mention it; the tour needed no change.
+
+### Fixed
+- In the tasks drop-down under the notch the due times stay in one column: rows without the clock and X of an overdue task keep their room empty (R-37).
+
 ## [1.28.2] - 2026-12-07
 
 ### Changed

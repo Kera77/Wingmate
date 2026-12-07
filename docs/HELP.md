@@ -126,6 +126,7 @@ swipe up over it with two fingers. Open My Day on the first unlock turns this of
 - The enlarge icon opens the month view with an agenda for the next two weeks. With Weather as a tab
   it sits in the row of the Calendar and Weather tabs, otherwise at the strip's end.
 - Before a meeting a countdown waits beside the closed notch; hover it for the name and Join.
+  To hide it, click its X or swipe up with two fingers while the pointer is on it.
   Settings › Calendar sets the countdown and how many minutes before it starts.
 - Calendar access is granted in Settings › Calendar.
 
