@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.27 elfogadva** · Utolsó módosítás: 2026-12-06 (v1.27.3)
+> Állapot: **v1.28 elfogadva** · Utolsó módosítás: 2026-12-07 (v1.28.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -860,6 +860,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-46 | (v1.27.3) **Nyomás-rugózás:** D-43 mellett a notch gombjai nyomásra rugósan 0,96-ra húzódnak össze az átlátszóság-váltás mellett; csökkentett mozgásnál nem. |
 | D-47 | (v1.27.3) **Elválasztók a listákban:** D-43 mellett Black és Black over glass designban a naptár-lista és a vágólap sorai kitöltött doboz helyett alul 0,5 pt-os, 6%-os vonalat kapnak. |
 | D-48 | (v1.27.3) **Crossfade modulváltáskor:** D-43 mellett modulváltáskor a régi modul tartalma elhalványul, az új előtűnik, a csúszás mellett (S-5); húzás közben nem. |
+| D-49 | (v1.28.0, D-43…D-48 módosítása) **A finomítások alapból élnek:** a *Design refinements* kapcsoló megszűnt, a D-44…D-48 mindig él (a tárolt beállítás törlődik). Erősebb értékek: nyomásra **0,93**-ra húzódnak a gombok (D-46), a bekapcsolt Toggles-csempe hoverre **+15%** világosabb (D-45), a lista-elválasztó **10%**-os fehér (D-47); a fénycsík (D-44) marad. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -2158,6 +2159,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.28.0** | Publikus kiadás: az 1.27.1–1.27.3 teszt buildek újdonságai; a design-finomítások alapból élnek, erősebb értékekkel (D-49); a notch melletti AI-kör el nem indult sessionnél a valós százalékot írja „Usage high” helyett (PV-58) |
 | **v1.27.3** | Teszt build: Design refinements próbakapcsoló (D-43…D-48): lágy fény a Black over glass határán, accent hover, nyomás-rugózás, elválasztók a listákban, crossfade modulváltáskor |
 | **v1.27.2** | Teszt build: a Liquid glass stílus (LG-1…LG-9) megszűnt, a régi Liquid glass design neve visszaáll; halkabb határvonal a Black over glassnál (D-42); hover a Toggles csempéin (QT-19) |
 | **v1.27.1** | Teszt build: Liquid glass stílus a Wingmate designok fölött (LG-1…LG-9): Clear ↔ Tinted csúszka, üveg vezérlők, cseppként szétváló modul-ikonsor, lágy görgetési szél, kerekebb sarkok; a régi Liquid glass design neve Glass (LG-2) |

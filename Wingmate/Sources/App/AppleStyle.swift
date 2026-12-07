@@ -15,9 +15,6 @@ enum AppleStyle {
     /// The trial crisp look (spec D-18): deeper glass, lighter fills, stronger text. On by default.
     nonisolated static let crispKey = "crispLook"
     nonisolated static var crisp: Bool { UserDefaults.standard.object(forKey: crispKey) as? Bool ?? true }
-    /// The trial design refinements (spec D-43…D-48). Off by default.
-    nonisolated static let refinedKey = "designRefinements"
-    nonisolated static var refined: Bool { UserDefaults.standard.bool(forKey: refinedKey) }
 
     // MARK: - Type (spec D-15a)
 
@@ -154,7 +151,6 @@ private struct AppleHoverButtonStyle: ButtonStyle {
         let configuration: ButtonStyleConfiguration
         @Environment(\.isEnabled) private var isEnabled
         @Environment(\.notchHover) private var hover
-        @AppStorage(AppleStyle.refinedKey) private var refined = false
         @State private var isHovered = false
 
         var body: some View {
@@ -171,7 +167,7 @@ private struct AppleHoverButtonStyle: ButtonStyle {
                     case .grow, .custom: EmptyView()
                     }
                 }
-                .scaleEffect(squeezes && configuration.isPressed ? 0.96 : (grows && isHovered ? 1.08 : 1))
+                .scaleEffect(squeezes && configuration.isPressed ? 0.93 : (grows && isHovered ? 1.08 : 1))
                 .opacity(configuration.isPressed ? 0.7 : 1)
                 .onHover { isHovered = isEnabled && $0 }
                 .animation(Motion.hover, value: isHovered)
@@ -179,7 +175,7 @@ private struct AppleHoverButtonStyle: ButtonStyle {
         }
 
         /// A small springy squeeze on press (spec D-46).
-        private var squeezes: Bool { refined && !AppleStyle.reducesMotion }
+        private var squeezes: Bool { !AppleStyle.reducesMotion }
     }
 }
 

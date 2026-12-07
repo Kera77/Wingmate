@@ -265,7 +265,7 @@ struct ClaudeUsageTests {
         service.claudeCodeBusy = { true }
         service.setLoadedState([session(75)])
         #expect(service.notchLimits?.first?.account == nil)
-        #expect(IndicatorItem.usageResetText(service.notchLimits ?? []) == "Usage high")
+        #expect(IndicatorItem.usageResetText(service.notchLimits ?? []) == "Session 75%")
     }
 
     /// Spec CL-8: the sign-in link, PKCE (RFC 7636 example) and the account's name.

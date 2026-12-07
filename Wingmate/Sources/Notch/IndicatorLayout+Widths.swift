@@ -156,7 +156,10 @@ extension IndicatorItem {
         // The weekly limit of the same account after it (spec CL-16).
         let weekly = limits.first { $0.isWeekly && $0.account == nearest?.account }
             .map { " · Week \(Int($0.utilization.rounded()))%" } ?? ""
-        guard let reset = nearest?.resetsAt else { return name + "Usage high" + weekly }
+        // A session not yet started has no reset time: its real share, not a warning.
+        guard let reset = nearest?.resetsAt else {
+            return name + "Session \(Int((nearest?.utilization ?? 0).rounded()))%" + weekly
+        }
         return name + (name.isEmpty ? "Resets " : "resets ") + UsageAlerts.resetText(reset, now: now) + weekly
     }
 }

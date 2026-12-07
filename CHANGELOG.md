@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-07
+
+Public release: everything from the 1.27.1–1.27.3 test builds, and:
+
+### Changed
+- The design refinements are always on; the *Design refinements* switch is gone. Buttons squeeze a little more on press, hovered Toggles tiles that are on get a brighter blue, and list hairlines are a bit stronger; the glow under the Black over glass line stays (D-49). The user guide no longer mentions the switch.
+
+### Fixed
+- The AI ring beside the notch said "Usage high" on hover when the session had not started yet (no reset time); it now shows the session's real share, e.g. "Session 0% · Week 51%" (PV-58).
+
 ## [1.27.3] - 2026-12-06
 
 ### Added

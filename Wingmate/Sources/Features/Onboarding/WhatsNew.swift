@@ -39,7 +39,8 @@ struct WhatsNewRelease: Sendable, Hashable {
 /// What each version brought, newest first (spec WN-4). Every user-visible feature or change
 /// gets a short line here in the same change; the CHANGELOG is the long version.
 enum WhatsNew {
-    static let releases: [WhatsNewRelease] = testBuilds128 + [
+    static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.28.0", sections: publicSections1280),
         WhatsNewRelease(version: "1.27.0", sections: publicSections1270),
         WhatsNewRelease(version: "1.26.0", sections: publicSections1260),
         WhatsNewRelease(version: "1.25.0", sections: publicSections1250),
