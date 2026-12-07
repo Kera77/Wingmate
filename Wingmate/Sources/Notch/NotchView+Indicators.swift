@@ -73,7 +73,6 @@ extension NotchView {
         row.music = music
         row.showsMusicPlayer = model.shownIndicator != nil
         row.stats = stats
-        row.ringDeploy = { [sessions = notices.sessions] in sessions.ringDeploy(for: $0) }
         row.usagePopup = notices.sessions.popupShown
         row.showsTaskList = model.shownIndicator != nil
         row.expandSession = { id in withAnimation(Self.quickAnimation) { notices.sessions.expandedID = id } }
@@ -129,7 +128,8 @@ extension NotchView {
     var indicatorItems: [IndicatorItem] {
         let items = IndicatorItem.items(
             meetings: calendarIndicator.events, usage: claudeUsage.notchLimits(sessionsPopup: notices.sessions.popupShown),
-            sessions: notices.sessions.notchSessions(), working: chatIndicator.isWorking,
+            sessions: notices.sessions.notchSessions(), codexDeploy: notices.sessions.ringDeploy(for: .chatgpt),
+            working: chatIndicator.isWorking,
             lowBatteries: battery.warnings, tasks: tasks.shown,
             music: musicIndicator.glance, stats: statsIndicator.slotValues, recording: screenshots.recording,
             tools: ToolsService.shared.glance, teams: TeamsService.shared.indicator, cleaner: CleanerService.shared.notchGlance,

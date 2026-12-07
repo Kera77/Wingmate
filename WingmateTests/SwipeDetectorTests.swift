@@ -181,13 +181,13 @@ struct SpaceSwipeAndSessionGlanceTests {
         let now = Date()
         let session = ClaudeSession(id: "a", project: "Wingmate", state: .working, since: now, lastEvent: now)
         let folded = IndicatorLayout.sessionGlanceWidth([session], now: now)
-        #expect(folded == SessionGlanceCapsule.markSize + 14)
+        #expect(folded == IndicatorLayout.ringSlotWidth)
         #expect(IndicatorLayout.sessionGlanceWidth([session], unfolded: true, now: now) > folded + 20)
         let items = IndicatorItem.unfoldingUsage([.sessions([session])], hovered: 0, wings: false)
         #expect(items == [.sessions([session], unfolded: true)])
-        var deploy = DeployProgress(project: "Wingmate", started: now, updated: now)
-        deploy.stepNames = ["a", "b", "c", "d"]
-        deploy.step = 2
-        #expect(IndicatorLayout.deployShare(deploy) == 0.5)
+        // A Codex deploy gets its own ring after the session's (spec CL-27).
+        let codex = DeployProgress(project: "Other", started: now, updated: now)
+        #expect(IndicatorLayout.sessionGlanceWidth([session], codex: codex, now: now) == IndicatorLayout.ringsWidth(2))
+        #expect(IndicatorItem.items(meetings: [], usage: nil, codexDeploy: codex) == [.sessions([], codex: codex)])
     }
 }

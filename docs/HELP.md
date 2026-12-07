@@ -257,13 +257,16 @@ while a Claude Code session works, ChatGPT while Codex does, Gemini while the An
 above 70% it shows there by itself. Show at notch keeps the ring there below 70% too for the AI whose tab is
 open, each AI on its own. When several are in use or pinned, their rings stand side by side: Claude, ChatGPT,
 Gemini. Keep awake's Until session ends waits for Gemini sessions too. The number in the ring is white, orange
-from 70% and red from 90%. The ring goes after five minutes without a working
+from 70% and red from 90%. The ring goes after two minutes without a working
 session and comes back with the next one. In Wings, the AI tab shows the session's
 percentage on the left and the weekly limit on the right.
 Hover the ring to see your limits: the session and the weekly limit, how much is used and when it
-resets. Beside the ring the current Claude Code session's state stands as a coloured icon (dots while
-working, a question mark when it asks, a raised hand when it needs you, a tick when ready); during a
-deploy a box with a ring that fills step by step, then a seal when deployed or a red sign when it failed.
+resets. Right of it a second ring of the same size shows the current Claude Code session, with its state's
+icon in the middle (dots while working, a question mark when it asks, a raised hand when it needs you, a
+green tick for two minutes once the work is done); a soft shared background behind the two rings shows that
+both belong to the AI. A deploy shows on this session ring, not on the usage ring: one coloured piece per
+step, a box in the middle, then a seal when deployed or a red sign when it failed. The usage ring always
+shows what you have used. A deploy started from Codex gets its own ring after Claude's.
 Hover the icon: the full text unfolds to the right (for example "5/7 CI and release build") and the
 list of every running session and how each one stands drops down. When a new session starts this list drops down
 for a moment by itself. A second Claude account can be added in

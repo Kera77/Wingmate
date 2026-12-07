@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.28 elfogadva** · Utolsó módosítás: 2026-12-07 (v1.28.1)
+> Állapot: **v1.28 elfogadva** · Utolsó módosítás: 2026-12-07 (v1.28.2)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -512,6 +512,9 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-22 | (CL-6, CL-17 és CL-18 módosítása) **Fehér szám a karikában:** a notch melletti usage karikában a szám 70% alatt **fehér**, 70–90% között narancs, 90% felett piros (CL-18 szerint a világosabb piros meleg accentű üvegen). A karika vonalának színe nem változik (kék → narancs → piros). Az akku- és más karikák nem változnak. |
 | CL-23 | (CL-6, CL-20 és CS-18 bővítése) **Deploy a karikán:** amíg egy deploy látszik (CS-18…CS-22, a „Deployed” 10 perce is), a karika vonala helyett **annyi körbefutó szakasz**, ahány lépése a deploynak van, fentről az óra járásával; a szám marad a usage %-a (CL-22). Színek, mint a lenyíló sávjában: kész lépés zöld, a futó kék és **pulzál**, hátralévő szürke, elbukott piros; „Deploy stalled?” alatt a futó szakasz szürke, nem pulzál; „Deployed” alatt mind zöld. Deploy alatt a karika **70% alatt és X után is** látszik. Minden AI karikája a saját deployját mutatja (Claude Code-ból indítva a Claude-é, Codexből a ChatGPT-é, ismeretlennél a Claude-é); ha egyszerre több AI-nál fut, egyszerre mindegyik karikán. Egy karikán több deploynál a legutóbb indított. A lenyíló nem változik. Pill módban is (kisebb karika, D-31). |
 | CL-24 | (v1.24.1, CL-6b, CL-20 és CL-23 módosítása) **A karika csak használat közben:** a kész deploy a karikán **1 percig** látszik, utána visszajön a usage (a munkamenet sorában a „Deployed” 10 percig marad, CS-21). Ha **5 perce** egy munkamenet sem dolgozik, és nem vár válaszra, a karika eltűnik, kitűzve is; a következő munkánál visszajön. Az Esc-kel megszakított munkamenet nem küld eseményt: 15 perc csend után nem számít dolgozónak (válaszra várónál és háttérfeladatnál 2 óra). |
+| CL-25 | (v1.28.2, CL-23, CS-27 és CS-31 módosítása) **Session karika a usage mellett:** a munkamenet állapota nem kis kapszulában, hanem a usage karikával **egyforma méretű karikán** áll (Pill módban ugyanúgy kisebb, D-31), a usage karika jobb oldalán (CS-30). A karika az állapot színében, közepén az ikonja (CS-31: Working narancs, Asks, Needs you; kész: **zöld pipa**). **A deploy ezen a karikán látszik** (CL-23 szakaszai, színei és pulzálása, közepén `shippingbox`, majd Deployed / Deploy failed ikonja), a usage karika **mindig a fogyasztást** mutatja, deploy alatt is. Hoverre a szöveg jobbra nyílik ki (CS-32), a usage és a session lenyílója külön marad (CS-28). |
+| CL-26 | (v1.28.2) **Közös alap:** amikor a usage és a session karika is látszik, mögöttük egy **halvány közös kapszula** áll, így látszik, hogy mindkettő az AI-hoz tartozik. Csak usage karikánál nincs alap. |
+| CL-27 | (v1.28.2, CL-23 és CL-24 módosítása) **AI-nként külön, 2 perc után eltűnik:** ha egyszerre Claude- és Codex-deploy fut, a Claude session karikája mellett egy **ChatGPT session karika** is áll a Codex deployjával (Codex-munkamenetet a Wingmate nem követ, ezért ez csak deploy alatt látszik). A session karika csak akkor látszik, ha van futó munkamenet (vagy deploy); a munka végén **2 percig zöld pipát** mutat, utána eltűnik. Ha **2 perce** egy munkamenet sem dolgozik és nem vár válaszra, a usage karika is eltűnik (CL-24 5 perce helyett). |
 
 ---
 
@@ -2161,6 +2164,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.28.2** | Teszt build: session karika a usage karika méretében, rajta a deploy, közös halvány alap (CL-25, CL-26); AI-nként külön Codex-deploy karika, zöld pipa és eltűnés 2 perc után (CL-27) |
 | **v1.28.1** | Teszt build: az értesítés vár, amíg az egér a notchon van, ha a kis értesítések a notch mellett állnak (PV-76); a Join gomb helyhiányban csak kamera ikon (PV-77) |
 | **v1.28.0** | Publikus kiadás: az 1.27.1–1.27.3 teszt buildek újdonságai; a design-finomítások alapból élnek, erősebb értékekkel (D-49); a notch melletti AI-kör el nem indult sessionnél a valós százalékot írja „Usage high” helyett (PV-58) |
 | **v1.27.3** | Teszt build: Design refinements próbakapcsoló (D-43…D-48): lágy fény a Black over glass határán, accent hover, nyomás-rugózás, elválasztók a listákban, crossfade modulváltáskor |

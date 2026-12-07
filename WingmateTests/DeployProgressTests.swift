@@ -140,8 +140,8 @@ struct DeployProgressTests {
         #expect(done.isShown(now: Date(timeIntervalSince1970: 1161)))
     }
 
-    /// Spec CL-24, KA-17: at work, five idle minutes, then done; one cut off does not count for ever.
-    @Test func aSessionIsBusyUntilFiveMinutesAfterItStopped() throws {
+    /// Spec CL-24, CL-27, KA-17: at work, two idle minutes, then done; one cut off does not count for ever.
+    @Test func aSessionIsBusyUntilTwoMinutesAfterItStopped() throws {
         let service = ClaudeSessionService()
         service.popupEnabled = { false }
         let start = Date(timeIntervalSince1970: 100_000)
@@ -157,8 +157,8 @@ struct DeployProgressTests {
         let stop = start.addingTimeInterval(600)
         try send("Stop", stop)
         #expect(!service.hasUnfinishedWork(now: stop))
-        #expect(service.isBusy(now: stop.addingTimeInterval(4 * 60)) == true)
-        #expect(service.isBusy(now: stop.addingTimeInterval(6 * 60)) == false)
+        #expect(service.isBusy(now: stop.addingTimeInterval(1 * 60)) == true)
+        #expect(service.isBusy(now: stop.addingTimeInterval(3 * 60)) == false)
         #expect(!KeepAwake.sessionsEnded(lastWork: stop, now: stop.addingTimeInterval(179)))
         #expect(KeepAwake.sessionsEnded(lastWork: stop, now: stop.addingTimeInterval(180)))
     }

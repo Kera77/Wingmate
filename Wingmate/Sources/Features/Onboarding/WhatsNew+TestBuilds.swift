@@ -3,6 +3,12 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.28.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds129: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.28.2", items: [
+            WhatsNewItem(symbol: "circle.circle", title: "Session ring beside the usage",
+                         text: "The session's state and its deploy show on a ring as large as the usage, on a shared background."),
+            WhatsNewItem(symbol: "checkmark.circle", title: "Green tick, then gone",
+                         text: "The usage ring always shows what you used; both rings go two minutes after the work is done.")
+        ]),
         WhatsNewRelease(version: "1.28.1", items: [
             WhatsNewItem(symbol: "bell.badge", title: "Notifications wait on the notch",
                          text: "With notices beside the notch, a new one waits while the pointer is on the notch."),

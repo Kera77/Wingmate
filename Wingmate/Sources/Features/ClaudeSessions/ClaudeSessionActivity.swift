@@ -103,10 +103,10 @@ extension ClaudeSession {
 }
 
 extension ClaudeSessionService {
-    /// The usage ring goes this long after the last session stopped (spec CL-24).
-    static let idleAfter: TimeInterval = 5 * 60
+    /// The usage ring goes this long after the last session stopped (spec CL-24, CL-27).
+    static let idleAfter: TimeInterval = 2 * 60
 
-    /// A session is at work, or was within five minutes (spec CL-20, CL-24); nil while no session
+    /// A session is at work, or was within two minutes (spec CL-20, CL-24); nil while no session
     /// has reported in since Wingmate started.
     func isBusy(now: Date = Date()) -> Bool? {
         if sessions.contains(where: { $0.isAtWork(now: now) }) { return true }
@@ -114,7 +114,7 @@ extension ClaudeSessionService {
     }
 
     /// The sessions beside the usage ring: while one works, a deploy shows or a new one dropped
-    /// them down; gone five minutes after the last work, like the ring (spec CS-27, CL-24).
+    /// them down; gone two minutes after the last work, like the ring (spec CS-27, CL-24).
     func notchSessions(now: Date = Date()) -> [ClaudeSession] {
         guard ClaudeSessionSettings.shared.listsSessions else { return [] }
         let rows = running(now: now)

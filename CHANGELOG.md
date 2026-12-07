@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.28.2] - 2026-12-07
+
+### Changed
+- The Claude Code session's state beside the AI usage ring is now a ring of the same size (smaller in Pill mode too), with the state's icon in the middle; a soft shared background behind the two rings shows that both belong to the AI (CL-25, CL-26).
+- A deploy's steps show on the session ring instead of the usage ring; the usage ring always shows the real usage (CL-25). A Codex deploy gets its own ring after Claude's (CL-27).
+- When the work is done the session ring shows a green tick for two minutes, then goes; the usage ring also goes two minutes (was five) after the last working session (CL-27). The user guide is updated; the tour and the tips needed no change.
+
 ## [1.28.1] - 2026-12-07
 
 ### Changed

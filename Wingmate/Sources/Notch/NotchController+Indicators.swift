@@ -24,7 +24,8 @@ extension NotchController {
     func collapsedRow() -> CollapsedRow {
         let found = IndicatorItem.items(
             meetings: calendar.indicatorEvents, usage: claudeUsage.notchLimits(sessionsPopup: notices.sessions.popupShown),
-            sessions: notices.sessions.notchSessions(), working: chat.isWorking,
+            sessions: notices.sessions.notchSessions(), codexDeploy: notices.sessions.ringDeploy(for: .chatgpt),
+            working: chat.isWorking,
             lowBatteries: battery.warnings, tasks: tasks.shown, music: music.indicator.glance, stats: stats.indicator.slotValues,
             recording: screenshots.recording, tools: ToolsService.shared.glance, teams: TeamsService.shared.indicator,
             cleaner: CleanerService.shared.notchGlance, focus: FocusModeService.shared.active

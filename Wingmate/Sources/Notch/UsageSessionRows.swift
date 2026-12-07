@@ -218,19 +218,31 @@ extension NotchIndicatorView {
     func aiCapsule(_ item: IndicatorItem, now: Date) -> some View {
         switch item {
         case .usage(let limits, let unfolded):
-            let rings = usageRings(IndicatorItem.usageRings(limits), providers: IndicatorItem.usageRingProviders(limits))
+            let rings = usageRings(IndicatorItem.usageRings(limits))
             if unfolded { unfoldedUsage(item, limits: limits, ring: rings, now: now) } else { rings }
-        case .sessions(let sessions, let unfolded):
-            if let session = IndicatorItem.currentSession(sessions, now: now) {
-                let deploy = session.deploy.flatMap { $0.isOnRing(now: now) ? $0 : nil }
-                SessionGlanceCapsule(
-                    state: session.state, deploy: deploy?.phase(now: now), progress: deploy.map(IndicatorLayout.deployShare) ?? 0,
-                    text: IndicatorLayout.sessionGlanceText(session, now: now), unfolded: unfolded
-                )
-                .frame(width: item.slotWidth, height: LevelRing.size, alignment: .leading)
-            }
+        case .sessions(let sessions, let unfolded, let codex):
+            SessionGlanceCapsule(
+                rings: IndicatorItem.sessionRings(sessions, codex: codex, now: now),
+                text: IndicatorLayout.sessionsGlanceText(sessions, codex: codex, now: now), unfolded: unfolded,
+                diameter: ringDiameter, now: now
+            )
+            .frame(width: item.slotWidth, height: ringDiameter, alignment: .leading)
         default:
             EmptyView()
+        }
+    }
+
+    /// One soft capsule behind the usage ring and the session's: both are the AI's (spec CL-26).
+    @ViewBuilder var aiPairBackground: some View {
+        let shown = items.filter { $0.slotWidth > 0 }
+        if let usage = shown.firstIndex(where: { if case .usage = $0 { true } else { false } }),
+           shown.indices.contains(usage + 1), case .sessions = shown[usage + 1] {
+            let start = IndicatorLayout.padding + shown.prefix(usage).reduce(0) { $0 + $1.slotWidth + IndicatorLayout.spacing }
+            let width = shown[usage].slotWidth + IndicatorLayout.spacing + shown[usage + 1].slotWidth
+            Capsule()
+                .fill(Color.white.level(0.08))
+                .frame(width: (width + 6).rounded(), height: ringDiameter + 2)
+                .offset(x: (start - 3).rounded())
         }
     }
 
@@ -239,7 +251,7 @@ extension NotchIndicatorView {
     func aiLabel(_ item: IndicatorItem, now: Date) -> some View {
         switch item {
         case .usage(let limits, _): usageLabel(for: limits, sessions: [], now: now)
-        case .sessions(let sessions, _): sessionsLabel(sessions, now: now)
+        case .sessions(let sessions, _, _): sessionsLabel(sessions, now: now)
         default: EmptyView()
         }
     }
