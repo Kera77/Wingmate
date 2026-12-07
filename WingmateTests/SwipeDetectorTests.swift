@@ -198,8 +198,35 @@ struct SpaceSwipeAndSessionGlanceTests {
         // The Codex deploy has its own small pill (spec CL-29); without a Claude session nothing is in the shared one.
         #expect(IndicatorLayout.claudePillWidth(.sessions([session], codex: codex)) == IndicatorLayout.ringSlotWidth)
         #expect(IndicatorLayout.claudePillWidth(.sessions([], codex: codex)) == 0)
-        // A pill's outline is longer than its circle by its two straight sides.
-        let circle = DeployRingSegments.length(of: CGSize(width: 20, height: 20), capsule: true)
-        #expect(DeployRingSegments.length(of: CGSize(width: 50, height: 20), capsule: true) == circle + 60)
+    }
+
+    @Test func eachOtherAIGetsItsOwnFrameBesideASession() {
+        // Without a session one frame round both rings; with one, ChatGPT's alone and Claude's with the session (spec CL-31).
+        let usage = IndicatorLayout.ringsWidth(2)
+        #expect(IndicatorLayout.pillFrames(rings: 2, usageWidth: usage, session: 0) == [-2...(usage + 2)])
+        let frames = IndicatorLayout.pillFrames(rings: 2, usageWidth: usage, session: 32)
+        #expect(frames.count == 2)
+        #expect(frames[0].upperBound < frames[1].lowerBound)
+        #expect(frames[1].upperBound == usage + IndicatorLayout.spacing + 34)
+        #expect(IndicatorLayout.pillFrames(rings: 0, usageWidth: 0, session: 0).isEmpty)
+    }
+
+    @Test func deployDotsRunDownTheLeftHalf() {
+        // The first step on top, the last at the bottom, all on the left (spec CL-31).
+        let top = DeployDots.point(index: 0, count: 7, radius: 10), bottom = DeployDots.point(index: 6, count: 7, radius: 10)
+        #expect(top.y < 0 && bottom.y > 0 && top.x <= 0 && bottom.x <= 0)
+        #expect(abs(DeployDots.point(index: 0, count: 1, radius: 10).x + 10) < 0.001)
+        let first = DeployDots.arc(index: 0, count: 10), last = DeployDots.arc(index: 9, count: 10)
+        #expect(first.upperBound <= 0.75 && last.lowerBound >= 0.25 && first.lowerBound > last.upperBound)
+        let now = Date()
+        var deploy = DeployProgress(project: "W", started: now, updated: now)
+        #expect(DeployDots.isShown(deploy, now: now, seen: false))
+        deploy.finished = now
+        #expect(DeployDots.isShown(deploy, now: now.addingTimeInterval(1), seen: false))
+        #expect(!DeployDots.isShown(deploy, now: now.addingTimeInterval(3), seen: false))
+        deploy.error = "boom"
+        #expect(DeployDots.isShown(deploy, now: now.addingTimeInterval(30), seen: false))
+        #expect(!DeployDots.isShown(deploy, now: now.addingTimeInterval(30), seen: true))
+        #expect(!DeployDots.isShown(deploy, now: now.addingTimeInterval(61), seen: false))
     }
 }

@@ -143,6 +143,15 @@ extension IndicatorItem {
         return rings.isEmpty ? [0] : rings
     }
 
+    /// The rings in the AI pill: with a session beside it Claude's goes last, next to its session (spec CL-31).
+    static func pillRings(_ limits: [UsageLimit], claudeLast: Bool) -> [Double] {
+        let rings = usageRings(limits)
+        guard claudeLast, let index = usageRingProviders(limits).firstIndex(of: .claude), rings.count > 1 else { return rings }
+        var others = rings
+        let claude = others.remove(at: index)
+        return others + [claude]
+    }
+
     /// Whose each ring is, in `usageRings`' order (spec CL-23).
     static func usageRingProviders(_ limits: [UsageLimit]) -> [AIProvider] {
         let sessions = limits.filter { !$0.isWeekly }
@@ -185,6 +194,22 @@ struct ClockwiseCapsule: Shape {
         )
         path.closeSubpath()
         return path
+    }
+}
+
+extension IndicatorLayout {
+    /// The AI pill's frames along the row, from the usage's start (spec CL-29, CL-31): one round all
+    /// the rings, or with a session one per other AI's ring and one round the last ring and the session.
+    static func pillFrames(rings: Int, usageWidth: CGFloat, session: CGFloat) -> [ClosedRange<CGFloat>] {
+        let end = usageWidth + (usageWidth > 0 && session > 0 ? spacing : 0) + session
+        guard end > 0 else { return [] }
+        guard session > 0, rings > 1 else { return [-2...(end + 2)] }
+        // Each own frame a point inside its slot, so the frames stay apart.
+        let slots = (0..<rings).map { $0 == 0 ? 0 : ringSlotWidth + CGFloat($0 - 1) * extraRingWidth }
+        let own = (0..<rings - 1).map { index in
+            (index == 0 ? -2 : slots[index] + 1)...(slots[index + 1] - 1)
+        }
+        return own + [(slots[rings - 1] + 1)...(end + 2)]
     }
 }
 

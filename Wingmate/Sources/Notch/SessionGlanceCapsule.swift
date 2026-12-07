@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The current session in the AI pill, right of the usage number (spec CL-29): its state's icon in
-/// its colour, during a deploy its steps ("3/7") while the pill's outline shows them. A Codex
-/// deploy gets a small pill of its own after it (CL-27). Hovered, the text unfolds to the right (CS-32).
+/// The current session in the AI pill, right of the usage ring (spec CL-29, CL-31): its state's icon
+/// in its colour, during a deploy its steps ("3/7") with a dot per step on a half circle left of it.
+/// A Codex deploy gets a small pill of its own after it (CL-27). Hovered, the text unfolds to the right (CS-32).
 struct SessionGlanceCapsule: View {
     /// One part: a Claude Code session's state, or only a deploy (Codex's).
     struct Ring: Equatable {
@@ -15,6 +15,9 @@ struct SessionGlanceCapsule: View {
     let unfolded: Bool
     var diameter: CGFloat = LevelRing.size
     let now: Date
+
+    /// The failed deploy whose red dots a hover has taken away (spec CL-31).
+    @State private var seenFailure: Date?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -33,14 +36,20 @@ struct SessionGlanceCapsule: View {
         }
         .fixedSize()
         .help(text)
+        .onChange(of: unfolded) { _, hovered in
+            if hovered, let deploy = rings.compactMap(\.deploy).first(where: { $0.phase(now: now) == .failed }) {
+                seenFailure = deploy.started
+            }
+        }
     }
 
-    /// Claude's session sits in the shared pill; a Codex deploy has its own outline (spec CL-29).
+    /// Claude's session sits in the shared pill; a Codex deploy has a frame of its own (spec CL-29).
     @ViewBuilder private func part(_ ring: Ring) -> some View {
-        if ring.state == nil, let deploy = ring.deploy {
-            AIPillOutline(fraction: 1, color: tint(ring), deploy: deploy, diameter: diameter)
-                .overlay { label(ring).foregroundStyle(tint(ring)) }
-        } else {
+        ZStack {
+            if ring.state == nil, ring.deploy != nil { AIPillFrame() }
+            if let deploy = ring.deploy {
+                DeployDots(deploy: deploy, diameter: AIPillFrame.inner(diameter), seen: seenFailure == deploy.started)
+            }
             label(ring).foregroundStyle(tint(ring))
         }
     }
@@ -96,33 +105,18 @@ struct SessionGlanceCapsule: View {
     }
 }
 
-/// The AI pill's outline (spec CL-29): the usage from the top centre clockwise, or a running
-/// deploy's steps along it (CL-23); the two fade into each other.
-struct AIPillOutline: View {
-    let fraction: Double
-    let color: Color
-    let deploy: DeployProgress?
-    var diameter: CGFloat = LevelRing.size
-
-    private var lineWidth: CGFloat { diameter >= 24 ? 3 : 2 }
+/// The AI pill's frame (spec CL-29, CL-31): a plain grey outline round the usage ring and the session.
+struct AIPillFrame: View {
+    static let lineWidth: CGFloat = 2
 
     var body: some View {
-        ZStack {
-            if let deploy {
-                DeployRingSegments(deploy: deploy, lineWidth: lineWidth, capsule: true)
-                    .transition(.opacity)
-            } else {
-                ZStack {
-                    ClockwiseCapsule().stroke(Color.white.level(0.22), lineWidth: lineWidth)
-                    ClockwiseCapsule()
-                        .trim(from: 0, to: min(max(fraction, 0), 1))
-                        .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                }
-                .transition(.opacity)
-            }
-        }
-        .padding(lineWidth / 2)
-        // Only the switch between usage and deploy fades; the outline itself is not animated.
-        .animation(.easeInOut(duration: 0.35), value: deploy != nil)
+        ClockwiseCapsule()
+            .stroke(Color.white.level(0.22), lineWidth: Self.lineWidth)
+            .padding(Self.lineWidth / 2)
+    }
+
+    /// The ring and the dots inside the frame: a point clear of its line, on an even size (spec D-40).
+    static func inner(_ diameter: CGFloat) -> CGFloat {
+        max(diameter - 2 * (lineWidth + 1), 10)
     }
 }

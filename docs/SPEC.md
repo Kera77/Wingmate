@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.28 elfogadva** · Utolsó módosítás: 2026-12-07 (v1.28.6)
+> Állapot: **v1.28 elfogadva** · Utolsó módosítás: 2026-12-07 (v1.28.7)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -520,6 +520,7 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-27 | (v1.28.2, CL-23 és CL-24 módosítása) **AI-nként külön, 2 perc után eltűnik:** ha egyszerre Claude- és Codex-deploy fut, a Claude session karikája mellett egy **ChatGPT session karika** is áll a Codex deployjával (Codex-munkamenetet a Wingmate nem követ, ezért ez csak deploy alatt látszik). A session karika csak akkor látszik, ha van futó munkamenet (vagy deploy); a munka végén **2 percig zöld pipát** mutat, utána eltűnik. Ha **2 perce** egy munkamenet sem dolgozik és nem vár válaszra, a usage karika is eltűnik (CL-24 5 perce helyett). |
 | CL-29 | (v1.28.5, CL-23, CL-25, CL-26, CL-28, CS-31 és CS-32 módosítása) **AI pill:** a usage és a session karika helyett **egy pill alakú keret**: bal oldalán a usage **száma** (CL-22 színei, több AI-nál egymás mellett), jobb oldalán egy vékony függőleges elválasztó után a jelenlegi munkamenet **ikonja** az állapota színében (CS-31), karika nélkül. A pill **kerete** fentről középről az óra járásával a usage-et mutatja (a legtelibb AI-ét), amíg a Claude-munkamenet deployja látszik, a deploy lépéseit (CL-23 szakaszai, színei és pulzálása); a kettő **lágyan áttűnik** egymásba. Deploy alatt az ikon helyén a lépés áll (**„3/7”**), utána Deployed / Deploy failed ikonja; a hoverre kinyíló szöveg ilyenkor a számláló nélküli lépésnév. Futó munkamenet nélkül a pillben **csak a szám** van. A Codex-deploy **külön kis pillt** kap ugyanígy (CL-27). A hover változatlan: a számra mutatva a usage nyílik (CS-28, Wings módban oldalra, PV-58), az ikonra mutatva a szöveg jobbra (CS-32), alatta a munkamenetek és a lépések. A közös halvány háttér (CL-26) megszűnik. Pill módban kisebb (D-31). |
 | CL-30 | (v1.28.6, CL-29 és PV-58 módosítása) **Usage-ről a sessionre:** Wings módban, ha a pillben a munkamenet ikonja is ott van, a usage számára mutatva a usage **lenyílik** (nem jobbra szélesedik), így az ikon a helyén marad; a mutatót a usage-ről jobbra az ikonra húzva a session szövege és a munkamenetek listája nyílik le. Munkamenet nélkül a usage továbbra is jobbra nyílik (PV-58). |
+| CL-31 | (v1.28.7, CL-29 és CL-23 módosítása) **Usage karika a pillben, deploy pontokkal:** a közös keret marad, de csak **statikus szürke keret**, nem mutat haladást. A usage **száma köré visszakerül a karikája** (a kereten belül, egy ponttal beljebb), mindig a usage-et mutatja (CL-22 színei). Több AI-nál mindegyik szám saját karikát kap; ha a pillben munkamenet is van, a Claude karikája áll **közvetlenül a munkamenete előtt** egy közös keretben, a többi AI karikája **saját keretet** kap. A munkamenet karika nélkül marad (ikon, deploy alatt „3/7”). Deploy alatt a „3/7” **bal oldalán félkörben** lépésenként egy **pont**, fentről lefelé (kész zöld, futó kék és pulzál, hátralévő szürke, hibás piros, elakadt futó szürke); **8 lépés felett** pontok helyett ívdarabok. A pontok helye a munkamenet helyén belül van, így a pill szélessége deploy indulásakor nem változik. Siker után minden pont zöld, **2 mp** múlva elhalványulnak; hibánál a pontok **1 percig** vagy az első hoverig maradnak. A Codex-deploy kis pillje (CL-27) ugyanígy, minden AI-ra. Pill módban kisebb (D-31), a pontok egész pontokon (D-40). |
 
 ---
 
@@ -2172,6 +2173,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.28.7** | Teszt build: usage karika vissza a pillben, deploy lépései pontokként félkörben a „3/7” mellett, más AI-nak saját keret (CL-31) |
 | **v1.28.6** | Teszt build: usage-ről a sessionre átmenet Wingsben (CL-30), a jelenlegi munkamenet kinyitva a lenyílóban (CS-33), pinch nyitás tartalommal (N-41) |
 | **v1.28.5** | Teszt build: AI pill a usage számmal és a session ikonjával, kereten a usage vagy a deploy lépései (CL-29); pinch-nyitás előre felépített modulra (N-40) |
 | **v1.28.4** | Teszt build: vékonyabb session karika, jól látható közös alap, középre igazított ikon (CL-28) |
