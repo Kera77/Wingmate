@@ -190,4 +190,16 @@ struct SpaceSwipeAndSessionGlanceTests {
         #expect(IndicatorLayout.sessionGlanceWidth([session], codex: codex, now: now) == IndicatorLayout.ringsWidth(2))
         #expect(IndicatorItem.items(meetings: [], usage: nil, codexDeploy: codex) == [.sessions([], codex: codex)])
     }
+
+    @Test func theAIPillHoldsOnlyClaudesPart() {
+        let now = Date()
+        let session = ClaudeSession(id: "a", project: "Wingmate", state: .working, since: now, lastEvent: now)
+        let codex = DeployProgress(project: "Other", started: now, updated: now)
+        // The Codex deploy has its own small pill (spec CL-29); without a Claude session nothing is in the shared one.
+        #expect(IndicatorLayout.claudePillWidth(.sessions([session], codex: codex)) == IndicatorLayout.ringSlotWidth)
+        #expect(IndicatorLayout.claudePillWidth(.sessions([], codex: codex)) == 0)
+        // A pill's outline is longer than its circle by its two straight sides.
+        let circle = DeployRingSegments.length(of: CGSize(width: 20, height: 20), capsule: true)
+        #expect(DeployRingSegments.length(of: CGSize(width: 50, height: 20), capsule: true) == circle + 60)
+    }
 }

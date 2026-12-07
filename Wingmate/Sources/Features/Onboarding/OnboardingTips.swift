@@ -87,14 +87,14 @@ enum OnboardingTips {
         "claudeUsage": "How much of your Claude, ChatGPT or Gemini limits is used and when they reset. Show at notch keeps "
             + "the open tab's AI beside the closed notch while you use it; "
             + "above 70% the AI in use shows there by itself. With a second account "
-            + "(Settings › General › AI usage accounts) Auto shows the one in use, or pick one. Hover the ring to see your "
-            + "running Claude Code sessions; a new session drops them down for a few seconds (flick up to hide). "
+            + "(Settings › General › AI usage accounts) Auto shows the one in use, or pick one. Hover the pill's "
+            + "session icon to see your running Claude Code sessions; a new session drops them down for a few seconds (flick up to hide). "
             + "Both can be turned off in Settings › General › AI usage.",
         "claudeSessions": "Your Claude Code sessions, newest on top: Working, Asks, Finished, how long and what each is doing. "
             + "Click one to "
-            + "bring its window forward, also from the usage ring's "
+            + "bring its window forward, also from the AI pill's "
             + "drop-down (rest on one for its task, step and answer); "
-            + "right-click to remove it. A running deploy splits the usage ring into its steps. "
+            + "right-click to remove it. A running deploy splits the AI pill's outline into its steps. "
             + "Needs Settings › General › Tell me when Claude Code asks.",
         "stats": "CPU, memory, network, disk and battery, with the busiest processes; click × twice to quit one. "
             + "Clean on the Disk card opens the Cleaner: leftovers of removed apps, caches, and removing an app "

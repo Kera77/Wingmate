@@ -225,7 +225,7 @@ struct NotchIndicatorView: View {
             }
         }
         .padding(.leading, IndicatorLayout.padding)
-        .background(alignment: .leading) { aiPairBackground }
+        .background(alignment: .leading) { aiPill }
         .frame(width: layout.rightWidth, alignment: .leading)
     }
 
@@ -253,16 +253,18 @@ struct NotchIndicatorView: View {
         }
     }
 
-    /// One ring per AI shown, side by side (spec CL-20); white digits until 70 % (CL-22). Always
-    /// the usage: a deploy shows on the session's ring (spec CL-25).
-    func usageRings(_ used: [Double]) -> some View {
+    /// One number per AI shown, side by side (spec CL-20), inside the AI pill whose outline shows
+    /// the usage (CL-29); white digits until 70 % (CL-22).
+    func usageNumbers(_ used: [Double]) -> some View {
         HStack(spacing: 0) {
             ForEach(Array(used.enumerated()), id: \.offset) { index, value in
                 let level = UsageLevel(utilization: value)
-                LevelRing(
-                    fraction: value / 100, color: Self.color(for: level), label: LevelRing.label(for: value / 100),
-                    diameter: ringDiameter, labelColor: UsageLevelStyle.color(level, normal: .white)
-                )
+                Text(LevelRing.label(for: value / 100))
+                    .font(.notch(size: 11 * max(ringDiameter / LevelRing.size, 0.75), weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(UsageLevelStyle.color(level, normal: .white))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .frame(width: index == 0 ? IndicatorLayout.ringSlotWidth : IndicatorLayout.extraRingWidth, height: ringDiameter)
             }
         }

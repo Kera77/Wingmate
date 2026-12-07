@@ -200,22 +200,36 @@ extension IndicatorLayout {
     static let sessionStepLimit = 26
 
     /// "Working", or a deploy's "5/7 CI and release build" (spec CS-27).
-    static func sessionGlanceText(_ session: ClaudeSession, now: Date = Date()) -> String {
+    /// counted: with the "5/7" in front; in the pill it already stands in place of the icon (spec CL-29).
+    static func sessionGlanceText(_ session: ClaudeSession, now: Date = Date(), counted: Bool = true) -> String {
         guard let deploy = session.deploy, deploy.isOnRing(now: now) else { return session.state.title }
-        return deployGlanceText(deploy, now: now)
+        return deployGlanceText(deploy, now: now, counted: counted)
     }
 
-    static func deployGlanceText(_ deploy: DeployProgress, now: Date = Date()) -> String {
+    static func deployGlanceText(_ deploy: DeployProgress, now: Date = Date(), counted: Bool = true) -> String {
         guard deploy.phase(now: now) == .deploying, deploy.step > 0 else { return deploy.phase(now: now).title }
         let name = deploy.stepNames.indices.contains(deploy.step - 1) ? deploy.stepNames[deploy.step - 1] : "Step \(deploy.step)"
         let short = name.count > sessionStepLimit ? name.prefix(sessionStepLimit - 1) + "…" : Substring(name)
-        return deploy.stepCount > 0 ? "\(deploy.step)/\(deploy.stepCount) \(short)" : String(short)
+        return deploy.stepCount > 0 && counted ? "\(deploy.step)/\(deploy.stepCount) \(short)" : String(short)
     }
 
     /// The Claude session's text, else the Codex deploy's (spec CL-27).
     static func sessionsGlanceText(_ sessions: [ClaudeSession], codex: DeployProgress?, now: Date = Date()) -> String {
-        if let session = IndicatorItem.currentSession(sessions, now: now) { return sessionGlanceText(session, now: now) }
-        return codex.map { "ChatGPT · " + deployGlanceText($0, now: now) } ?? ""
+        if let session = IndicatorItem.currentSession(sessions, now: now) { return sessionGlanceText(session, now: now, counted: false) }
+        return codex.map { "ChatGPT · " + deployGlanceText($0, now: now, counted: false) } ?? ""
+    }
+
+    /// The Claude session's part of the AI pill: its icon and unfolded text, not a Codex pill (spec CL-29).
+    static func claudePillWidth(_ item: IndicatorItem) -> CGFloat {
+        guard case .sessions(let sessions, let unfolded, let codex) = item,
+              IndicatorItem.currentSession(sessions) != nil else { return 0 }
+        return sessionGlanceWidth(sessions, unfolded: unfolded, codex: codex) - (codex == nil ? 0 : extraRingWidth)
+    }
+
+    /// The Claude session's deploy, shown on the AI pill's outline (spec CL-29).
+    static func claudeDeploy(_ item: IndicatorItem) -> DeployProgress? {
+        guard case .sessions(let sessions, _, _) = item else { return nil }
+        return IndicatorItem.sessionRings(sessions, codex: nil).first?.deploy
     }
 
     /// The rings, and the text while unfolded (spec CL-25, CS-32).

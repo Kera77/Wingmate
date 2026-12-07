@@ -3,6 +3,12 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.28.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds129: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.28.5", items: [
+            WhatsNewItem(symbol: "capsule", title: "One AI pill",
+                         text: "Usage number and session icon share a pill; its outline shows the usage, or the deploy's steps."),
+            WhatsNewItem(symbol: "arrow.up.left.and.arrow.down.right", title: "Quicker pinch open",
+                         text: "Pinching open a drop-down's module, such as Tasks, opens on a module that is already built.")
+        ]),
         WhatsNewRelease(version: "1.28.4", items: [
             WhatsNewItem(symbol: "circle.circle", title: "AI rings as one",
                          text: "The session ring is as thick as the usage ring, and both sit on a visible shared background.")
