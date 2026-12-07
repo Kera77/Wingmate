@@ -148,6 +148,8 @@ extension AppSettings {
         hidesCallBanner = defaults.object(forKey: "hidesCallBanner") as? Bool ?? true
         // The Original look is gone (spec D-14e).
         defaults.removeObject(forKey: "refinedDesign")
+        // The refinements are always on now (spec D-49).
+        defaults.removeObject(forKey: "designRefinements")
         glassAccentStrength = Self.stored(defaults, "glassAccentStrength", default: 0.5, in: Self.glassAccentStrengthRange)
         moduleStripHover = defaults.bool(forKey: "moduleStripHover")
         moduleStripHoverDelay = Self.stored(defaults, "moduleStripHoverDelay", default: 0.5, in: Self.moduleStripHoverDelayRange)

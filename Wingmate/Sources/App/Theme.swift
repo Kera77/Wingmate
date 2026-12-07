@@ -160,17 +160,16 @@ struct EmptyStateView: View {
     }
 }
 
-/// A list row's filled box; with the design refinements on Black and Black over glass, a hairline
+/// A list row's filled box; on Black and Black over glass a hairline
 /// under it instead (spec D-47).
 private struct RowBox: ViewModifier {
     let radius: CGFloat
     let level: Double
     @Environment(\.notchDesign) private var design
-    @AppStorage(AppleStyle.refinedKey) private var refined = false
 
     func body(content: Content) -> some View {
-        if refined, design == .black || design == .split {
-            content.overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.06)).frame(height: 0.5) }
+        if design == .black || design == .split {
+            content.overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.1)).frame(height: 0.5) }
         } else {
             content.background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Color.white.level(level)))
         }

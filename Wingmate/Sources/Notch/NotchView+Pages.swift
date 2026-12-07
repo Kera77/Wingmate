@@ -238,7 +238,7 @@ extension NotchView {
                         .frame(minHeight: 0, maxHeight: .infinity)
                         .allowsHitTesting(feature == model.currentFeature)
                         // The leaving module fades out as the new one fades in, not while swiping (spec D-48).
-                        .opacity(AppleStyle.refined && model.liveCenter == nil && feature != model.currentFeature ? 0 : 1)
+                        .opacity(model.liveCenter == nil && feature != model.currentFeature ? 0 : 1)
                 } else if model.liveCenter != nil {
                     // Passed over by a swipe: its last look, not the module itself (spec M-20).
                     PassingPage(feature: feature, snapshot: model.passing.snapshots[feature])

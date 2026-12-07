@@ -262,8 +262,6 @@ extension DesignBackground {
 /// soft shadow under it, as if the black lay on the glass (spec D-24).
 struct SplitLine: View {
     let topRow: CGFloat
-    @AppStorage(AppleStyle.refinedKey) private var refined = false
-
     var body: some View {
         VStack(spacing: 0) {
             Color.clear.frame(height: max(topRow, 0))
@@ -272,10 +270,8 @@ struct SplitLine: View {
                 .frame(height: 6)
                 // The glass's rim glows under the line (spec D-44).
                 .overlay(alignment: .top) {
-                    if refined {
-                        LinearGradient(colors: [.white.opacity(0.07), .clear], startPoint: .top, endPoint: .bottom)
-                            .frame(height: 1.5)
-                    }
+                    LinearGradient(colors: [.white.opacity(0.07), .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 1.5)
                 }
             Spacer(minLength: 0)
         }
