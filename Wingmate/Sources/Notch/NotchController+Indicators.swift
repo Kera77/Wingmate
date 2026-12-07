@@ -196,6 +196,7 @@ extension NotchController {
         guard model.hoveredIndicator != index else { return }
         // As quick as a badge's list, so the drop-down keeps up with its shadow (spec B-17).
         withAnimation(NotchView.quickAnimation) { model.setHovered(indicator: index) }
+        prebuildModule(of: index)
         updateCollapsedInteraction()
     }
 

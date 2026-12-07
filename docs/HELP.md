@@ -29,11 +29,11 @@ numbers. A test checks this.
 - Module switcher: swipe up with three or four fingers to pick a module from a strip
   (Settings › Modules › Module switcher). Resting the pointer at the notch's bottom edge can show the
   modules too, and resting on an icon can open its module.
-- The closed notch shows what matters beside it: meeting countdowns, timers, the AI usage ring, the
+- The closed notch shows what matters beside it: meeting countdowns, timers, the AI usage pill, the
   tasks counter, app badges, the current song, low batteries and small notices. Swipe down with two
   fingers on a chat app's badge (or on a sender in its list) to open that conversation, ready to
   answer. On the right the tasks counter stands right next to the notch, then the rest, and the
-  AI usage ring and the Claude Code session's state always at the far end. It never covers the
+  AI usage pill with the Claude Code session's state always at the far end. It never covers the
   menu bar: if a side does not fit, only a short white line stands beside the notch; move the pointer
   onto it and that side opens.
 - When the app badges do not fit left of the notch, the icons there (meeting, Claude…) step aside for
@@ -261,14 +261,16 @@ Gemini. Keep awake's Until session ends waits for Gemini sessions too. The numbe
 from 70% and red from 90%. The ring goes after two minutes without a working
 session and comes back with the next one. In Wings, the AI tab shows the session's
 percentage on the left and the weekly limit on the right.
-Hover the ring to see your limits: the session and the weekly limit, how much is used and when it
-resets. Right of it a second ring of the same size shows the current Claude Code session, with its state's
-icon in the middle (dots while working, a question mark when it asks, a raised hand when it needs you, a
-green tick for two minutes once the work is done); a soft shared background behind the two rings shows that
-both belong to the AI. A deploy shows on this session ring, not on the usage ring: one coloured piece per
-step, a box in the middle, then a seal when deployed or a red sign when it failed. The usage ring always
-shows what you have used. A deploy started from Codex gets its own ring after Claude's.
-Hover the icon: the full text unfolds to the right (for example "5/7 CI and release build") and the
+Beside the closed notch the AI sits in one pill: the usage number on the left and, right of a thin
+line, the current Claude Code session's icon in its colour (dots while working, a question mark when it
+asks, a raised hand when it needs you, a green tick for two minutes once the work is done). The pill's
+outline shows the usage, filling clockwise from the top. Without a running session only the number is in
+the pill. Hover the number to see your limits: the session and the weekly limit, how much is used and
+when it resets. While a deploy runs, the outline turns into its steps, one coloured piece per step, and
+the icon becomes the step it is on (for example 5/7), then a seal when deployed or a red sign when it
+failed; the outline fades back to the usage afterwards. A deploy started from Codex gets a small pill
+of its own after it.
+Hover the icon: the full text unfolds to the right (for example "CI and release build") and the
 list of every running session and how each one stands drops down. When a new session starts this list drops down
 for a moment by itself. A second Claude account can be added in
 Settings › General › AI usage accounts.
@@ -290,15 +292,15 @@ line always appears under the notch, even during a Focus; it goes when you switc
 If Claude Code in another app (such as VS Code) asks at the same time, both lines stay, one under
 the other; the one with buttons stays on top.
 When a session deploys something, in any project, its row shows Deploying with a bar of the
-deploy's own steps and the step it is on, also in the sessions' drop-down beside the ring. Hover the row there,
+deploy's own steps and the step it is on, also in the sessions' drop-down beside the usage. Hover the row there,
 or click the small arrow in the Sessions tab, to see every step with its time and, while it waits for
 GitHub, the state of each GitHub build. A red Deploy failed names the step that broke; right-click ›
 Dismiss deploy clears it. Deployed stays there for ten minutes.
-While a deploy runs, the AI usage ring next to the notch shows it too: the ring splits into one
+While a deploy runs, the AI usage pill next to the notch shows it too: its outline splits into one
 part per step, green for done, blue and pulsing for the current step, grey for the rest, red where it
-failed, and all green for a minute once it is deployed; then the usage is back. The number in the middle stays the usage. The ring shows
-up during a deploy even below 70% or after you closed it with the ×. A deploy run by Codex shows on
-the ChatGPT ring; when both AIs deploy at once, both rings show their own.
+failed, and all green for a minute once it is deployed; then the usage is back. The number stays the
+usage. The pill shows up during a deploy even below 70% or after you closed it with the ×. A deploy run
+by Codex shows on a small ChatGPT pill; when both AIs deploy at once, both pills show their own.
 Claude Code reports its deploys in every project by itself while Settings › General › AI usage ›
 Track deploys in every project is on (it is by default). Any other tool or script can report its
 steps with the wingmate-deploy command that Wingmate keeps in its own folder.

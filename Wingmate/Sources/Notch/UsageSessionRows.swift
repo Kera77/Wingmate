@@ -218,7 +218,7 @@ extension NotchIndicatorView {
     func aiCapsule(_ item: IndicatorItem, now: Date) -> some View {
         switch item {
         case .usage(let limits, let unfolded):
-            let rings = usageRings(IndicatorItem.usageRings(limits))
+            let rings = usageNumbers(IndicatorItem.usageRings(limits))
             if unfolded { unfoldedUsage(item, limits: limits, ring: rings, now: now) } else { rings }
         case .sessions(let sessions, let unfolded, let codex):
             SessionGlanceCapsule(
@@ -232,18 +232,38 @@ extension NotchIndicatorView {
         }
     }
 
-    /// One soft capsule behind the usage ring and the session's: both are the AI's (spec CL-26).
-    @ViewBuilder var aiPairBackground: some View {
+    /// The pill round the usage number and the current session (spec CL-29): its outline is the
+    /// fullest usage, or the Claude session's running deploy; a thin line parts the two hover zones.
+    /// Without a session only the number is in it.
+    @ViewBuilder var aiPill: some View {
         let shown = items.filter { $0.slotWidth > 0 }
-        if let usage = shown.firstIndex(where: { if case .usage = $0 { true } else { false } }),
-           shown.indices.contains(usage + 1), case .sessions = shown[usage + 1] {
-            let start = IndicatorLayout.padding + shown.prefix(usage).reduce(0) { $0 + $1.slotWidth + IndicatorLayout.spacing }
-            let width = shown[usage].slotWidth + IndicatorLayout.spacing + shown[usage + 1].slotWidth
-            Capsule()
-                // Strong enough to read on the black notch (spec CL-28); 0.08 fell to a near-invisible level.
-                .fill(Color.white.level(0.16))
-                .frame(width: (width + 8).rounded(), height: ringDiameter + 4)
-                .offset(x: (start - 4).rounded())
+        let usageAt = shown.firstIndex { if case .usage = $0 { true } else { false } }
+        let sessionsAt = shown.firstIndex { if case .sessions = $0 { true } else { false } }
+        if let first = usageAt ?? sessionsAt {
+            let start = IndicatorLayout.padding + shown.prefix(first).reduce(0) { $0 + $1.slotWidth + IndicatorLayout.spacing }
+            let usageWidth = usageAt.map { shown[$0].slotWidth } ?? 0
+            // Right after the usage, or alone.
+            let session = sessionsAt.flatMap { index in (usageAt.map { $0 + 1 } ?? index) == index ? shown[index] : nil }
+            let claude = session.map { IndicatorLayout.claudePillWidth($0) } ?? 0
+            let width = usageWidth + (usageWidth > 0 && claude > 0 ? IndicatorLayout.spacing : 0) + claude
+            let limits: [UsageLimit] = usageAt.flatMap { if case .usage(let limits, _) = shown[$0] { limits } else { nil } } ?? []
+            let fullest = IndicatorItem.usageRings(limits).max() ?? 0
+            if width > 0 {
+                AIPillOutline(
+                    fraction: usageAt == nil ? 0 : fullest / 100, color: Self.color(for: UsageLevel(utilization: fullest)),
+                    deploy: session.flatMap(IndicatorLayout.claudeDeploy), diameter: ringDiameter
+                )
+                .frame(width: (width + 4).rounded(), height: ringDiameter)
+                .overlay(alignment: .leading) {
+                    if usageWidth > 0, claude > 0 {
+                        Rectangle()
+                            .fill(Color.white.level(0.22))
+                            .frame(width: 1, height: (ringDiameter * 0.45).rounded())
+                            .offset(x: (usageWidth + 2 + IndicatorLayout.spacing / 2).rounded())
+                    }
+                }
+                .offset(x: (start - 2).rounded())
+            }
         }
     }
 

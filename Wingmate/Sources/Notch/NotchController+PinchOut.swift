@@ -73,6 +73,17 @@ extension NotchController {
         withAnimation(Self.animation) { model.select(feature, remember: false, exact: true) }
     }
 
+    /// The hovered drop-down's module is built unseen while the pointer waits, so a pinch out or a
+    /// click opens on a ready module instead of building it in the first frames (spec N-40).
+    func prebuildModule(of index: Int?) {
+        guard !model.isExpanded else { return }
+        let items = collapsedRow().items
+        let feature = index.flatMap { items.indices.contains($0) ? Self.pinchFeature(of: items[$0]) : nil }
+            .flatMap { settings.isEnabled($0) ? $0 : nil }
+        if let feature { model.select(feature, remember: false, exact: true) }
+        if model.reveal.prebuilds != (feature != nil) { model.reveal.prebuilds = feature != nil }
+    }
+
     /// Remembers the drop-down or badge under the pointer, for the pinch back (spec N-29). While
     /// opening, one noted just before (its caller cleared the hover first) stays; else it is forgotten.
     /// True when the pointer is on a badge or a drop-down.

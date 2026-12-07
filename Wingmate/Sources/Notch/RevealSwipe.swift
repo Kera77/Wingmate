@@ -52,6 +52,8 @@ final class DropdownReveal {
     @ObservationIgnored var opening = RevealSwipe(threshold: 8)
     /// The closed notch grows a little under the pointer: a swipe down opens it (spec N-35).
     var hintsOpening = false
+    /// The hovered drop-down's module is built unseen, so a pinch or click opens it at once (spec N-40).
+    var prebuilds = false
     /// A swipe up closed the notch under the pointer: no opening by itself until it leaves (spec N-36).
     @ObservationIgnored var closedBySwipe = false
     /// The current swipe up may close the notch, and when a list last took the scrolling (spec N-36).

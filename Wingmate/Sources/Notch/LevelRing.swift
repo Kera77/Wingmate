@@ -58,10 +58,13 @@ struct LevelRing: View {
 }
 
 /// One arc per deploy step around the ring, from the top clockwise, coloured like the drop-down's
-/// bar: done green, running blue and pulsing, waiting grey, failed red (spec CL-23).
+/// bar: done green, running blue and pulsing, waiting grey, failed red (spec CL-23). Round the AI
+/// pill too, along its outline (spec CL-29).
 struct DeployRingSegments: View {
     let deploy: DeployProgress
     let lineWidth: CGFloat
+    /// Along a pill's outline instead of a circle (spec CL-29).
+    var capsule = false
 
     @State private var pulse = false
 
@@ -70,18 +73,19 @@ struct DeployRingSegments: View {
             let phase = deploy.phase(now: context.date)
             let states = deploy.lines(now: context.date).filter { !$0.isRun }.map(\.state)
             GeometryReader { proxy in
-                let gap = Self.gap(count: states.count, diameter: proxy.size.width - lineWidth)
+                let gap = Self.gap(count: states.count, length: Self.length(of: proxy.size, capsule: capsule))
                 ZStack {
                     ForEach(Array(states.enumerated()), id: \.offset) { index, state in
                         let share = 1 / Double(max(states.count, 1))
                         let running = state == .running && phase != .stalled
-                        Circle()
-                            .trim(from: Double(index) * share + gap / 2, to: Double(index + 1) * share - gap / 2)
+                        let start = Double(index) * share + gap / 2, end = Double(index + 1) * share - gap / 2
+                        // The circle's path starts on the right, the pill's at the top centre.
+                        (capsule ? AnyShape(ClockwiseCapsule().trim(from: start, to: end))
+                            : AnyShape(Circle().trim(from: start, to: end).rotation(.degrees(-90))))
                             .stroke(Self.color(state, phase: phase), style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
                             .opacity(running && pulse ? 0.35 : 1)
                     }
                 }
-                .rotationEffect(.degrees(-90))
             }
         }
         .onAppear {
@@ -89,10 +93,16 @@ struct DeployRingSegments: View {
         }
     }
 
-    /// Two points between the arcs, a share of the circle; none for a single step.
-    static func gap(count: Int, diameter: CGFloat) -> Double {
-        guard count > 1, diameter > 0 else { return 0 }
-        return min(2 / (Double(diameter) * .pi), 0.5 / Double(count))
+    /// Two points between the arcs, a share of the outline; none for a single step.
+    static func gap(count: Int, length: CGFloat) -> Double {
+        guard count > 1, length > 0 else { return 0 }
+        return min(2 / Double(length), 0.5 / Double(count))
+    }
+
+    /// The outline's length: a circle's, or a pill's (two straight sides and a circle).
+    static func length(of size: CGSize, capsule: Bool) -> CGFloat {
+        let diameter = min(size.width, size.height)
+        return diameter * .pi + (capsule ? 2 * max(size.width - size.height, 0) : 0)
     }
 
     static func color(_ state: DeployProgress.StepState, phase: DeployProgress.Phase) -> Color {
