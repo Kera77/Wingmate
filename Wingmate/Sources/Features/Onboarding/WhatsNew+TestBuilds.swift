@@ -3,6 +3,10 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.28.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds129: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.28.4", items: [
+            WhatsNewItem(symbol: "circle.circle", title: "AI rings as one",
+                         text: "The session ring is as thick as the usage ring, and both sit on a visible shared background.")
+        ]),
         WhatsNewRelease(version: "1.28.3", items: [
             WhatsNewItem(symbol: "hand.point.up", title: "Swipe a countdown away",
                          text: "Hover a meeting countdown and swipe up to hide it, no need to aim for the X.")

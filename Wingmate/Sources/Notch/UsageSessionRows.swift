@@ -240,9 +240,10 @@ extension NotchIndicatorView {
             let start = IndicatorLayout.padding + shown.prefix(usage).reduce(0) { $0 + $1.slotWidth + IndicatorLayout.spacing }
             let width = shown[usage].slotWidth + IndicatorLayout.spacing + shown[usage + 1].slotWidth
             Capsule()
-                .fill(Color.white.level(0.08))
-                .frame(width: (width + 6).rounded(), height: ringDiameter + 2)
-                .offset(x: (start - 3).rounded())
+                // Strong enough to read on the black notch (spec CL-28); 0.08 fell to a near-invisible level.
+                .fill(Color.white.level(0.16))
+                .frame(width: (width + 8).rounded(), height: ringDiameter + 4)
+                .offset(x: (start - 4).rounded())
         }
     }
 

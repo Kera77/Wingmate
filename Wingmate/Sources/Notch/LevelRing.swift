@@ -14,12 +14,15 @@ struct LevelRing: View {
     var labelColor: Color?
     /// A deploy's steps in place of the line (spec CL-23).
     var deploy: DeployProgress?
+    /// A full ring reads heavier than a partial one: the session's ring is drawn a point thinner
+    /// so it looks as thick as the usage ring (spec CL-28).
+    var thin = false
 
     /// Even size and a 3-point line: the ring keeps its shape on non-Retina displays, where every
     /// point is a single pixel.
     /// Large enough that "100" stays clear of the ring (spec H-3).
     static let size: CGFloat = 28
-    private var lineWidth: CGFloat { diameter >= 24 ? 3 : 2 }
+    private var lineWidth: CGFloat { diameter >= 24 ? (thin ? 2 : 3) : 2 }
     /// The ring's inside less a margin on each side.
     private var textWidth: CGFloat { diameter - 2 * lineWidth - (diameter >= 24 ? 6 : 2) }
     private var fontScale: CGFloat { max(diameter / Self.size, 0.75) }

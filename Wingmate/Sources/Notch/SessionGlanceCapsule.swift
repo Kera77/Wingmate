@@ -36,12 +36,19 @@ struct SessionGlanceCapsule: View {
     }
 
     private func ringView(_ ring: Ring) -> some View {
-        LevelRing(fraction: 1, color: tint(ring), label: "", diameter: diameter, deploy: ring.deploy)
-            .overlay {
-                Image(systemName: symbol(ring))
-                    .font(.notch(size: 10 * diameter / LevelRing.size, weight: .bold))
-                    .foregroundStyle(tint(ring))
-            }
+        LevelRing(fraction: 1, color: tint(ring), label: "", diameter: diameter, deploy: ring.deploy, thin: true)
+            .overlay { icon(ring).foregroundStyle(tint(ring)) }
+    }
+
+    /// Working's three dots are drawn: the `ellipsis` glyph sits off the ring's centre.
+    @ViewBuilder private func icon(_ ring: Ring) -> some View {
+        let symbol = symbol(ring)
+        if symbol == "ellipsis" {
+            let dot = (diameter >= 24 ? 3 : 2) as CGFloat
+            HStack(spacing: dot / 1.5) { ForEach(0..<3, id: \.self) { _ in Circle().frame(width: dot, height: dot) } }
+        } else {
+            Image(systemName: symbol).font(.notch(size: 10 * diameter / LevelRing.size, weight: .bold))
+        }
     }
 
     /// Done is green: the tick stays two minutes after the work (spec CL-27).
