@@ -181,7 +181,8 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   Beeper: the chats on the left (@mentions first, then unread), the chosen chat's messages and a reply
   field on the right; the reply goes only when you press Enter or the send button. The sidebar button
   hides the chat list: then only the unread chats show, as cards; click one to read its last messages
-  and reply, or its arrow to open it with the list. Clicking the Teams
+  and reply, its tick to mark it read, or its arrow to open it with the list (in the list, right-click an
+  unread chat for Mark as Read). Clicking the Teams
   app's badge opens this tab. If the Teams window is closed, the tab shows Teams notifications
   instead. During a meeting in the browser the mic and the controls sit beside the
   notch; Warn when I talk while muted is in Settings › Chats › Teams, also Move Teams to its own window.

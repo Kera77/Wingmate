@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.30 elfogadva** · Utolsó módosítás: 2026-12-08 (v1.30.4)
+> Állapot: **v1.31 elfogadva** · Utolsó módosítás: 2026-12-08 (v1.31.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1748,6 +1748,7 @@ A forrás – mint a Google Chatnél (GW-1…GW-3) – a **bejelentkezett webes 
 | MT-17 | (v1.30.3, BP-12 mintájára) **A Teams app jelvénye** (B-4, `com.microsoft.teams2`) bal klikkre a notch **Teams fülén** nyílik le az app megnyitása helyett (ha az Értesítések modul be van kapcsolva). |
 | MT-18 | (v1.30.3, MT-3 kiegészítése) **Olvasható ablak nélkül** (az app ablaka bezárva vagy más Space-en nem adja ki a tartalmát): a fülön a Teams app és a webes Teams értesítései állnak (feladó, üzenet, mint eddig), fölöttük: „Open the Teams window to read and answer chats here.” A napló (`teams.log`) a forrást is írja (app vagy böngésző). |
 | MT-19 | (v1.30.4, MT-16 kiegészítése, BP-1c mintájára) **Elrejthető csevegőlista:** a Teams fülön a beszélgetés fejlécében (és a kártyák fölött) a `sidebar.left` gomb elrejti / visszahozza a bal oldali listát; a választás megmarad. Elrejtve csak az **olvasatlan csevegések** látszanak kártyaként (@említések elöl, „Unread” fejléc); egy kártyára kattintva kinyílik az utolsó üzeneteivel és a válaszmezővel (egyszerre egy, mert a Teams egy csevegést mutat; egyetlen kártya magától nyitva), a kártya nyila a listás nézetben nyitja meg. Olvasatlan híján: „No unread Teams chats”. |
+| MT-20 | (v1.31.0, MT-19 kiegészítése, BP-29 mintájára) **Olvasottnak jelölés:** az olvasatlan Teams-kártyán (elrejtett lista) a nyíl előtt ugyanaz a kerek pipa, mint a többi csevegőkártyán (*Mark as read*), a listában az olvasatlan sor jobb kattintásos menüjében *Mark as Read*. A Wingmate a háttérben megnyitja a csevegést a Teamsben (a Teams így jelöli olvasottnak), a kártya azonnal eltűnik, és a következő olvasás megerősíti; visszavonás nincs. A `teams.log` írja a jelölést, vagy ha a csevegés nem nyílt meg. |
 
 ## 4ő++++++++++++++. Spencer-elrendezések és automatikus váltás kijelzők szerint
 
@@ -2193,6 +2194,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.31.0** | Publikus kiadás: az 1.30.1–1.30.4 teszt buildek újdonságai (D-50, CL-33…CL-35, N-43, N-44, AS-28, AS-29, GW-37, SC-17, MT-15…MT-19, CS-34, K-41, D-51); Teams olvasottnak jelölés pipával (MT-20) |
 | **v1.30.4** | Teszt build: tétlenség után is azonnali notch- és váltónyitás (háttérben olvasott naptár), árnyék nélküli lenyitás, átfedés nélküli AI-kapszula összekötés, a rövid swipe a takart ablakra vált, elrejthető Teams csevegőlista olvasatlan kártyákkal (N-44, D-51, CL-35, AS-29, MT-19). |
 | **v1.30.3** | Teszt build: Teams app forrásként és Beeper-szerű két oszlopos Teams fül, a Teams app jelvénye a fülre visz, „Ready · not deployed” jelzés, összekötött AI-kapszulák, nincs meeting- és Claude-ikon a notch bal oldalán (MT-15…MT-18, CS-34, CL-34, K-41). |
 | **v1.30.2** | Teszt build: AI pill a meeting-visszaszámláló kinézetével, usage jobbra nyílik, keretben maradó session-szöveg (CL-33); középről, gyorsabban nyíló notch (N-43); hamarabb induló váltó-swipe (AS-28); nincs véletlen Google Chat-olvasás (GW-37); Pin lakattal és swipe-up modulnál (SC-17) |

@@ -181,6 +181,20 @@ final class TeamsService {
         return nil
     }
 
+    /// Teams marks a chat read when it is opened: it is opened in the background and hidden at once (spec MT-20).
+    func markRead(_ chatID: String) {
+        if let index = snapshot?.chats.firstIndex(where: { $0.id == chatID }) { snapshot?.chats[index].isUnread = false }
+        Task {
+            let opened = await Task.detached { () -> Bool in
+                guard let page = TeamsWebReader.findPage() else { return false }
+                return TeamsWebReader.open(chat: chatID, on: page)
+            }.value
+            TeamsLog.write(opened ? "marked read" : "mark read: chat not opened")
+            try? await Task.sleep(for: .milliseconds(800))
+            refresh()
+        }
+    }
+
     /// Sends a reply into the chat; true once it shows up among the chat's messages.
     func send(_ text: String, to chatID: String) async -> Bool {
         guard await openAndRead(chatID) != nil else {
