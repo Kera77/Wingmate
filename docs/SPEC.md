@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.31 elfogadva** · Utolsó módosítás: 2026-12-08 (v1.31.0)
+> Állapot: **v1.31 elfogadva** · Utolsó módosítás: 2026-12-08 (v1.31.1)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -74,6 +74,7 @@
 | N-42 | (v1.29.0, hiba, N-40 és CS-14 javítása) **Akadásmentes bezárás:** a jelző lenyílója (pl. a munkamenetek hover után) egyenletesen csukódik össze: a láthatatlanul felépített modul (N-40) és a munkamenet-sorok megtartott magassága (CS-14) csak a bezárás animációja **után** (~0,4 mp) bomlik le, ha addig nem nyílt újra; így a bezárás képkockáiban nincs modul-lebontás és nincs ugró sormagasság. |
 | N-43 | (v1.30.2, N-37 módosítása) **Középről, gyorsan nyílik:** a csukott notchból nyitáskor a keret először (egy rajzolásra, láthatatlanul) a hardveres notch méretére és helyére áll, és onnan **mindkét oldalra egyformán** szélesedik és nyílik le; eddig a csukott, aszimmetrikus sor helyéről indult, ezért kicsit oldalról nyílt. A nyitás rugója kb. 0,13 s (eddig 0,17). *Reduce motion* mellett marad a régi. |
 | N-44 | (v1.30.4, hiba, N-14 és N-38 javítása) **Tétlenség után is azonnal nyílik:** a notch (és a rá épülő ablakváltó lenyílója) nyitáskor nem várja meg a naptár eseményeinek újraolvasását: ha az utolsó olvasás 60 mp-nél régebbi, az EventKit-lekérdezés a háttérben fut, és az eredménye utólag frissíti a nézetet. Eddig a fő szálon futott, és pár perc szünet után akár 1 mp-ig is visszatartotta az első nyitást (a következő nyitások már gyorsak voltak). |
+| N-45 | (v1.31.1, hiba, N-36 javítása) **Első nyitás után is csuk a felfelé swipe:** a notchot lenyitó swipe maradék (lendület) eseményei nem számítanak egy lista görgetésének, így a nyitás után azonnal indított felfelé swipe is becsukja a notchot. Eddig az első nyitás után 0,7 mp-ig (gyors egymásutánban gyakran) hatástalan volt, modulváltás után működött. Csak a mutató alatt még lefelé görgethető listán kezdett swipe számít görgetésnek. |
 
 > Javaslat (nem kötelező): *Nyitási késleltetés* beállítás (alapból 0 s), ha a véletlen nyitások zavarnak, például amikor a menüsor közepére mész az egérrel.
 
@@ -788,6 +789,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | TB-9 | (v0.101) **Menü a gomb alatt:** a tablet gomb menüje pontosan a gomb alatt, vízszintesen középre igazítva nyílik le (eddig a mutató helyén). |
 | TB-10 | (v0.101) **Nincs notch az iPaden:** a kijelzőként csatlakozott iPadre (Sidecar) a Wingmate nem tesz notch-ot; a többi kijelző változatlan. |
 | TB-11 | (v0.102) (hiba) **Nincs görgetőnyíl a tablet menüben:** a menü teteje sosem kerül a menüsor sávjába (a kijelző látható területének teteje alá igazodik), így a macOS nem tesz bele felfelé mutató görgetőnyilat, és a menü nem csúszik lejjebb, ha az egér a tetejére megy. |
+| TB-12 | (v1.31.1, hiba, TB-11 javítása) **Nyíl nélkül, a gomb alatt:** az iPad (és a többi gombról nyíló) menü teteje akkor sem kerül a menüsor sávjába, ha a menüsor magát elrejti: a sáv magassága (notch-os kijelzőn a notch magassága) mindig kimarad. Így nincs görgetőnyíl, és a menü nem ugrik lejjebb, ha az egér rámegy; a buborék a gomb alatt marad. |
 
 ## 4s. Claude kérdez (v0.36)
 
@@ -881,6 +883,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-49 | (v1.28.0, D-43…D-48 módosítása) **A finomítások alapból élnek:** a *Design refinements* kapcsoló megszűnt, a D-44…D-48 mindig él (a tárolt beállítás törlődik). Erősebb értékek: nyomásra **0,93**-ra húzódnak a gombok (D-46), a bekapcsolt Toggles-csempe hoverre **+15%** világosabb (D-45), a lista-elválasztó **10%**-os fehér (D-47); a fénycsík (D-44) marad. |
 | D-50 | (v1.30.1, hiba, D-29 javítása) **Visszafelé is csúszik a fülváltás:** egy összevont modul fülei között (Naptár \| Időjárás, System \| Batteries, AI fülei) a gazda fülére visszaváltva (pl. Időjárás → Naptár) a tartalom ugyanúgy jobbról, áttűnve úszik be, mint előre; nem számít modulugrásnak (S-8). |
 | D-51 | (v1.30.4, D-14a módosítása) **Nincs árnyék a lenyitott panel körül:** a lágy árnyék a nyitás végén beúsztatva egy kis rándulást okozott, ezért elmarad; a panel egyenletesen, egy mozdulattal nyílik le. A fényperem marad. |
+| D-52 | (v1.31.1, D-14e módosítása) **Dynamic Island-keret a Black designon:** a lenyitott fekete panel körül az iPhone Dynamic Islandjéhez hasonló, jól látható szürke keret fut (felül világosabb, lefelé halványuló); a felső sornál, a notchhoz érve eltűnik, így a notch egybeolvad a panellel. A többi design fényperemje marad. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -2128,6 +2131,7 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | E-46 | **Az események** (modul › esemény): *System* › Low memory, Swap above the limit, Disk full / Mac slowing down · *AI Usage* › AI usage (keret közelében, session reset) · *Batteries* › Batteries charged · *AI* › Answer ready (CC-5) · *Claude Code sessions* › Claude or Codex finished (CN-10) · *Music* › New track (PV-68, MU-4) · *Calendar* › Meeting soon (K-8f) · *Tray* › Download finished (PV-57) · *Tools* › Timer finished (TM-5), Pomodoro phase done · *Spencer* › Layout switch (SL-4) · *Wingmate* › Wingmate updated (U-5, What's new). |
 | E-47 | **Mindig felugrik, nem kapcsolható:** a Claude Code / Codex kérdései (CQ-1, választ várnak), a Google Chat küldési hibája (GW-31) és a hibajelzések. A **csatlakozó eszközök** beállításai (DV-7) a *Settings › General* oldalról ide, a Pop-ups alá költöznek, változatlan kapcsolókkal. A HUD-bejelentések (HA-3) a *Settings › Tools* alatt maradnak (nem értesítések). |
 | E-48 | **A modul opcióiban is:** a *Settings › Modules* listában egy modul › opcióiban a modul eseményei (E-46) ugyanazzal a háromállású választóval szerepelnek (*Pop-ups*), ugyanazt a beállítást írják, mint a Notifications oldal. |
+| E-49 | (v1.31.1, hiba, E-42 és D-40 javítása) **Az értesítés-modul újra éles:** a fülsor, a lista fejléce, az értesítéskártyák, a Beeper-kártyák és a Teams sorai és kártyái egész pont magasak és egész pontra kerülnek (a szövegből adódó pl. 29,6 pt-os sor alatt minden sor fél képpontra esett, 1×-es kijelzőn homályosan). Egy teszt őrzi, hogy a sorokról ne kerüljön le. |
 
 ### Gemini és Apple on-device az AI modulban
 
@@ -2194,6 +2198,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.31.1** | Teszt build: iPad-menü nyíl nélkül a gomb alatt (TB-12), felfelé swipe az első nyitás után is csuk (N-45), éles értesítés-modul (E-49), Dynamic Island-keret a Black designon (D-52). |
 | **v1.31.0** | Publikus kiadás: az 1.30.1–1.30.4 teszt buildek újdonságai (D-50, CL-33…CL-35, N-43, N-44, AS-28, AS-29, GW-37, SC-17, MT-15…MT-19, CS-34, K-41, D-51); Teams olvasottnak jelölés pipával (MT-20) |
 | **v1.30.4** | Teszt build: tétlenség után is azonnali notch- és váltónyitás (háttérben olvasott naptár), árnyék nélküli lenyitás, átfedés nélküli AI-kapszula összekötés, a rövid swipe a takart ablakra vált, elrejthető Teams csevegőlista olvasatlan kártyákkal (N-44, D-51, CL-35, AS-29, MT-19). |
 | **v1.30.3** | Teszt build: Teams app forrásként és Beeper-szerű két oszlopos Teams fül, a Teams app jelvénye a fülre visz, „Ready · not deployed” jelzés, összekötött AI-kapszulák, nincs meeting- és Claude-ikon a notch bal oldalán (MT-15…MT-18, CS-34, CL-34, K-41). |

@@ -12,9 +12,12 @@ extension NotchController {
         guard !model.isPinned, !model.isShowingSettings, !model.isShowingToggles, !model.isShowingOverlayPage, !model.isArrangingHome
         else { return false }
         if event.phase.contains(.began) {
-            model.reveal.mayClose = event.timestamp - model.reveal.lastScrolled > Self.restAfterScroll && isFreeForClosingSwipe
+            let free = isFreeForClosingSwipe
+            model.reveal.mayClose = event.timestamp - model.reveal.lastScrolled > Self.restAfterScroll && free
+            model.reveal.listScrolls = !free
         }
-        if !model.reveal.mayClose { model.reveal.lastScrolled = event.timestamp }
+        // Only a list's own scrolling counts: the rest of the swipe that opened the notch does not (spec N-45).
+        if model.reveal.listScrolls { model.reveal.lastScrolled = event.timestamp }
         guard !event.phase.isEmpty, revealDirection(of: event) == .close, model.reveal.mayClose else { return false }
         collapse()
         // The pointer may still be on the notch: it stays closed until the pointer leaves.

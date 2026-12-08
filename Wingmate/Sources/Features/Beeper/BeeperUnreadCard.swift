@@ -279,6 +279,7 @@ struct BeeperUnreadCards: View {
             )
             // Opened by a click or a badge: the notch fits the whole conversation (spec E-39).
             .fitsChat(id: "b" + chat.id, isOpen: expanded == chat.id)
+            .wholePoints()
             .id("b" + chat.id)
         }
         .onAppear { openRequested() }

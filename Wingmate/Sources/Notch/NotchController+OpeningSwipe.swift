@@ -61,6 +61,9 @@ extension NotchController {
         hideStrip()
         setHoveredIndicator(nil)
         setHoveredBadge(nil)
+        // The rest of this swipe is no list's scrolling: a swipe up right after still closes (spec N-45).
+        model.reveal.listScrolls = false
+        model.reveal.mayClose = false
         expand(smart: true)
         return true
     }

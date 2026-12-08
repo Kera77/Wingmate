@@ -62,4 +62,6 @@ final class DropdownReveal {
     /// The current swipe up may close the notch, and when a list last took the scrolling (spec N-36).
     @ObservationIgnored var mayClose = false
     @ObservationIgnored var lastScrolled: TimeInterval = -.infinity
+    /// The current gesture began over a list that still scrolls down (spec N-45).
+    @ObservationIgnored var listScrolls = false
 }

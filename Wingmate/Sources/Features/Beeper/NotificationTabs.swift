@@ -125,6 +125,8 @@ struct NotificationsTabsView: View {
             .padding(.horizontal, 14)
             .contentShape(Rectangle())
             .onHover(perform: onHoverTabs)
+            // The tab below starts on a whole point (spec E-49).
+            .wholePoints()
             // The picker stays in sight however small the panel is (spec UM-8c).
             .layoutPriority(1)
             // Changing tabs slides, like the tray's folders (spec UM-8).

@@ -107,7 +107,10 @@ final class MenuAnchor {
     static func point(below view: NSView?, menuWidth: CGFloat) -> CGPoint {
         guard let view, let window = view.window else { return NSEvent.mouseLocation }
         let frame = window.convertToScreen(view.convert(view.bounds, to: nil))
-        let visibleTop = (window.screen ?? NSScreen.main)?.visibleFrame.maxY ?? .infinity
+        guard let screen = window.screen ?? NSScreen.main else { return centred(below: frame, menuWidth: menuWidth) }
+        // visibleFrame reaches the top when the menu bar hides itself: keep below its band anyway (spec TB-12).
+        let band = max(screen.safeAreaInsets.top, NSStatusBar.system.thickness)
+        let visibleTop = min(screen.visibleFrame.maxY, screen.frame.maxY - band)
         return centred(below: frame, menuWidth: menuWidth, visibleTop: visibleTop)
     }
 
