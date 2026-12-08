@@ -88,6 +88,9 @@ struct TeamsTabView: View {
                     ForEach(chats) { chat in
                         Button { selected = chat.id } label: { TeamsChatRow(chat: chat, isSelected: chat.id == chosen?.id) }
                             .buttonStyle(.notch)
+                            .contextMenu {
+                                if chat.isUnread { Button("Mark as Read") { teams.markRead(chat.id) } }
+                            }
                     }
                 }
                 .padding(.horizontal, 8)
@@ -205,6 +208,11 @@ private struct TeamsUnreadCards<Toggle: View>: View {
                     TeamsChatRow(chat: chat, isSelected: false)
                 }
                 .buttonStyle(.notch)
+                // The same tick as the other chats' cards (spec MT-20).
+                NotificationHeaderButton(symbol: "checkmark", help: "Mark as read") {
+                    withAnimation(Motion.quick) { teams.markRead(chat.id) }
+                }
+                    .accessibilityLabel("Mark \(chat.name) as read")
                 Button { openInList(chat) } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
                     .buttonStyle(.notch)
                     .help("Open with the chat list")

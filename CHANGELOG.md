@@ -2,32 +2,20 @@
 
 ## [Unreleased]
 
-## [1.30.4] - 2026-12-08
+## [1.31.0] - 2026-12-08
+
+Public release: everything from the 1.30.1–1.30.4 test builds and Teams mark as read (MT-20).
 
 ### Added
+- Teams: the unread cards get a tick, and unread chats in the list a right-click Mark as Read, like the other chat apps; Teams marks the chat read by opening it in the background (MT-20). Teams tip and help updated.
 - Teams tab: the chat list can be hidden like Beeper's; then only the unread chats show as cards that open with their messages and a reply field (MT-19). Teams tip and help updated.
-
-### Changed
-- No shadow around the open panel: it opens in one smooth move without the small jolt at the end (D-51).
-
-### Fixed
-- The notch (and the switcher's drop-down) opens at once after a pause too: the calendar is re-read in the background, not before the opening (N-44).
-- The joining lines between the AI capsules no longer run over the capsules' round ends, so there is no darker double line where they meet (CL-35).
-- The short swipe switches to the covered window behind (e.g. Finder, Notes) again, not to the window beside the front one (AS-29).
-
-## [1.30.3] - 2026-12-08
-
-### Added
 - Teams reads the Microsoft Teams app too (first, on any Space), and its tab works like Beeper's: chats on the left (@mentions, then unread, at most 30), the chosen chat's last 20 messages and a reply field on the right, in the wide panel (MT-15, MT-16). The Teams app's badge opens the Teams tab (MT-17); without a readable window the tab shows Teams notifications with a hint (MT-18). Teams tip and help updated.
 - A Claude Code session that edited files and has no finished deploy of its project since shows a white box ("Ready · not deployed") instead of the green tick, in the pill and the lists, until it is closed or a deploy finishes; the AI pill stays meanwhile (CS-34).
 
 ### Changed
+- No shadow around the open panel: it opens in one smooth move without the small jolt at the end (D-51).
 - The AI capsules side by side (usage numbers, session, Codex) are joined by the grey line at the top and bottom (CL-34).
 - No meeting (video/calendar) or working-Claude icon left of the notch any more; the song cover, recording, low batteries and badges stay (K-41). Help updated.
-
-## [1.30.2] - 2026-12-08
-
-### Changed
 - AI pill looks like the meeting countdown: each usage number in a 20 pt capsule with the same 2 pt line, grey and font, its outline filling clockwise with the usage (no inner ring); the session gets its own frame of the same size, the deploy's dots on its right half circle (CL-33).
 - In Wings the usage number unfolds to the right again beside a session too, showing "Session 42% · Week 18% · resets 14:30" (CL-33).
 - The notch opens from the hardware notch's middle to both sides, faster (about 0.13 s) (N-43).
@@ -35,14 +23,11 @@
 - Pin works for modules in the swipe-up row too, and a lock next to the eye in Settings › Modules sets it without opening the row (SC-17).
 
 ### Fixed
+- The notch (and the switcher's drop-down) opens at once after a pause too: the calendar is re-read in the background, not before the opening (N-44).
+- The joining lines between the AI capsules no longer run over the capsules' round ends, so there is no darker double line where they meet (CL-35).
+- The short swipe switches to the covered window behind (e.g. Finder, Notes) again, not to the window beside the front one (AS-29).
 - The session's unfolded text always fits inside its frame (CL-33).
 - Google Chat: conversations are no longer read in the web app by a hover over a notification or by a single card shown open on its own; the web app goes back to Home more reliably and logs why when it stays (GW-37).
-
-Tour and tips unchanged (still accurate); the user guide updated.
-
-## [1.30.1] - 2026-12-08
-
-### Fixed
 - Switching back to a merged module's first tab (Weather → Calendar, Batteries → System, and the AI's tabs) now slides in like switching forward, instead of counting as a jump between modules (D-50). Tour, tips and user guide needed no change.
 
 ## [1.30.0] - 2026-12-08
