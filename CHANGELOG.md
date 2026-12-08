@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.31.2] - 2026-12-08
+
+### Changed
+
+- Black design: the Dynamic Island frame is even all round, as strong as at the bottom (D-53).
+
 ## [1.31.1] - 2026-12-08
 
 ### Changed

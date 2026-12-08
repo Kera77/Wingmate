@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.31 elfogadva** · Utolsó módosítás: 2026-12-08 (v1.31.1)
+> Állapot: **v1.31 elfogadva** · Utolsó módosítás: 2026-12-08 (v1.31.2)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -884,6 +884,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-50 | (v1.30.1, hiba, D-29 javítása) **Visszafelé is csúszik a fülváltás:** egy összevont modul fülei között (Naptár \| Időjárás, System \| Batteries, AI fülei) a gazda fülére visszaváltva (pl. Időjárás → Naptár) a tartalom ugyanúgy jobbról, áttűnve úszik be, mint előre; nem számít modulugrásnak (S-8). |
 | D-51 | (v1.30.4, D-14a módosítása) **Nincs árnyék a lenyitott panel körül:** a lágy árnyék a nyitás végén beúsztatva egy kis rándulást okozott, ezért elmarad; a panel egyenletesen, egy mozdulattal nyílik le. A fényperem marad. |
 | D-52 | (v1.31.1, D-14e módosítása) **Dynamic Island-keret a Black designon:** a lenyitott fekete panel körül az iPhone Dynamic Islandjéhez hasonló, jól látható szürke keret fut (felül világosabb, lefelé halványuló); a felső sornál, a notchhoz érve eltűnik, így a notch egybeolvad a panellel. A többi design fényperemje marad. |
+| D-53 | (v1.31.2, D-52 módosítása) **Egyenletes Dynamic Island-keret:** a Black design kerete mindenhol (oldalt, a sarkokban és alul) ugyanolyan erős, mint az alsó vízszintes részen; felül, a notchnál továbbra is eltűnik. |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -2198,6 +2199,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.31.2** | Teszt build: egyenletes Dynamic Island-keret a Black designon (D-53). |
 | **v1.31.1** | Teszt build: iPad-menü nyíl nélkül a gomb alatt (TB-12), felfelé swipe az első nyitás után is csuk (N-45), éles értesítés-modul (E-49), Dynamic Island-keret a Black designon (D-52). |
 | **v1.31.0** | Publikus kiadás: az 1.30.1–1.30.4 teszt buildek újdonságai (D-50, CL-33…CL-35, N-43, N-44, AS-28, AS-29, GW-37, SC-17, MT-15…MT-19, CS-34, K-41, D-51); Teams olvasottnak jelölés pipával (MT-20) |
 | **v1.30.4** | Teszt build: tétlenség után is azonnali notch- és váltónyitás (háttérben olvasott naptár), árnyék nélküli lenyitás, átfedés nélküli AI-kapszula összekötés, a rövid swipe a takart ablakra vált, elrejthető Teams csevegőlista olvasatlan kártyákkal (N-44, D-51, CL-35, AS-29, MT-19). |
