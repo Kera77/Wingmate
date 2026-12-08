@@ -211,13 +211,20 @@ struct SpaceSwipeAndSessionGlanceTests {
         #expect(IndicatorLayout.pillFrames(rings: 0, usageWidth: 0, session: 0).isEmpty)
     }
 
-    @Test func deployDotsRunDownTheLeftHalf() {
-        // The first step on top, the last at the bottom, all on the left (spec CL-31).
-        let top = DeployDots.point(index: 0, count: 7, radius: 10), bottom = DeployDots.point(index: 6, count: 7, radius: 10)
-        #expect(top.y < 0 && bottom.y > 0 && top.x <= 0 && bottom.x <= 0)
-        #expect(abs(DeployDots.point(index: 0, count: 1, radius: 10).x + 10) < 0.001)
-        let first = DeployDots.arc(index: 0, count: 10), last = DeployDots.arc(index: 9, count: 10)
-        #expect(first.upperBound <= 0.75 && last.lowerBound >= 0.25 && first.lowerBound > last.upperBound)
+    @Test func deployDotsRunDownTheRightHalfApart() {
+        // Top to bottom on the right, a gap between any two; many steps reach past the half (spec CL-31).
+        for count in [1, 3, 7, 8, 12, 20] {
+            let marks = DeployDots.marks(count: count, radius: 10, thickness: 3)
+            #expect(marks.count == count)
+            #expect(marks.allSatisfy { abs($0.middle) < .pi && $0.thickness >= 1 })
+            for (upper, lower) in zip(marks, marks.dropFirst()) {
+                #expect(lower.middle - upper.middle - (upper.length + lower.length) / 2 >= Double(DeployDots.gap / 10) - 0.0001)
+            }
+        }
+        #expect(DeployDots.marks(count: 3, radius: 10, thickness: 3).allSatisfy { $0.length > 0.3 })
+        #expect(DeployDots.marks(count: 8, radius: 10, thickness: 3).allSatisfy { abs($0.middle) < .pi * 2 / 3 && $0.thickness > 2.99 })
+        #expect(abs(IndicatorLayout.outlineEnds(rings: 1, usageWidth: 32, session: 32).lowerBound - 16) < 0.001)
+        #expect(IndicatorLayout.outlineEnds(rings: 1, usageWidth: 32, session: 32).upperBound == 32 + IndicatorLayout.spacing + 16)
         let now = Date()
         var deploy = DeployProgress(project: "W", started: now, updated: now)
         #expect(DeployDots.isShown(deploy, now: now, seen: false))

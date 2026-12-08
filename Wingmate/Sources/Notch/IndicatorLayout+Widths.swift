@@ -222,6 +222,17 @@ extension IndicatorLayout {
     }
 }
 
+extension IndicatorLayout {
+    /// The shared outline's ends from the usage's start (spec CL-31): the centre of Claude's ring
+    /// (the last one) and of the session's state; without usage both are the session's.
+    static func outlineEnds(rings: Int, usageWidth: CGFloat, session: CGFloat) -> ClosedRange<CGFloat> {
+        let state = usageWidth + (usageWidth > 0 ? spacing : 0) + session - ringSlotWidth / 2
+        guard rings > 0, usageWidth > 0 else { return state...state }
+        let ring = rings == 1 ? ringSlotWidth / 2 : ringsWidth(rings) - extraRingWidth / 2
+        return ring...state
+    }
+}
+
 // MARK: - The current session beside the ring (spec CS-27)
 
 extension IndicatorItem {

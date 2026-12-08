@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-08
+
+### Changed
+- AI pill: a deploy's steps now sit on the right half circle of the session, top to bottom, always 1.5 pt apart (short pills for few steps, dots for many; the arc reaches past the half when needed) and form the pill's right end. The usage ring is its left end; the grey line runs only between the two, the divider stays. When the dots fade, a grey half circle closes the pill (CL-32). Tour and tip unchanged; the user guide updated.
+
 ## [1.29.0] - 2026-12-07
 
 Public release: everything from the 1.28.1–1.28.7 test builds, and:

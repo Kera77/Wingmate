@@ -268,8 +268,8 @@ sits in its own ring that fills clockwise from the top as the usage grows. Witho
 the ring is in the pill. When two AIs are in use, each number has its own ring; beside a session the
 other AI's ring gets a pill of its own and Claude's ring stands right before its session. Hover the number
 to see your limits: the session and the weekly limit, how much is used and when it resets. While a deploy
-runs, the icon becomes the step it is on (for example 5/7) with one dot per step on a half circle to its
-left, from the top down, then a seal when deployed or a red sign when it failed. Once deployed the dots
+runs, the icon becomes the step it is on (for example 5/7) with one mark per step on the half circle to its
+right, from the top down, always a little apart, forming the pill's right end (the usage ring is its left end), then a seal when deployed or a red sign when it failed. Once deployed the dots
 turn green and fade after two seconds; after a failure they stay a minute or until you hover. A deploy
 started from Codex gets a small pill of its own after it, with the same dots.
 Hover the icon: the full text unfolds to the right (for example "CI and release build") and the
