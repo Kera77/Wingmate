@@ -49,7 +49,7 @@ struct SessionGlanceCapsule: View {
                     AIPillOutline(radius: diameter / 2, rightCap: !dots)
                         .stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
                     if let gap = index == 0 ? usageGap : 0 {
-                        AIPillBridge(radius: diameter / 2, gap: gap).stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
+                        AIPillBridge(radius: diameter / 2, gap: gap).fill(AIPillFrame.color)
                     }
                 }
             }
@@ -139,26 +139,31 @@ enum AIPillFrame {
 }
 
 /// The top and bottom line from the capsule before to this one, across the gap between them (spec CL-34):
-/// both capsules stand a point inside their places, `gap` apart.
+/// both capsules stand a point inside their places, `gap` apart. Filled, not stroked: the lines stop
+/// where the capsules' round ends begin, so the see-through grey never lies twice (spec CL-34).
 struct AIPillBridge: Shape {
     let radius: CGFloat
     let gap: CGFloat
 
     func path(in rect: CGRect) -> Path {
         let end = rect.minX + 1 + radius, start = end - gap - 2 - 2 * radius
-        var path = Path()
+        let style = StrokeStyle(lineWidth: AIPillFrame.lineWidth)
+        var lines = Path(), ends = Path()
         for y in [rect.midY - radius, rect.midY + radius] {
-            path.move(to: CGPoint(x: start, y: y))
-            path.addLine(to: CGPoint(x: end, y: y))
+            lines.move(to: CGPoint(x: start, y: y))
+            lines.addLine(to: CGPoint(x: end, y: y))
         }
-        return path
+        for x in [start, end] {
+            ends.addEllipse(in: CGRect(x: x - radius, y: rect.midY - radius, width: 2 * radius, height: 2 * radius))
+        }
+        return lines.strokedPath(style).subtracting(ends.strokedPath(style))
     }
 }
 
 extension AIPillBridge {
     /// Between two AIs' usage capsules, which touch.
     static var betweenUsages: some View {
-        AIPillBridge(radius: IndicatorLayout.capsuleHeight / 2, gap: 0).stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
+        AIPillBridge(radius: IndicatorLayout.capsuleHeight / 2, gap: 0).fill(AIPillFrame.color)
     }
 }
 

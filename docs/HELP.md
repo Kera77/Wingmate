@@ -179,7 +179,9 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   notification); just passing over it with the pointer reads nothing.
 - Teams: read from the Microsoft Teams app, or from Teams open in a browser window of its own. Like
   Beeper: the chats on the left (@mentions first, then unread), the chosen chat's messages and a reply
-  field on the right; the reply goes only when you press Enter or the send button. Clicking the Teams
+  field on the right; the reply goes only when you press Enter or the send button. The sidebar button
+  hides the chat list: then only the unread chats show, as cards; click one to read its last messages
+  and reply, or its arrow to open it with the list. Clicking the Teams
   app's badge opens this tab. If the Teams window is closed, the tab shows Teams notifications
   instead. During a meeting in the browser the mic and the controls sit beside the
   notch; Warn when I talk while muted is in Settings › Chats › Teams, also Move Teams to its own window.
@@ -406,7 +408,9 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   (Settings › Focus). A window that lies behind the one you are typing in and overlaps it does not
   take the keyboard; click it to switch.
 - Window switcher: switch windows with the keyboard or a swipe, with previews (Settings › Switcher).
-  A quick swipe switches at once, also after the Mac has been idle for a long time.
+  A quick swipe switches at once, also after the Mac has been idle for a long time. With Short swipe
+  switches to previous app it goes to the covered window behind (with Only covered windows on), not to
+  a window lying beside the front one.
 - Menu bar: spaces between the menu bar icons and a menu bar colour (Settings › Menu bar). With the
   Center gradient, Color stops has three knobs: up to where the start colour stays solid, where the
   middle colour stands, and from where the end colour stays solid. Opacity goes up to 100% (no

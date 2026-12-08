@@ -63,7 +63,8 @@ enum OnboardingTips {
         "notifications.googleChat": "Unread Google Chat messages, read from their notifications. Click a card to read "
             + "it and reply; it stays here until you read it in Google Chat.",
         "notifications.teams": "Your Teams chats from the Teams app or a browser window of its own, like Beeper: chats on "
-            + "the left, @mentions first; the chosen chat and a reply field on the right. "
+            + "the left, @mentions first; the chosen chat and a reply field on the right. The sidebar button hides the "
+            + "list, leaving the unread chats as cards. "
             + "During a meeting the mic and the controls sit beside the notch. "
             + "Teams in a background tab? Settings › Chats › Teams moves it to its own window.",
         "notifications.mail": "Unread mail from the inboxes of your Apple Mail accounts, grouped by account. Click a "

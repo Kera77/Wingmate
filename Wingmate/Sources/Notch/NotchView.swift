@@ -230,7 +230,6 @@ struct NotchView: View {
         .frame(width: capsule.width, height: size.height - pillTrim)
         .background(designBackground)
         .clipShape(shape)
-        .background { designShadow }
         .sharpOffset(x: collapsedOffset + capsule.shift)
         .opacity(isHiddenForFullScreen ? 0 : 1)
         .animation(NotchController.animation, value: isHiddenForFullScreen)

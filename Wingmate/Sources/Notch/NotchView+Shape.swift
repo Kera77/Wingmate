@@ -156,32 +156,8 @@ extension NotchView {
         )
     }
 
-    /// Lifts the open panel off the windows below (spec D-14a). Drawn in the glass window, which
-    /// lets every click through: in the content window it would catch clicks meant for other apps.
-    @ViewBuilder var designShadow: some View {
-        // Always there and faded, so it grows with the panel instead of standing at the final
-        // size before the module has opened into it (spec PV-49).
-        if layer == .glass {
-            OuterShadow(shape: shape)
-                .opacity(showsDesign ? 1 : 0)
-                .animation(showsDesign ? shadowFadeIn : .easeIn(duration: 0.1), value: showsDesign)
-                .opacity(glassOpacity)
-        }
-    }
-
     /// The glass window's design is hidden while the switcher moves (spec AS-18).
     var glassOpacity: Double { layer == .glass && model.hidesGlass ? 0 : 1 }
-
-    /// The window switcher drops down from a notch that may stand off-centre: its shadow comes
-    /// only once it is in place, so no dark ghost slides in from the side (spec AS-17).
-    /// A badge's or a counter's drop-down under the closed notch: its shadow comes with it at once,
-    /// not after the open panel's wait (spec B-16).
-    private var shadowFadeIn: Animation {
-        if model.isShowingSwitcher {
-            return .easeOut(duration: NotchController.glassFade).delay(NotchController.glassWait)
-        }
-        return model.isExpanded ? .easeOut(duration: 0.2).delay(0.12) : .easeOut(duration: 0.12)
-    }
 }
 
 extension NotchView {
