@@ -43,7 +43,7 @@ numbers. A test checks this.
   them; if they still do not fit, the badges nearest the notch stay and the rest wait behind "‹ +N".
   Hover it to see everything.
 - Design: Settings › Appearance › Design picks the look of the open notch (for example Liquid glass).
-  The Black design has a thin grey frame around the open panel, like the iPhone's Dynamic Island.
+  The Black design has a thin, even grey frame around the open panel, like the iPhone's Dynamic Island.
   Rounded notch, Round only the sides with something shown, Hide the notch over full-screen apps,
   Crisp look and the accent colour in the glass are there too. The glass uses your Mac's accent
   colour; under Accent colour, Choose… lets you pick the notch's own colour on a colour field or type

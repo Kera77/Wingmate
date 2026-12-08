@@ -267,7 +267,8 @@ struct SplitLine: View {
 struct RimLight<S: Shape>: View {
     let shape: S
     let topRow: CGFloat
-    /// Black: a clear grey frame like the iPhone's Dynamic Island, still none at the notch (spec D-52).
+    /// Black: a clear grey frame like the iPhone's Dynamic Island, even all round as at the bottom,
+    /// still none at the notch (spec D-52, D-53).
     var island = false
 
     var body: some View {
@@ -280,7 +281,7 @@ struct RimLight<S: Shape>: View {
                     stops: [
                         .init(color: .white.level(0), location: 0),
                         .init(color: .white.level(0), location: row * 0.6),
-                        .init(color: .white.level(island ? 0.3 : 0.16), location: row + 0.08),
+                        .init(color: .white.level(island ? 0.2 : 0.16), location: row + 0.08),
                         .init(color: .white.level(island ? 0.2 : 0.05), location: 1)
                     ],
                     startPoint: .top, endPoint: .bottom
