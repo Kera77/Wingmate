@@ -39,7 +39,17 @@ struct WhatsNewRelease: Sendable, Hashable {
 /// What each version brought, newest first (spec WN-4). Every user-visible feature or change
 /// gets a short line here in the same change; the CHANGELOG is the long version.
 enum WhatsNew {
-    static let releases: [WhatsNewRelease] = testBuilds131 + [
+    static let releases: [WhatsNewRelease] = testBuilds132 + [
+        WhatsNewRelease(version: "1.32.0", sections: [
+            WhatsNewSection(title: "Notch", symbol: "rectangle.topthird.inset.filled", items: [
+                WhatsNewItem(symbol: "capsule", title: "Dynamic Island frame",
+                             text: "The Black design gets an even grey frame around the open panel, like the iPhone's Dynamic Island."),
+                WhatsNewItem(symbol: "hand.draw", title: "Swipe up closes at once",
+                             text: "A swipe up closes the notch right after opening it too."),
+                WhatsNewItem(symbol: "text.magnifyingglass", title: "Sharp notifications",
+                             text: "The notifications module's text is sharp again on every display; the iPad menu stays under its button.")
+            ])
+        ]),
         WhatsNewRelease(version: "1.31.0", sections: publicSections1310),
         WhatsNewRelease(version: "1.30.0", sections: [
             WhatsNewSection(title: "AI", symbol: "capsule", items: [
