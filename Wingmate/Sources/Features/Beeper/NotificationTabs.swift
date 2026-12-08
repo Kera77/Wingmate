@@ -60,8 +60,8 @@ enum NotificationsTab: Hashable, Sendable, RawRepresentable {
         [.all, .chats, .beeper] + networks.map(Self.network) + [.googleChat] + (teams ? [.teams] : []) + (mail ? [.mail] : [])
     }
 
-    /// The Beeper tab needs the larger panel (spec BP-1); Google Chat is a list like All (spec GC-6).
-    var isWide: Bool { self == .beeper }
+    /// The Beeper and Teams tabs need the larger panel (spec BP-1, MT-16); Google Chat is a list like All (spec GC-6).
+    var isWide: Bool { self == .beeper || self == .teams }
 }
 
 @MainActor

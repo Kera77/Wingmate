@@ -273,6 +273,8 @@ struct NotchIndicatorView: View {
                             .stroke(Self.color(for: level).opacity(0.9), style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
                     )
                     .frame(width: slot, height: ringDiameter)
+                    // Joined to the AI's capsule before it (spec CL-34).
+                    .background { if index > 0 { AIPillBridge.betweenUsages } }
             }
         }
     }

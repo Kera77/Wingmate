@@ -11,7 +11,11 @@ enum ClaudeSessionActivity {
         var answer: String?
         /// The last answer's whole text, for its first lines (spec CN-20); not compared, not logged.
         var fullAnswer: String?
+        /// When it last edited a file, since your last prompt (spec CS-34).
+        var lastEdit: Date?
     }
+
+    static let editTools: Set<String> = ["Edit", "MultiEdit", "Write", "NotebookEdit"]
 
     static func read(fileAt path: String) -> Reading {
         guard let handle = FileHandle(forReadingAtPath: path) else { return Reading() }
@@ -19,7 +23,32 @@ enum ClaudeSessionActivity {
         let size = (try? handle.seekToEnd()) ?? 0
         try? handle.seek(toOffset: size > UInt64(tailLength) ? size - UInt64(tailLength) : 0)
         let data = (try? handle.readToEnd()) ?? Data()
-        return parse(ClaudeTranscript.wholeLines(in: data, cutAtStart: size > UInt64(tailLength), cutAtEnd: false))
+        let text = ClaudeTranscript.wholeLines(in: data, cutAtStart: size > UInt64(tailLength), cutAtEnd: false)
+        var reading = parse(text)
+        reading.lastEdit = lastEdit(in: text)
+        return reading
+    }
+
+    /// The newest file edit's time in the turn since your last prompt; nil without one (spec CS-34).
+    static func lastEdit(in text: String) -> Date? {
+        for line in text.split(separator: "\n").reversed() {
+            guard line.contains("\"type\""), let data = line.data(using: .utf8),
+                  let entry = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+                  entry["isSidechain"] as? Bool != true, let message = entry["message"] as? [String: Any]
+            else { continue }
+            let content = message["content"] as? [[String: Any]] ?? []
+            switch entry["type"] as? String {
+            case "user":
+                // A tool's result is not your prompt.
+                if !content.contains(where: { $0["type"] as? String == "tool_result" }) { return nil }
+            case "assistant":
+                if content.contains(where: { $0["type"] as? String == "tool_use" && editTools.contains($0["name"] as? String ?? "") }) {
+                    return (entry["timestamp"] as? String).flatMap(ClaudeUsageParser.date(from:)) ?? Date()
+                }
+            default: break
+            }
+        }
+        return nil
     }
 
     /// The newest assistant entry tells the step (its last tool call); the newest text is the answer.
@@ -109,7 +138,7 @@ extension ClaudeSessionService {
     /// A session is at work, or was within two minutes (spec CL-20, CL-24); nil while no session
     /// has reported in since Wingmate started.
     func isBusy(now: Date = Date()) -> Bool? {
-        if sessions.contains(where: { $0.isAtWork(now: now) }) { return true }
+        if sessions.contains(where: { $0.isAtWork(now: now) || awaitsDeploy($0) }) { return true }
         return lastWork.map { now.timeIntervalSince($0) < Self.idleAfter }
     }
 
@@ -118,7 +147,8 @@ extension ClaudeSessionService {
     func notchSessions(now: Date = Date()) -> [ClaudeSession] {
         guard ClaudeSessionSettings.shared.listsSessions else { return [] }
         let rows = running(now: now)
-        guard popupShown || isBusy(now: now) == true || rows.contains(where: { $0.deploy?.isOnRing(now: now) == true }) else { return [] }
+        guard popupShown || isBusy(now: now) == true || rows.contains(where: { $0.deploy?.isOnRing(now: now) == true || $0.awaitsDeploy })
+        else { return [] }
         return rows
     }
 

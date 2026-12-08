@@ -63,4 +63,19 @@ struct TeamsTests {
         #expect(NotificationsTab.shown(mail: false, teams: true).contains(.teams))
         #expect(!NotificationsTab.shown(mail: false).contains(.teams))
     }
+
+    /// Spec MT-16: @mentions first, then the unread chats, then the rest, in the page's order, at most 30.
+    @Test func theChatListPutsMentionsAndUnreadFirst() {
+        let chats = [
+            TeamsChat(id: "a", name: "A"),
+            TeamsChat(id: "b", name: "B", isUnread: true),
+            TeamsChat(id: "c", name: "C", isUnread: true, isMention: true),
+            TeamsChat(id: "d", name: "D", isUnread: true)
+        ]
+        #expect(TeamsTabView.ordered(chats).map(\.id) == ["c", "b", "d", "a"])
+        let many = (0..<40).map { TeamsChat(id: "\($0)", name: "\($0)") }
+        #expect(TeamsTabView.ordered(many).count == 30)
+        let app = BadgeApp(bundleID: TeamsWebReader.appID, name: "Microsoft Teams", isEnabled: true, icon: .app)
+        #expect(BadgeApp.chatTab(for: app) == .teams)
+    }
 }

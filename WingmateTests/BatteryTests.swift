@@ -110,9 +110,9 @@ struct BatteryTests {
     @Test func aLowBatteryHasItsOwnIconAndPlace() {
         let mouse = device("mouse", 12)
         let items = IndicatorItem.items(meetings: [], usage: nil, working: true, lowBatteries: [mouse, device("keys", 9)])
-        // The Claude items at the far right (spec CS-29); on the left Claude's icon is still first.
+        // The Claude items at the far right (spec CS-29); on the left only the batteries (K-41).
         #expect(items.map(\.id) == ["battery-mouse", "battery-keys", "claude-working"])
-        #expect(IndicatorItem.iconSlots(for: items) == [2, 0, 1])
+        #expect(IndicatorItem.iconSlots(for: items) == [0, 1])
         #expect(!IndicatorItem.battery(mouse).isClaude)
         let layout = IndicatorLayout(items: items)
         #expect(layout.slotWidths == [IndicatorLayout.batterySlotWidth, IndicatorLayout.batterySlotWidth, IndicatorLayout.ringSlotWidth])

@@ -8,7 +8,17 @@ extension ClaudeSessionService {
 
     /// The sessions with their deploys; a deploy without a session gets a row of its own on top (spec CS-17).
     func withDeploys(now: Date = Date()) -> [ClaudeSession] {
-        Self.attach(deploys.filter { $0.isShown(now: now) }, to: sessions)
+        Self.attach(deploys.filter { $0.isShown(now: now) }, to: sessions).map { session in
+            var session = session
+            session.awaitsDeploy = awaitsDeploy(session)
+            return session
+        }
+    }
+
+    /// Done after editing files, and no deploy of its project finished since (spec CS-34).
+    func awaitsDeploy(_ session: ClaudeSession) -> Bool {
+        guard let edit = session.editedAt, [.ready, .finished].contains(session.state) else { return false }
+        return !deploys.contains { $0.project == session.project && ($0.finished ?? .distantPast) > edit }
     }
 
     /// A deploy goes to the working session of its project (the newest), else to its newest session.
@@ -161,4 +171,9 @@ extension ClaudeSessionService {
 
 extension ClaudeSession {
     var deployPhase: DeployProgress.Phase? { deploy?.phase(now: Date()) }
+}
+
+extension ClaudeSession {
+    /// The state's title while done but not deployed (spec CS-34).
+    static let notDeployedTitle = "Ready · not deployed"
 }

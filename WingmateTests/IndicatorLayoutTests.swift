@@ -58,19 +58,17 @@ struct IndicatorLayoutTests {
         }
     }
 
-    /// Spec CL-6, CL-21: the Claude usage sits after the meetings, with no icon on the left.
-    @Test func claudeUsageHasItsOwnIconAndCapsule() {
+    /// Spec CL-21, K-41: the Claude usage sits after the meetings; neither has an icon on the left.
+    @Test func meetingsAndUsageHaveNoIconOnTheLeft() {
         let event = CalendarEvent(id: "m", title: "M", start: Date(), end: Date().addingTimeInterval(600),
                                   isAllDay: false, color: .fallback, meetingURL: nil)
         let usage = [UsageLimit(id: "five_hour", title: "Session", utilization: 72, resetsAt: nil)]
         let items = IndicatorItem.items(meetings: [event, event], usage: usage)
         #expect(items.count == 3)
-        #expect(IndicatorItem.iconSlots(for: items) == [0])
+        #expect(IndicatorItem.iconSlots(for: items).isEmpty)
 
         let layout = IndicatorLayout(items: items)
-        #expect(layout.leftWidth == IndicatorLayout.iconWidth + 2 * IndicatorLayout.padding)
-        let meetingIcon = CGPoint(x: layout.iconCenter(0, notchRect: notchRect), y: notchRect.midY)
-        #expect(layout.slot(at: meetingIcon, notchRect: notchRect) == 0)
+        #expect(layout.leftWidth == 0)
         #expect(layout.slot(at: CGPoint(x: layout.center(of: 2, notchRect: notchRect), y: notchRect.midY), notchRect: notchRect) == 2)
 
         let onlyUsage = IndicatorItem.items(meetings: [], usage: usage)

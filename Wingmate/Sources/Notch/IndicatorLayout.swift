@@ -151,17 +151,14 @@ enum IndicatorItem: Identifiable, Equatable {
             + (usage.map { [.usage($0)] } ?? []) + (sessions.isEmpty && codexDeploy == nil ? [] : [.sessions(sessions, codex: codexDeploy)])
     }
 
-    /// The slot of each icon left of the notch, from the notch outwards: the meeting icon stands
-    /// for the first meeting, the Claude icon for the usage.
+    /// The slot of each icon left of the notch, from the notch outwards.
     static func iconSlots(for items: [IndicatorItem]) -> [Int] {
         var slots: [Int] = []
         // The recording's dot and time right next to the notch (spec SH-5c).
         if let recording = items.firstIndex(where: \.isRecording) { slots.append(recording) }
         // The cover sits next to the notch (spec MU-2).
         if let music = items.firstIndex(where: { if case .music = $0 { true } else { false } }) { slots.append(music) }
-        if let meeting = items.firstIndex(where: { if case .meeting = $0 { true } else { false } }) { slots.append(meeting) }
-        // The usage has no icon, only rings (spec CL-21).
-        if let working = items.firstIndex(where: { if case .working = $0 { true } else { false } }) { slots.append(working) }
+        // No meeting or working Claude icon: their capsules on the right are enough (spec K-41).
         // Every low device has its own icon.
         slots += items.indices.filter { items[$0].isBattery }
         return slots

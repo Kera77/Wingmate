@@ -24,9 +24,15 @@ enum TeamsWebReader {
 
     // MARK: - Finding the page
 
-    /// The first browser window showing Teams. A Teams web app added to the Dock is found on
-    /// another Space too, like Google Chat's (spec MT-16).
+    /// The Microsoft Teams app (spec MT-15).
+    nonisolated static let appID = "com.microsoft.teams2"
+
+    /// The Teams app's window with its page in it, else the first browser window showing Teams.
+    /// A Teams web app added to the Dock is found on another Space too, like Google Chat's (spec MT-14).
     nonisolated static func findPage() -> Page? {
+        if let app = NSRunningApplication.runningApplications(withBundleIdentifier: appID).first, let page = appPage(app) {
+            return page
+        }
         for app in NSWorkspace.shared.runningApplications where isBrowser(app) {
             let pid = app.processIdentifier
             let element = AXUIElementCreateApplication(pid)
@@ -43,6 +49,47 @@ enum TeamsWebReader {
             }
         }
         return nil
+    }
+
+    /// The Teams app's window that shows its page, on any Space; nil while none does (spec MT-15, MT-18).
+    nonisolated private static func appPage(_ app: NSRunningApplication) -> Page? {
+        let pid = app.processIdentifier
+        let element = AXUIElementCreateApplication(pid)
+        AXUIElementSetAttributeValue(element, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+        let name = app.localizedName ?? "Microsoft Teams"
+        let listed = (AXRead.value(element, kAXWindowsAttribute) as? [AXUIElement]) ?? []
+        if let window = listed.first(where: hasPage) { return Page(pid: pid, window: window, browser: name) }
+        guard listed.isEmpty else { return nil }
+        // The window found before is asked first; all of them are searched only when it is gone.
+        if let hint = tokenHints.withLock({ $0[pid] }), let window = AXWindows.window(pid: pid, token: hint) {
+            return hasPage(window) ? Page(pid: pid, window: window, browser: name) : nil
+        }
+        let found = AXWindows.scan(pid: pid)
+        let main = found.first { hasPage($0.window) }
+            ?? found.first { TeamsPage.isTeamsWindow(title: AXRead.string($0.window, kAXTitleAttribute) ?? "") }
+        guard let main else { return nil }
+        let token = main.token
+        tokenHints.withLock { $0[pid] = token }
+        return hasPage(main.window) ? Page(pid: pid, window: main.window, browser: name) : nil
+    }
+
+    /// The window's web area has content: a hidden window's is empty (spec MT-18).
+    nonisolated private static func hasPage(_ window: AXUIElement) -> Bool {
+        var stack = [window], seen = 0
+        var inPage = false
+        while let element = stack.popLast(), seen < 400 {
+            seen += 1
+            if !inPage, AXRead.string(element, kAXRoleAttribute) == "AXWebArea" {
+                // The app's web view shows its page when its area is asked (the app itself does not take it).
+                AXUIElementSetAttributeValue(element, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+                inPage = true
+                stack = []
+                seen = 0
+            }
+            if inPage, seen > 40 { return true }
+            stack += (AXRead.value(element, kAXChildrenAttribute) as? [AXUIElement]) ?? []
+        }
+        return false
     }
 
     /// The window token that found a Teams web app's window on another Space, by pid.

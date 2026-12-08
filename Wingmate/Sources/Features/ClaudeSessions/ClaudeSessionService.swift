@@ -73,6 +73,9 @@ struct ClaudeSession: Equatable, Identifiable, Sendable {
     var heldSpace: CGFloat = 0
     /// A deploy it runs, attached when listed (spec CS-17).
     var deploy: DeployProgress?
+    /// Its newest file edit, read when it stops; done with no deploy of its project finished since, set when listed (spec CS-34).
+    var editedAt: Date?
+    var awaitsDeploy = false
 
     /// The dimmer line under it: the step while working, the answer once finished, else the task (spec CS-11).
     var detail: String? {
@@ -276,7 +279,7 @@ final class ClaudeSessionService {
 
     private func listed(now: Date, expanded: String?) -> [ClaudeSession] {
         let rows = withDeploys(now: now).filter {
-            $0.deploy != nil || $0.state != .finished || now.timeIntervalSince($0.since) < Self.finishedListTime
+            $0.deploy != nil || $0.awaitsDeploy || $0.state != .finished || now.timeIntervalSince($0.since) < Self.finishedListTime
         }
         // No row hovered: the current session's details are open, its deploy's steps at once (spec CS-33).
         let open = expanded ?? IndicatorItem.currentSession(rows, now: now)?.id
@@ -372,6 +375,7 @@ final class ClaudeSessionService {
                 guard session.state == .finished else { return }
                 session.answer = reading.answer
                 session.activity = nil
+                if let edit = reading.lastEdit { session.editedAt = max(edit, session.editedAt ?? edit) }
                 if let project = summary.project { session.project = project }
                 if !summary.pending.isEmpty { session.state = .background }
             }

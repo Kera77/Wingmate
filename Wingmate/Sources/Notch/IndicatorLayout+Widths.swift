@@ -211,7 +211,9 @@ extension IndicatorLayout {
     /// "Working", or a deploy's "5/7 CI and release build" (spec CS-27).
     /// counted: with the "5/7" in front; in the pill it already stands in place of the icon (spec CL-29).
     static func sessionGlanceText(_ session: ClaudeSession, now: Date = Date(), counted: Bool = true) -> String {
-        guard let deploy = session.deploy, deploy.isOnRing(now: now) else { return session.state.title }
+        guard let deploy = session.deploy, deploy.isOnRing(now: now) else {
+            return session.awaitsDeploy ? ClaudeSession.notDeployedTitle : session.state.title
+        }
         return deployGlanceText(deploy, now: now, counted: counted)
     }
 
@@ -253,7 +255,9 @@ extension IndicatorItem {
     /// The current Claude session's ring, then a Codex deploy's (spec CL-25, CL-27).
     static func sessionRings(_ sessions: [ClaudeSession], codex: DeployProgress?, now: Date = Date()) -> [SessionGlanceCapsule.Ring] {
         let claude = currentSession(sessions, now: now).map {
-            SessionGlanceCapsule.Ring(state: $0.state, deploy: $0.deploy.flatMap { $0.isOnRing(now: now) ? $0 : nil })
+            SessionGlanceCapsule.Ring(
+                state: $0.state, deploy: $0.deploy.flatMap { $0.isOnRing(now: now) ? $0 : nil }, awaitsDeploy: $0.awaitsDeploy
+            )
         }
         return (claude.map { [$0] } ?? []) + (codex.map { [SessionGlanceCapsule.Ring(deploy: $0)] } ?? [])
     }

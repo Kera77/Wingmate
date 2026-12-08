@@ -50,7 +50,8 @@ struct MenuBarSpaceTests {
 
     @Test func onlyTheBadgesThatFitAreShownWithAPlus() {
         let all = ["a", "b", "c", "d"].map(badge)
-        let items = [IndicatorItem.working]
+        // A low battery keeps its icon on the left (spec K-41).
+        let items = [IndicatorItem.battery(BatteryDevice(id: "m", name: "m", kind: .mouse, level: 5, isCharging: false))]
         let full = IndicatorLayout(items: items, badges: all).leftWidth
         let withoutIcons = IndicatorLayout(items: items, badges: all, hidesIcons: true).leftWidth
 

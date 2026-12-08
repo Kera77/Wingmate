@@ -3,6 +3,18 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.30.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds130: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.30.3", sections: [
+            WhatsNewSection(title: "Notch", symbol: "rectangle.topthird.inset.filled", items: [
+                WhatsNewItem(symbol: "bubble.left.and.text.bubble.right", title: "Teams like Beeper",
+                             text: "Reads the Teams app too: chats on the left, the conversation and a reply field on the right."),
+                WhatsNewItem(symbol: "shippingbox", title: "Not deployed yet",
+                             text: "A session that changed files shows a white box instead of the green tick until a deploy finishes."),
+                WhatsNewItem(symbol: "link", title: "Joined AI capsules",
+                             text: "The usage and session capsules are joined by a thin line at the top and bottom."),
+                WhatsNewItem(symbol: "sidebar.left", title: "Calmer left side",
+                             text: "No meeting or Claude icon left of the notch; their capsules on the right are enough.")
+            ])
+        ]),
         WhatsNewRelease(version: "1.30.2", sections: [
             WhatsNewSection(title: "Notch", symbol: "rectangle.topthird.inset.filled", items: [
                 WhatsNewItem(symbol: "gauge.with.needle", title: "AI like a countdown",
