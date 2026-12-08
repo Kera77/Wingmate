@@ -180,6 +180,8 @@ struct NotificationsFeatureView: View {
                                 service: service, group: group, isExpanded: expanded == group.id || groups.count == 1,
                                 focusRequest: focusedGroup == group.id ? focusToken : 0
                             ) {
+                                // Open by itself, a click is what reads its Google Chat conversation (spec GW-37).
+                                if groups.count == 1, expanded != group.id { service.cardOpened(group.notifications) }
                                 withAnimation(Motion.quick) { expanded = expanded == group.id ? nil : group.id }
                             }
                             // Opened by a click or a badge: the notch fits the whole conversation (spec E-39).

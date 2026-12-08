@@ -79,8 +79,8 @@ extension IndicatorItem {
         guard let hovered, items.indices.contains(hovered) else { return items }
         var unfolded = items
         switch items[hovered] {
-        // With the session's icon after it the usage drops down: unfolding would push the icon from under the pointer (CL-30).
-        case .usage(let limits, false) where wings && !items.contains(where: { if case .sessions = $0 { true } else { false } }):
+        // Beside a session too: the session's frame moves aside, the pointer stays on the usage (spec CL-33).
+        case .usage(let limits, false) where wings:
             unfolded[hovered] = .usage(limits, unfolded: true)
         case .meeting(let event, false) where wings: unfolded[hovered] = .meeting(event, unfolded: true)
         case .battery(let device, false) where wings: unfolded[hovered] = .battery(device, unfolded: true)
@@ -159,7 +159,7 @@ extension IndicatorItem {
         return found.isEmpty ? [.claude] : found
     }
 
-    /// "Resets today 14:30" of the fullest limit, beside the ring (spec PV-58).
+    /// "Session 42% · Week 18% · resets 14:30" of the fullest limit, beside the usage (spec PV-58, CL-33).
     static func usageResetText(_ limits: [UsageLimit], now: Date = Date()) -> String {
         let nearest = limits.filter { !$0.isWeekly }.max { $0.utilization < $1.utilization }
         // With several accounts the nearest one's name comes first (spec CL-13).
@@ -167,11 +167,9 @@ extension IndicatorItem {
         // The weekly limit of the same account after it (spec CL-16).
         let weekly = limits.first { $0.isWeekly && $0.account == nearest?.account }
             .map { " · Week \(Int($0.utilization.rounded()))%" } ?? ""
-        // A session not yet started has no reset time: its real share, not a warning.
-        guard let reset = nearest?.resetsAt else {
-            return name + "Session \(Int((nearest?.utilization ?? 0).rounded()))%" + weekly
-        }
-        return name + (name.isEmpty ? "Resets " : "resets ") + UsageAlerts.resetText(reset, now: now) + weekly
+        // A session not yet started has no reset time.
+        let reset = nearest?.resetsAt.map { " · resets " + UsageAlerts.resetText($0, now: now) } ?? ""
+        return name + "Session \(Int((nearest?.utilization ?? 0).rounded()))%" + weekly + reset
     }
 }
 
@@ -194,42 +192,6 @@ struct ClockwiseCapsule: Shape {
         )
         path.closeSubpath()
         return path
-    }
-}
-
-extension IndicatorLayout {
-    /// The AI pill's frames along the row, from the usage's start (spec CL-29, CL-31): one round all
-    /// the rings, or with a session one per other AI's ring and one round the last ring and the session.
-    static func pillFrames(rings: Int, usageWidth: CGFloat, session: CGFloat) -> [ClosedRange<CGFloat>] {
-        let end = usageWidth + (usageWidth > 0 && session > 0 ? spacing : 0) + session
-        guard end > 0 else { return [] }
-        guard session > 0, rings > 1 else { return [-2...(end + 2)] }
-        // Each own frame a point inside its slot, so the frames stay apart.
-        var slots: [CGFloat] = [0]
-        for index in 1..<rings {
-            let x: CGFloat = ringSlotWidth + CGFloat(index - 1) * extraRingWidth
-            slots.append(x)
-        }
-        var frames: [ClosedRange<CGFloat>] = []
-        for index in 0..<(rings - 1) {
-            let left: CGFloat = index == 0 ? -2 : slots[index] + 1
-            let right: CGFloat = slots[index + 1] - 1
-            frames.append(left...right)
-        }
-        let last: CGFloat = slots[rings - 1] + 1
-        frames.append(last...(end + 2))
-        return frames
-    }
-}
-
-extension IndicatorLayout {
-    /// The shared outline's ends from the usage's start (spec CL-31): the centre of Claude's ring
-    /// (the last one) and of the session's state; without usage both are the session's.
-    static func outlineEnds(rings: Int, usageWidth: CGFloat, session: CGFloat) -> ClosedRange<CGFloat> {
-        let state = usageWidth + (usageWidth > 0 ? spacing : 0) + session - ringSlotWidth / 2
-        guard rings > 0, usageWidth > 0 else { return state...state }
-        let ring = rings == 1 ? ringSlotWidth / 2 : ringsWidth(rings) - extraRingWidth / 2
-        return ring...state
     }
 }
 
@@ -273,19 +235,16 @@ extension IndicatorLayout {
         return sessionGlanceWidth(sessions, unfolded: unfolded, codex: codex) - (codex == nil ? 0 : extraRingWidth)
     }
 
-    /// The Claude session's deploy, shown on the AI pill's outline (spec CL-29).
-    static func claudeDeploy(_ item: IndicatorItem) -> DeployProgress? {
-        guard case .sessions(let sessions, _, _) = item else { return nil }
-        return IndicatorItem.sessionRings(sessions, codex: nil).first?.deploy
-    }
-
     /// The rings, and the text while unfolded (spec CL-25, CS-32).
     static func sessionGlanceWidth(
         _ sessions: [ClaudeSession], unfolded: Bool = false, codex: DeployProgress? = nil, now: Date = Date()
     ) -> CGFloat {
         let rings = IndicatorItem.sessionRings(sessions, codex: codex, now: now)
         guard !rings.isEmpty else { return 0 }
-        let text = unfolded ? textWidth(sessionsGlanceText(sessions, codex: codex, now: now), size: 10, weight: .semibold) + 2 : 0
+        let text = unfolded
+            ? textWidth(sessionsGlanceText(sessions, codex: codex, now: now), size: SessionGlanceCapsule.textSize, weight: .semibold)
+                + 2 + SessionGlanceCapsule.textEnd
+            : 0
         return ringsWidth(rings.count) + text
     }
 }

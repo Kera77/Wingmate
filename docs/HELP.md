@@ -7,14 +7,15 @@ numbers. A test checks this.
 
 ## The notch
 
-- Point at the notch and it opens. With Settings › General › Open the notch with a swipe down on, it
+- Point at the notch and it opens, spreading from its middle to both sides. With Settings › General › Open the notch with a swipe down on, it
   only grows a little, and a two-finger swipe down (a flick down on a Magic Mouse) opens it. Move away
   and it closes after a short delay (Close delay, in the same place).
 - A two-finger swipe up over a module closes the notch at once. A list with more below scrolls
   instead; over the top row the swipe always closes. A notch held open with the lock stays.
-- The lock in the top row keeps the notch open until you click it again. A module set to Pin with
-  its shortcut (Settings › Modules) pins the notch only while it shows: move to another module and
-  the pin goes by itself.
+- The lock in the top row keeps the notch open until you click it again. A module set to Pin (the lock
+  next to the eye in Settings › Modules) pins the notch when opened with its shortcut or from the
+  swipe-up row, only while it shows: move to another module and the pin goes by itself. Pin can be set
+  for a module that has a shortcut or is in the swipe-up row.
 - Settings open from the gear at the right of the top row. Settings › Appearance › Open settings
   chooses between the notch and a separate window.
 - Every module has its own page in the open notch. The top row has an icon for every module: click
@@ -172,6 +173,8 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   file to send it. Highlighted networks get their own tab and badge (Settings › Chats).
 - Google Chat: unread messages, read from their notifications or from the Google Chat web app
   (Settings › Chats › Google Chat). The Google Chat tab and the Unread tile show how many are unread.
+  A conversation is read in the web app only when you click its card (or click the notch over its
+  notification); just passing over it with the pointer reads nothing.
 - Teams: unread chats from Teams open in a browser window of its own, @mentions first. During a
   meeting the mic and the controls sit beside the notch; Warn when I talk while muted is in
   Settings › Chats › Teams, also Move Teams to its own window.
@@ -261,22 +264,20 @@ Gemini. Keep awake's Until session ends waits for Gemini sessions too. The numbe
 from 70% and red from 90%. The ring goes after two minutes without a working
 session and comes back with the next one. In Wings, the AI tab shows the session's
 percentage on the left and the weekly limit on the right.
-Beside the closed notch the AI sits in one pill: the usage number on the left and, right of a thin
-line, the current Claude Code session's icon in its colour (dots while working, a question mark when it
-asks, a raised hand when it needs you, a green tick for two minutes once the work is done). The number
-sits in its own ring that fills clockwise from the top as the usage grows. Without a running session only
-the ring is in the pill. When two AIs are in use, each number has its own ring; beside a session the
-other AI's ring gets a pill of its own and Claude's ring stands right before its session. Hover the number
-to see your limits: the session and the weekly limit, how much is used and when it resets. While a deploy
-runs, the icon becomes the step it is on (for example 5/7) with one mark per step on the half circle to its
-right, from the top down, always a little apart, forming the pill's right end (the usage ring is its left end), then a seal when deployed or a red sign when it failed. Once deployed the dots
-turn green and fade after two seconds; after a failure they stay a minute or until you hover. A deploy
-started from Codex gets a small pill of its own after it, with the same dots.
-Hover the icon: the full text unfolds to the right (for example "CI and release build") and the
-list of every running session and how each one stands drops down, the current session already opened
-(while it deploys, every step with its state). Hover another row to open that one instead. In Wings, the
-limits drop down under the number when the session icon is in the pill, so you can move straight on to the
-icon. When a new session starts this list drops down
+Beside the closed notch the AI looks like a meeting countdown: the usage number sits in a small capsule
+whose outline fills clockwise from the top as the usage grows. Right after it, the current Claude Code
+session has a frame of its own with its icon in its colour (dots while working, a question mark when it
+asks, a raised hand when it needs you, a green tick for two minutes once the work is done). When two AIs
+are in use, each number has its own capsule, Claude's right before its session. Hover the number to see
+your limits: the session and the weekly limit, how much is used and when it resets; in Wings it widens to
+the right instead, with the session's and the week's usage and the reset time. While a deploy runs, the
+icon becomes the step it is on (for example 5/7) with one mark per step on the right half of its frame,
+from the top down, always a little apart, then a seal when deployed or a red sign when it failed. Once
+deployed the dots turn green and fade after two seconds; after a failure they stay a minute or until you
+hover. A deploy started from Codex gets a small frame of its own after it, with the same dots.
+Hover the icon: the full text unfolds to the right inside its frame (for example "CI and release build")
+and the list of every running session and how each one stands drops down, the current session already
+opened (while it deploys, every step with its state). Hover another row to open that one instead. When a new session starts this list drops down
 for a moment by itself. A second Claude account can be added in
 Settings › General › AI usage accounts.
 Wingmate uses Claude Code's sign-in and renews it by itself when it runs out, so the usage keeps

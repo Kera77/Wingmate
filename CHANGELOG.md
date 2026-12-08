@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [1.30.2] - 2026-12-08
+
+### Changed
+- AI pill looks like the meeting countdown: each usage number in a 20 pt capsule with the same 2 pt line, grey and font, its outline filling clockwise with the usage (no inner ring); the session gets its own frame of the same size, the deploy's dots on its right half circle (CL-33).
+- In Wings the usage number unfolds to the right again beside a session too, showing "Session 42% · Week 18% · resets 14:30" (CL-33).
+- The notch opens from the hardware notch's middle to both sides, faster (about 0.13 s) (N-43).
+- The window switcher's swipe starts after a shorter travel (AS-28).
+- Pin works for modules in the swipe-up row too, and a lock next to the eye in Settings › Modules sets it without opening the row (SC-17).
+
+### Fixed
+- The session's unfolded text always fits inside its frame (CL-33).
+- Google Chat: conversations are no longer read in the web app by a hover over a notification or by a single card shown open on its own; the web app goes back to Home more reliably and logs why when it stays (GW-37).
+
+Tour and tips unchanged (still accurate); the user guide updated.
+
 ## [1.30.1] - 2026-12-08
 
 ### Fixed

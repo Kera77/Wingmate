@@ -32,7 +32,8 @@ struct FeatureSettingsView: View {
                 // Batteries and AI Usage are always tabs of System and AI: not listed (spec MG-9).
                 ForEach(settings.featureOrder.filter { $0.mergeHost == nil }, id: \.self) { feature in
                     FeatureRow(
-                        feature: feature, settings: settings, shortcuts: shortcuts, alerts: alerts, isOpen: isOpen(feature)
+                        feature: feature, settings: settings, shortcuts: shortcuts, alerts: alerts, isOpen: isOpen(feature),
+                        inSwipeRow: switcher.map { $0.moduleSwitcherOn && $0.moduleRow.contains(feature) } ?? false
                     ) { musicOptions }
                         .reorderable(feature, in: settings.featureOrder, dragged: $dragged, id: feature.rawValue) {
                             settings.moveFeatures(from: $0, to: $1)
@@ -54,7 +55,8 @@ struct FeatureSettingsView: View {
                     + "\"Menu bar\" also adds an icon to the menu bar. "
                     + "A module hidden from the modules still runs and opens with its shortcut or the swipe-up row. "
                     + "Batteries is a tab of System, AI Usage a tab of AI. "
-                    + "A shortcut opens the module; pressing it again closes it. \"Pin\" keeps it open when opened that way.")
+                    + "A shortcut opens the module; pressing it again closes it. The lock (\"Pin\") keeps it open when opened "
+                    + "with its shortcut or the swipe-up row.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -92,6 +94,8 @@ private struct FeatureRow<Music: View>: View {
     var shortcuts: ShortcutStore
     var alerts: NotificationPreferences
     @Binding var isOpen: Bool
+    /// In the swipe-up row: it can be pinned without a shortcut (spec SC-17).
+    var inSwipeRow = false
     @ViewBuilder let musicOptions: () -> Music
 
     private var isOn: Bool { settings.isSwitchedOn(feature) }
@@ -108,6 +112,7 @@ private struct FeatureRow<Music: View>: View {
                 }
                 Spacer(minLength: 0)
                 // Left of the switch, so the switches stay in one column (spec M-19, M-23).
+                pinButton
                 listedButton
                 Toggle(feature.title, isOn: Binding(get: { isOn }, set: { settings.setEnabled(feature, $0) }))
                     .labelsHidden()
@@ -164,6 +169,30 @@ private struct FeatureRow<Music: View>: View {
         .accessibilityLabel(listed ? "Hide \(feature.title) from the modules" : "Show \(feature.title) among the modules")
     }
 
+    /// Opened with its shortcut or the swipe-up row it can be pinned open (spec SC-2, SC-17).
+    private var canPin: Bool { isOn && (shortcuts.hasShortcut(feature) || inSwipeRow) }
+    private var pins: Bool { canPin && shortcuts.pins(feature) }
+
+    /// The lock: pinned when opened, one click away like the eye (spec SC-17).
+    private var pinButton: some View {
+        Button {
+            shortcuts.setPins(feature, !pins)
+        } label: {
+            Image(systemName: pins ? "lock.fill" : "lock.open")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .frame(width: 20, height: 20)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .disabled(!canPin)
+        .opacity(canPin ? 1 : 0.4)
+        .help(canPin ? (pins ? "Stays open when opened with its shortcut or the swipe-up row; click to release"
+            : "Click to keep it open when opened with its shortcut or the swipe-up row")
+            : "Give it a shortcut or put it in the swipe-up row to pin it")
+        .accessibilityLabel(pins ? "Don't pin \(feature.title) open" : "Pin \(feature.title) open")
+    }
+
     private var options: some View {
         // A little more room between the option rows (spec M-19).
         VStack(alignment: .leading, spacing: 10) {
@@ -179,11 +208,11 @@ private struct FeatureRow<Music: View>: View {
                     self.pending = nil
                 }
             }
-            // Without a shortcut there is nothing to pin: shown unticked (spec SC-2, SC-12).
-            Toggle("Pin when opened with the shortcut", isOn: Binding(
-                get: { shortcuts.pinsWhenOpened(feature) }, set: { shortcuts.setPins(feature, $0) }
+            // Without a shortcut or the swipe-up row there is nothing to pin: shown unticked (spec SC-2, SC-12, SC-17).
+            Toggle("Pin when opened with the shortcut or swipe-up", isOn: Binding(
+                get: { pins }, set: { shortcuts.setPins(feature, $0) }
             ))
-            .disabled(!isOn || !shortcuts.hasShortcut(feature))
+            .disabled(!canPin)
             // Hidden: still runs, opens with its shortcut or the swipe-up row (spec M-18).
             Toggle("Among the modules", isOn: Binding(
                 get: { settings.isListed(feature) }, set: { settings.setListed(feature, $0) }

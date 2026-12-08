@@ -29,8 +29,8 @@ enum Theme {
 enum Motion {
     /// Opening, closing and resizing the notch, and anything that moves as far.
     static var spring: Animation { AppleStyle.spring(response: 0.23, dampingFraction: 0.84) }
-    /// The notch opening, also by a pinch: quicker than closing (spec N-34, N-37).
-    static var open: Animation { AppleStyle.spring(response: 0.17, dampingFraction: 0.88) }
+    /// The notch opening, also by a pinch: quicker than closing (spec N-34, N-37, N-43).
+    static var open: Animation { AppleStyle.spring(response: 0.13, dampingFraction: 0.88) }
     /// Switching a tab, showing or hiding a small part: the system's snappy one (D-15g).
     static var quick: Animation {
         AppleStyle.reducesMotion ? .easeInOut(duration: 0.12) : .snappy(duration: 0.13)
