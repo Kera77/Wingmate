@@ -91,8 +91,9 @@ final class TrackpadSwipe: @unchecked Sendable {
     /// time is as quick as any other (spec AS-24).
     nonisolated(unsafe) private static var activity: NSObjectProtocol?
 
-    /// Minimum horizontal travel before the switcher opens, so a resting hand does nothing (spec AS-21).
-    private static let openDistance: Float = 0.06
+    /// Minimum horizontal travel before the switcher opens, so a resting hand does nothing (spec AS-21);
+    /// short, so it starts at once (spec AS-28).
+    private static let openDistance: Float = 0.045
     /// Vertical travel (up or down) that cancels an open switcher at once (spec AS-11c), only
     /// when it is clearly more than the horizontal one: a hand swiping sideways drifts too (spec AS-21).
     private static let cancelDistance: Float = 0.25

@@ -246,7 +246,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             modules?.settings.moduleRow.filter { !settings.isMerged($0) || settings.isSwitchedOn($0) } ?? []
         }
         modules.present = { [weak manager] shown in manager?.showModuleSwitcher(shown) }
-        modules.open = { [weak manager] in manager?.openFromModuleSwitcher($0, pinned: shortcuts.pinsWhenOpened($0)) }
+        // Opened from the swipe-up row: its Pin holds without a shortcut too (spec SC-17).
+        modules.open = { [weak manager] in manager?.openFromModuleSwitcher($0, pinned: shortcuts.pins($0)) }
         modules.onStep = { Haptics.perform(.featureSwitch, settings: settings) }
     }
 

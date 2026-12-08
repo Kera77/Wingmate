@@ -200,15 +200,17 @@ struct SpaceSwipeAndSessionGlanceTests {
         #expect(IndicatorLayout.claudePillWidth(.sessions([], codex: codex)) == 0)
     }
 
-    @Test func eachOtherAIGetsItsOwnFrameBesideASession() {
-        // Without a session one frame round both rings; with one, ChatGPT's alone and Claude's with the session (spec CL-31).
-        let usage = IndicatorLayout.ringsWidth(2)
-        #expect(IndicatorLayout.pillFrames(rings: 2, usageWidth: usage, session: 0) == [-2...(usage + 2)])
-        let frames = IndicatorLayout.pillFrames(rings: 2, usageWidth: usage, session: 32)
-        #expect(frames.count == 2)
-        #expect(frames[0].upperBound < frames[1].lowerBound)
-        #expect(frames[1].upperBound == usage + IndicatorLayout.spacing + 34)
-        #expect(IndicatorLayout.pillFrames(rings: 0, usageWidth: 0, session: 0).isEmpty)
+    @Test func theSessionsTextStaysInsideItsFrame() {
+        // The unfolded text gets the frame's round end after it (spec CL-33).
+        let now = Date()
+        let session = ClaudeSession(id: "a", project: "Wingmate", state: .working, since: now, lastEvent: now)
+        let text = IndicatorLayout.textWidth(session.state.title, size: SessionGlanceCapsule.textSize, weight: .semibold)
+        let width = IndicatorLayout.sessionGlanceWidth([session], unfolded: true, now: now)
+        #expect(width >= IndicatorLayout.ringSlotWidth + 2 + text + SessionGlanceCapsule.textEnd)
+        // The usage unfolds beside a session too.
+        let limits = [UsageLimit(id: "five_hour", title: "Session", utilization: 82, resetsAt: nil)]
+        let items = IndicatorItem.unfoldingUsage([.usage(limits), .sessions([session])], hovered: 0, wings: true)
+        #expect(items[0] == .usage(limits, unfolded: true))
     }
 
     @Test func deployDotsRunDownTheRightHalfApart() {
@@ -223,8 +225,6 @@ struct SpaceSwipeAndSessionGlanceTests {
         }
         #expect(DeployDots.marks(count: 3, radius: 10, thickness: 3).allSatisfy { $0.length > 0.3 })
         #expect(DeployDots.marks(count: 8, radius: 10, thickness: 3).allSatisfy { abs($0.middle) < .pi * 2 / 3 && $0.thickness > 2.99 })
-        #expect(abs(IndicatorLayout.outlineEnds(rings: 1, usageWidth: 32, session: 32).lowerBound - 16) < 0.001)
-        #expect(IndicatorLayout.outlineEnds(rings: 1, usageWidth: 32, session: 32).upperBound == 32 + IndicatorLayout.spacing + 16)
         let now = Date()
         var deploy = DeployProgress(project: "W", started: now, updated: now)
         #expect(DeployDots.isShown(deploy, now: now, seen: false))

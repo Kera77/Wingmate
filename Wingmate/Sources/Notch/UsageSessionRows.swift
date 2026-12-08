@@ -224,7 +224,7 @@ extension NotchIndicatorView {
             SessionGlanceCapsule(
                 rings: IndicatorItem.sessionRings(sessions, codex: codex, now: now),
                 text: IndicatorLayout.sessionsGlanceText(sessions, codex: codex, now: now), unfolded: unfolded,
-                diameter: ringDiameter, now: now
+                now: now
             )
             .frame(width: item.slotWidth, height: ringDiameter, alignment: .leading)
         default:
@@ -238,53 +238,6 @@ extension NotchIndicatorView {
         guard let usage = shown.firstIndex(where: { if case .usage = $0 { true } else { false } }),
               shown.indices.contains(usage + 1) else { return false }
         return IndicatorLayout.claudePillWidth(shown[usage + 1]) > 0
-    }
-
-    /// The frame round the usage rings and the current session (spec CL-29, CL-31); a thin line
-    /// parts the two hover zones. With a session, every other AI's ring has a frame of its own and
-    /// Claude's ring stands last, beside its session. Without a session only the rings are in it.
-    @ViewBuilder var aiPill: some View {
-        let shown = items.filter { $0.slotWidth > 0 }
-        let usageAt = shown.firstIndex { if case .usage = $0 { true } else { false } }
-        let sessionsAt = shown.firstIndex { if case .sessions = $0 { true } else { false } }
-        if let first = usageAt ?? sessionsAt {
-            let start = IndicatorLayout.padding + shown.prefix(first).reduce(0) { $0 + $1.slotWidth + IndicatorLayout.spacing }
-            let usageWidth = usageAt.map { shown[$0].slotWidth } ?? 0
-            // Right after the usage, or alone.
-            let session = sessionsAt.flatMap { index in (usageAt.map { $0 + 1 } ?? index) == index ? shown[index] : nil }
-            let claude = session.map { IndicatorLayout.claudePillWidth($0) } ?? 0
-            let limits: [UsageLimit] = usageAt.flatMap { if case .usage(let limits, _) = shown[$0] { limits } else { nil } } ?? []
-            let count = usageAt == nil ? 0 : IndicatorItem.usageRings(limits).count
-            let frames = IndicatorLayout.pillFrames(rings: count, usageWidth: usageWidth, session: claude)
-            // With a session the last frame is the open outline from Claude's ring to the session (CL-31).
-            let framed = claude > 0 ? frames.dropLast() : frames[...]
-            ZStack(alignment: .leading) {
-                ForEach(Array(framed.enumerated()), id: \.offset) { _, frame in
-                    AIPillFrame()
-                        .frame(width: (frame.upperBound - frame.lowerBound).rounded(), height: ringDiameter)
-                        .offset(x: (start + frame.lowerBound).rounded())
-                }
-                if let session, claude > 0 {
-                    let ends = IndicatorLayout.outlineEnds(rings: count, usageWidth: usageWidth, session: claude)
-                    let unfolded = if case .sessions(_, let unfolded, _) = session { unfolded } else { false }
-                    AIPillOutline(
-                        start: (start + ends.lowerBound).rounded(), end: (start + ends.upperBound).rounded(),
-                        radius: AIPillFrame.ringRadius(inner: AIPillFrame.inner(ringDiameter)),
-                        leftCap: usageWidth == 0,
-                        // The deploy's dots close it, or a grey cap of theirs once they fade.
-                        rightCap: unfolded || IndicatorLayout.claudeDeploy(session) == nil
-                    )
-                    .stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
-                    .frame(width: start + ends.upperBound + ringDiameter, height: ringDiameter)
-                }
-                if usageWidth > 0, claude > 0 {
-                    Rectangle()
-                        .fill(AIPillFrame.color)
-                        .frame(width: 1, height: (ringDiameter * 0.45).rounded())
-                        .offset(x: (start + usageWidth + IndicatorLayout.spacing / 2).rounded())
-                }
-            }
-        }
     }
 
     /// Hovering the ring shows only the usage, hovering the state beside it the sessions (spec CS-28).

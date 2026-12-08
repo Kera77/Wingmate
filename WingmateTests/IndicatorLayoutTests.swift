@@ -138,6 +138,6 @@ struct IndicatorLayoutTests {
 
     @MainActor @Test func resetTextNamesTheTime() {
         let text = IndicatorItem.usageResetText(limits)
-        #expect(text.hasPrefix("Resets today") || text.hasPrefix("Resets tomorrow"))
+        #expect(text.hasPrefix("Session 82% · resets today") || text.hasPrefix("Session 82% · resets tomorrow"))
     }
 }

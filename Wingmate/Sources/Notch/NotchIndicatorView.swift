@@ -225,7 +225,6 @@ struct NotchIndicatorView: View {
             }
         }
         .padding(.leading, IndicatorLayout.padding)
-        .background(alignment: .leading) { aiPill }
         .frame(width: layout.rightWidth, alignment: .leading)
     }
 
@@ -253,28 +252,31 @@ struct NotchIndicatorView: View {
         }
     }
 
-    /// One ring per AI shown, side by side (spec CL-20), inside the AI pill's frame (CL-29, CL-31);
-    /// white digits until 70 % (CL-22).
+    /// One countdown-like capsule per AI shown, side by side (spec CL-20): its outline fills
+    /// clockwise with the usage (spec CL-33); white digits until 70 % (CL-22).
     func usageNumbers(_ used: [Double]) -> some View {
         HStack(spacing: 0) {
             ForEach(Array(used.enumerated()), id: \.offset) { index, value in
                 let level = UsageLevel(utilization: value)
-                let ring = AIPillFrame.inner(ringDiameter)
+                let slot = index == 0 ? IndicatorLayout.ringSlotWidth : IndicatorLayout.extraRingWidth
                 Text(LevelRing.label(for: value / 100))
-                    .font(.notch(size: 11 * max(ringDiameter / LevelRing.size, 0.75), weight: .bold, design: .rounded))
+                    .font(.notch(size: 11, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(UsageLevelStyle.color(level, normal: .white))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .frame(width: ring - 6)
-                    .background { LevelRing(fraction: value / 100, color: Self.color(for: level), label: "", diameter: ring) }
-                    .frame(width: index == 0 ? IndicatorLayout.ringSlotWidth : IndicatorLayout.extraRingWidth, height: ringDiameter)
+                    .frame(width: slot - 2, height: IndicatorLayout.capsuleHeight)
+                    .background(ClockwiseCapsule().stroke(AIPillFrame.color, lineWidth: Self.lineWidth))
+                    .overlay(
+                        ClockwiseCapsule()
+                            .trim(from: 0, to: min(max(value / 100, 0), 1))
+                            .stroke(Self.color(for: level).opacity(0.9), style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
+                    )
+                    .frame(width: slot, height: ringDiameter)
             }
         }
-        .frame(width: IndicatorLayout.ringsWidth(used.count), alignment: .leading)
     }
 
-    /// Not animated: an animation on the outline would also delay the capsule when it moves.
     func capsule(text: String, color: Color, trim: ClosedRange<Double>) -> some View {
         Text(text)
             .font(.notch(size: 11, weight: .semibold, design: .rounded))

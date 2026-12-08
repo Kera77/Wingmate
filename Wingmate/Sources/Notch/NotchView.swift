@@ -108,6 +108,7 @@ struct NotchView: View {
     var collapsedOffset: CGFloat {
         // The Wings are as wide on each side as their content (spec PV-24).
         if model.isExpanded { return model.openOffset }
+        if model.reveal.opensFromNotch { return 0 }
         // Beside the notch each side is as wide as its content; the notch stays (spec PV-38).
         if wingsPeek != nil { return isGathered ? 0 : model.peekSides.offset }
         // A notification keeps the row where it is and drops down under it (spec E-24b).
@@ -144,8 +145,6 @@ struct NotchView: View {
     private var hoveredIndicator: Int? {
         model.shownIndicator.flatMap { indicatorItems.indices.contains($0) ? $0 : nil }
     }
-
-    var size: CGSize { model.isExpanded ? model.openSize : hinted(collapsedSize) }
 
     var body: some View {
         // Content lives inside the black background and is clipped by it, so both grow and
@@ -222,6 +221,8 @@ struct NotchView: View {
                 }
             }
         }
+        // The closed row is gone the moment the opening starts from the notch (spec N-43).
+        .opacity(model.reveal.opensFromNotch && !model.isExpanded ? 0 : 1)
         .offset(y: -pillTrim / 2)
         .frame(width: size.width, height: size.height - pillTrim, alignment: .top)
         // The capsule may reach beyond the content (spec N-11); the content stays in place.
@@ -338,7 +339,7 @@ extension NotchView {
         model.isGathered && !model.isExpanded && hud.display == nil && calls.call == nil && notifications.peek == nil
     }
 
-    private var collapsedSize: CGSize {
+    var collapsedSize: CGSize {
         isGathered ? geometry.notchSize : naturalCollapsedSize
     }
 

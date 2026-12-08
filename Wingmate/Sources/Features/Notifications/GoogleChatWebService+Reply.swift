@@ -92,6 +92,7 @@ extension GoogleChatWebService {
 
     /// A conversation opens in the background to be read; nil: what is open there stays.
     func noteOpenedToRead(_ key: String?) {
+        if key != nil { DiagnosticsLog.write("google-chat-web", "opened to read in the background") }
         homeTask?.cancel()
         homeTask = nil
         openedToRead = key
@@ -107,7 +108,15 @@ extension GoogleChatWebService {
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled, let self else { return }
             let shown = await self.waitFor(pid, timeout: Self.openTimeout) { $0.openID == target }
-            guard !Task.isCancelled, shown != nil, NSRunningApplication(processIdentifier: pid)?.isActive != true else { return }
+            guard !Task.isCancelled else { return }
+            // Why it stays, without names (spec GW-37).
+            if NSRunningApplication(processIdentifier: pid)?.isActive == true {
+                return DiagnosticsLog.write("google-chat-web", "read: web app in front, stays")
+            }
+            // Not shown in time: Home all the same unless another conversation is open (spec GW-37).
+            if shown == nil, let open = await self.read(pid)?.openID, open != target {
+                return DiagnosticsLog.write("google-chat-web", "read: another conversation open, stays")
+            }
             await self.goHome(pid, after: "read")
         }
     }

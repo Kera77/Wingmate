@@ -183,3 +183,11 @@ extension NotchView {
         return model.isExpanded ? .easeOut(duration: 0.2).delay(0.12) : .easeOut(duration: 0.12)
     }
 }
+
+extension NotchView {
+    var size: CGSize {
+        if model.isExpanded { return model.openSize }
+        // The opening starts from the hardware notch itself (spec N-43).
+        return model.reveal.opensFromNotch ? geometry.notchSize : hinted(collapsedSize)
+    }
+}

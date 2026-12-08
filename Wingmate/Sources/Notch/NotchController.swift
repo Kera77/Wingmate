@@ -233,13 +233,15 @@ final class NotchController {
         // Opened from a notification peek: that sender's new messages (spec E-4).
         let stack = peekUnderPointer.map(notifications.related(to:)) ?? []
         let canReply = stack.last.map(notifications.canReply(to:)) ?? false
-        // A Google Chat card without a notification reads its messages from the web app (spec GW-5c).
-        notifications.cardOpened(stack)
+        // A Google Chat card reads its messages from the web app only when opened on purpose (spec GW-5c, GW-37).
+        if !smart { notifications.cardOpened(stack) }
         if smart, stack.isEmpty, notices.notice?.opensChat != true, !OnboardingController.isRunning { applySmartOpening() }
         let stackHeight = stack.isEmpty ? nil : notifications.stackHeight(for: stack, notchHeight: model.geometry.notchSize.height)
         let into = stack.isEmpty ? feature : nil, height = stackHeight // The pinched module at once (spec N-34).
+        spreadFromNotch()
         Signposts.animate("open", animation) {
             model.setExpanded(true, presenting: stack, canReply: canReply, stackHeight: height, feature: into)
+            model.reveal.opensFromNotch = false
         }
         model.openedFromEdge = edge && !preview
         notifications.clearPeek()

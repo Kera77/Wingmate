@@ -72,3 +72,18 @@ extension NotchView {
         model.reveal.hintsOpening ? CGSize(width: size.width + 8, height: size.height + 5) : size
     }
 }
+
+// MARK: - Opening from the notch's middle (spec N-43)
+
+extension NotchController {
+    /// The closed notch shrinks to the hardware notch, unanimated and drawn at once, so the opening
+    /// spreads from its middle to both sides instead of from an off-centre row (spec N-43).
+    func spreadFromNotch() {
+        guard !model.isExpanded, !AppleStyle.reducesMotion else { return }
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { model.reveal.opensFromNotch = true }
+        panel.contentView?.layoutSubtreeIfNeeded()
+        glassPanel.contentView?.layoutSubtreeIfNeeded()
+    }
+}

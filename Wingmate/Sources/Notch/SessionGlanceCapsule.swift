@@ -13,7 +13,8 @@ struct SessionGlanceCapsule: View {
     let rings: [Ring]
     let text: String
     let unfolded: Bool
-    var diameter: CGFloat = LevelRing.size
+    /// The frame's height: a countdown's (spec CL-33).
+    var diameter: CGFloat = IndicatorLayout.capsuleHeight
     let now: Date
 
     /// The failed deploy whose red dots a hover has taken away (spec CL-31).
@@ -22,15 +23,27 @@ struct SessionGlanceCapsule: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(rings.enumerated()), id: \.offset) { index, ring in
-                part(ring)
-                    .frame(width: index == 0 ? IndicatorLayout.ringSlotWidth : IndicatorLayout.extraRingWidth, height: diameter)
-                if index == 0, unfolded {
-                    Text(text)
-                        .font(.notch(size: 10, weight: .semibold))
-                        .foregroundStyle(tint(ring))
-                        .lineLimit(1)
-                        .padding(.leading, 2)
-                        .transition(.opacity)
+                let open = index == 0 && unfolded
+                let slot = index == 0 ? IndicatorLayout.ringSlotWidth : IndicatorLayout.extraRingWidth
+                let dots = ring.deploy != nil && !open
+                HStack(spacing: 0) {
+                    part(ring, slot: slot, dots: dots)
+                        .frame(width: slot, height: diameter)
+                    if open {
+                        Text(text)
+                            .font(.notch(size: Self.textSize, weight: .semibold))
+                            .foregroundStyle(tint(ring))
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(.leading, 2)
+                            .padding(.trailing, Self.textEnd)
+                            .transition(.opacity)
+                    }
+                }
+                // Its own frame like a countdown's; the deploy's dots are its right end (spec CL-33).
+                .background {
+                    AIPillOutline(radius: diameter / 2, rightCap: !dots)
+                        .stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
                 }
             }
         }
@@ -43,22 +56,16 @@ struct SessionGlanceCapsule: View {
         }
     }
 
-    /// Claude's session sits in the shared pill; a Codex deploy has a frame of its own (spec CL-29).
-    @ViewBuilder private func part(_ ring: Ring) -> some View {
+    /// The unfolded text's size, and the room after it so the frame's round end stays clear of it (spec CL-33).
+    static let textSize: CGFloat = 11
+    static let textEnd: CGFloat = 8
+
+    /// The state's icon or the deploy's count; the deploy's dots on the frame's right half circle (spec CL-32).
+    @ViewBuilder private func part(_ ring: Ring, slot: CGFloat, dots: Bool) -> some View {
         ZStack {
-            // A Codex deploy's own pill: a grey left half, the dots its right one (spec CL-31).
-            if ring.state == nil, ring.deploy != nil {
-                let inner = AIPillFrame.inner(diameter)
-                HalfRing(right: false)
-                    .stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
-                    .frame(width: 2 * AIPillFrame.ringRadius(inner: inner), height: 2 * AIPillFrame.ringRadius(inner: inner))
-            }
-            if let deploy = ring.deploy {
-                // Unfolded, the shared outline closes after the text instead.
-                DeployDots(
-                    deploy: deploy, diameter: AIPillFrame.inner(diameter), seen: seenFailure == deploy.started,
-                    cap: ring.state == nil || !unfolded
-                )
+            if dots, let deploy = ring.deploy {
+                DeployDots(deploy: deploy, diameter: diameter + AIPillFrame.lineWidth, seen: seenFailure == deploy.started)
+                    .offset(x: slot / 2 - diameter / 2 - AIPillFrame.lineWidth / 2)
             }
             label(ring).foregroundStyle(tint(ring))
         }
@@ -70,19 +77,17 @@ struct SessionGlanceCapsule: View {
         let symbol = symbol(ring)
         if let deploy = ring.deploy, let steps = Self.steps(deploy, now: now) {
             Text(steps)
-                .font(.notch(size: 10 * scale, weight: .bold, design: .rounded))
+                .font(.notch(size: 11, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         } else if symbol == "ellipsis" {
-            let dot = (diameter >= 24 ? 3 : 2) as CGFloat
+            let dot = (diameter >= 18 ? 3 : 2) as CGFloat
             HStack(spacing: dot / 1.5) { ForEach(0..<3, id: \.self) { _ in Circle().frame(width: dot, height: dot) } }
         } else {
-            Image(systemName: symbol).font(.notch(size: 11 * scale, weight: .bold))
+            Image(systemName: symbol).font(.notch(size: 10, weight: .bold))
         }
     }
-
-    private var scale: CGFloat { max(diameter / LevelRing.size, 0.75) }
 
     /// "3/7" while a deploy runs (spec CL-29).
     static func steps(_ deploy: DeployProgress, now: Date) -> String? {
@@ -115,40 +120,24 @@ struct SessionGlanceCapsule: View {
     }
 }
 
-/// The AI pill's frame (spec CL-29, CL-31): a plain grey outline round the usage ring and the session.
-struct AIPillFrame: View {
+/// The AI pill's line: a countdown's (spec CL-33).
+enum AIPillFrame {
     static let lineWidth: CGFloat = 2
-    static let color = Color.white.level(0.22)
+    static let color = Color.white.level(0.14)
 
-    var body: some View {
-        ClockwiseCapsule()
-            .stroke(Self.color, lineWidth: Self.lineWidth)
-            .padding(Self.lineWidth / 2)
-    }
-
-    /// The ring and the dots inside the frame: a point clear of its line, on an even size (spec D-40).
-    static func inner(_ diameter: CGFloat) -> CGFloat {
-        max(diameter - 2 * (lineWidth + 1), 10)
-    }
-}
-
-extension AIPillFrame {
-    /// The radius the usage ring's line runs on, inside a ring slot of the given inner size: the
-    /// shared outline and the deploy dots use it too (spec CL-31).
+    /// The radius the deploy's dots run on, for a circle of the given size: the frame's line (spec CL-31).
     static func ringRadius(inner: CGFloat) -> CGFloat { inner / 2 - lineWidth / 2 }
 }
 
-/// The shared pill's outline (spec CL-31): grey lines from the usage ring's centre to the session's;
-/// the ring is its left end, the deploy's dots its right one. A grey cap closes an end that has neither.
+/// A session's frame (spec CL-33): a capsule a point inside its place, like the usage's beside it;
+/// without its right half while a deploy's dots stand there (CL-32).
 struct AIPillOutline: Shape {
-    let start: CGFloat
-    let end: CGFloat
     let radius: CGFloat
-    var leftCap = false
     var rightCap = true
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
+        let start = rect.minX + 1 + radius, end = max(rect.maxX - 1 - radius, start)
         let top = rect.midY - radius, bottom = rect.midY + radius
         path.move(to: CGPoint(x: start, y: top))
         path.addLine(to: CGPoint(x: end, y: top))
@@ -160,11 +149,9 @@ struct AIPillOutline: Shape {
             path.move(to: CGPoint(x: end, y: bottom))
         }
         path.addLine(to: CGPoint(x: start, y: bottom))
-        if leftCap {
-            path.addArc(
-                center: CGPoint(x: start, y: rect.midY), radius: radius, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false
-            )
-        }
+        path.addArc(
+            center: CGPoint(x: start, y: rect.midY), radius: radius, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false
+        )
         return path
     }
 }
