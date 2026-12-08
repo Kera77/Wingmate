@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.31 elfogadva** · Utolsó módosítás: 2026-12-08 (v1.31.2)
+> Állapot: **v1.32 elfogadva** · Utolsó módosítás: 2026-12-08 (v1.32.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2199,6 +2199,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.32.0** | Publikus kiadás: az 1.31.1–1.31.2 teszt buildek újdonságai (D-52, D-53, TB-12, N-45, E-49) |
 | **v1.31.2** | Teszt build: egyenletes Dynamic Island-keret a Black designon (D-53). |
 | **v1.31.1** | Teszt build: iPad-menü nyíl nélkül a gomb alatt (TB-12), felfelé swipe az első nyitás után is csuk (N-45), éles értesítés-modul (E-49), Dynamic Island-keret a Black designon (D-52). |
 | **v1.31.0** | Publikus kiadás: az 1.30.1–1.30.4 teszt buildek újdonságai (D-50, CL-33…CL-35, N-43, N-44, AS-28, AS-29, GW-37, SC-17, MT-15…MT-19, CS-34, K-41, D-51); Teams olvasottnak jelölés pipával (MT-20) |

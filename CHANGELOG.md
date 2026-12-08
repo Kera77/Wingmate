@@ -2,16 +2,12 @@
 
 ## [Unreleased]
 
-## [1.31.2] - 2026-12-08
+## [1.32.0] - 2026-12-08
+
+Public release: everything from the 1.31.1–1.31.2 test builds.
 
 ### Changed
-
-- Black design: the Dynamic Island frame is even all round, as strong as at the bottom (D-53).
-
-## [1.31.1] - 2026-12-08
-
-### Changed
-- Black design: a clear grey frame around the open panel like the iPhone's Dynamic Island, fading out at the notch (D-52). Help updated.
+- Black design: a clear grey frame around the open panel like the iPhone's Dynamic Island, fading out at the notch, equally strong all round (D-52, D-53). Help updated.
 
 ### Fixed
 - The iPad menu (and the other menus under the top row's buttons) stays under its button without a scroll arrow when the pointer goes onto it, also with a hiding menu bar (TB-12).
