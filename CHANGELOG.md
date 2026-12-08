@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.30.3] - 2026-12-08
+
+### Added
+- Teams reads the Microsoft Teams app too (first, on any Space), and its tab works like Beeper's: chats on the left (@mentions, then unread, at most 30), the chosen chat's last 20 messages and a reply field on the right, in the wide panel (MT-15, MT-16). The Teams app's badge opens the Teams tab (MT-17); without a readable window the tab shows Teams notifications with a hint (MT-18). Teams tip and help updated.
+- A Claude Code session that edited files and has no finished deploy of its project since shows a white box ("Ready · not deployed") instead of the green tick, in the pill and the lists, until it is closed or a deploy finishes; the AI pill stays meanwhile (CS-34).
+
+### Changed
+- The AI capsules side by side (usage numbers, session, Codex) are joined by the grey line at the top and bottom (CL-34).
+- No meeting (video/calendar) or working-Claude icon left of the notch any more; the song cover, recording, low batteries and badges stay (K-41). Help updated.
+
 ## [1.30.2] - 2026-12-08
 
 ### Changed

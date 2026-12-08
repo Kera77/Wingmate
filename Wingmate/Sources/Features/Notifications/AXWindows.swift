@@ -23,7 +23,12 @@ enum AXWindows {
         return ([], nil)
     }
 
-    private nonisolated static func window(pid: pid_t, token: UInt64) -> AXUIElement? {
+    /// Every window found by token, with its token (for an app whose windows are all on another Space).
+    nonisolated static func scan(pid: pid_t) -> [(window: AXUIElement, token: UInt64)] {
+        tokenRange.compactMap { token in window(pid: pid, token: token).map { ($0, token) } }
+    }
+
+    nonisolated static func window(pid: pid_t, token: UInt64) -> AXUIElement? {
         var data = Data(count: 20)
         withUnsafeBytes(of: pid) { data.replaceSubrange(0..<4, with: $0) }
         withUnsafeBytes(of: Int32(0x636f_636f)) { data.replaceSubrange(8..<12, with: $0) }

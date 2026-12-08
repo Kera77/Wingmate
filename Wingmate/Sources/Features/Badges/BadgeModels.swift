@@ -25,7 +25,8 @@ struct BadgeApp: Codable, Identifiable, Equatable, Sendable {
     static func chatTab(for app: BadgeApp) -> NotificationsTab? {
         // A highlighted Beeper network opens its own tab (spec BP-15).
         if let network = BeeperNetworkBadge.network(fromBadgeID: app.bundleID) { return .network(network) }
-        if app.bundleID == TeamsWebBadge.id { return .teams }
+        // The Teams app opens its tab too (spec MT-17).
+        if app.bundleID == TeamsWebBadge.id || app.bundleID == TeamsWebReader.appID { return .teams }
         let identifier = app.bundleID.lowercased()
         let name = app.name.lowercased()
         if identifier.contains("beeper") { return .beeper }

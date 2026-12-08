@@ -43,7 +43,7 @@ struct UsageSessionRows: View {
                                 .font(.notch(size: 12, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            ClaudeSessionStateCapsule(state: session.state, deploy: session.deployPhase)
+                            ClaudeSessionStateCapsule(state: session.state, deploy: session.deployPhase, awaitsDeploy: session.awaitsDeploy)
                             Spacer(minLength: 8)
                             Text(ClaudeSessionRow.elapsed(since: session.since, now: now))
                                 .font(.notch(size: 11))
@@ -224,7 +224,7 @@ extension NotchIndicatorView {
             SessionGlanceCapsule(
                 rings: IndicatorItem.sessionRings(sessions, codex: codex, now: now),
                 text: IndicatorLayout.sessionsGlanceText(sessions, codex: codex, now: now), unfolded: unfolded,
-                now: now
+                now: now, usageGap: followsFoldedUsage ? IndicatorLayout.spacing : nil
             )
             .frame(width: item.slotWidth, height: ringDiameter, alignment: .leading)
         default:
@@ -238,6 +238,14 @@ extension NotchIndicatorView {
         guard let usage = shown.firstIndex(where: { if case .usage = $0 { true } else { false } }),
               shown.indices.contains(usage + 1) else { return false }
         return IndicatorLayout.claudePillWidth(shown[usage + 1]) > 0
+    }
+
+    /// The usage stands right before the sessions, not unfolded: their capsules are joined (spec CL-34).
+    var followsFoldedUsage: Bool {
+        let shown = items.filter { $0.slotWidth > 0 }
+        guard let index = shown.firstIndex(where: { if case .sessions = $0 { true } else { false } }), index > 0,
+              case .usage(_, let unfolded) = shown[index - 1] else { return false }
+        return !unfolded
     }
 
     /// Hovering the ring shows only the usage, hovering the state beside it the sessions (spec CS-28).

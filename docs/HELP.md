@@ -37,7 +37,9 @@ numbers. A test checks this.
   AI usage pill with the Claude Code session's state always at the far end. It never covers the
   menu bar: if a side does not fit, only a short white line stands beside the notch; move the pointer
   onto it and that side opens.
-- When the app badges do not fit left of the notch, the icons there (meeting, Claude…) step aside for
+- Left of the notch stand only the current song's cover, a screen recording's dot and time, low
+  batteries and the app badges; meetings and Claude's work show only on the right.
+- When the app badges do not fit left of the notch, the icons there (song, batteries…) step aside for
   them; if they still do not fit, the badges nearest the notch stay and the rest wait behind "‹ +N".
   Hover it to see everything.
 - Design: Settings › Appearance › Design picks the look of the open notch (for example Liquid glass).
@@ -175,9 +177,12 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   (Settings › Chats › Google Chat). The Google Chat tab and the Unread tile show how many are unread.
   A conversation is read in the web app only when you click its card (or click the notch over its
   notification); just passing over it with the pointer reads nothing.
-- Teams: unread chats from Teams open in a browser window of its own, @mentions first. During a
-  meeting the mic and the controls sit beside the notch; Warn when I talk while muted is in
-  Settings › Chats › Teams, also Move Teams to its own window.
+- Teams: read from the Microsoft Teams app, or from Teams open in a browser window of its own. Like
+  Beeper: the chats on the left (@mentions first, then unread), the chosen chat's messages and a reply
+  field on the right; the reply goes only when you press Enter or the send button. Clicking the Teams
+  app's badge opens this tab. If the Teams window is closed, the tab shows Teams notifications
+  instead. During a meeting in the browser the mic and the controls sit beside the
+  notch; Warn when I talk while muted is in Settings › Chats › Teams, also Move Teams to its own window.
 - Mail: unread mail of your Apple Mail accounts, grouped by account. Pick the accounts in
   Settings › Chats.
 
@@ -267,8 +272,11 @@ percentage on the left and the weekly limit on the right.
 Beside the closed notch the AI looks like a meeting countdown: the usage number sits in a small capsule
 whose outline fills clockwise from the top as the usage grows. Right after it, the current Claude Code
 session has a frame of its own with its icon in its colour (dots while working, a question mark when it
-asks, a raised hand when it needs you, a green tick for two minutes once the work is done). When two AIs
-are in use, each number has its own capsule, Claude's right before its session. Hover the number to see
+asks, a raised hand when it needs you, a green tick for two minutes once the work is done). If the session
+changed files and no deploy of that project has finished since, it shows a white box instead of the green
+tick ("Ready · not deployed") until the session is closed or a deploy finishes; while such a session is open
+the pill stays. When two AIs are in use, each number has its own capsule, Claude's right before its session.
+The capsules side by side are joined by the same thin grey line at the top and bottom. Hover the number to see
 your limits: the session and the weekly limit, how much is used and when it resets; in Wings it widens to
 the right instead, with the session's and the week's usage and the reset time. While a deploy runs, the
 icon becomes the step it is on (for example 5/7) with one mark per step on the right half of its frame,

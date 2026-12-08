@@ -98,4 +98,49 @@ struct ClaudeSessionTests {
         #expect(service.sessions.map(\.id) == ["new"])
         #expect(ClaudeSessionEvent(input: ["hook_event_name": "Stop"], app: nil, date: Date()) == nil)
     }
+
+    /// Spec CS-34: an edit since your last prompt is found; a tool's result is not a prompt.
+    @Test func theLastEditOfTheTurnIsRead() throws {
+        let edit = #"[{"type":"tool_use","name":"Edit","input":{}}]"#, bash = #"[{"type":"tool_use","name":"Bash","input":{}}]"#
+        let lines = [
+            #"{"type":"user","message":{"content":"Fix it"}}"#,
+            #"{"type":"assistant","timestamp":"2026-12-08T10:00:00.000Z","message":{"content":"# + edit + #"}}"#,
+            #"{"type":"user","message":{"content":[{"type":"tool_result","content":"ok"}]}}"#,
+            #"{"type":"assistant","timestamp":"2026-12-08T10:01:00.000Z","message":{"content":"# + bash + #"}}"#,
+            #"{"type":"assistant","message":{"content":[{"type":"text","text":"Done."}]}}"#
+        ]
+        let found = try #require(ClaudeSessionActivity.lastEdit(in: lines.joined(separator: "\n")))
+        #expect(found == ClaudeUsageParser.date(from: "2026-12-08T10:00:00.000Z"))
+        // A new prompt after the edit: this turn edited nothing.
+        let next = lines + [#"{"type":"user","message":{"content":"Thanks"}}"#]
+        #expect(ClaudeSessionActivity.lastEdit(in: next.joined(separator: "\n")) == nil)
+    }
+
+    /// Spec CS-34: done after an edit, it waits for a deploy of its project that finished later.
+    @Test func aDoneSessionAwaitsItsDeploy() {
+        let service = ClaudeSessionService()
+        let edit = Date(timeIntervalSince1970: 1_000_000)
+        var session = ClaudeSession(id: "s", project: "Wingmate", state: .finished, since: edit, lastEvent: edit)
+        #expect(!service.awaitsDeploy(session))
+        session.editedAt = edit
+        #expect(service.awaitsDeploy(session))
+        var earlier = DeployProgress(project: "Wingmate", started: edit - 100, updated: edit - 50)
+        earlier.finished = edit - 10
+        var other = DeployProgress(project: "Other", started: edit, updated: edit)
+        other.finished = edit + 60
+        service.deploys = [earlier, other]
+        #expect(service.awaitsDeploy(session))
+        var running = DeployProgress(project: "Wingmate", started: edit + 10, updated: edit + 20)
+        service.deploys.append(running)
+        #expect(service.awaitsDeploy(session))
+        running.finished = edit + 120
+        service.deploys = [running]
+        #expect(!service.awaitsDeploy(session))
+        session.state = .working
+        service.deploys = []
+        #expect(!service.awaitsDeploy(session))
+        let plain = ClaudeSession(id: "r", project: "P", state: .ready, since: edit, lastEvent: edit)
+        let ring = IndicatorItem.sessionRings([plain], codex: nil)
+        #expect(ring.first?.awaitsDeploy == false)
+    }
 }

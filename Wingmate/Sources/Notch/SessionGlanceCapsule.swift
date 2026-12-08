@@ -8,6 +8,8 @@ struct SessionGlanceCapsule: View {
     struct Ring: Equatable {
         var state: ClaudeSession.State?
         var deploy: DeployProgress?
+        /// Done, but not deployed yet (spec CS-34).
+        var awaitsDeploy = false
     }
 
     let rings: [Ring]
@@ -16,6 +18,8 @@ struct SessionGlanceCapsule: View {
     /// The frame's height: a countdown's (spec CL-33).
     var diameter: CGFloat = IndicatorLayout.capsuleHeight
     let now: Date
+    /// The gap to the usage capsule before it, bridged at the top and bottom (spec CL-34); nil: none.
+    var usageGap: CGFloat?
 
     /// The failed deploy whose red dots a hover has taken away (spec CL-31).
     @State private var seenFailure: Date?
@@ -44,6 +48,9 @@ struct SessionGlanceCapsule: View {
                 .background {
                     AIPillOutline(radius: diameter / 2, rightCap: !dots)
                         .stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
+                    if let gap = index == 0 ? usageGap : 0 {
+                        AIPillBridge(radius: diameter / 2, gap: gap).stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
+                    }
                 }
             }
         }
@@ -99,6 +106,8 @@ struct SessionGlanceCapsule: View {
     private func tint(_ ring: Ring) -> Color {
         if let phase = ring.deploy?.phase(now: now) { return phase.color }
         let state = ring.state ?? .ready
+        // Not the green tick of a finished deploy (spec CS-34).
+        if ring.awaitsDeploy, [.ready, .finished].contains(state) { return .white }
         return state == .ready ? .green : ClaudeSessionStateCapsule.color(state)
     }
 
@@ -114,7 +123,7 @@ struct SessionGlanceCapsule: View {
         case .working: return "ellipsis"
         case .asks: return "questionmark"
         case .needsYou: return "hand.raised.fill"
-        case .ready, .finished: return "checkmark"
+        case .ready, .finished: return ring.awaitsDeploy ? "shippingbox" : "checkmark"
         case .background: return "moon.zzz.fill"
         }
     }
@@ -127,6 +136,30 @@ enum AIPillFrame {
 
     /// The radius the deploy's dots run on, for a circle of the given size: the frame's line (spec CL-31).
     static func ringRadius(inner: CGFloat) -> CGFloat { inner / 2 - lineWidth / 2 }
+}
+
+/// The top and bottom line from the capsule before to this one, across the gap between them (spec CL-34):
+/// both capsules stand a point inside their places, `gap` apart.
+struct AIPillBridge: Shape {
+    let radius: CGFloat
+    let gap: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let end = rect.minX + 1 + radius, start = end - gap - 2 - 2 * radius
+        var path = Path()
+        for y in [rect.midY - radius, rect.midY + radius] {
+            path.move(to: CGPoint(x: start, y: y))
+            path.addLine(to: CGPoint(x: end, y: y))
+        }
+        return path
+    }
+}
+
+extension AIPillBridge {
+    /// Between two AIs' usage capsules, which touch.
+    static var betweenUsages: some View {
+        AIPillBridge(radius: IndicatorLayout.capsuleHeight / 2, gap: 0).stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
+    }
 }
 
 /// A session's frame (spec CL-33): a capsule a point inside its place, like the usage's beside it;

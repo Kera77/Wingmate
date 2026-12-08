@@ -108,7 +108,7 @@ struct ClaudeSessionRow: View {
                             .lineLimit(1)
                             .truncationMode(.tail)
                     }
-                    ClaudeSessionStateCapsule(state: session.state, deploy: session.deployPhase)
+                    ClaudeSessionStateCapsule(state: session.state, deploy: session.deployPhase, awaitsDeploy: session.awaitsDeploy)
                         .fixedSize()
                     Spacer(minLength: 4)
                     TimelineView(.everyMinute) { context in
@@ -178,15 +178,21 @@ struct ClaudeSessionStateCapsule: View {
     var deploy: DeployProgress.Phase?
     /// In place of the title: a deploy's step beside the ring (spec CS-27).
     var text: String?
+    /// Done, but not deployed yet: a white box instead of the tick (spec CS-34).
+    var awaitsDeploy = false
+
+    private var notDeployed: Bool { awaitsDeploy && deploy == nil && [.ready, .finished].contains(state) }
 
     var body: some View {
         HStack(spacing: 3) {
             if let deploy {
                 deployMark(deploy)
+            } else if notDeployed {
+                Image(systemName: "shippingbox").font(.notch(size: 8, weight: .bold))
             } else {
                 stateMark
             }
-            Text(text ?? deploy?.title ?? state.title)
+            Text(text ?? deploy?.title ?? (notDeployed ? ClaudeSession.notDeployedTitle : state.title))
                 .font(.notch(size: 10, weight: .semibold))
         }
         .padding(.horizontal, 6)
@@ -222,7 +228,7 @@ struct ClaudeSessionStateCapsule: View {
             }
     }
 
-    private var color: Color { Self.color(state) }
+    private var color: Color { notDeployed ? .white : Self.color(state) }
 
     static func color(_ state: ClaudeSession.State) -> Color {
         switch state {
