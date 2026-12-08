@@ -51,30 +51,49 @@ struct LevelRing: View {
     }
 }
 
-/// A deploy's steps as dots on a half circle left of the session's "3/7", from the top down
-/// (spec CL-31): done green, running blue and pulsing, waiting grey, failed red; over eight steps
-/// arcs instead of dots. Once deployed all green for two seconds, then they fade; a failure's red
-/// stays a minute or until the session is hovered.
+/// A deploy's steps as short pills on the right half of the session's circle, from the top down
+/// (spec CL-31): done green, running blue and pulsing, waiting grey, failed red. They are the AI
+/// pill's right end; with many steps the arc reaches past the half, and only then do they shrink.
+/// Once deployed all green for two seconds, then they fade into a grey end; a failure's red stays a
+/// minute or until the session is hovered.
 struct DeployDots: View {
     let deploy: DeployProgress
     /// The circle the dots sit on.
     let diameter: CGFloat
     /// Hovered: a failure's dots are taken away.
     var seen = false
+    /// A grey half circle in their place while they are hidden: the pill's end (spec CL-31).
+    var cap = true
 
     @State private var pulse = false
 
-    static let maxDots = 8
     static let greenFor: TimeInterval = 2
     static let failedFor: TimeInterval = 60
+    /// The clear space between two steps, in points.
+    static let gap: CGFloat = 1.5
+
+    /// One step's mark: its middle and length as angles (0 is right, clockwise), and its thickness.
+    struct Mark: Equatable {
+        var middle: Double
+        var length: Double
+        var thickness: CGFloat
+    }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let phase = deploy.phase(now: context.date)
             let states = deploy.lines(now: context.date).filter { !$0.isRun }.map(\.state)
-            dots(states, phase: phase)
-                .opacity(Self.isShown(deploy, now: context.date, seen: seen) ? 1 : 0)
-                .animation(.easeOut(duration: 0.8), value: Self.isShown(deploy, now: context.date, seen: seen))
+            let shown = Self.isShown(deploy, now: context.date, seen: seen)
+            ZStack {
+                if cap {
+                    HalfRing(right: true)
+                        .stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
+                        .frame(width: 2 * radius, height: 2 * radius)
+                        .opacity(shown ? 0 : 1)
+                }
+                dots(states, phase: phase).opacity(shown ? 1 : 0)
+            }
+            .animation(.easeOut(duration: 0.8), value: shown)
         }
         .frame(width: diameter, height: diameter)
         .onAppear {
@@ -82,25 +101,22 @@ struct DeployDots: View {
         }
     }
 
+    /// On the pill outline's circle (spec CL-31).
+    private var radius: CGFloat { AIPillFrame.ringRadius(inner: diameter) }
+
     @ViewBuilder private func dots(_ states: [DeployProgress.StepState], phase: DeployProgress.Phase) -> some View {
-        let dot: CGFloat = diameter >= 20 ? 4 : 3
-        let radius = diameter / 2 - dot / 2
+        let marks = Self.marks(count: states.count, radius: radius, thickness: diameter >= 20 ? 3 : 2)
         ZStack {
-            ForEach(Array(states.enumerated()), id: \.offset) { index, state in
-                let color = Self.color(state, phase: phase)
-                let opacity = state == .running && phase != .stalled && pulse ? 0.35 : 1
-                if states.count > Self.maxDots {
-                    let span = Self.arc(index: index, count: states.count)
-                    Circle().trim(from: span.lowerBound, to: span.upperBound)
-                        .stroke(color, style: StrokeStyle(lineWidth: dot - 1, lineCap: .butt))
-                        .padding(dot / 2)
-                        .opacity(opacity)
-                } else {
-                    let point = Self.point(index: index, count: states.count, radius: radius)
-                    Circle().fill(color).frame(width: dot, height: dot)
-                        .sharpPosition(x: diameter / 2 + point.x, y: diameter / 2 + point.y)
-                        .opacity(opacity)
-                }
+            ForEach(Array(zip(states, marks).enumerated()), id: \.offset) { _, pair in
+                let (state, mark) = pair
+                // The round caps add half a thickness at each end.
+                let stroke = max(mark.length - Double(mark.thickness / radius), 0.0001)
+                Circle()
+                    .trim(from: 0, to: stroke / (2 * .pi))
+                    .stroke(Self.color(state, phase: phase), style: StrokeStyle(lineWidth: mark.thickness, lineCap: .round))
+                    .frame(width: 2 * radius, height: 2 * radius)
+                    .rotationEffect(.radians(mark.middle - stroke / 2))
+                    .opacity(state == .running && phase != .stalled && pulse ? 0.35 : 1)
             }
         }
     }
@@ -114,21 +130,39 @@ struct DeployDots: View {
         }
     }
 
-    /// The step's place from the centre: top, then down the left side to the bottom.
-    static func point(index: Int, count: Int, radius: CGFloat) -> CGPoint {
-        let angle = (270 - 180 * (Double(index) + 0.5) / Double(max(count, 1))) * .pi / 180
-        return CGPoint(x: radius * cos(angle), y: radius * sin(angle))
-    }
-
-    /// The step's arc as a share of a circle (which starts on the right, clockwise): from the top
-    /// (0.75) down the left (0.5) to the bottom (0.25), with a small gap.
-    static func arc(index: Int, count: Int) -> ClosedRange<CGFloat> {
-        let share = 0.5 / CGFloat(max(count, 1)), gap = min(share / 4, 0.01)
-        return (0.75 - CGFloat(index + 1) * share + gap)...(0.75 - CGFloat(index) * share - gap)
+    /// The steps from the top down the right half, `gap` apart: a dot each at least, a short pill at
+    /// most. When dots no longer fit in the half, the arc grows past it (up to 240°); after that the
+    /// marks get thinner, never closer, down to a point thick.
+    static func marks(count: Int, radius: CGFloat, thickness: CGFloat) -> [Mark] {
+        guard count > 0, radius > 0 else { return [] }
+        let gap = Double(Self.gap / radius), dot = Double(thickness / radius)
+        // Past 240° only as far as one-point marks need, so the gap always stays.
+        let widest = min(max(4 * .pi / 3, Double(count) * (Double(1 / radius) + gap)), 1.8 * .pi)
+        let span = min(max(Double(count) * (dot + gap), .pi), widest)
+        let pitch = span / Double(count)
+        let length = min(pitch - gap, 2.5 * dot)
+        let thin = min(thickness, max(CGFloat(length) * radius, 1))
+        return (0..<count).map { index in
+            Mark(middle: -span / 2 + (Double(index) + 0.5) * pitch, length: max(length, Double(thin / radius)), thickness: thin)
+        }
     }
 
     static func color(_ state: DeployProgress.StepState, phase: DeployProgress.Phase) -> Color {
         if phase == .stalled, state == .running { return Color.white.level(0.45) }
         return DeployStepBar.color(state)
+    }
+}
+
+/// The right or the left half of a circle, drawn from the top (spec CL-31).
+struct HalfRing: Shape {
+    var right: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addArc(
+            center: CGPoint(x: rect.midX, y: rect.midY), radius: min(rect.width, rect.height) / 2,
+            startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: !right
+        )
+        return path
     }
 }

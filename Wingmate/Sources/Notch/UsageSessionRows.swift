@@ -256,15 +256,30 @@ extension NotchIndicatorView {
             let limits: [UsageLimit] = usageAt.flatMap { if case .usage(let limits, _) = shown[$0] { limits } else { nil } } ?? []
             let count = usageAt == nil ? 0 : IndicatorItem.usageRings(limits).count
             let frames = IndicatorLayout.pillFrames(rings: count, usageWidth: usageWidth, session: claude)
+            // With a session the last frame is the open outline from Claude's ring to the session (CL-31).
+            let framed = claude > 0 ? frames.dropLast() : frames[...]
             ZStack(alignment: .leading) {
-                ForEach(Array(frames.enumerated()), id: \.offset) { _, frame in
+                ForEach(Array(framed.enumerated()), id: \.offset) { _, frame in
                     AIPillFrame()
                         .frame(width: (frame.upperBound - frame.lowerBound).rounded(), height: ringDiameter)
                         .offset(x: (start + frame.lowerBound).rounded())
                 }
+                if let session, claude > 0 {
+                    let ends = IndicatorLayout.outlineEnds(rings: count, usageWidth: usageWidth, session: claude)
+                    let unfolded = if case .sessions(_, let unfolded, _) = session { unfolded } else { false }
+                    AIPillOutline(
+                        start: (start + ends.lowerBound).rounded(), end: (start + ends.upperBound).rounded(),
+                        radius: AIPillFrame.ringRadius(inner: AIPillFrame.inner(ringDiameter)),
+                        leftCap: usageWidth == 0,
+                        // The deploy's dots close it, or a grey cap of theirs once they fade.
+                        rightCap: unfolded || IndicatorLayout.claudeDeploy(session) == nil
+                    )
+                    .stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
+                    .frame(width: start + ends.upperBound + ringDiameter, height: ringDiameter)
+                }
                 if usageWidth > 0, claude > 0 {
                     Rectangle()
-                        .fill(Color.white.level(0.22))
+                        .fill(AIPillFrame.color)
                         .frame(width: 1, height: (ringDiameter * 0.45).rounded())
                         .offset(x: (start + usageWidth + IndicatorLayout.spacing / 2).rounded())
                 }
