@@ -62,6 +62,18 @@ struct MergedModulesTests {
         #expect(model.lastTab(of: .stats) == .stats)
     }
 
+    @Test func backToTheHostTabIsNoJump() {
+        // Batteries → System slides like System → Batteries, not as a jump (spec D-50).
+        let model = makeModel()
+        model.settings.setEnabled(.stats, true)
+        model.select(.stats, exact: true)
+        model.pickTab(.battery)
+        #expect(!model.isJump(to: .stats))
+        let jumps = model.pageJumps
+        model.pickTab(.stats)
+        #expect(model.pageJumps == jumps)
+    }
+
     @Test func anOffModuleRunsOnlyWhileVisited() {
         let settings = makeModel().settings
         settings.setEnabled(.home, true)

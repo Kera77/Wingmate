@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.30.1] - 2026-12-08
+
+### Fixed
+- Switching back to a merged module's first tab (Weather → Calendar, Batteries → System, and the AI's tabs) now slides in like switching forward, instead of counting as a jump between modules (D-50). Tour, tips and user guide needed no change.
+
 ## [1.30.0] - 2026-12-08
 
 ### Changed

@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.30 elfogadva** · Utolsó módosítás: 2026-12-08 (v1.30.0)
+> Állapot: **v1.30 elfogadva** · Utolsó módosítás: 2026-12-08 (v1.30.1)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -874,6 +874,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | D-47 | (v1.27.3) **Elválasztók a listákban:** D-43 mellett Black és Black over glass designban a naptár-lista és a vágólap sorai kitöltött doboz helyett alul 0,5 pt-os, 6%-os vonalat kapnak. |
 | D-48 | (v1.27.3) **Crossfade modulváltáskor:** D-43 mellett modulváltáskor a régi modul tartalma elhalványul, az új előtűnik, a csúszás mellett (S-5); húzás közben nem. |
 | D-49 | (v1.28.0, D-43…D-48 módosítása) **A finomítások alapból élnek:** a *Design refinements* kapcsoló megszűnt, a D-44…D-48 mindig él (a tárolt beállítás törlődik). Erősebb értékek: nyomásra **0,93**-ra húzódnak a gombok (D-46), a bekapcsolt Toggles-csempe hoverre **+15%** világosabb (D-45), a lista-elválasztó **10%**-os fehér (D-47); a fénycsík (D-44) marad. |
+| D-50 | (v1.30.1, hiba, D-29 javítása) **Visszafelé is csúszik a fülváltás:** egy összevont modul fülei között (Naptár \| Időjárás, System \| Batteries, AI fülei) a gazda fülére visszaváltva (pl. Időjárás → Naptár) a tartalom ugyanúgy jobbról, áttűnve úszik be, mint előre; nem számít modulugrásnak (S-8). |
 
 ## 4u. Modul-ikonsor és környezetfüggő nyitás (v0.41)
 
@@ -2175,6 +2176,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.30.1** | Teszt build: a gazda fülére visszaváltva is csúszik a tartalom (Naptár, System; D-50) |
 | **v1.30.0** | Publikus kiadás: deploy lépései a pill jobb félkörén, réssel, a szürke keret csak a usage és a deploy között (CL-32) |
 | **v1.29.0** | Publikus kiadás: az 1.28.1–1.28.7 teszt buildek újdonságai (PV-76, PV-77, K-40, R-37, CL-25…CL-31, CS-33, N-40, N-41); akadásmentes bezárás a munkamenet-hover után (N-42) |
 | **v1.28.7** | Teszt build: usage karika vissza a pillben, deploy lépései pontokként félkörben a „3/7” mellett, más AI-nak saját keret (CL-31) |
