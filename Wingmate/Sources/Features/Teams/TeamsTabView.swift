@@ -12,7 +12,19 @@ struct TeamsTabView: View {
 
     var body: some View {
         if teams.state == .reading, let snapshot = teams.snapshot {
-            list(snapshot)
+            // The list and the unread cards slide into each other, like Beeper's (spec MT-19).
+            ZStack {
+                if teams.showsChatList {
+                    list(snapshot).transition(.opacity.combined(with: .move(edge: .leading)))
+                } else {
+                    TeamsUnreadCards(teams: teams, chats: snapshot.unread, isActive: isActive, toggle: listToggle) { chat in
+                        selected = chat.id
+                        teams.showsChatList = true
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .trailing)))
+                }
+            }
+            .animation(Motion.quick, value: teams.showsChatList)
         } else {
             NotificationsFeatureView(
                 service: service, isActive: isActive,
@@ -47,6 +59,17 @@ struct TeamsTabView: View {
         }
     }
 
+    private var listToggle: some View {
+        Button {
+            teams.showsChatList.toggle()
+        } label: {
+            Image(systemName: "sidebar.left").foregroundStyle(Color.white.level(teams.showsChatList ? 0.9 : 0.55))
+        }
+        .buttonStyle(.notch)
+        .help(teams.showsChatList ? "Hide the chat list" : "Show the chats")
+        .accessibilityLabel(teams.showsChatList ? "Hide the chat list" : "Show the chats")
+    }
+
     /// Like Beeper's tab: the chats on the left, the chosen one's messages and reply on the right (spec MT-16).
     private func list(_ snapshot: TeamsSnapshot) -> some View {
         let chats = Self.ordered(snapshot.chats)
@@ -74,7 +97,7 @@ struct TeamsTabView: View {
             .frame(width: Responsive.share(0.34, of: width, in: 170...300))
             Rectangle().fill(Color.white.level(0.1)).frame(width: 1)
             if let chosen, isActive {
-                TeamsConversation(teams: teams, chat: chosen)
+                TeamsConversation(teams: teams, chat: chosen) { listToggle }
                     .id(chosen.id)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             } else {
@@ -135,27 +158,83 @@ private struct TeamsChatRow: View {
     }
 }
 
+/// The unread chats as cards when the list is hidden (spec MT-19): a click opens one with its last
+/// messages and reply field, one at a time (Teams shows one chat); the arrow opens it with the list.
+private struct TeamsUnreadCards<Toggle: View>: View {
+    var teams: TeamsService
+    let chats: [TeamsChat]
+    let isActive: Bool
+    let toggle: Toggle
+    let openInList: (TeamsChat) -> Void
+
+    @State private var expanded: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                toggle
+                Text("Unread").font(.notch(size: 13, weight: .semibold))
+                Spacer()
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 12)
+            .frame(height: 34)
+            if chats.isEmpty {
+                EmptyStateView(symbol: "checkmark.bubble", text: "No unread Teams chats")
+            } else {
+                ScrollView(.vertical) {
+                    VStack(spacing: 6) {
+                        ForEach(chats) { chat in card(chat) }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
+                }
+                .scrollIndicators(.never)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func card(_ chat: TeamsChat) -> some View {
+        let isOpen = isActive && (expanded == chat.id || chats.count == 1)
+        return VStack(spacing: 0) {
+            HStack(spacing: 4) {
+                Button {
+                    withAnimation(Motion.quick) { expanded = expanded == chat.id ? nil : chat.id }
+                } label: {
+                    TeamsChatRow(chat: chat, isSelected: false)
+                }
+                .buttonStyle(.notch)
+                Button { openInList(chat) } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                    .buttonStyle(.notch)
+                    .help("Open with the chat list")
+                    .accessibilityLabel("Open with the chat list")
+            }
+            if isOpen {
+                TeamsConversation(teams: teams, chat: chat, showsTitle: false) { EmptyView() }
+                    .id(chat.id)
+                    .frame(height: 240)
+                    .transition(.opacity)
+            }
+        }
+        .padding(.trailing, 6)
+        .background(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous).fill(Color.white.level(0.06)))
+    }
+}
+
 /// The chosen chat, opened in Teams while shown: its last messages and a reply field (spec MT-4, MT-16).
-private struct TeamsConversation: View {
+private struct TeamsConversation<Leading: View>: View {
     var teams: TeamsService
     let chat: TeamsChat
+    var showsTitle = true
+    @ViewBuilder let leading: () -> Leading
 
     @State private var messages: [TeamsMessage]?
     @State private var isLoading = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(chat.name)
-                    .font(.notch(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Spacer(minLength: 6)
-                Button("Open in Teams") { teams.openInBrowser(chat: chat.id) }
-                    .buttonStyle(.notch)
-                    .font(.notch(size: 11, weight: .semibold))
-                    .foregroundStyle(Theme.blue)
-            }
+            if showsTitle { title }
             ScrollViewReader { proxy in
                 ScrollView(.vertical) {
                     messageList.padding(.bottom, 2)
@@ -170,6 +249,21 @@ private struct TeamsConversation: View {
         .padding(.horizontal, 12)
         .padding(.bottom, 10)
         .task { load() }
+    }
+
+    private var title: some View {
+        HStack(spacing: 8) {
+            leading()
+            Text(chat.name)
+                .font(.notch(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+            Spacer(minLength: 6)
+            Button("Open in Teams") { teams.openInBrowser(chat: chat.id) }
+                .buttonStyle(.notch)
+                .font(.notch(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.blue)
+        }
     }
 
     @ViewBuilder private var messageList: some View {

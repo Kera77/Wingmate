@@ -67,23 +67,6 @@ struct GlassFill<S: Shape>: View {
     }
 }
 
-/// The refined design's soft shadow around the open panel, never inside it (spec D-14a).
-struct OuterShadow<S: Shape>: View {
-    let shape: S
-
-    var body: some View {
-        shape.fill(Color.black)
-            .shadow(color: .black.opacity(0.38), radius: 16, y: 8)
-            .mask {
-                Rectangle()
-                    .padding(-60)
-                    .overlay(shape.fill(Color.black).blendMode(.destinationOut))
-                    .compositingGroup()
-            }
-            .allowsHitTesting(false)
-    }
-}
-
 /// Blurs what is behind the window: the desktop and other apps (spec D-13b).
 struct BehindWindowBlur: NSViewRepresentable {
     func makeNSView(context: Context) -> NSVisualEffectView {

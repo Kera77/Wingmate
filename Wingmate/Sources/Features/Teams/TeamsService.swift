@@ -40,6 +40,11 @@ final class TeamsService {
         didSet { defaults.set(warnsWhenMuted, forKey: "teamsWarnMuted"); updateMicWatch() }
     }
 
+    /// The chat list beside the conversation; hidden: only the unread chats as cards, like Beeper's (spec MT-19).
+    var showsChatList: Bool {
+        didSet { defaults.set(showsChatList, forKey: "teamsShowsChatList") }
+    }
+
     var meeting: TeamsMeeting? { snapshot?.meeting }
 
     /// The tab shows once the web Teams was read or sent a notification (spec MT-3).
@@ -66,6 +71,7 @@ final class TeamsService {
     private init() {
         isEnabled = defaults.object(forKey: "teamsEnabled") as? Bool ?? true
         warnsWhenMuted = defaults.object(forKey: "teamsWarnMuted") as? Bool ?? true
+        showsChatList = defaults.object(forKey: "teamsShowsChatList") as? Bool ?? true
         muteShortcut = defaults.data(forKey: "teamsMuteShortcut").flatMap { try? JSONDecoder().decode(KeyShortcut.self, from: $0) }
     }
 

@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [1.30.4] - 2026-12-08
+
+### Added
+- Teams tab: the chat list can be hidden like Beeper's; then only the unread chats show as cards that open with their messages and a reply field (MT-19). Teams tip and help updated.
+
+### Changed
+- No shadow around the open panel: it opens in one smooth move without the small jolt at the end (D-51).
+
+### Fixed
+- The notch (and the switcher's drop-down) opens at once after a pause too: the calendar is re-read in the background, not before the opening (N-44).
+- The joining lines between the AI capsules no longer run over the capsules' round ends, so there is no darker double line where they meet (CL-35).
+- The short swipe switches to the covered window behind (e.g. Finder, Notes) again, not to the window beside the front one (AS-29).
+
 ## [1.30.3] - 2026-12-08
 
 ### Added

@@ -192,8 +192,10 @@ final class SwitcherController {
         DiagnosticsLog.append("spaces", "switcher quick swipe: travel=\(String(format: "%.2f", lastTravel)) cancelled=\(cancelled)")
         guard !cancelled else { return }
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        // The previous app from every window, not only the covered ones: it may lie beside the front one (spec AS-27).
-        let target = settings.quickSwipeToPreviousApp ? Self.previousApp(allWindows(front: front), front: front) : selected
+        // The previous app among the listed (covered) windows first, not the one beside the front one;
+        // from every window only when none is listed (spec AS-29).
+        let target = settings.quickSwipeToPreviousApp
+            ? Self.previousApp(items, front: front) ?? Self.previousApp(allWindows(front: front), front: front) : selected
         if let target {
             SwitcherWindows.activate(target)
         }

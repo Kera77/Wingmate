@@ -3,6 +3,16 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.30.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds130: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.30.4", sections: [
+            WhatsNewSection(title: "Notch", symbol: "rectangle.topthird.inset.filled", items: [
+                WhatsNewItem(symbol: "bolt", title: "Opens at once",
+                             text: "The notch and the switcher open without a wait after a pause too, and smoothly, without a shadow."),
+                WhatsNewItem(symbol: "sidebar.left", title: "Teams without the list",
+                             text: "Hide the Teams chat list to see only the unread chats as cards you can open and answer."),
+                WhatsNewItem(symbol: "rectangle.2.swap", title: "Short swipe to the window behind",
+                             text: "A short swipe goes to the covered window behind, not to the one beside.")
+            ])
+        ]),
         WhatsNewRelease(version: "1.30.3", sections: [
             WhatsNewSection(title: "Notch", symbol: "rectangle.topthird.inset.filled", items: [
                 WhatsNewItem(symbol: "bubble.left.and.text.bubble.right", title: "Teams like Beeper",

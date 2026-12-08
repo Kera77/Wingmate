@@ -43,6 +43,7 @@ final class CalendarService {
     @ObservationIgnored private var storeObserver: NSObjectProtocol?
     @ObservationIgnored private var tickTimer: Poller?
     @ObservationIgnored private var lastFetch: Date?
+    @ObservationIgnored private var fetchGeneration = 0
     @ObservationIgnored private var settingsObserver: ChangeObservation?
 
     private static let dismissedKey = "dismissedCountdowns"
@@ -233,6 +234,8 @@ final class CalendarService {
         return DateInterval(start: start, end: end)
     }
 
+    /// Reads the events off the main thread: after a pause the Calendar store can take a second,
+    /// and the notch's opening (and the switcher's) waited for it (spec N-44).
     func fetch() {
         access = Self.currentAccess()
         guard access == .granted else {
@@ -242,16 +245,27 @@ final class CalendarService {
             return
         }
 
-        let range = loadedRange()
-        let predicate = store.predicateForEvents(withStart: range.start, end: range.end, calendars: nil)
-        let fetched = store.events(matching: predicate)
-            .filter { $0.status != .canceled }
-            .map(Self.makeEvent)
+        fetchGeneration += 1
+        lastFetch = Date()
+        let generation = fetchGeneration, range = loadedRange()
+        // Apple's advice for this slow, synchronous query is a background thread; the store is only read there.
+        nonisolated(unsafe) let store = store
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let predicate = store.predicateForEvents(withStart: range.start, end: range.end, calendars: nil)
+            let fetched = store.events(matching: predicate)
+                .filter { $0.status != .canceled }
+                .map(Self.makeEvent)
+            await self?.apply(fetched, generation: generation)
+        }
+    }
+
+    private func apply(_ fetched: [CalendarEvent], generation: Int) {
+        // A newer fetch (a wider range, a booking) has started since: its result wins.
+        guard generation == fetchGeneration else { return }
         if fetched != events {
             events = fetched
             dayCounts = CalendarAgenda.eventCounts(from: fetched)
         }
-        lastFetch = Date()
         recompute()
     }
 
@@ -274,7 +288,7 @@ final class CalendarService {
         updateAnnouncement(now: now)
     }
 
-    private static func makeEvent(_ event: EKEvent) -> CalendarEvent {
+    private nonisolated static func makeEvent(_ event: EKEvent) -> CalendarEvent {
         CalendarEvent(
             id: "\(event.calendarItemIdentifier)-\(event.startDate.timeIntervalSince1970)",
             title: event.title?.isEmpty == false ? event.title : "(No title)",
@@ -286,7 +300,7 @@ final class CalendarService {
         )
     }
 
-    private static func color(of calendar: EKCalendar?) -> CalendarColor {
+    private nonisolated static func color(of calendar: EKCalendar?) -> CalendarColor {
         guard let cgColor = calendar?.cgColor,
               let rgb = NSColor(cgColor: cgColor)?.usingColorSpace(.sRGB)
         else { return .fallback }
