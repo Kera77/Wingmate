@@ -23,6 +23,8 @@ extension NotchViewModel {
     /// More than one page away from the current module (spec S-8); a tab of the same module is not.
     func isJump(to feature: FeatureID) -> Bool {
         let host = settings.hostFeature(of: currentFeature)
+        // Back to the host from its tab (Weather → Calendar) slides like any tab (spec D-29, D-50).
+        guard settings.hostFeature(of: feature) != host else { return false }
         let pages = NotchView.pages(listed: settings.listedFeatures, current: currentFeature, host: host)
         guard let start = pages.firstIndex(of: currentFeature),
               let target = pages.firstIndex(of: feature) ?? pages.firstIndex(of: settings.hostFeature(of: feature))
