@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.31.1] - 2026-12-08
+
+### Changed
+- Black design: a clear grey frame around the open panel like the iPhone's Dynamic Island, fading out at the notch (D-52). Help updated.
+
+### Fixed
+- The iPad menu (and the other menus under the top row's buttons) stays under its button without a scroll arrow when the pointer goes onto it, also with a hiding menu bar (TB-12).
+- A swipe up right after the first opening closes the notch: the rest of the opening swipe no longer counts as a list's scrolling (N-45).
+- The notifications module is sharp again on 1× displays: its tab row, header, cards and the Beeper and Teams rows sit on whole points; a test guards it (E-49).
+
 ## [1.31.0] - 2026-12-08
 
 Public release: everything from the 1.30.1–1.30.4 test builds and Teams mark as read (MT-20).

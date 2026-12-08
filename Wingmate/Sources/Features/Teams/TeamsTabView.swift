@@ -91,6 +91,7 @@ struct TeamsTabView: View {
                             .contextMenu {
                                 if chat.isUnread { Button("Mark as Read") { teams.markRead(chat.id) } }
                             }
+                            .wholePoints()
                     }
                 }
                 .padding(.horizontal, 8)
@@ -187,7 +188,7 @@ private struct TeamsUnreadCards<Toggle: View>: View {
             } else {
                 ScrollView(.vertical) {
                     VStack(spacing: 6) {
-                        ForEach(chats) { chat in card(chat) }
+                        ForEach(chats) { chat in card(chat).wholePoints() }
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 4)

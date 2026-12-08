@@ -166,7 +166,8 @@ struct NotificationsFeatureView: View {
     private var list: some View {
         let groups = NotificationGroup.groups(of: shown)
         return VStack(spacing: 4) {
-            listHeader
+            // Whole-point rows: a 29.6 pt row put every row below between pixels, blurred (spec E-49).
+            listHeader.wholePoints()
             if groups.isEmpty, let focus = service.focus {
                 message(symbol: "bell", text: "No unopened notifications from \(focus.appName)")
             }
@@ -186,6 +187,7 @@ struct NotificationsFeatureView: View {
                             }
                             // Opened by a click or a badge: the notch fits the whole conversation (spec E-39).
                             .fitsChat(id: "n" + group.id, isOpen: expanded == group.id)
+                            .wholePoints()
                             .id(group.id)
                         }
                     }

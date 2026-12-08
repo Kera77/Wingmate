@@ -209,7 +209,7 @@ struct DesignBackground<S: Shape>: View {
                         .opacity(glass ? open : 0)
                 }
                 if refined {
-                    RimLight(shape: shape, topRow: topRow)
+                    RimLight(shape: shape, topRow: topRow, island: design == .black)
                         .opacity(isOpen ? 1 : 0)
                 }
             }
@@ -267,6 +267,8 @@ struct SplitLine: View {
 struct RimLight<S: Shape>: View {
     let shape: S
     let topRow: CGFloat
+    /// Black: a clear grey frame like the iPhone's Dynamic Island, still none at the notch (spec D-52).
+    var island = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -278,12 +280,12 @@ struct RimLight<S: Shape>: View {
                     stops: [
                         .init(color: .white.level(0), location: 0),
                         .init(color: .white.level(0), location: row * 0.6),
-                        .init(color: .white.level(0.16), location: row + 0.08),
-                        .init(color: .white.level(0.05), location: 1)
+                        .init(color: .white.level(island ? 0.3 : 0.16), location: row + 0.08),
+                        .init(color: .white.level(island ? 0.2 : 0.05), location: 1)
                     ],
                     startPoint: .top, endPoint: .bottom
                 ),
-                lineWidth: 1.5
+                lineWidth: island ? 3 : 1.5
             )
         }
         .allowsHitTesting(false)
