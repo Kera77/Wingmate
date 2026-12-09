@@ -19,6 +19,7 @@ extension NotchIndicatorView {
         case .teams(let meeting, let since): TeamsMeetingSlot(meeting: meeting, since: since, now: now)
         case .cleaner(let glance): CleanerGlanceView(glance: glance)
         case .focus(let active): FocusSlot(active: active)
+        case .watch(let glance): WatchSlot(glance: glance)
         default: EmptyView()
         }
     }
@@ -30,6 +31,7 @@ extension NotchIndicatorView {
         case .tools(let glance): toolsLabel(glance, now: now)
         case .teams(let meeting, _): TeamsMeetingLabel(meeting: meeting, teams: .shared)
         case .focus(let active): FocusLabel(active: active, now: now)
+        case .watch: WatchLabel()
         default: EmptyView()
         }
     }

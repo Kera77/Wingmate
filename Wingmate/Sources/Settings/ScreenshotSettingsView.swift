@@ -28,6 +28,16 @@ struct ScreenshotSettingsView: View {
                 ForEach(settings.order) { mode in modeRow(mode) }
             }
             Section {
+                Picker("Color format", selection: $settings.colorFormat) {
+                    ForEach(ColorFormat.allCases) { Text($0.title).tag($0) }
+                }
+            } footer: {
+                Text("Text copies the words in an area, QR Code what a code holds, Color the colour under the pointer, and Watch "
+                    + "tells you when an area changes, stops changing, shows a text or reaches a number. All of it is read on this Mac.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
                 Toggle("Ask about sound before recording", isOn: $settings.asksAboutSound)
                 Toggle("Record the Mac's sound", isOn: $settings.recordsSystemAudio)
                 Toggle("Record the microphone", isOn: $settings.recordsMicrophone)

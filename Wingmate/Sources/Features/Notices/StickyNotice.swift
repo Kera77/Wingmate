@@ -19,6 +19,8 @@ struct StickyNotice: Equatable, Sendable {
     var sourceName: String?
     /// A finished download: a download icon and a green tick, gone after 3 s (spec PV-57).
     var download: URL?
+    /// A click opens this web link, e.g. a QR code's (spec SH-45).
+    var link: URL?
     /// A download still running: 0…1, or -1 when its size is unknown (spec FT-21).
     var progress: Double?
     /// A click opens this module, e.g. the Tools after a timer (spec TM-5, WX-7).

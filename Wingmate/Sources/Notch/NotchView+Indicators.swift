@@ -112,6 +112,7 @@ extension NotchView {
             case .tasks: tasks.hide()
             case .stats: stats.dismissWarnings()
             case .music, .recording, .tools, .teams, .cleaner, .focus: break
+            case .watch: ScreenWatchService.shared.watches.forEach { ScreenWatchService.shared.stop($0.id) }
             }
         }
     }
@@ -141,7 +142,7 @@ extension NotchView {
             lowBatteries: battery.warnings, tasks: tasks.shown,
             music: musicIndicator.glance, stats: statsIndicator.slotValues, recording: screenshots.recording,
             tools: ToolsService.shared.glance, teams: TeamsService.shared.indicator, cleaner: CleanerService.shared.notchGlance,
-            focus: FocusModeService.shared.active
+            focus: FocusModeService.shared.active, watch: ScreenWatchService.shared.glance
         )
         return IndicatorItem.unfoldingUsage(
             items, hovered: model.shownIndicator, wings: settings.noticesBeside, toolsBeside: settings.toolsControlsBeside

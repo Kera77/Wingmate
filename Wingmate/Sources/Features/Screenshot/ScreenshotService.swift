@@ -48,6 +48,8 @@ final class ScreenshotService {
     @ObservationIgnored private var areaFrame: NSWindow?
     /// Tells the notch to open the editor for a file (spec SH-7, SH-11).
     @ObservationIgnored var openEditor: (URL) -> Void = { _ in }
+    /// Text, QR and colour results drop down under the notch (spec SH-44…SH-46).
+    @ObservationIgnored var announce: (StickyNotice) -> Void = { _ in }
 
     let settings: ScreenshotSettings
     let recorder = ScreenRecorder()
@@ -196,6 +198,8 @@ final class ScreenshotService {
         case .recording:
             guard let screen else { return }
             await startRecording(on: screen, sound: sound)
+        case .text, .qrCode, .color, .watch:
+            await performTool(mode)
         }
     }
 

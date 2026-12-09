@@ -10,6 +10,10 @@ enum CaptureMode: String, CaseIterable, Identifiable, Sendable {
     case scrolling
     case recording
     case areaRecording
+    case text
+    case qrCode
+    case color
+    case watch
 
     var id: String { rawValue }
 
@@ -21,6 +25,10 @@ enum CaptureMode: String, CaseIterable, Identifiable, Sendable {
         case .scrolling: "Scrolling"
         case .recording: "Screen Recording"
         case .areaRecording: "Area Recording"
+        case .text: "Text"
+        case .qrCode: "QR Code"
+        case .color: "Color"
+        case .watch: "Watch"
         }
     }
 
@@ -32,6 +40,10 @@ enum CaptureMode: String, CaseIterable, Identifiable, Sendable {
         case .scrolling: "arrow.up.and.down.text.horizontal"
         case .recording: "record.circle"
         case .areaRecording: "rectangle.dashed.badge.record"
+        case .text: "text.viewfinder"
+        case .qrCode: "qrcode.viewfinder"
+        case .color: "eyedropper"
+        case .watch: "eye"
         }
     }
 }
@@ -110,6 +122,8 @@ final class ScreenshotSettings {
     var chooserDelay: Double { didSet { defaults.set(chooserDelay, forKey: Key.chooserDelay) } }
     /// The editor opens in a window of its own instead of the notch (spec SH-22).
     var editorInWindow: Bool { didSet { defaults.set(editorInWindow, forKey: Key.editorInWindow) } }
+    /// How a picked colour is copied (spec SH-46).
+    var colorFormat: ColorFormat { didSet { defaults.set(colorFormat.rawValue, forKey: Key.colorFormat) } }
     static let chooserDelayRange: ClosedRange<Double> = 0...1
 
     /// ⌃⇧S (spec SH-1).
@@ -122,6 +136,7 @@ final class ScreenshotSettings {
         static let asksAboutSound = "screenshotAsksAboutSound"
         static let chooserDelay = "screenshotChooserDelay"
         static let editorInWindow = "screenshotEditorInWindow"
+        static let colorFormat = "screenshotColorFormat"
     }
 
     private let defaults: UserDefaults
@@ -142,6 +157,7 @@ final class ScreenshotSettings {
         asksAboutSound = defaults.object(forKey: Key.asksAboutSound) as? Bool ?? true
         recordsMicrophone = defaults.bool(forKey: Key.microphone)
         editorInWindow = defaults.bool(forKey: Key.editorInWindow)
+        colorFormat = ColorFormat(rawValue: defaults.string(forKey: Key.colorFormat) ?? "") ?? .hex
         chooserDelay = min(max(defaults.object(forKey: Key.chooserDelay) as? Double ?? 0.15, 0), 1)
     }
 

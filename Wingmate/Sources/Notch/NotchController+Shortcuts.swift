@@ -165,6 +165,7 @@ extension NotchController {
             return
         }
         if let app = notice.appIdentifier { NoticeApp.bringForward(app, project: notice.detail) }
+        if let link = notice.link { NSWorkspace.shared.open(link) }
         guard !notice.isQuestion else { return }
         foldPeekAway { notices.dismiss() }
     }
