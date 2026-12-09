@@ -34,6 +34,8 @@ final class MusicBarsMeter {
         let weights = SIMD4<Float>(3, 5, 8, 14)
         let scaled = (rms * weights).squareRoot()
         guard scaled.sum() > 0.01 else { return nil }
+        let defaults = UserDefaults.standard
+        if !defaults.bool(forKey: Permission.audioHeardKey) { defaults.set(true, forKey: Permission.audioHeardKey) }
         return (0..<4).map { Double(min(1, scaled[$0])) }
     }
 }
