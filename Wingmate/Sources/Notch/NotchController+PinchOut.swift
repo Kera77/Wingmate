@@ -156,7 +156,7 @@ extension NotchController {
         case .tools: .tools
         case .teams: .notifications
         case .stats, .cleaner: .stats
-        case .recording, .focus: nil
+        case .recording, .focus, .watch: nil
         }
     }
 }

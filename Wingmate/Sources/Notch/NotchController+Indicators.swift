@@ -28,7 +28,8 @@ extension NotchController {
             working: chat.isWorking,
             lowBatteries: battery.warnings, tasks: tasks.shown, music: music.indicator.glance, stats: stats.indicator.slotValues,
             recording: screenshots.recording, tools: ToolsService.shared.glance, teams: TeamsService.shared.indicator,
-            cleaner: CleanerService.shared.notchGlance, focus: FocusModeService.shared.active
+            cleaner: CleanerService.shared.notchGlance, focus: FocusModeService.shared.active,
+            watch: ScreenWatchService.shared.glance
         )
         let items = IndicatorItem.unfoldingUsage(
             found, hovered: model.shownIndicator, wings: settings.noticesBeside, toolsBeside: settings.toolsControlsBeside
