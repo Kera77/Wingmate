@@ -181,6 +181,13 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   To count its badge, add the Google Chat app under Settings › Badges. The Google Chat tab and the Unread tile show how many are unread.
   A conversation is read in the web app only when you click its card (or click the notch over its
   notification); just passing over it with the pointer reads nothing.
+- Google Chat with the Google Chat Mac app: Wingmate works in an invisible second window of the app,
+  so the window you see never jumps to another conversation. Cards show the unread messages by
+  themselves, without a click, and nothing becomes read in Google Chat just because you opened or
+  read it here: only a reply you send from Wingmate, or the tick, marks it read. The Google Chat tab
+  then works like the Teams tab: conversations on the left (unread first), the chosen one's last
+  messages and a reply field on the right, Open in Google Chat on top. The sidebar button hides the
+  list, leaving the unread conversations as cards with a tick and an arrow.
 - Teams: read from the Microsoft Teams app, or from Teams open in a browser window of its own. Like
   Beeper: the chats on the left (@mentions first, then unread), the chosen chat's messages and a reply
   field on the right; the reply goes only when you press Enter or the send button. The sidebar button
@@ -360,6 +367,7 @@ Smart opening).
 While you drag a file out of the Tray, the open notch grows a little on both sides: Convert on the
 left, AirDrop on the right. Drag onto either and both open wider: let go on AirDrop to send the file
 with AirDrop, or on one of the formats listed on the left to convert it to that format. No green + shows there.
+The sides appear at once, without an animation, so the notch keeps its see-through look while they open.
 Files you drag over do not light up or show their names; that happens only on a plain hover.
 Right-click a file › Rename lifts the file to the middle, the others blurred behind it, with its whole
 name below; only the name is selected, as in Finder, so typing keeps the extension (select the

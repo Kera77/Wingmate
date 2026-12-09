@@ -61,7 +61,9 @@ enum OnboardingTips {
         "notifications.network": "The unread chats of a highlighted Beeper network, with a reply field on each card. "
             + "Choose which networks get their own tab and badge in Settings › Chats.",
         "notifications.googleChat": "Unread Google Chat messages, read from their notifications. Click a card to read "
-            + "it and reply; it stays here until you read it in Google Chat.",
+            + "it and reply; it stays here until you read it in Google Chat. With the Google Chat Mac app the tab works "
+            + "like Teams: conversations on the left, the chosen one and a reply field on the right; only a reply or the "
+            + "tick marks one read.",
         "notifications.teams": "Your Teams chats from the Teams app or a browser window of its own, like Beeper: chats on "
             + "the left, @mentions first; the chosen chat and a reply field on the right. The sidebar button hides the "
             + "list, leaving the unread chats as cards; the tick marks one read. "

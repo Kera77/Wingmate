@@ -37,6 +37,15 @@ final class GoogleChatWebService {
 
     static let intervalRange = 5...30
 
+    /// The conversation list beside the conversation; hidden: the unread ones as cards (spec GW-42).
+    var showsChatList: Bool {
+        didSet { defaults.set(showsChatList, forKey: "googleChatShowsChatList") }
+    }
+
+    /// Read from the native app's invisible reader window: nothing moves in sight, and nothing
+    /// is marked read but by a reply or the tick (spec GW-39, GW-40).
+    var usesReader: Bool { state == .reading && snapshot?.fromReader == true }
+
     /// Called with every new snapshot.
     @ObservationIgnored var onSnapshot: ((ChatWebSnapshot) -> Void)?
     /// A reply sent in the background did not show up in Google Chat (spec GW-31).
@@ -52,12 +61,15 @@ final class GoogleChatWebService {
     @ObservationIgnored private var isReading = false
     @ObservationIgnored private(set) var windowTokenHint: UInt64?
     @ObservationIgnored private var lastLoggedState: State?
+    /// The last read of the reader window: kept while it reloads (spec GW-40).
+    @ObservationIgnored private var lastReaderRead: Date?
 
     init(defaults: UserDefaults) {
         self.defaults = defaults
         isEnabled = defaults.object(forKey: "googleChatWebEnabled") as? Bool ?? true
         let stored = defaults.object(forKey: "googleChatWebInterval") as? Int ?? 10
         interval = min(max(stored, Self.intervalRange.lowerBound), Self.intervalRange.upperBound)
+        showsChatList = defaults.object(forKey: "googleChatShowsChatList") as? Bool ?? true
     }
 
     func start() { restart() }
@@ -122,11 +134,17 @@ final class GoogleChatWebService {
     private func apply(_ result: (ChatWebSnapshot, UInt64?)?) {
         guard isEnabled else { return }
         guard let (read, token) = result else {
+            // The reader window reloads after held reads: its last read stands meanwhile (spec GW-40).
+            if snapshot?.fromReader == true, let last = lastReaderRead, Date().timeIntervalSince(last) < 20 { return }
             snapshot = nil
             return setState(.notRecognized)
         }
         windowTokenHint = token
         let now = Date()
+        lastReaderRead = read.fromReader ? now : nil
+        if read.fromReader != snapshot?.fromReader {
+            DiagnosticsLog.write("google-chat-web", read.fromReader ? "reading the reader window" : "reading the app's windows")
+        }
         for conversation in read.conversations where conversation.isUnread { lastSeenUnread[conversation.id] = now }
         snapshot = read
         setState(.reading)
@@ -187,7 +205,9 @@ final class GoogleChatWebService {
         // The last background read is enough to compare with: no extra walk of the page (spec GW-20b).
         let before = snapshot
         let wasOpen = before?.openID == key
-        noteOpenedToRead(key)
+        let reader = usesReader
+        // In the reader nothing is marked read: back Home at once, no undoing later (spec GW-41).
+        if !reader { noteOpenedToRead(key) }
         if !wasOpen {
             guard await Task.detached(operation: { GoogleChatWebReader.open(id, pid: pid, windowToken: hint) }).value
             else { return nil }
@@ -197,7 +217,11 @@ final class GoogleChatWebService {
             snapshot.openID == key && !snapshot.messages.isEmpty
                 && (wasOpen || Set(snapshot.messages.map(\.id)).isDisjoint(with: old))
         }
-        refresh()
+        if reader {
+            await goHome(pid, after: "read")
+        } else {
+            refresh()
+        }
         return shown?.messages
     }
 
@@ -214,7 +238,11 @@ final class GoogleChatWebService {
         guard let conversation = conversation(forTitle: title) else { return true }
         let hint = windowTokenHint
         let id = conversation.id
-        Task.detached { _ = GoogleChatWebReader.open(id, pid: pid, windowToken: hint) }
+        Task.detached {
+            // The shown window may be on another Space until the app is in front (spec GW-39).
+            try? await Task.sleep(for: .milliseconds(300))
+            _ = GoogleChatWebReader.open(id, pid: pid, windowToken: hint, shown: true)
+        }
         return true
     }
 
@@ -224,8 +252,9 @@ final class GoogleChatWebService {
     }
 
     /// Opens the conversation in the web app, in the background, so it is read there too (spec GW-8).
+    /// Not with the reader window: only a reply or the tick marks read there (spec GW-40).
     func markRead(title: String) {
-        guard state == .reading, let conversation = conversation(forTitle: title), conversation.isUnread,
+        guard state == .reading, !usesReader, let conversation = conversation(forTitle: title), conversation.isUnread,
               let pid = Self.webAppPID()
         else { return }
         let hint = windowTokenHint
@@ -236,5 +265,34 @@ final class GoogleChatWebService {
             try? await Task.sleep(for: .milliseconds(800))
             refresh()
         }
+    }
+
+    /// The tick: read in Google Chat now, through the reader window when there is one (spec GW-34, GW-40).
+    func markReadNow(title: String) {
+        guard usesReader else { return markRead(title: title) }
+        guard let conversation = conversation(forTitle: title), conversation.isUnread else { return }
+        markReadInReader(conversation)
+    }
+
+    /// Opens the conversation in the reader, lets Google mark it read, and goes back Home (spec GW-40).
+    func markReadInReader(_ conversation: ChatWebConversation) {
+        guard let pid = Self.webAppPID() else { return }
+        let hint = windowTokenHint
+        let key = conversation.key
+        Task {
+            guard await Task.detached(operation: { GoogleChatWebReader.open(conversation.id, pid: pid, windowToken: hint) }).value
+            else { return DiagnosticsLog.write("google-chat-web", "mark read: not opened") }
+            _ = await waitFor(pid, timeout: .seconds(6)) { $0.openID == key }
+            await allowRead(pid)
+            try? await Task.sleep(for: .seconds(1))
+            await goHome(pid, after: "mark read")
+        }
+    }
+
+    /// Lets Google mark the reader's open conversation read (spec GW-40).
+    func allowRead(_ pid: pid_t) async {
+        let hint = windowTokenHint
+        let pressed = await Task.detached { GoogleChatWebReader.allowRead(pid: pid, windowToken: hint) }.value
+        DiagnosticsLog.write("google-chat-web", pressed ? "read allowed in the reader" : "reader: allow button not found")
     }
 }

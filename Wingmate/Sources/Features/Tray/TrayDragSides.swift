@@ -23,11 +23,11 @@ final class TrayDragSides {
     var sideWidth: CGFloat { file == nil ? 0 : hovered == nil ? Self.narrow : Self.wide }
 
     func began(_ url: URL) {
-        withAnimation(Motion.spring) { file = url }
+        atOnce { file = url }
     }
 
     func ended() {
-        withAnimation(Motion.spring) {
+        atOnce {
             file = nil
             hovered = nil
             targetedFormat = nil
@@ -36,8 +36,16 @@ final class TrayDragSides {
 
     func hover(_ side: Side?) {
         guard hovered != side else { return }
-        withAnimation(Motion.spring) { hovered = side }
+        atOnce { hovered = side }
         if side != .convert { targetedFormat = nil }
+    }
+
+    /// The panel takes its new width without animating: the system draws the glass darker for as
+    /// long as its size animates (spec FT-33, R-35).
+    private func atOnce(_ change: () -> Void) {
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction, change)
     }
 }
 

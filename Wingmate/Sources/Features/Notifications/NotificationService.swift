@@ -149,6 +149,9 @@ final class NotificationService {
     @ObservationIgnored var chatSkippedLogged = ""
     /// The web app was read once since launch: unread conversations found later pop up.
     @ObservationIgnored var chatWebPrimed = false
+    /// Cards whose messages the reader window is loading, or tried to, by themselves (spec GW-41).
+    @ObservationIgnored var chatPrefill: Task<Void, Never>?
+    @ObservationIgnored var chatPrefillTried: Set<Int64> = []
 
     func clearHistory() {
         recent = []

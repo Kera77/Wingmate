@@ -49,6 +49,8 @@ struct ChatWebSnapshot: Equatable, Sendable {
     var composer: String?
     /// The Home list could be read: previews come with the conversations (spec GW-21, GW-24).
     var hasHome = false
+    /// Read from the native app's invisible reader window (spec GW-39).
+    var fromReader = false
 
     /// Unread messages in all: an unread conversation without a count counts one (spec GW-22).
     var unreadTotal: Int {
@@ -71,6 +73,9 @@ enum GoogleChatWebReader {
     private static let ownHeadingClass = "cPjwNc"
     private static let ownNames: Set<String> = ["Ön", "You", "Te"]
     private static let elementLimit = 8000
+    /// The native app's invisible window for Wingmate, and its button that lets Google mark read (spec GW-39, GW-40).
+    nonisolated static let readerTitle = "Wingmate Reader"
+    private static let allowReadID = "wm-allow-read"
 
     // MARK: - Pure helpers (tested)
 
@@ -223,9 +228,9 @@ enum GoogleChatWebReader {
     /// The web app's state, or nil when its page cannot be found or recognized.
     /// - Parameter windowToken: a remote window token found earlier, tried first.
     nonisolated static func snapshot(pid: pid_t, windowToken: UInt64?) -> (ChatWebSnapshot, UInt64?)? {
-        let (windows, token) = AXWindows.all(pid: pid, hint: windowToken)
+        let found = chatWindows(pid: pid, hint: windowToken)
         var walker = Walker()
-        for window in windows { walker.walk(window) }
+        for window in found.windows { walker.walk(window) }
         guard walker.foundPage, !walker.conversations.isEmpty else { return nil }
         var snapshot = ChatWebSnapshot()
         snapshot.conversations = merge(walker.previews, into: walker.conversations)
@@ -233,7 +238,27 @@ enum GoogleChatWebReader {
         snapshot.openID = walker.openID
         snapshot.messages = walker.messages
         snapshot.composer = walker.composer.flatMap { AXRead.string($0, kAXValueAttribute) ?? "" }
-        return (snapshot, token)
+        snapshot.fromReader = found.isReader
+        return (snapshot, found.token)
+    }
+
+    /// The reader window alone when the native app has one, so the window the owner sees never
+    /// moves; else every window (spec GW-39).
+    nonisolated static func chatWindows(pid: pid_t, hint: UInt64?) -> ChatWindows {
+        let (all, token) = AXWindows.all(pid: pid, hint: hint)
+        let reader = all.filter { AXRead.string($0, kAXTitleAttribute) == readerTitle }
+        return ChatWindows(windows: reader.isEmpty ? all : reader, token: token, isReader: !reader.isEmpty)
+    }
+
+    struct ChatWindows {
+        let windows: [AXUIElement]
+        let token: UInt64?
+        let isReader: Bool
+    }
+
+    /// The windows the owner sees: all but the reader (spec GW-39).
+    nonisolated static func shownWindows(pid: pid_t, hint: UInt64?) -> [AXUIElement] {
+        AXWindows.all(pid: pid, hint: hint).0.filter { AXRead.string($0, kAXTitleAttribute) != readerTitle }
     }
 
     /// Walks the page once and collects what the reader needs.
@@ -247,6 +272,8 @@ enum GoogleChatWebReader {
         var composer: AXUIElement?
         var sendButton: AXUIElement?
         var homeLink: AXUIElement?
+        /// The reader window's button that lets Google mark the open conversation read (spec GW-40).
+        var allowRead: AXUIElement?
         /// Stops the walk once this conversation's link is found.
         var stopAtLink: String?
         /// Stops the walk once the Home item is found.
@@ -275,6 +302,10 @@ enum GoogleChatWebReader {
             let role = AXRead.string(element, kAXRoleAttribute) ?? ""
             if role == "AXWebArea" { readPage(element) }
             let domID = AXRead.string(element, "AXDOMIdentifier") ?? ""
+            if domID == GoogleChatWebReader.allowReadID {
+                allowRead = element
+                return false
+            }
             if stopAtHome, homeLink == nil, isHomeItem(element, role: role) {
                 homeLink = element
                 return false
