@@ -3,6 +3,22 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.32.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds132: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.32.3", sections: [
+            WhatsNewSection(title: "Music", symbol: "music.note", items: [
+                WhatsNewItem(symbol: "rectangle.compress.vertical", title: "Smoother track change",
+                             text: "The new track's name folds into the notch, then the notch opens again."),
+                WhatsNewItem(symbol: "speaker.wave.2", title: "Live volume",
+                             text: "The volume changes while you drag; no more bars and lyrics on the cover.")
+            ]),
+            WhatsNewSection(title: "Files and displays", symbol: "tray", items: [
+                WhatsNewItem(symbol: "pencil", title: "Rename in the Tray",
+                             text: "Right-click › Rename edits the name in place; Change Extension and Convert To offer more."),
+                WhatsNewItem(symbol: "sun.max", title: "Brightness everywhere",
+                             text: "A Displays tile in System and the iPad menu set each display's brightness."),
+                WhatsNewItem(symbol: "xmark.octagon", title: "Failed deploys clear",
+                             text: "A failed deploy's red sign goes away by itself after five minutes.")
+            ])
+        ]),
         WhatsNewRelease(version: "1.32.2", sections: [
             WhatsNewSection(title: "Music", symbol: "music.note", items: [
                 WhatsNewItem(symbol: "wrench.and.screwdriver", title: "Starts again",
@@ -13,8 +29,6 @@ extension WhatsNew {
             WhatsNewSection(title: "Music", symbol: "music.note", items: [
                 WhatsNewItem(symbol: "play.circle", title: "Any player",
                              text: "Music controls Apple Music, browsers and other players too; pick the player in Settings."),
-                WhatsNewItem(symbol: "quote.bubble", title: "Lyrics and live bars",
-                             text: "Click the cover for the song's lines; small bars on the cover move with the music."),
                 WhatsNewItem(symbol: "slider.horizontal.3", title: "Mixer",
                              text: "Each app gets its own volume and output, also from under the volume indicator.")
             ]),

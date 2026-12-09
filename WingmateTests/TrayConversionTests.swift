@@ -6,16 +6,16 @@ import Testing
 @MainActor
 struct TrayConversionTests {
     @Test func targetsByKind() {
-        #expect(FileConversion.targets(for: URL(fileURLWithPath: "/a/b.jpeg")) == [.png, .heic, .tiff])
-        #expect(FileConversion.targets(for: URL(fileURLWithPath: "/a/b.mov")) == [.mp4, .audioOnly])
-        #expect(FileConversion.targets(for: URL(fileURLWithPath: "/a/b.pdf")) == [.pages])
+        #expect(FileConversion.targets(for: URL(fileURLWithPath: "/a/b.jpeg")) == [.png, .heic, .tiff, .gif, .bmp, .pdf])
+        #expect(FileConversion.targets(for: URL(fileURLWithPath: "/a/b.mov")) == [.mp4, .m4v, .audioOnly])
+        #expect(FileConversion.targets(for: URL(fileURLWithPath: "/a/b.pdf")) == [.pages, .jpegPages, .txt])
         #expect(FileConversion.targets(for: URL(fileURLWithPath: "/a/b.zip")).isEmpty)
     }
 
-    @Test func asksOnlyWhenTheTypeChanges() {
-        #expect(!FileConversion.changesType(from: "jpeg", to: "jpg"))
-        #expect(!FileConversion.changesType(from: "PNG", to: "png"))
-        #expect(FileConversion.changesType(from: "png", to: "txt"))
+    @Test func offersTheTypesOwnExtensions() {
+        let jpeg = FileConversion.otherExtensions(for: URL(fileURLWithPath: "/a/b.jpeg"))
+        #expect(jpeg.contains("jpg") && !jpeg.contains("jpeg"))
+        #expect(FileConversion.otherExtensions(for: URL(fileURLWithPath: "/a/b.zzqq")).isEmpty)
     }
 
     @Test func convertsAnImageBesideTheOriginal() async throws {

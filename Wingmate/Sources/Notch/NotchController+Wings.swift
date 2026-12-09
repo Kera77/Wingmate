@@ -147,10 +147,14 @@ extension NotchController {
         pauseIndicatorHover()
         // Every flick away upwards is felt (spec H-8).
         Haptics.perform(.open, settings: settings)
-        guard settings.noticesBeside, !model.isExpanded, !AppleStyle.reducesMotion else {
-            withAnimation(NotchView.quickAnimation, dismiss)
-            return
-        }
+        guard settings.noticesBeside else { return withAnimation(NotchView.quickAnimation, dismiss) }
+        foldIntoNotch(dismiss)
+    }
+
+    /// The notice draws into the bare notch, then the closed notch's own look unfolds again
+    /// (spec PV-48; the new track's name too, spec MU-16).
+    func foldIntoNotch(_ dismiss: () -> Void) {
+        guard !model.isExpanded, !AppleStyle.reducesMotion else { return withAnimation(NotchView.quickAnimation, dismiss) }
         let fold = UUID()
         peekFold = fold
         // Unfolds once the fold has ended (spec RF-14); a later fold takes over.

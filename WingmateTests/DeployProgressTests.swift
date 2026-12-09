@@ -40,6 +40,8 @@ struct DeployProgressTests {
         ]), project: "W"))
         #expect(failed.phase(now: Date(timeIntervalSince1970: 1030)) == .failed)
         #expect(failed.lines(now: Date(timeIntervalSince1970: 1030))[2].state == .failed)
+        #expect(failed.isShown(now: Date(timeIntervalSince1970: 1020 + 4 * 60)))
+        #expect(!failed.isShown(now: Date(timeIntervalSince1970: 1020 + 6 * 60)))
 
         let done = try #require(DeployProgress.parse(events([start, #"{"cmd":"done","t":1300}"#]), project: "W"))
         #expect(done.phase(now: Date(timeIntervalSince1970: 1400)) == .deployed)

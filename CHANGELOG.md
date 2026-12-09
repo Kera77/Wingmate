@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+- Tray: Rename in place under the file (Enter saves, Undo in the bar); Change Extension is a submenu of the file type's own extensions, no bar or prompt; Convert To adds GIF, BMP, PDF for images, M4V for video, AIFF for audio, HTML for documents, JPEG pages and text for PDFs (FT-27). Tray tip and help updated.
+- Brightness of the built-in display and every external monitor in a new Displays tile in System and at the bottom of the iPad menu (H-14, SY-18, TB-13). Help updated.
+
+### Changed
+- Music: the track-change announcement folds into the notch, then the closed notch unfolds again, instead of a crossfade (MU-16).
+- Music: the volume slider is drawn by Wingmate (no accent flash on click) and sets the volume while dragging (MU-17).
+- A failed deploy disappears from the sessions five minutes after it failed (CS-37, CS-22). Help updated.
+
+### Removed
+- Music: Lyrics and the live bars on the cover, with their settings and the bars' audio tap (MU-14, MU-15); System Audio Recording is no longer listed as needed (only the Mixer uses it). Music tip, module text and help updated.
+
 ## [1.32.2] - 2026-12-09
 
 Test build.

@@ -7,11 +7,11 @@ import UniformTypeIdentifiers
 /// Changing a file's extension and converting it to another format (spec FT-24…FT-26).
 enum FileConversion {
     enum Target: String, CaseIterable, Sendable {
-        case png, jpeg, heic, tiff
-        case mp4, mov, audioOnly
-        case m4a, wav
-        case pdf, docx, rtf, txt
-        case pages
+        case png, jpeg, heic, tiff, gif, bmp
+        case mp4, mov, m4v, audioOnly
+        case m4a, wav, aiff
+        case pdf, docx, rtf, txt, html
+        case pages, jpegPages
 
         var title: String {
             switch self {
@@ -19,16 +19,22 @@ enum FileConversion {
             case .jpeg: "JPEG"
             case .heic: "HEIC"
             case .tiff: "TIFF"
+            case .gif: "GIF"
+            case .bmp: "BMP"
             case .mp4: "MP4"
             case .mov: "MOV"
+            case .m4v: "M4V"
             case .audioOnly: "Audio Only (M4A)"
             case .m4a: "M4A"
             case .wav: "WAV"
+            case .aiff: "AIFF"
             case .pdf: "PDF"
             case .docx: "Word (DOCX)"
             case .rtf: "RTF"
             case .txt: "Plain Text"
+            case .html: "HTML"
             case .pages: "PNG (each page)"
+            case .jpegPages: "JPEG (each page)"
             }
         }
 
@@ -37,6 +43,7 @@ enum FileConversion {
             case .jpeg: "jpg"
             case .audioOnly: "m4a"
             case .pages: "png"
+            case .jpegPages: "jpg"
             default: rawValue
             }
         }
@@ -72,24 +79,23 @@ enum FileConversion {
     static func targets(for url: URL) -> [Target] {
         let own = url.pathExtension.lowercased()
         let all: [Target] = switch kind(of: url) {
-        case .image: [.png, .jpeg, .heic, .tiff]
-        case .video: [.mp4, .mov, .audioOnly]
-        case .audio: [.m4a, .wav]
-        case .document: [.pdf, .docx, .rtf, .txt]
-        case .pdf: [.pages]
+        case .image: [.png, .jpeg, .heic, .tiff, .gif, .bmp, .pdf]
+        case .video: [.mp4, .mov, .m4v, .audioOnly]
+        case .audio: [.m4a, .wav, .aiff]
+        case .document: [.pdf, .docx, .rtf, .txt, .html]
+        case .pdf: [.pages, .jpegPages, .txt]
         case nil: []
         }
-        let same: Set<String> = own == "jpeg" ? ["jpg"] : own == "tif" ? ["tiff"] : [own]
+        let aliases = ["jpeg": "jpg", "tif": "tiff", "htm": "html", "aif": "aiff"]
+        let same: Set<String> = [aliases[own] ?? own]
         return all.filter { !same.contains($0.fileExtension) || $0 == .audioOnly && kind(of: url) == .video }
     }
 
-    /// Whether a new extension makes it another kind of file, so the change is asked first (spec FT-24).
-    static func changesType(from old: String, to new: String) -> Bool {
-        guard old.lowercased() != new.lowercased() else { return false }
-        let oldType = UTType(filenameExtension: old.lowercased())
-        let newType = UTType(filenameExtension: new.lowercased())
-        guard let oldType, let newType, !oldType.isDynamic, !newType.isDynamic else { return true }
-        return oldType != newType
+    /// The other extensions of the file's own type, for Change Extension (spec FT-24).
+    static func otherExtensions(for url: URL) -> [String] {
+        let own = url.pathExtension.lowercased()
+        guard !own.isEmpty, let type = UTType(filenameExtension: own), !type.isDynamic else { return [] }
+        return (type.tags[.filenameExtension] ?? []).filter { $0 != own }
     }
 
     /// Converts `url` into `folder`; returns the new files (several for a PDF's pages).
@@ -98,16 +104,22 @@ enum FileConversion {
         let base = url.deletingPathExtension().lastPathComponent
         let output = TrayStore.freeName(for: base + "." + target.fileExtension, in: folder)
         switch target {
-        case .png, .jpeg, .heic, .tiff:
+        case .png, .jpeg, .heic, .tiff, .gif, .bmp:
             try await Task.detached { try convertImage(url, to: target, at: output) }.value
-        case .mp4, .mov, .audioOnly, .m4a:
+        case .pdf where kind(of: url) == .image:
+            try await Task.detached { try imagePDF(url, at: output) }.value
+        case .txt where kind(of: url) == .pdf:
+            guard let text = PDFDocument(url: url)?.string else { throw Failure.unreadable }
+            guard (try? text.write(to: output, atomically: true, encoding: .utf8)) != nil else { throw Failure.unwritable }
+        case .mp4, .mov, .m4v, .audioOnly, .m4a:
             try await export(url, to: target, at: output)
-        case .wav:
-            try await Task.detached { try writeWAV(url, at: output) }.value
-        case .pdf, .docx, .rtf, .txt:
+        case .wav, .aiff:
+            try await Task.detached { try writePCM(url, at: output, bigEndian: target == .aiff) }.value
+        case .pdf, .docx, .rtf, .txt, .html:
             try convertDocument(url, to: target, at: output)
-        case .pages:
-            return try await Task.detached { try renderPages(url, base: base, into: folder) }.value
+        case .pages, .jpegPages:
+            let jpeg = target == .jpegPages
+            return try await Task.detached { try renderPages(url, base: base, into: folder, jpeg: jpeg) }.value
         }
         return [output]
     }
@@ -119,6 +131,8 @@ enum FileConversion {
         case .jpeg: .jpeg
         case .heic: .heic
         case .tiff: .tiff
+        case .gif: .gif
+        case .bmp: .bmp
         default: .png
         }
         // An animated GIF gives its first frame.
@@ -135,18 +149,27 @@ enum FileConversion {
         }
     }
 
+    /// The image on a page of its own size.
+    private static func imagePDF(_ url: URL, at output: URL) throws {
+        guard let image = NSImage(contentsOf: url), let page = PDFPage(image: image) else { throw Failure.unreadable }
+        let document = PDFDocument()
+        document.insert(page, at: 0)
+        guard document.write(to: output) else { throw Failure.unwritable }
+    }
+
     // MARK: - Video and audio
 
     private static func export(_ url: URL, to target: Target, at output: URL) async throws {
         let asset = AVURLAsset(url: url)
         let audio = target == .audioOnly || target == .m4a
+        let fileType: AVFileType = audio ? .m4a : target == .mp4 ? .mp4 : target == .m4v ? .m4v : .mov
         let compatible = await AVAssetExportSession.compatibility(ofExportPreset: AVAssetExportPresetPassthrough, with: asset,
-                                                                  outputFileType: target == .mp4 ? .mp4 : .mov)
+                                                                  outputFileType: fileType)
         let preset = audio ? AVAssetExportPresetAppleM4A : compatible ? AVAssetExportPresetPassthrough
             : AVAssetExportPresetHighestQuality
         guard let session = AVAssetExportSession(asset: asset, presetName: preset) else { throw Failure.unreadable }
         session.outputURL = output
-        session.outputFileType = audio ? .m4a : target == .mp4 ? .mp4 : .mov
+        session.outputFileType = fileType
         let box = ExportBox(session)
         await withTaskCancellationHandler {
             await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
@@ -168,13 +191,14 @@ enum FileConversion {
         init(_ session: AVAssetExportSession) { self.session = session }
     }
 
-    private static func writeWAV(_ url: URL, at output: URL) throws {
+    /// WAV or AIFF (big-endian), as the output's extension says.
+    private static func writePCM(_ url: URL, at output: URL, bigEndian: Bool) throws {
         guard let input = try? AVAudioFile(forReading: url) else { throw Failure.unreadable }
         let format = input.processingFormat
         let settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: format.sampleRate,
             AVNumberOfChannelsKey: format.channelCount, AVLinearPCMBitDepthKey: 16,
-            AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false
+            AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: bigEndian
         ]
         do {
             let file = try AVAudioFile(forWriting: output, settings: settings, commonFormat: format.commonFormat,
@@ -208,6 +232,9 @@ enum FileConversion {
                                   documentAttributes: [.documentType: NSAttributedString.DocumentType.rtf])
         case .txt:
             data = text.string.data(using: .utf8)
+        case .html:
+            data = try? text.data(from: NSRange(location: 0, length: text.length),
+                                  documentAttributes: [.documentType: NSAttributedString.DocumentType.html])
         default:
             data = pdfData(of: text)
         }
@@ -235,17 +262,19 @@ enum FileConversion {
         return operation.run() ? data as Data : nil
     }
 
-    private static func renderPages(_ url: URL, base: String, into folder: URL) throws -> [URL] {
+    private static func renderPages(_ url: URL, base: String, into folder: URL, jpeg: Bool) throws -> [URL] {
         guard let document = PDFDocument(url: url), document.pageCount > 0 else { throw Failure.unreadable }
         var written: [URL] = []
         for index in 0..<min(document.pageCount, 200) {
             guard let page = document.page(at: index) else { continue }
             let bounds = page.bounds(for: .mediaBox)
             let image = page.thumbnail(of: NSSize(width: bounds.width * 2, height: bounds.height * 2), for: .mediaBox)
-            guard let tiff = image.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+            guard let tiff = image.tiffRepresentation,
+                  let data = NSBitmapImageRep(data: tiff)?.representation(using: jpeg ? .jpeg : .png,
+                                                                          properties: jpeg ? [.compressionFactor: 0.85] : [:])
             else { continue }
-            let target = TrayStore.freeName(for: "\(base) – \(index + 1).png", in: folder)
-            guard (try? png.write(to: target)) != nil else { continue }
+            let target = TrayStore.freeName(for: "\(base) – \(index + 1).\(jpeg ? "jpg" : "png")", in: folder)
+            guard (try? data.write(to: target)) != nil else { continue }
             written.append(target)
         }
         guard !written.isEmpty else { throw Failure.unwritable }

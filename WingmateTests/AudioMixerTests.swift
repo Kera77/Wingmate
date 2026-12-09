@@ -40,12 +40,4 @@ struct AudioMixerTests {
         #expect(AudioProcesses.belongs("com.spotify.client", to: "com.spotify.client"))
         #expect(!AudioProcesses.belongs("com.google.Chromecast", to: "com.google.Chrome"))
     }
-
-    @Test func simpleBarsStayInRange() {
-        for second in 0..<50 {
-            let levels = MusicBarsView.simple(at: Date(timeIntervalSinceReferenceDate: Double(second) / 7))
-            #expect(levels.count == 4)
-            #expect(levels.allSatisfy { $0 >= 0 && $0 <= 1 })
-        }
-    }
 }

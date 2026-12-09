@@ -108,7 +108,7 @@ enum OnboardingTips {
         "battery": "Your Mac and connected devices with their charge; click one for its week and the time left. "
             + "A low device shows beside the notch; set the limit per device in Settings › Notifications.",
         "music": "Controls any player: play, skip and drag the progress bar (shuffle, repeat and volume with Spotify). "
-            + "With Lyrics on, click the cover for the lines. The Mixer tab sets each app's own volume and output.",
+            + "The Mixer tab at the top sets each app's own volume and output.",
         "appleShortcuts": "Click a tile to run the shortcut; type to search and Return runs the first. Right-click "
             + "to edit it in Shortcuts, pin it to the top, hide it or add it to Tools. Text it hands back shows below with Copy, files go "
             + "to the Tray. + makes a new shortcut.",
@@ -126,7 +126,7 @@ enum OnboardingTips {
             + "name them with the cursor icon, or add your own text. "
             + "⌥⇧V opens this list from any app.",
         "tray.tray": "Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into "
-            + "any app (⌥ moves), press Space for Quick Look. Right-click a file to change its extension or convert it. "
+            + "any app (⌥ moves), press Space for Quick Look. Right-click a file to rename it, change its extension or convert it. "
             + "The + adds a folder as its own tab.",
         "tray.screenshots": "Your latest screenshots; open one to mark it up in the editor (Redact blurs e-mails and "
             + "numbers), or drag it into any app. The Text, QR Code, Color and Watch modes copy or watch what is on screen.",

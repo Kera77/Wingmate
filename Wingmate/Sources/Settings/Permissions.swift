@@ -43,7 +43,7 @@ enum Permission: String, CaseIterable, Identifiable, Sendable {
         case .contacts: "Caller names and texting back"
         case .bluetooth: "Connected devices"
         case .screenRecording: "Screenshots, window previews, hiding the notch while the screen is shared"
-        case .audioCapture: "Live music bars and the Mixer (only levels, nothing is recorded)"
+        case .audioCapture: "The Mixer's per-app volume (nothing is recorded)"
         }
     }
 
@@ -142,7 +142,8 @@ enum Permission: String, CaseIterable, Identifiable, Sendable {
         case .reminders: settings.isEnabled(.reminders)
         case .contacts: settings.callsEnabled
         case .bluetooth, .screenRecording: false
-        case .audioCapture: settings.isEnabled(.music) && MusicPlayerSettings.shared.bars == .live
+        // Only the Mixer uses it, and only once an app's level is changed (spec AV-2).
+        case .audioCapture: false
         }
     }
 

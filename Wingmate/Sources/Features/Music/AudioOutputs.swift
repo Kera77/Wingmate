@@ -1,5 +1,6 @@
 import CoreAudio
 import Foundation
+import SwiftUI
 
 /// The Mac's sound outputs, to pick where the music plays (spec MU-6). AirPlay speakers show up
 /// here once macOS lists them.
@@ -71,5 +72,38 @@ enum SoundOutputs {
         var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
         guard AudioObjectGetPropertyData(id, &address, 0, nil, &size, &name) == noErr, let name else { return nil }
         return name.takeRetainedValue() as String
+    }
+}
+
+/// Where the sound goes (spec MU-6).
+struct MusicOutputMenu: View {
+    var outputs: MusicOutputs
+
+    var body: some View {
+        Menu {
+            ForEach(outputs.devices) { device in
+                Button {
+                    outputs.select(device.id)
+                } label: {
+                    if device.id == outputs.current {
+                        Label(device.name, systemImage: "checkmark")
+                    } else {
+                        Text(device.name)
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "airplayaudio")
+                .font(.notch(size: 12, weight: .semibold))
+                .foregroundStyle(Color.white.level(0.7))
+                .frame(width: 24, height: 22)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.notch)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Sound output")
+        .accessibilityLabel("Sound output")
+        .onAppear(perform: outputs.refresh)
     }
 }

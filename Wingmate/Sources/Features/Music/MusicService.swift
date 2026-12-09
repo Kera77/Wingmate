@@ -26,9 +26,7 @@ final class MusicIndicator {
 @MainActor
 @Observable
 final class MusicService {
-    private(set) var nowPlaying: NowPlaying? {
-        didSet { MusicBarsMeter.shared.follow(nowPlaying) }
-    }
+    private(set) var nowPlaying: NowPlaying?
     /// When `nowPlaying.position` was read; the position runs on from there while playing.
     private(set) var readAt = Date()
     private(set) var artwork: NSImage?
@@ -197,6 +195,8 @@ final class MusicService {
 
     /// True while a notch is open on the Music module: the track is in view there (spec MU-10).
     @ObservationIgnored var holdsAnnouncement: () -> Bool = { false }
+    /// Ends the announcement inside the notch's fold animation (spec MU-16).
+    @ObservationIgnored var foldsAnnouncement: (_ end: () -> Void) -> Void = { $0() }
 
     private func announce() {
         guard !holdsAnnouncement() else { return }
@@ -209,8 +209,8 @@ final class MusicService {
         announceTask?.cancel()
         announceTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
-            guard !Task.isCancelled else { return }
-            self?.indicator.isAnnouncing = false
+            guard !Task.isCancelled, let self else { return }
+            self.foldsAnnouncement { self.indicator.isAnnouncing = false }
         }
     }
 

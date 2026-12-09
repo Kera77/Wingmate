@@ -36,6 +36,12 @@ final class NotchManager {
                 ($0.model.isExpanded && $0.model.currentFeature == .music) || $0.showsMusicDropdown
             } ?? false
         }
+        // The new track's name folds into the notch before the closed notch unfolds again (spec MU-16).
+        services.music.foldsAnnouncement = { [weak self] end in
+            guard let controllers = self?.controllers, let first = controllers.first else { return end() }
+            controllers.dropFirst().forEach { $0.foldIntoNotch {} }
+            first.foldIntoNotch(end)
+        }
         let monitor = SpaceSwipeMonitor { [weak self] phase in
             self?.spaceSwipe(phase)
         }
