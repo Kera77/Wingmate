@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.32.3] - 2026-12-09
+
+Test build.
+
 ### Added
 - Tray: Rename in place under the file (Enter saves, Undo in the bar); Change Extension is a submenu of the file type's own extensions, no bar or prompt; Convert To adds GIF, BMP, PDF for images, M4V for video, AIFF for audio, HTML for documents, JPEG pages and text for PDFs (FT-27). Tray tip and help updated.
 - Brightness of the built-in display and every external monitor in a new Displays tile in System and at the bottom of the iPad menu (H-14, SY-18, TB-13). Help updated.
