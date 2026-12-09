@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.32.2] - 2026-12-09
+
+Test build.
+
+### Fixed
+- 1.32.1 did not launch: the app linked the Now Playing adapter instead of only carrying it for perl (MU-11).
+
 ## [1.32.1] - 2026-12-09
 
 Test build.

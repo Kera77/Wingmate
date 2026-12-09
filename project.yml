@@ -15,7 +15,7 @@ packages:
 
 settings:
   base:
-    MARKETING_VERSION: 1.32.1
+    MARKETING_VERSION: 1.32.2
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "6.0"
     ENABLE_HARDENED_RUNTIME: YES
@@ -38,8 +38,12 @@ targets:
         buildPhase: resources
     dependencies:
       - package: SwiftTerm
+      # Only copied in for perl to load; the app itself must not link it (it would not launch).
       - target: NowPlayingAdapter
+        link: false
         embed: true
+        copy:
+          destination: resources
     info:
       path: Wingmate/Resources/Info.plist
       properties:
