@@ -29,7 +29,7 @@ extension NotchViewModel {
 
     /// Modules that take the keyboard (text fields, Space for Quick Look).
     static let typingFeatures: Set<FeatureID> = [
-        .calculator, .notes, .reminders, .notifications, .claudeChat, .clipboard, .tray, .terminal, .appleShortcuts
+        .calculator, .notes, .reminders, .notifications, .claudeChat, .clipboard, .tray, .terminal, .appleShortcuts, .tools
     ]
 }
 
@@ -37,5 +37,13 @@ extension NotchViewModel {
     var isShowingOverlayPage: Bool {
         (isShowingClipboardPicker && !isClipboardInline) || isShowingDropZone || isShowingSwitcher || editor != nil || !whatsNew.isEmpty
             || showsTour
+    }
+}
+
+extension NotchViewModel {
+    /// Anything that keeps the open panel from closing when the pointer leaves.
+    var keepsOpen: Bool {
+        isPinned || isHeldByClick || holdsForPreview || isShowingClipboardPicker || editor != nil || showsTour
+            || holdsForMyDay && currentFeature == .myDay
     }
 }

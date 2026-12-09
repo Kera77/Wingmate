@@ -11,7 +11,8 @@ struct AppleShortcutsFeatureView: View {
     @State private var search = ""
     @FocusState private var searchFocused: Bool
 
-    private static let columns = [GridItem(.adaptive(minimum: 118), spacing: 8)]
+    /// The grid's width, for whole-point columns (spec D-54).
+    @State private var gridWidth: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -103,6 +104,8 @@ struct AppleShortcutsFeatureView: View {
                     }
                 }
                 .padding(.bottom, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .readWidth($gridWidth)
             }
             .scrollIndicators(.never)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -119,7 +122,7 @@ struct AppleShortcutsFeatureView: View {
     }
 
     private func grid(_ shortcuts: [AppleShortcut]) -> some View {
-        LazyVGrid(columns: Self.columns, spacing: 8) {
+        LazyVGrid(columns: SharpGrid.columns(minimum: 118, spacing: 8, in: gridWidth), spacing: 8) {
             ForEach(shortcuts) { shortcut in
                 ShortcutTile(
                     shortcut: shortcut, state: store.states[shortcut.id], lastRun: store.lastRuns[shortcut.id],

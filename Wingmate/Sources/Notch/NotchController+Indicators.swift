@@ -274,7 +274,8 @@ extension NotchController {
         // The same row as the hover's, so the places match (spec CS-29).
         let row = collapsedRow()
         let (items, layout) = (row.items, row.layout)
-        if let handled = handleDevicePeekScroll(event) ?? handleOverdueScroll(event, items: items, layout: layout)
+        if let handled = handleDevicePeekScroll(event) ?? handleTrackAnnouncementScroll(event, items: items, layout: layout)
+            ?? handleOverdueScroll(event, items: items, layout: layout)
             ?? handleTaskListScroll(event, items: items, layout: layout)
             ?? handleMeetingCountdownScroll(event, items: items, layout: layout) {
             return handled

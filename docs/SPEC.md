@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.32 elfogadva** · Utolsó módosítás: 2026-12-09 (v1.32.3)
+> Állapot: **v1.32 elfogadva** · Utolsó módosítás: 2026-12-09 (v1.32.4)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2263,6 +2263,19 @@ A Vorssaint (nyílt forrású menüsor-app, GPL) funkcióiból a notch-koncepci�
 | E-50 | (E-46 bővítése) **Új felugró-események:** *Tray › Download progress* (FT-23), *Screenshots › Watched area* (WA-5); a *Claude or Codex finished* neve *AI session finished* lesz, és a Copilotot és a Cursort is lefedi (CS-36). |
 | WN-11 | **Dokumentáció a fentiekhez:** minden tételhez sor a `docs/HELP.md`-ben (felhasználói nyelven), a módosult beállítás- és gesztushelyekhez a bemutató lépései és a modultippek (OB-14…OB-29: Music – forrás, dalszöveg, Mixer; Tray – Convert To; Screenshots – új módok; Clipboard – Clean Link; új Home csempe: Clean Link), What's new sor (WN-4) a kiadott verzióhoz, és CHANGELOG-bejegyzés. Az új engedély (`NSAudioCaptureUsageDescription`) a `project.yml`-be kerül, és a *Settings › Permissions* listájában a Music modulnál jelenik meg. |
 
+### Pöccintés, éles szöveg, Tray-húzás, Mixer csempe (v1.32.4)
+
+| # | Követelmény |
+|---|-------------|
+| MU-18 | (MU-4 kiegészítése) **Felfelé pöccintéssel eltűnik:** a számváltás-bejelentés (a notch alatt és *Beside the notch* módban mellette is) két ujjas felfelé pöccintésre azonnal eltűnik, a notchba csukódva (MU-16), mint az eszköz-felugró (DV-14). |
+| MU-19 | (v1.32.4, hiba, MU-5 javítása) **Széles borító a helyén:** a nem négyzetes kép (pl. YouTube videó 16:9-es képe) kitölti és levágva a négyzetet; nem lóg rá a címre a modulban és a borítóra mutatva lenyíló lejátszóban sem. |
+| TM-26 | (v1.32.4, TM-7 módosítása, hiba) **Perc mező nyilakkal:** a Timer egyedi ideje **percben** (mindig perc, mellette „min”), alapértéke **1**, fölötte és alatta egy-egy nyíl ±1 percet lép (1–999), közöttük kézzel is beírható egész szám; Enter vagy *Start* indítja. A név mező megszűnt. A Tools modul fogadja a billentyűzetet (eddig nem lehetett a mezőbe írni). |
+| SY-19 | (SY-1 bővítése) **Csempék elrejtése és sorrendje:** a Stats csempéi (CPU, Memory, Network, Speed, Disk, Battery, Displays) **húzással** átrendezhetők; jobb klikk › *Hide Tile* elrejti, az *Options* menü *Tiles* szakaszában kapcsolóval vissza- és elrejthetők. A sorrend és az elrejtés megmarad. |
+| D-54 | (v1.32.4, hiba, D-40 általánosítása) **Éles csemperácsok:** a Stats, a Tray, a Shortcuts és a Tools › Toggles csemperácsa egész pont széles oszlopokból áll (eddig az oszlopszélesség tört lehetett, és 1× kijelzőn a csempék szövege homályos volt); a Stats csempe értéke nem zsugorodik (a kicsinyített szöveg is homályos volt), hanem kipontozódik. |
+| FT-28 | (v1.32.4, FT-27 módosítása) **Átnevezésnél a kiterjesztés marad:** a Rename mezőben csak a név áll, a kiterjesztés nélkül; mentéskor a fájl eredeti kiterjesztése visszakerül (mappánál nincs kiterjesztés). A kiterjesztést a *Change Extension ›* váltja. |
+| FT-29 | (FT-3, FT-25 bővítése) **Oldalsávok húzás közben:** amikor egy fájlt a Tray modulból kihúzunk, a nyitott panel **két oldalt kicsit kinyílik** (oldalanként 44 pt): balra **Convert** (ikon), jobbra **AirDrop** (ikon). Bármelyik sáv fölé húzva mindkét sáv szélesebbre nyílik (170 pt, a modul tartalma középen marad): jobbra az AirDrop ikon és alatta a felirat, balra a fájl **formátumai egymás alatt csempékben** (a FT-25 szerinti lista). Elengedve az AirDrop sávon a fájl AirDroppal megy (FT-3), egy formátum csempéjén arra a formátumra konvertálódik (FT-26 szerinti helyre). Nem konvertálható fájlnál a bal sávon „No formats”, és nem fogad. A húzás végén a sávok eltűnnek. |
+| QT-20 | (QT-13 bővítése, AV-1) **Mixer csempe:** a Tools › Toggles között (macOS 14.2+) *Mixer*: kattintásra a notch **csak a Mixert** mutatja (a Music modul Mixer listája, a lejátszó és a *Player \| Mixer* fülek nélkül), mint a Cleaner a Stats helyén (TT-8). Másik modulra váltva vagy a notch bezárásakor megszűnik. Notch-vezérlő csempe, globális gyorsbillentyű nélkül. |
+
 ---
 
 ## 5. Nyitott kérdések
@@ -2311,6 +2324,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.32.4** | Teszt build: zene-bejelentés felfelé pöccintéssel, széles borító a helyén (MU-18, MU-19); Timer perc mező nyilakkal, gépelhető (TM-26); Stats csempék átrendezése és elrejtése (SY-19); éles csemperácsok (D-54); Tray átnevezésnél a kiterjesztés marad (FT-28), Convert és AirDrop oldalsáv húzás közben (FT-29); Mixer csempe (QT-20). |
 | **v1.32.3** | Teszt build: zene-bejelentés notchba csukódó animációja, élő hangerő szín nélkül, Lyrics és élő sávok törölve (MU-14…MU-17); Tray Rename, Change Extension almenü, több Convert To (FT-27); fényerő Displays csempén és az iPad menüben (H-14, SY-18, TB-13); bukott deploy 5 perc után eltűnik (CS-37). |
 | **v1.32.2** | Teszt build: az 1.32.1 indítási hibájának javítása (a Now Playing adaptert az app nem linkeli, csak hordozza, MU-11). |
 | **v1.32.1** | Teszt build: a Vorssaint alapján bármely lejátszó, dalszöveg, élő hangsávok és Mixer (MU-11…MU-15, AV-1…AV-5), Tray kiterjesztés és konvertálás, letöltés-folyamat (FT-21…FT-26), Text/QR/Color/Watch módok (SH-43…SH-46, WA-1…WA-5), linktisztító (CB-11…CB-16), Copilot és Cursor (CS-35, CS-36), külső monitorok (H-10…H-13), ablakigazítás (WS-1…WS-4, WS-6), E-50. |

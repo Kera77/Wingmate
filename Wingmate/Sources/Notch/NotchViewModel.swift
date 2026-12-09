@@ -14,6 +14,8 @@ final class NotchViewModel {
     var isTileDrawerOpen = false
     /// The Cleaner shows in place of the Stats (spec TT-8).
     var showsCleaner = false
+    /// Only the Music module's Mixer, opened from its tile (spec QT-20).
+    var showsMixer = false
     /// The Cleaner was opened from the Stats' Disk card: only then has it a ‹ Stats button (spec TT-33).
     var cleanerFromStats = false
     /// Opened from the closed notch's edge (a drop-down, a badge, a peek): a pinch closes it (spec N-27).
@@ -119,16 +121,6 @@ final class NotchViewModel {
     private(set) var badgeRoom: CGFloat?
     /// The badges behind the "+" are shown, while the pointer is on them.
     private(set) var badgesUnfolded = false
-
-    func setBadgeRoom(_ room: CGFloat?) {
-        // Small changes (a clock ticking in the menu bar) do not move the badges.
-        if let room, let current = badgeRoom, abs(room - current) < 2 { return }
-        if room != badgeRoom { badgeRoom = room }
-    }
-
-    func setBadgesUnfolded(_ unfolded: Bool) {
-        if unfolded != badgesUnfolded { badgesUnfolded = unfolded }
-    }
 
     /// Room right of the notch before the menu bar's items; nil: no limit (spec B-18).
     var rightRoom: CGFloat?
@@ -251,6 +243,10 @@ final class NotchViewModel {
         // Even whole points, so the centred panel's text is sharp on 1× displays (spec E-42, D-40).
         size.width = geometry.sharp(size.width)
         size.height = size.height.rounded()
+        // A tray file dragged out: Convert and AirDrop beside the module (spec FT-29).
+        if isExpanded, !isPreview, TrayDragSides.shared.sideWidth > 0 {
+            size.width = min(size.width + 2 * TrayDragSides.shared.sideWidth, geometry.windowSize.width)
+        }
         return isClipboardInline ? CGSize(width: size.width, height: size.height + Self.inlinePickerHeight) : size
     }
 
@@ -324,6 +320,7 @@ final class NotchViewModel {
     /// A closed notch opens on its module again, not on the settings or the toggles.
     private func leavePages() {
         if showsCleaner { showsCleaner = false }
+        if showsMixer { showsMixer = false }
         if isShowingSettings { isShowingSettings = false }
         if isShowingToggles { isShowingToggles = false }
     }
@@ -389,9 +386,13 @@ final class NotchViewModel {
 }
 
 extension NotchViewModel {
-    /// Anything that keeps the open panel from closing when the pointer leaves.
-    var keepsOpen: Bool {
-        isPinned || isHeldByClick || holdsForPreview || isShowingClipboardPicker || editor != nil || showsTour
-            || holdsForMyDay && currentFeature == .myDay
+    func setBadgeRoom(_ room: CGFloat?) {
+        // Small changes (a clock ticking in the menu bar) do not move the badges.
+        if let room, let current = badgeRoom, abs(room - current) < 2 { return }
+        if room != badgeRoom { badgeRoom = room }
+    }
+
+    func setBadgesUnfolded(_ unfolded: Bool) {
+        if unfolded != badgesUnfolded { badgesUnfolded = unfolded }
     }
 }

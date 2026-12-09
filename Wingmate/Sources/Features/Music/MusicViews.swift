@@ -35,7 +35,8 @@ struct MusicArtwork: View {
     var body: some View {
         Group {
             if let image {
-                Image(nsImage: image).resizable().scaledToFill()
+                // A wide (YouTube) picture fills the square instead of spilling over the title (spec MU-19).
+                Color.clear.overlay { Image(nsImage: image).resizable().scaledToFill() }.clipped()
             } else {
                 ZStack {
                     Color.white.level(0.12)

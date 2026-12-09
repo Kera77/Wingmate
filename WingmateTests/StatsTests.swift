@@ -94,4 +94,21 @@ struct StatsTests {
         _ = SystemReadings.network()
         if let battery = MacBattery.read() { #expect((0...100).contains(battery.level)) }
     }
+
+    @MainActor @Test func tilesMoveHideAndAreRemembered() {
+        let defaults = UserDefaults(suiteName: "StatsTiles-\(UUID().uuidString)") ?? .standard
+        let options = StatsOptions(defaults: defaults)
+        options.move(.disk, before: .cpu)
+        options.setShown(StatsTile.network, false)
+        #expect(options.shownTiles.prefix(2) == [.disk, .cpu])
+        #expect(!options.shownTiles.contains(StatsTile.network))
+        let again = StatsOptions(defaults: defaults)
+        #expect(again.shownTiles == options.shownTiles)
+    }
+
+    @Test func sharpColumnsAreWholePoints() {
+        let columns = SharpGrid.columns(minimum: 170, spacing: 8, in: 451)
+        #expect(columns.count == 2)
+        if case .fixed(let width) = columns[0].size { #expect(width == width.rounded()) } else { Issue.record("not fixed") }
+    }
 }

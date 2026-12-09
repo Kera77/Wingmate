@@ -15,7 +15,7 @@ extension NotchView {
     /// A module, under the tabs of a merged module (spec MG-2).
     @ViewBuilder
     func page(for feature: FeatureID) -> some View {
-        if feature == .stats, model.showsCleaner {
+        if feature == .stats && model.showsCleaner || feature == .music && model.showsMixer {
             // The Cleaner covers the System's tabs too (spec TT-8).
             modulePage(for: feature)
         } else if let tabs = settings.mergedTabs(for: feature), tabs[0] == .claudeChat {
@@ -105,11 +105,11 @@ extension NotchView {
         case .clipboard:
             ClipboardFeatureView(store: clipboard, close: closeNotifications)
         case .tray:
-            TrayFeatureView(store: tray, edit: editScreenshot)
+            TrayFeatureView(store: tray, edit: editScreenshot, airDrop: sendWithAirDrop)
         case .claudeSessions:
             ClaudeSessionsView(service: notices.sessions, open: openClaudeSession)
         case .music:
-            MusicModuleView(service: music, isActive: model.isExpanded && model.currentFeature == .music)
+            musicPage
         case .stats where model.showsCleaner:
             // The Cleaner in place of the Stats (spec TT-8).
             CleanerView(
@@ -133,6 +133,15 @@ extension NotchView {
             )
         default:
             otherPage(for: feature)
+        }
+    }
+
+    /// The player and Mixer, or only the Mixer from its tile (spec AV-1, QT-20).
+    @ViewBuilder private var musicPage: some View {
+        if model.showsMixer, #available(macOS 14.2, *) {
+            MixerList(compact: false).padding(.horizontal, 14).padding(.top, 6)
+        } else {
+            MusicModuleView(service: music, isActive: model.isExpanded && model.currentFeature == .music)
         }
     }
 

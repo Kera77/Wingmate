@@ -8,6 +8,8 @@ struct TrayFeatureView: View {
     @Bindable var store: TrayStore
     /// Opens a screenshot in the editor (spec SH-11).
     var edit: (URL) -> Void = { _ in }
+    /// Sends files with AirDrop, from the side strip while a file is dragged (spec FT-29).
+    var airDrop: ([URL]) -> Void = { _ in }
 
     /// The file Space shows in Quick Look (spec FT-8).
     @State private var chosen: URL?
@@ -48,6 +50,15 @@ struct TrayFeatureView: View {
     private var files: [URL] { store.shownFiles }
 
     var body: some View {
+        let side = TrayDragSides.shared.sideWidth
+        HStack(spacing: 0) {
+            if side > 0 { TrayDragSideView(side: .convert, store: store, airDrop: airDrop).frame(width: side) }
+            module
+            if side > 0 { TrayDragSideView(side: .airDrop, store: store, airDrop: airDrop).frame(width: side) }
+        }
+    }
+
+    private var module: some View {
         VStack(alignment: .leading, spacing: 10) {
             // Only a swipe over the tabs steps between them; elsewhere it switches modules (spec FT-4d).
             chips
@@ -217,7 +228,7 @@ struct TrayFeatureView: View {
                         ForEach(files, id: \.self) { cell($0) }
                     }
                 } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 98), spacing: 8)], spacing: 10) {
+                    LazyVGrid(columns: SharpGrid.columns(minimum: 98, spacing: 8, in: gridWidth), spacing: 10) {
                         ForEach(files, id: \.self) { cell($0) }
                     }
                 }

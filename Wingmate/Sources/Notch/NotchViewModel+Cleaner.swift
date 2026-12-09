@@ -29,6 +29,18 @@ extension NotchViewModel {
         // Another module: the Help's way back is forgotten (spec AI-38).
         HelpReturn.shared.moved(to: currentFeature)
         if showsCleaner, currentFeature != .stats { showsCleaner = false }
+        if showsMixer, currentFeature != .music { showsMixer = false }
+    }
+
+    /// The Mixer tile: the notch shows only the Music module's Mixer (spec QT-20).
+    func openMixer() {
+        guard isExpanded else { return }
+        if currentFeature != .music || isShowingSettings || isShowingToggles {
+            if !settings.isSwitchedOn(.music) { settings.visitingFeature = settings.hostFeature(of: .music) }
+            select(.music, remember: false, exact: true)
+        }
+        showsMixer = true
+        DiagnosticsLog.append("music", "mixer opened from its tile")
     }
 }
 

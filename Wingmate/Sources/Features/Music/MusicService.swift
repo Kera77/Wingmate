@@ -198,6 +198,12 @@ final class MusicService {
     /// Ends the announcement inside the notch's fold animation (spec MU-16).
     @ObservationIgnored var foldsAnnouncement: (_ end: () -> Void) -> Void = { $0() }
 
+    /// Flicked away before its time (spec MU-18).
+    func dismissAnnouncement() {
+        announceTask?.cancel()
+        indicator.isAnnouncing = false
+    }
+
     private func announce() {
         guard !holdsAnnouncement() else { return }
         indicator.isAnnouncing = true

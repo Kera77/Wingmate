@@ -20,10 +20,12 @@ struct TogglesTabView: View {
     /// Where the iPad, Spencer and Focus menus drop down (spec QT-14).
     @State private var anchors = Dictionary(uniqueKeysWithValues: QuickToggle.allCases.map { ($0, MenuAnchor()) })
     private static let space = "QuickToggles"
+    /// The grid's width, for whole-point columns (spec D-54).
+    @State private var gridWidth: CGFloat = 0
 
     var body: some View {
         ScrollView(.vertical) {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 86, maximum: 140), spacing: 10, alignment: .top)], spacing: 10) {
+            LazyVGrid(columns: SharpGrid.columns(minimum: 86, maximum: 140, spacing: 10, in: gridWidth, alignment: .top), spacing: 10) {
                 ForEach(settings.shownToggles.filter { !$0.isNotchControl || controls != nil }) { toggle in
                     tile(toggle)
                         .offset(dragged == toggle ? followOffset(toggle) : .zero)
@@ -39,6 +41,8 @@ struct TogglesTabView: View {
             }
             .coordinateSpace(name: Self.space)
             .padding(.top, 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .readWidth($gridWidth)
         }
         .scrollIndicators(.never)
         // States changed elsewhere show when the tab opens (spec QT-1).

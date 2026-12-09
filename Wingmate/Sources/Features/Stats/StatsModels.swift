@@ -95,6 +95,25 @@ enum StatsWarnings {
     }
 }
 
+/// A tile of the Stats module, which can be moved and hidden (spec SY-19).
+enum StatsTile: String, CaseIterable, Identifiable, Sendable {
+    case cpu, memory, network, speed, disk, battery, displays
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .cpu: "CPU"
+        case .memory: "Memory"
+        case .network: "Network"
+        case .speed: "Speed"
+        case .disk: "Disk"
+        case .battery: "Battery"
+        case .displays: "Displays"
+        }
+    }
+}
+
 /// The stats' choices (spec SY-7, SY-9), kept in the defaults.
 @MainActor
 @Observable
@@ -111,8 +130,17 @@ final class StatsOptions {
         didSet { defaults.set(swapLimit ?? 0, forKey: Self.swapKey) }
     }
 
+    /// The tiles' order and the hidden ones (spec SY-19).
+    private(set) var tileOrder: [StatsTile] {
+        didSet { defaults.set(tileOrder.map(\.rawValue), forKey: Self.orderKey) }
+    }
+    private(set) var hiddenTiles: Set<StatsTile> {
+        didSet { defaults.set(hiddenTiles.map(\.rawValue).sorted(), forKey: Self.hiddenKey) }
+    }
+
     static let swapChoices = [1, 2, 4, 8, 16, 32]
     private static let valuesKey = "statsValues", alertsKey = "statsAlertsOff", swapKey = "statsSwapLimit"
+    private static let orderKey = "statsTileOrder", hiddenKey = "statsTilesHidden"
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults) {
@@ -121,6 +149,25 @@ final class StatsOptions {
         alertsOff = Set((defaults.stringArray(forKey: Self.alertsKey) ?? []).compactMap(StatsAlert.init(rawValue:)))
         let swap = defaults.integer(forKey: Self.swapKey)
         swapLimit = swap > 0 ? swap : nil
+        let order = (defaults.stringArray(forKey: Self.orderKey) ?? []).compactMap(StatsTile.init(rawValue:))
+        tileOrder = order + StatsTile.allCases.filter { !order.contains($0) }
+        hiddenTiles = Set((defaults.stringArray(forKey: Self.hiddenKey) ?? []).compactMap(StatsTile.init(rawValue:)))
+    }
+
+    var shownTiles: [StatsTile] { tileOrder.filter { !hiddenTiles.contains($0) } }
+
+    func isShown(_ tile: StatsTile) -> Bool { !hiddenTiles.contains(tile) }
+
+    func setShown(_ tile: StatsTile, _ shown: Bool) {
+        if shown { hiddenTiles.remove(tile) } else { hiddenTiles.insert(tile) }
+    }
+
+    /// Puts `tile` before `target`, or last (spec SY-19).
+    func move(_ tile: StatsTile, before target: StatsTile?) {
+        guard tile != target else { return }
+        var order = tileOrder.filter { $0 != tile }
+        order.insert(tile, at: target.flatMap(order.firstIndex(of:)) ?? order.count)
+        tileOrder = order
     }
 
     func isShown(_ value: StatsValue) -> Bool { shownValues.contains(value) }

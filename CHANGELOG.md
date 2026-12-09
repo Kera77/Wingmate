@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [1.32.4] - 2026-12-09
+
+Test build.
+
+### Added
+- Tray: dragging a file out opens Convert on the left and AirDrop on the right of the notch; dropping on a format converts, on AirDrop sends (FT-29). Tray tip and help updated.
+- System: tiles can be dragged into another order and hidden (right-click › Hide Tile, Options › Tiles) (SY-19). System tip and help updated.
+- Tools: a Mixer toggle tile shows only the Music module's Mixer in the notch (QT-20). Help updated.
+- Music: a two-finger swipe up hides the new track's announcement (MU-18). Music tip and help updated.
+
+### Changed
+- Tools: the timer's own time is minutes with up and down arrows (default 1); the name field is gone (TM-26). Timer tip and help updated.
+- Tray: Rename edits only the name, the extension stays (FT-28). Help updated.
+
+### Fixed
+- Tools: the timer field could not be typed into (the Tools module did not take the keyboard) (TM-26).
+- Music: a wide cover (YouTube) spilled over the title in the module and the drop-down (MU-19).
+- Blurry text in the System tiles and in the Tray, Shortcuts and Toggles grids: whole-point columns, no shrunk values (D-54).
+
 ## [1.32.3] - 2026-12-09
 
 Test build.

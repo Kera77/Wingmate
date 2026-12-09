@@ -29,7 +29,8 @@ final class TrayFileActions {
     }
 
     func startRenaming(_ url: URL) {
-        draft = url.lastPathComponent
+        // Only the name is edited; the extension stays (spec FT-28).
+        draft = url.deletingPathExtension().lastPathComponent
         state = .renaming(url)
     }
 
@@ -45,8 +46,16 @@ final class TrayFileActions {
         guard !name.isEmpty, !name.hasPrefix("."), !name.contains("/"), !name.contains(":") else {
             return show("Type a name without / or :")
         }
-        guard name != url.lastPathComponent else { return cancel() }
-        rename(url, to: url.deletingLastPathComponent().appendingPathComponent(name))
+        let target = Self.renamed(url, to: name)
+        guard target != url else { return cancel() }
+        rename(url, to: target)
+    }
+
+    /// The new name with the file's own extension kept (spec FT-28).
+    nonisolated static func renamed(_ url: URL, to name: String) -> URL {
+        let folder = url.deletingLastPathComponent()
+        return url.pathExtension.isEmpty ? folder.appendingPathComponent(name)
+            : folder.appendingPathComponent(name).appendingPathExtension(url.pathExtension)
     }
 
     /// Another extension of the same type, from the menu (spec FT-24).
