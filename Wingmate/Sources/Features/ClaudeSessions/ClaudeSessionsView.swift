@@ -23,7 +23,7 @@ struct ClaudeSessionsView: View {
                 }
                 MergedTabsPicker()
             }
-            if service.withDeploys().isEmpty {
+            if service.withDeploys().isEmpty && OtherAgentService.shared.sessions.isEmpty {
                 empty
             } else {
                 ScrollView {
@@ -40,6 +40,7 @@ struct ClaudeSessionsView: View {
                                     }
                                 }
                         }
+                        OtherAgentRows()
                     }
                 }
                 .scrollIndicators(.never)
