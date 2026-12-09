@@ -250,6 +250,7 @@ struct TextTileContent: View {
         case .keypad: CalculatorKeypadTile()
         case .notepad: CalculatorNotepadTile(store: services.calculator)
         case .lastCopied: lastCopied
+        case .cleanLink: CleanLinkTile(clipboard: services.clipboard)
         default: recentClips
         }
     }

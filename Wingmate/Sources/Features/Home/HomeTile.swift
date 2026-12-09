@@ -77,6 +77,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     case devices = "battery.devices"
     case lastCopied = "clipboard.last"
     case recentClips = "clipboard.recent"
+    case cleanLink = "clipboard.cleanLink"
     case trayFiles = "tray.files"
     case nowPlaying = "music.nowPlaying"
     case cpu = "stats.cpu"
@@ -147,6 +148,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
         .devices: Info(feature: .battery, title: "Devices", sizes: [.wide, .large], keywords: "battery airpods mouse"),
         .lastCopied: Info(feature: .clipboard, title: "Last copied", sizes: [.small, .wide], keywords: "vágólap"),
         .recentClips: Info(feature: .clipboard, title: "Recent", sizes: [.wide, .tall, .large], keywords: "vágólap history"),
+        .cleanLink: Info(feature: .clipboard, title: "Clean Link", sizes: [.small, .wide], keywords: "url tracking utm link"),
         .trayFiles: Info(feature: .tray, title: "Files", sizes: [.small, .wide, .large], keywords: "downloads screenshots folder"),
         .nowPlaying: Info(feature: .music, title: "Now playing", sizes: [.small, .wide, .large], keywords: "spotify song zene"),
         .cpu: Info(feature: .stats, title: "CPU", sizes: [.small, .wide], keywords: "processor"),
