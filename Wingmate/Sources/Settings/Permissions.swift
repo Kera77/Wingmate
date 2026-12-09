@@ -6,6 +6,9 @@ import EventKit
 
 /// The macOS permissions Wingmate uses, in one place (spec C-8).
 enum Permission: String, CaseIterable, Identifiable, Sendable {
+    /// Set once a tap delivered real sound (spec MU-15, AV-2).
+    static let audioHeardKey = "audioCaptureHeard"
+
     case fullDiskAccess
     case accessibility
     case calendar
@@ -13,6 +16,7 @@ enum Permission: String, CaseIterable, Identifiable, Sendable {
     case contacts
     case bluetooth
     case screenRecording
+    case audioCapture
 
     var id: String { rawValue }
 
@@ -25,6 +29,7 @@ enum Permission: String, CaseIterable, Identifiable, Sendable {
         case .contacts: "Contacts"
         case .bluetooth: "Bluetooth"
         case .screenRecording: "Screen Recording"
+        case .audioCapture: "System Audio Recording"
         }
     }
 
@@ -38,6 +43,7 @@ enum Permission: String, CaseIterable, Identifiable, Sendable {
         case .contacts: "Caller names and texting back"
         case .bluetooth: "Connected devices"
         case .screenRecording: "Screenshots, window previews, hiding the notch while the screen is shared"
+        case .audioCapture: "Live music bars and the Mixer (only levels, nothing is recorded)"
         }
     }
 
@@ -50,6 +56,7 @@ enum Permission: String, CaseIterable, Identifiable, Sendable {
         case .contacts: "person.crop.circle"
         case .bluetooth: "dot.radiowaves.left.and.right"
         case .screenRecording: "rectangle.dashed.badge.record"
+        case .audioCapture: "waveform"
         }
     }
 
@@ -63,7 +70,7 @@ enum Permission: String, CaseIterable, Identifiable, Sendable {
         case .reminders: anchor = "Privacy_Reminders"
         case .contacts: anchor = "Privacy_Contacts"
         case .bluetooth: anchor = "Privacy_Bluetooth"
-        case .screenRecording: anchor = "Privacy_ScreenCapture"
+        case .screenRecording, .audioCapture: anchor = "Privacy_ScreenCapture"
         }
         return URL(string: "x-apple.systempreferences:com.apple.preference.security?" + anchor)
     }
@@ -86,6 +93,9 @@ enum Permission: String, CaseIterable, Identifiable, Sendable {
             return Self.bluetooth()
         case .screenRecording:
             return CGPreflightScreenCaptureAccess()
+        case .audioCapture:
+            // macOS cannot be asked; known only once real sound came through a tap.
+            return UserDefaults.standard.bool(forKey: Self.audioHeardKey) ? true : nil
         }
     }
 
@@ -103,6 +113,15 @@ enum Permission: String, CaseIterable, Identifiable, Sendable {
                 return
             case .reminders:
                 _ = try? await EKEventStore().requestFullAccessToReminders()
+                return
+            case .audioCapture:
+                // A first tap brings up the system's prompt.
+                if #available(macOS 14.2, *) {
+                    let processes = AudioProcesses.list().map(\.object)
+                    if let output = SoundOutputs.current.flatMap(SoundOutputs.uid) {
+                        _ = ProcessTap(processes: processes, mutes: false, outputUID: output) { _, _ in }
+                    }
+                }
                 return
             case .fullDiskAccess, .accessibility, .bluetooth, .screenRecording:
                 break
@@ -123,6 +142,7 @@ enum Permission: String, CaseIterable, Identifiable, Sendable {
         case .reminders: settings.isEnabled(.reminders)
         case .contacts: settings.callsEnabled
         case .bluetooth, .screenRecording: false
+        case .audioCapture: settings.isEnabled(.music) && MusicPlayerSettings.shared.bars == .live
         }
     }
 

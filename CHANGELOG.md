@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+- Music plays from any player through the Mac's Now Playing (Apple Music, browsers…), with a preferred player for the empty state and an opt-in Lyrics view on the cover from lrclib (MU-11–MU-14). Music tip and help updated.
+- Live bars on the cover beside the notch from a Core Audio process tap, Simple or Off (MU-15); new System Audio Recording permission, listed in Settings › Permissions.
+- Mixer tab in Music (macOS 14.2+): per-app volume 0–150%, mute and output, remembered per app, Reset All, pinning; also opens under the volume HUD on hover (AV-1–AV-5). Help updated.
+- Tray: Change Extension… and Convert To in the file's right-click menu (FT-24–FT-26); browser download progress beside the notch (FT-21–FT-23). Tray tip and help updated.
+- Screenshots: Text, QR Code, Color and Watch modes; watched areas beside the notch (SH-43–SH-46, WA-1–WA-5). Screenshots tip and help updated.
+- Clipboard: Clean Link (right-click, Home tile, optional cleaning on copy) with per-site rules (CB-11–CB-16). Clipboard tip and help updated.
+- GitHub Copilot CLI and Cursor sessions in the Sessions list, with finish notices (CS-35, CS-36). Help updated.
+- External monitors: DDC brightness and speaker volume, software dimming, Settings › General › Displays (H-10–H-13). Help updated.
+- Window snapping: edges with a preview, shortcuts (none by default), restore on drag (WS-1–WS-4, WS-6). Help updated.
+
+### Changed
+- The "Claude or Codex finished" pop-up event is now "AI session finished"; new Download progress and Watched area events (E-50).
+
 ## [1.32.0] - 2026-12-08
 
 Public release: everything from the 1.31.1–1.31.2 test builds.

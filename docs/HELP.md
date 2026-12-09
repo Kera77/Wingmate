@@ -302,6 +302,9 @@ A tab of the AI module: every Claude Code session, newest on top, with its proje
 session got (as in the "Claude finished" line) and what it is doing now. Click
 one to bring its window forward. Settings › General has Tell me when Claude Code finishes a task,
 Tell me when Claude Code asks a question and Tell me when Codex (ChatGPT) finishes.
+GitHub Copilot (in the terminal) and Cursor agent sessions show in the Sessions list too, with their project and
+whether they work; click one to open Cursor or Terminal. Settings › General can tell you when each
+of them finishes.
 The "Claude finished" line under the notch stays until you type into that session again; then it
 goes by itself (this needs Tell me when Claude Code asks a question on). Swipe down on it with two
 fingers to see the session's name and the first lines of Claude's last answer.
@@ -339,6 +342,9 @@ saves it. ⌥V pastes the last copy, hold it to choose one; ⌥⇧V opens the st
 A saved item can get a name (the cursor icon or right-click › Name…), shown small and faint above it;
 search finds names too.
 Apps to skip and the number of items are in Settings › Clipboard.
+Links: right-click a copied link › Clean Link takes tracking parts such as utm_source or fbclid out
+of it, or use the Clean Link tile on Home. With Clean links when copied (Settings › Clipboard, off by
+default) every copied link is cleaned at once. The rules per site can be turned off or extended there.
 
 ### Tray
 Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into any
@@ -346,6 +352,12 @@ app, a browser or web mail such as a Gmail attachment (dropped in a Finder folde
 change its colour. Downloads can land here too; how long files stay is in Settings › Tray. Right after
 a download the next opening of the notch shows the Tray first, with the file on top (turn it off under
 Smart opening).
+Right-click a file › Change Extension… renames the original file (a bar at the bottom asks first if
+the type changes; Undo is there for five seconds). Convert To makes a copy in another format: images
+to PNG, JPEG, HEIC or TIFF, videos to MP4, MOV or their sound only, sounds to M4A or WAV, documents to
+PDF, Word, RTF or text. While a browser downloads, a small ring beside the notch shows how far it is
+(with several downloads, their number and the combined share); the pop-up for it can be turned off
+in Settings › Notifications.
 
 ### Screenshots
 Your latest screenshots in the Tray; open one to mark it up in the editor, or drag it into any app.
@@ -353,6 +365,14 @@ Right after a shot a small pop-up shows it under the notch: click it or swipe do
 to open the editor (in the notch, or in its window), swipe up to put it away.
 Modes, screen recording with the Mac's sound or the microphone, and the editor tools are in
 Settings › Screenshots.
+
+Four more modes work on what is on the screen without saving a picture. Text copies the words in the
+area you select (read on the Mac, without the internet). QR Code copies what a QR code or barcode in
+the area says, and opens a link with a click on the pop-up. Color copies the colour under the
+magnifier, as HEX or the format chosen in Settings › Screenshots; the pop-up shows the other formats.
+Watch keeps an eye on an area or a window: pick when to tell you (when it changes, when it stops
+changing, when some text shows, or when a number reaches a value). Up to three watches run at once
+beside the notch; hover one to Stop it. Nothing of what it reads is kept.
 
 Before a screen or area recording starts, the chosen mode floats up under the notch and a small bar
 asks about the sound: Mac Sound (S), Microphone (M) and Record (Enter); Esc or a click elsewhere
@@ -383,9 +403,21 @@ follow the pointer when dragged, in any direction, and land where you let go. On
 Shortcuts module can sit among them (right-click it there › Add to Tools); a click runs it.
 
 ### Music
-Controls Spotify: play, skip, shuffle, repeat, the progress bar, Spotify's volume and the Mac's sound
-output. The current track also shows beside the closed notch; the eye menu hides the cover while
-paused.
+Controls what plays: Spotify, Apple Music, a browser or any other player the Mac shows in its Now
+Playing controls. Play, skip, the progress bar and the Mac's sound output work with every player;
+shuffle, repeat and the volume slider only with Spotify. The current track also shows beside the
+closed notch; the eye menu hides the cover while paused. Settings › Modules › Music picks the source
+(Automatic or Spotify only), the player that opens when nothing plays, Lyrics and the bars.
+With Lyrics on, click the cover to see the song's lines, the current one highlighted (when the song's
+synced lyrics are found online; they are kept on the Mac afterwards).
+While a song plays, four small bars on the cover's edge move with the music (Live; Simple is a plain
+animation, Off hides them). Live bars need System Audio Recording; only the loudness is read, nothing
+is recorded.
+The Mixer tab (macOS 14.2 or later) lists the apps playing sound: each gets its own volume from 0 to
+150%, a mute button and its own output, such as music on the speakers and a call on headphones.
+Wingmate remembers them per app and sets them again when the app plays next time; Reset All puts
+every app back. Right-click an app to pin it to the top. Hover the volume indicator beside the notch
+to open the Mixer under it. An app left at 100% on the system output is not touched at all.
 
 ### Shortcuts
 Your shortcuts from the Shortcuts app as tiles: click one to run it, type to search and Return runs
@@ -409,6 +441,15 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
 - Focus follows mouse: the window under the pointer gets the keyboard, without raising it
   (Settings › Focus). A window that lies behind the one you are typing in and overlaps it does not
   take the keyboard; click it to switch.
+- Window snapping (Settings › Switcher › Window snapping, off by default; needs Accessibility):
+  drag a window by its title to the left or right edge for half the screen, to a corner for a
+  quarter, to the top to fill it; a preview shows where it lands. Dragged away it gets its size back.
+  Shortcuts for halves, thirds, quarters, centre and more can be set there (none by default), and
+  apps can be left out.
+- External displays (Settings › General › Displays): the brightness keys set the display under the
+  pointer, also a USB-C or DisplayPort monitor that allows it; others can be dimmed by software.
+  When the sound goes to a monitor, the volume keys set the monitor's own speakers. Displays can be
+  renamed there.
 - Window switcher: switch windows with the keyboard or a swipe, with previews (Settings › Switcher).
   A quick swipe switches at once, also after the Mac has been idle for a long time. With Short swipe
   switches to previous app it goes to the covered window behind (with Only covered windows on), not to

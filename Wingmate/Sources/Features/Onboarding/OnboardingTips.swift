@@ -107,8 +107,8 @@ enum OnboardingTips {
             + "a warning's drop-down lists the five apps using the most, each with its own quit.",
         "battery": "Your Mac and connected devices with their charge; click one for its week and the time left. "
             + "A low device shows beside the notch; set the limit per device in Settings › Notifications.",
-        "music": "Controls Spotify: play, skip, shuffle, repeat, and drag the progress bar. Below are Spotify's "
-            + "volume and the Mac's sound output; the eye menu hides the cover beside the notch while paused.",
+        "music": "Controls any player: play, skip and drag the progress bar (shuffle, repeat and volume with Spotify). "
+            + "With Lyrics on, click the cover for the lines. The Mixer tab sets each app's own volume and output.",
         "appleShortcuts": "Click a tile to run the shortcut; type to search and Return runs the first. Right-click "
             + "to edit it in Shortcuts, pin it to the top, hide it or add it to Tools. Text it hands back shows below with Copy, files go "
             + "to the Tray. + makes a new shortcut.",
@@ -121,14 +121,15 @@ enum OnboardingTips {
         "tools.pomodoro": "Focus and breaks in turns: Start, Skip to the next phase, or × to stop it for good. The dots show the cycle, "
             + "below are today's sessions and the week. Lengths and Shortcuts to run are in Settings › Tools.",
         "clipboard.history": "Everything you copy, text and images; click an item to paste it, the star saves it. "
-            + "⌥V pastes the last copy, hold it to choose one. Apps to skip are in Settings › Clipboard.",
+            + "⌥V pastes the last copy, hold it to choose one. Right-click a link › Clean Link drops its tracking parts.",
         "clipboard.saved": "The items you starred stay here for good; drag to reorder them, "
             + "name them with the cursor icon, or add your own text. "
             + "⌥⇧V opens this list from any app.",
         "tray.tray": "Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into "
-            + "any app (⌥ moves), press Space for Quick Look. The + adds a folder as its own tab.",
+            + "any app (⌥ moves), press Space for Quick Look. Right-click a file to change its extension or convert it. "
+            + "The + adds a folder as its own tab.",
         "tray.screenshots": "Your latest screenshots; open one to mark it up in the editor (Redact blurs e-mails and "
-            + "numbers), or drag it into any app. Right-click the tab to change its colour.",
+            + "numbers), or drag it into any app. The Text, QR Code, Color and Watch modes copy or watch what is on screen.",
         "tray.folder": "A folder you added with +, always up to date. Drag files in and out, press Space for Quick Look; "
             + "right-click the tab to change its colour."
     ]

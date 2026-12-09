@@ -45,8 +45,8 @@ enum OnboardingModuleTexts {
             + "The Batteries tab shows your connected devices and their charge.",
         .battery: "Batteries of your Mac, AirPods, mouse and other connected devices. "
             + "It lives as a tab of System, and warns beside the notch when one runs low.",
-        .music: "Play, pause and skip what Spotify plays, with the cover and the track. "
-            + "The current track also shows beside the closed notch.",
+        .music: "Play, pause and skip what any player plays, with the cover, the track and its lyrics. "
+            + "The current track also shows beside the closed notch; the Mixer sets each app's own volume.",
         .home: "Tiles with what matters from your modules: the next event, the clock, CPU and more. "
             + "Click a tile to open its module, drag it to move it; right-click the Home › Add Tiles to add more and resize them. "
             + "Some tiles work on their own, like the Notepad calculator."
