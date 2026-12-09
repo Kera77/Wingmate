@@ -23,6 +23,16 @@ struct KeepAwakeTests {
         #expect(KeepAwakeLength.firstDefault == .minutes(60))
     }
 
+    @Test func neverAndSessionsGoOnAfterARestart() {
+        #expect(KeepAwakeLength.indefinitely.title == "Never")
+        #expect(KeepAwake.resumed("indefinitely") == .indefinitely)
+        #expect(KeepAwake.resumed("untilSessions") == .untilSessionsEnd)
+        #expect(KeepAwake.resumed(true) == .untilSessionsEnd)
+        #expect(KeepAwake.resumed(false) == nil)
+        #expect(KeepAwake.resumed("60") == nil)
+        #expect(KeepAwake.resumed(nil) == nil)
+    }
+
     /// Spec KA-18: any AI's session in the middle of a task, from the end of its log.
     @Test func everyAIsLogTellsWhetherItWorks() {
         let prompt = #"{"type":"user","message":{"role":"user","content":"Hi"}}"#

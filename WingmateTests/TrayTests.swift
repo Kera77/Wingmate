@@ -13,16 +13,20 @@ struct TrayTests {
         #expect(TrayStore(defaults: defaults, folder: folder).folder == folder)
     }
 
-    @Test func renameKeepsTheExtension() {
+    @Test func renameSelectsTheNameAndTakesTheWholeTypedName() {
         let file = URL(fileURLWithPath: "/tmp/Report.final.pdf")
-        #expect(TrayFileActions.renamed(file, to: "Summary").lastPathComponent == "Summary.pdf")
-        #expect(TrayFileActions.renamed(URL(fileURLWithPath: "/tmp/Folder"), to: "Box").lastPathComponent == "Box")
+        #expect(TrayFileActions.renamed(file, to: "Summary.pdf").lastPathComponent == "Summary.pdf")
+        #expect(TrayFileActions.renamed(file, to: "Summary.txt").lastPathComponent == "Summary.txt")
+        #expect(TrayRenameCard.nameLength(of: file) == "Report.final".count)
+        #expect(TrayRenameCard.nameLength(of: URL(fileURLWithPath: "/tmp/Box", isDirectory: true)) == 3)
+        #expect(TrayRenameCard.nameLength(of: URL(fileURLWithPath: "/tmp/README")) == 6)
     }
 
     @Test func dragOutOffersMoveOnlyForTrayFilesOutside() {
         #expect(TrayDragOut.operations(move: true, outside: true) == [.copy, .move])
         #expect(TrayDragOut.operations(move: false, outside: true) == .copy)
-        #expect(TrayDragOut.operations(move: true, outside: false) == .copy)
+        #expect(TrayDragOut.operations(move: true, outside: false) == [.copy, .move])
+        #expect(TrayDragOut.operations(move: false, outside: false) == [.copy, .move])
     }
 
     @Test func dragOutNoticesATakenFile() {

@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [1.32.5] - 2026-12-09
+
+Test build.
+
+### Added
+- System: a Devices tile shows every connected device's battery (SY-20). Help updated.
+- Tools: dragging a toggle tile above or below the visible rows scrolls the tiles (QT-21). Help updated.
+
+### Changed
+- Keep Awake: Indefinitely is now Never and keeps the display awake too (KA-19). Help and settings text updated.
+- Tray: Rename lifts the file to the middle over the blurred files, shows the whole name and selects only the name, as in Finder (FT-30). Help updated.
+- Tray: Convert side strip opens smoothly; no green + over the strips (FT-31). Help updated.
+
+### Fixed
+- Keep Awake: Never (Indefinitely) turned off when Wingmate restarted, so the Mac slept (KA-19).
+- Tray: the Rename field lost the keyboard to the file under the pointer and could not be typed in (FT-30).
+- Choosing a module set to Pin in the open notch now pins it and the lock shows blue (SC-18). Help updated.
+
 ## [1.32.4] - 2026-12-09
 
 Test build.

@@ -71,11 +71,25 @@ struct TrayDragSideView: View {
                     if isOpen { Text("AirDrop").font(.notch(size: 13, weight: .semibold)) }
                 }
             }
-        } else if !isOpen {
+        } else {
+            // Both stay, one fades into the other, and the open list keeps its full width while the
+            // strip grows, so it opens smoothly like AirDrop (spec FT-31).
             box(isOver: false) {
                 Image(systemName: "arrow.triangle.2.circlepath").font(.notch(size: 16, weight: .semibold))
             }
-        } else if formats.isEmpty {
+            .opacity(isOpen ? 0 : 1)
+            .overlay(alignment: .trailing) {
+                formatList(height: height)
+                    .frame(width: TrayDragSides.wide - 12)
+                    .opacity(isOpen ? 1 : 0)
+            }
+            .clipped()
+        }
+    }
+
+    @ViewBuilder
+    private func formatList(height: CGFloat) -> some View {
+        if formats.isEmpty {
             box(isOver: false) {
                 Text("No formats").font(.notch(size: 12, weight: .semibold)).foregroundStyle(Color.white.level(0.5))
             }

@@ -4,10 +4,11 @@ import SwiftUI
 /// Dragging a file out of the tray (spec FT-12b, FT-20). The drag carries the file itself (a file
 /// URL), so Finder, browsers and web mail (a Gmail attachment) all take it. Outside Wingmate a tray
 /// file may be moved (Finder on the same disk moves it, and it leaves the tray) or copied; an
-/// attached folder's file is only copied.
+/// attached folder's file is only copied. Inside Wingmate a move is offered too, so the side strips
+/// take the file without the green "+" (spec FT-31); they never move it.
 enum TrayDragOut {
     nonisolated static func operations(move: Bool, outside: Bool) -> NSDragOperation {
-        outside && move ? [.copy, .move] : .copy
+        outside && !move ? .copy : [.copy, .move]
     }
 
     /// True when the drag took the file away (it is no longer where it was).

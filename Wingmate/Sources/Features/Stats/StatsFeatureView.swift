@@ -7,6 +7,8 @@ struct StatsFeatureView: View {
     let isActive: Bool
     /// Off when the Options sit beside the System | Batteries tabs instead (spec SY-13).
     var showsOptions = true
+    /// The connected devices' batteries, without the Mac's own (spec SY-20).
+    var devices: [BatteryDevice] = []
     @State private var width: CGFloat = 720
     @State private var dragged: StatsTile?
 
@@ -59,6 +61,7 @@ struct StatsFeatureView: View {
             switch tile {
             case .battery: service.snapshot.battery != nil
             case .displays: DisplayBrightnessRows.hasAny
+            case .devices: !devices.isEmpty
             default: true
             }
         }
@@ -80,6 +83,7 @@ struct StatsFeatureView: View {
         case .battery: if let battery = service.snapshot.battery { batteryCard(battery) }
         // Every display's brightness in one tile (spec SY-18).
         case .displays: StatsCard(title: "Displays", symbol: "sun.max", value: "") { DisplayBrightnessRows() }
+        case .devices: devicesCard
         }
     }
 
@@ -167,6 +171,26 @@ struct StatsFeatureView: View {
             }
             // The Cleaner opens in place of the Stats (spec TT-8).
             CleanButton()
+        }
+    }
+
+    /// Every connected device's battery, one row each (spec SY-20).
+    private var devicesCard: some View {
+        StatsCard(title: "Devices", symbol: "battery.75percent", value: "") {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(devices) { device in
+                    HStack(spacing: 6) {
+                        BatteryDeviceIcon(kind: device.kind, size: 11, color: Color.white.level(0.7)).frame(width: 16)
+                        Text(device.name).lineLimit(1).truncationMode(.middle)
+                        Spacer(minLength: 4)
+                        if device.isCharging { Image(systemName: "bolt.fill").foregroundStyle(Theme.green) }
+                        Text("\(device.level)%").monospacedDigit()
+                            .foregroundStyle(device.isLow ? Theme.red : .white)
+                    }
+                    .font(.notch(size: 11, weight: .medium))
+                    .foregroundStyle(.white)
+                }
+            }
         }
     }
 

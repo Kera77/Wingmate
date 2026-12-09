@@ -120,7 +120,8 @@ extension NotchView {
         case .stats:
             StatsFeatureView(
                 service: stats, isActive: model.isExpanded && !model.isPreview && model.currentFeature == .stats,
-                showsOptions: settings.mergedTabs(for: .stats) == nil
+                showsOptions: settings.mergedTabs(for: .stats) == nil,
+                devices: battery.devices.filter { $0.kind != .mac }
             )
         case .tools:
             ToolsFeatureView(isActive: model.isExpanded && !model.isPreview && model.currentFeature == .tools)
