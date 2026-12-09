@@ -98,12 +98,30 @@ final class ClipboardStore {
 
     static let limitRange = 5...100
 
+    /// Clean links as they are copied (spec CB-13); off by default.
+    var cleansLinks: Bool {
+        didSet { defaults.set(cleansLinks, forKey: Keys.cleansLinks) }
+    }
+
+    /// The user's link cleaning rules, as a difference to the built-in ones (spec CB-15).
+    var linkRules: LinkCleaner.Rules {
+        didSet {
+            defaults.set(LinkCleaner.stored(linkRules.added), forKey: Keys.linkAdded)
+            defaults.set(LinkCleaner.stored(linkRules.disabled), forKey: Keys.linkDisabled)
+            defaults.set(linkRules.disabledSites.sorted(), forKey: Keys.linkDisabledSites)
+        }
+    }
+
     private enum Keys {
         static let limit = "clipboardLimit"
         static let historyShortcut = "clipboardShortcut"
         static let savedShortcut = "clipboardSavedShortcut"
         static let excluded = "clipboardExcludedApps"
         static let showDelay = "clipboardShowDelay"
+        static let cleansLinks = "clipboardCleansLinks"
+        static let linkAdded = "clipboardLinkRulesAdded"
+        static let linkDisabled = "clipboardLinkRulesDisabled"
+        static let linkDisabledSites = "clipboardLinkRulesDisabledSites"
     }
 
     private let defaults: UserDefaults
@@ -121,6 +139,12 @@ final class ClipboardStore {
         historyShortcut = Self.shortcut(defaults, Keys.historyShortcut) ?? KeyShortcut.optionV
         savedShortcut = Self.shortcut(defaults, Keys.savedShortcut) ?? KeyShortcut.optionShiftV
         excludedApps = defaults.stringArray(forKey: Keys.excluded) ?? []
+        cleansLinks = defaults.bool(forKey: Keys.cleansLinks)
+        linkRules = LinkCleaner.Rules(
+            added: LinkCleaner.tokens(defaults.string(forKey: Keys.linkAdded)),
+            disabled: LinkCleaner.tokens(defaults.string(forKey: Keys.linkDisabled)),
+            disabledSites: Set(defaults.stringArray(forKey: Keys.linkDisabledSites) ?? [])
+        )
         load()
     }
 
@@ -163,8 +187,14 @@ final class ClipboardStore {
         guard !ClipboardRules.isSkipped(types: types),
               !excludedApps.contains(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "")
         else { return }
-        if let text = board.string(forType: .string), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+        if var text = board.string(forType: .string), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
            board.types?.contains(.fileURL) != true {
+            if cleansLinks, LinkCleaner.canRewrite(types: types),
+               let cleaned = LinkCleaner.clean(text, rules: linkRules), !cleaned.removed.isEmpty {
+                writeLink(cleaned.url)
+                DiagnosticsLog.append("clipboard", "link cleaned: \(cleaned.removed.count) parameters")
+                text = cleaned.url
+            }
             history = ClipboardRules.adding(ClipItem(kind: .text, text: text), to: history, limit: limit)
         } else if let image = NSImage(pasteboard: board), let item = storeImage(image) {
             // E.g. a screenshot tool's capture (spec CB-5).
@@ -213,6 +243,42 @@ final class ClipboardStore {
             history = [item] + history.filter { $0.id != item.id }
             persist()
         }
+    }
+
+    // MARK: - Cleaning links (spec CB-13, CB-14)
+
+    /// The item's text as a cleaned link, or nil when it is not a link or has nothing to clean.
+    func cleanedLink(_ item: ClipItem) -> LinkCleaner.Result? {
+        guard item.kind == .text, let result = LinkCleaner.clean(item.text, rules: linkRules), !result.removed.isEmpty
+        else { return nil }
+        return result
+    }
+
+    /// Cleans the item's link: the clean one comes first in the history and on the clipboard.
+    func cleanLink(_ item: ClipItem) {
+        guard let result = cleanedLink(item) else { return }
+        writeLink(result.url)
+        history = ClipboardRules.adding(ClipItem(kind: .text, text: result.url), to: history, limit: limit)
+        persist()
+    }
+
+    /// Cleans the link on the clipboard and says what happened (spec CB-14).
+    func cleanClipboardLink() -> String {
+        guard let text = NSPasteboard.general.string(forType: .string),
+              let result = LinkCleaner.clean(text, rules: linkRules) else { return "No link on the clipboard" }
+        guard !result.removed.isEmpty else { return "Nothing to clean" }
+        writeLink(result.url)
+        history = ClipboardRules.adding(ClipItem(kind: .text, text: result.url), to: history, limit: limit)
+        persist()
+        return "Removed " + result.removed.joined(separator: ", ")
+    }
+
+    private func writeLink(_ link: String) {
+        let board = NSPasteboard.general
+        board.clearContents()
+        board.setString(link, forType: .string)
+        if let url = URL(string: link) { board.setString(url.absoluteString, forType: .URL) }
+        lastCount = board.changeCount
     }
 
     // MARK: - Editing (spec CB-4)

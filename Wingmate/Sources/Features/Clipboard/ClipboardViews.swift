@@ -193,11 +193,18 @@ struct ClipboardFeatureView: View {
         }
         .help("Click to paste")
         .accessibilityLabel("Click to paste")
-        .contextMenu {
-            if tab == .saved {
-                Button(item.name == nil ? "Name…" : "Rename…") { startNaming(item) }
-                if item.name != nil { Button("Remove Name") { store.rename(item.id, to: "") } }
-            }
+        .contextMenu { menu(item) }
+    }
+
+    @ViewBuilder
+    private func menu(_ item: ClipItem) -> some View {
+        if tab == .saved {
+            Button(item.name == nil ? "Name…" : "Rename…") { startNaming(item) }
+            if item.name != nil { Button("Remove Name") { store.rename(item.id, to: "") } }
+        }
+        // spec CB-14
+        if store.cleanedLink(item) != nil {
+            Button("Clean Link") { store.cleanLink(item) }
         }
     }
 

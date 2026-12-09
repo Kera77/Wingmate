@@ -52,6 +52,7 @@ struct ClipboardSettingsView: View {
             } header: {
                 Text("Not kept from these apps")
             }
+            LinkCleanerSettingsSection(clipboard: clipboard)
         }
         .formStyle(.grouped)
     }
