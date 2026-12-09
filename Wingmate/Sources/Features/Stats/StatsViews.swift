@@ -87,8 +87,8 @@ struct StatsCard<Content: View>: View {
                     .font(.notch(size: 13, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.white)
+                    // Truncated, not shrunk: shrunk text is blurry (spec D-54).
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
             }
             .foregroundStyle(Color.white.level(0.6))
             content

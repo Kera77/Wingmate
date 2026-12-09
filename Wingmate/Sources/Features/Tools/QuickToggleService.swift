@@ -73,7 +73,7 @@ final class QuickToggleService {
             setDockHiding(wanted)
         case .lockScreen, .displaySleep, .emptyTrash, .ejectDisks, .shortcut:
             break
-        case .followMouse, .keyboardLock, .pinNotch, .ipad, .spencer, .cleaner, .focus, .settings:
+        case .followMouse, .keyboardLock, .pinNotch, .ipad, .spencer, .cleaner, .focus, .settings, .mixer:
             // Run by the notch's tiles (spec QT-13).
             return false
         }

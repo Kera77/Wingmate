@@ -333,7 +333,8 @@ it had swapped out (an app that asks to save first is not reopened until it has 
 emptied directly, only by quitting what uses it.
 Clean on the Disk card opens the Cleaner: leftovers of removed apps, caches, removing an app with its
 files, and files over 500 MB, all to the Trash. Options picks what shows beside the closed notch and
-which warnings you get. The Batteries tab lists your Mac and connected devices with their charge;
+which warnings you get. Drag the tiles to put them in another order; right-click a tile › Hide Tile
+hides it, and Options › Tiles shows or hides each one. The Batteries tab lists your Mac and connected devices with their charge;
 the low battery limit per device is in Settings › Notifications.
 
 ### Clipboard
@@ -352,8 +353,11 @@ app, a browser or web mail such as a Gmail attachment (dropped in a Finder folde
 change its colour. Downloads can land here too; how long files stay is in Settings › Tray. Right after
 a download the next opening of the notch shows the Tray first, with the file on top (turn it off under
 Smart opening).
-Right-click a file › Rename makes its name editable right where it shows: type the new name and press
-Return (Esc keeps the old one; Undo is there for five seconds at the bottom). Change Extension lists the
+While you drag a file out of the Tray, the open notch grows a little on both sides: Convert on the
+left, AirDrop on the right. Drag onto either and both open wider: let go on AirDrop to send the file
+with AirDrop, or on one of the formats listed on the left to convert it to that format.
+Right-click a file › Rename makes its name editable right where it shows: type the new name (the
+extension stays as it is) and press Return (Esc keeps the old one; Undo is there for five seconds at the bottom). Change Extension lists the
 other extensions of the same file type (such as .jpg for a .jpeg) and renames the file at once.
 Convert To makes a copy in another format: images to PNG, JPEG, HEIC, TIFF, GIF, BMP or PDF, videos to
 MP4, MOV, M4V or their sound only, sounds to M4A, WAV or AIFF, documents to PDF, Word, RTF, text or
@@ -397,12 +401,13 @@ left it, a click outside does not close it, and closing with unsaved changes ask
 Cancel.
 
 ### Tools
-Timers (type 12, 1:30 or 1h 15m; up to five at once beside the closed notch, hover for Pause, +1 min
-and ×), a stopwatch with laps, and a pomodoro. Start is the same blue as Join. A running pomodoro
+Timers (click a preset, or set the minutes with the arrows above and below the field, or type them,
+then Start; up to five at once beside the closed notch, hover for Pause, +1 min and ×), a stopwatch with laps, and a pomodoro. Start is the same blue as Join. A running pomodoro
 has an × on its page and in the controls that open when you hover it beside the notch: it stops the
 pomodoro for good. Lengths, sounds and Shortcuts to run are in Settings › Tools. Quick toggle tiles
 follow the pointer when dragged, in any direction, and land where you let go. One shortcut from the
-Shortcuts module can sit among them (right-click it there › Add to Tools); a click runs it.
+Shortcuts module can sit among them (right-click it there › Add to Tools); a click runs it. The Mixer
+tile (macOS 14.2 or later) opens only the Mixer of the Music module in the notch, without the player.
 
 ### Music
 Controls what plays: Spotify, Apple Music, a browser or any other player the Mac shows in its Now
@@ -410,7 +415,8 @@ Playing controls. Play, skip, the progress bar and the Mac's sound output work w
 shuffle, repeat and the volume slider only with Spotify; the volume changes as you drag. The current
 track also shows beside the closed notch, its cover with a ring for how far the song is; the eye menu
 hides the cover while paused. When the track changes, its name shows for a moment, then folds back
-into the notch before the notch's usual look opens again. Settings › Modules › Music picks the source
+into the notch before the notch's usual look opens again; swipe up on it with two fingers to hide it
+at once. Settings › Modules › Music picks the source
 (Automatic or Spotify only) and the player that opens when nothing plays.
 The Mixer tab at the top of the Music module (Player | Mixer, macOS 14.2 or later) lists the apps playing sound: each gets its own volume from 0 to
 150%, a mute button and its own output, such as music on the speakers and a call on headphones.

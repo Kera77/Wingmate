@@ -103,18 +103,19 @@ enum OnboardingTips {
             + "Clean on the Disk card opens the Cleaner: leftovers of removed apps, caches, and removing an app "
             + "with its files (Open or Quit and the bin in its row: click once to grow, again to do it), "
             + "and files over 500 MB, all to the Trash. ‹ Stats (opened from the Disk card) or a pinch brings you back. "
+            + "Drag the tiles to reorder them, right-click one to hide it; Options › Tiles brings them back. "
             + "Options picks what shows beside the closed notch and which warnings you get; "
             + "a warning's drop-down lists the five apps using the most, each with its own quit.",
         "battery": "Your Mac and connected devices with their charge; click one for its week and the time left. "
             + "A low device shows beside the notch; set the limit per device in Settings › Notifications.",
         "music": "Controls any player: play, skip and drag the progress bar (shuffle, repeat and volume with Spotify). "
-            + "The Mixer tab at the top sets each app's own volume and output.",
+            + "The Mixer tab at the top sets each app's own volume and output. Swipe up on a new track's name to hide it.",
         "appleShortcuts": "Click a tile to run the shortcut; type to search and Return runs the first. Right-click "
             + "to edit it in Shortcuts, pin it to the top, hide it or add it to Tools. Text it hands back shows below with Copy, files go "
             + "to the Tray. + makes a new shortcut.",
         "terminal": "A real shell that keeps running when the notch closes. ⌘T opens a tab, ⌘W closes it, and a "
             + "dropped file pastes its path. The header button opens the folder in Terminal; a two-finger swipe up closes the notch.",
-        "tools.timer": "Click a preset, or type a time like 12, 1:30 or 1h 15m and press Return; a name is optional. "
+        "tools.timer": "Click a preset, or set the minutes with the arrows (or type them) and press Start or Return. "
             + "Up to five timers run at once beside the closed notch; hover one for Pause, +1 min and ×.",
         "tools.stopwatch": "Start, take laps while it runs, reset when stopped. The fastest lap is green, the slowest "
             + "red; Copy puts the laps on the clipboard. It also shows beside the closed notch, with controls on hover.",
@@ -126,7 +127,8 @@ enum OnboardingTips {
             + "name them with the cursor icon, or add your own text. "
             + "⌥⇧V opens this list from any app.",
         "tray.tray": "Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into "
-            + "any app (⌥ moves), press Space for Quick Look. Right-click a file to rename it, change its extension or convert it. "
+            + "any app (⌥ moves), press Space for Quick Look. While you drag one, Convert opens on the left and AirDrop on the right. "
+            + "Right-click a file to rename it, change its extension or convert it. "
             + "The + adds a folder as its own tab.",
         "tray.screenshots": "Your latest screenshots; open one to mark it up in the editor (Redact blurs e-mails and "
             + "numbers), or drag it into any app. The Text, QR Code, Color and Watch modes copy or watch what is on screen.",

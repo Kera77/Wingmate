@@ -44,6 +44,8 @@ extension NotchView {
                     }
                 case .cleaner:
                     withAnimation(NotchController.animation) { model.openCleaner() }
+                case .mixer:
+                    withAnimation(NotchController.animation) { model.openMixer() }
                 case .settings:
                     toggleSettings()
                 default:

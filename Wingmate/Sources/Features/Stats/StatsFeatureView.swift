@@ -8,6 +8,7 @@ struct StatsFeatureView: View {
     /// Off when the Options sit beside the System | Batteries tabs instead (spec SY-13).
     var showsOptions = true
     @State private var width: CGFloat = 720
+    @State private var dragged: StatsTile?
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -19,33 +20,67 @@ struct StatsFeatureView: View {
                     }
                 }
                 ScrollView(.vertical) {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 8)], spacing: 8) {
-                        cpuCard
-                        memoryCard
-                        networkCard
-                        speedCard
-                        diskCard
-                        if let battery = service.snapshot.battery { batteryCard(battery) }
-                        // Every display's brightness in one tile (spec SY-18).
-                        if DisplayBrightnessRows.hasAny {
-                            StatsCard(title: "Displays", symbol: "sun.max", value: "") { DisplayBrightnessRows() }
+                    // Whole-point columns keep the tiles' text sharp (spec D-54).
+                    LazyVGrid(columns: SharpGrid.columns(minimum: 170, spacing: 8, in: gridWidth), spacing: 8) {
+                        ForEach(tiles) { tile in
+                            card(tile)
+                                .reorderable(tile, in: tiles, dragged: $dragged, id: "stats.\(tile.rawValue)", move: move)
+                                .contextMenu {
+                                    Button("Hide Tile") { withAnimation(Motion.quick) { service.options.setShown(tile, false) } }
+                                }
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .scrollIndicators(.never)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             StatsProcessList(service: service)
-                .frame(width: Responsive.share(0.36, of: width, in: 220...340))
+                .frame(width: listWidth)
                 .frame(maxHeight: .infinity, alignment: .top)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .readWidth($width)
+        .acceptsReorderDrops()
         .onAppear { service.setVisible(isActive) }
         .onChange(of: isActive) { _, active in service.setVisible(active) }
         .onDisappear { service.setVisible(false) }
+    }
+
+    private var listWidth: CGFloat { Responsive.share(0.36, of: width, in: 220...340) }
+    /// The grid's room: the module less its padding, the gap and the process list.
+    private var gridWidth: CGFloat { max(width - 28 - 12 - listWidth, 170) }
+
+    /// The shown tiles that have something to show (spec SY-19).
+    private var tiles: [StatsTile] {
+        service.options.shownTiles.filter { tile in
+            switch tile {
+            case .battery: service.snapshot.battery != nil
+            case .displays: DisplayBrightnessRows.hasAny
+            default: true
+            }
+        }
+    }
+
+    private func move(_ from: IndexSet, _ place: Int) {
+        guard let index = from.first else { return }
+        service.options.move(tiles[index], before: place < tiles.count ? tiles[place] : nil)
+    }
+
+    @ViewBuilder
+    private func card(_ tile: StatsTile) -> some View {
+        switch tile {
+        case .cpu: cpuCard
+        case .memory: memoryCard
+        case .network: networkCard
+        case .speed: speedCard
+        case .disk: diskCard
+        case .battery: if let battery = service.snapshot.battery { batteryCard(battery) }
+        // Every display's brightness in one tile (spec SY-18).
+        case .displays: StatsCard(title: "Displays", symbol: "sun.max", value: "") { DisplayBrightnessRows() }
+        }
     }
 
     private var cpuCard: some View {
@@ -257,6 +292,11 @@ struct StatsOptionsMenu: View {
                     Toggle(value.title, isOn: Binding(get: { options.isShown(value) }, set: { options.setShown(value, $0) }))
                 }
             }
+            Section("Tiles") {
+                ForEach(StatsTile.allCases) { tile in
+                    Toggle(tile.title, isOn: Binding(get: { options.isShown(tile) }, set: { options.setShown(tile, $0) }))
+                }
+            }
             Section("Alerts") {
                 ForEach(StatsAlert.allCases) { alert in
                     Toggle(alert.title, isOn: Binding(get: { options.isOn(alert) }, set: { options.setOn(alert, $0) }))
@@ -275,6 +315,6 @@ struct StatsOptionsMenu: View {
         .buttonStyle(.notch)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("What the closed notch shows, and the alerts")
+        .help("What the closed notch shows, the tiles, and the alerts")
     }
 }

@@ -56,3 +56,15 @@ extension View {
         WholePointsLayout { self }
     }
 }
+
+/// Adaptive grid columns on whole points (spec D-54): as many as fit `minimum`, each a whole
+/// number of points wide, so no tile's text lands between pixels. Align the grid to the leading edge.
+enum SharpGrid {
+    nonisolated static func columns(
+        minimum: CGFloat, maximum: CGFloat = .infinity, spacing: CGFloat, in width: CGFloat, alignment: Alignment = .center
+    ) -> [GridItem] {
+        let count = max(1, Int((width + spacing) / (minimum + spacing)))
+        let each = min(((width - spacing * CGFloat(count - 1)) / CGFloat(count)).rounded(.down), maximum)
+        return Array(repeating: GridItem(.fixed(max(each, 1)), spacing: spacing, alignment: alignment), count: count)
+    }
+}

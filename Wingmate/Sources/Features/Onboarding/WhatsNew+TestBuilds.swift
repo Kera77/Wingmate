@@ -3,6 +3,26 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.32.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds132: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.32.4", sections: [
+            WhatsNewSection(title: "Tray", symbol: "tray", items: [
+                WhatsNewItem(symbol: "arrow.triangle.2.circlepath", title: "Convert and AirDrop while dragging",
+                             text: "Drag a file: Convert opens on the left, AirDrop on the right; drop it on a format to convert."),
+                WhatsNewItem(symbol: "pencil", title: "Rename keeps the extension",
+                             text: "Rename edits only the name; the file's extension stays.")
+            ]),
+            WhatsNewSection(title: "Tools and System", symbol: "timer", items: [
+                WhatsNewItem(symbol: "hourglass", title: "Timer in minutes",
+                             text: "Set the minutes with the arrows or type them, then Start."),
+                WhatsNewItem(symbol: "slider.vertical.3", title: "Mixer tile",
+                             text: "A Toggles tile opens only the Mixer, without the player."),
+                WhatsNewItem(symbol: "square.grid.2x2", title: "Arrange the System tiles",
+                             text: "Drag tiles to reorder them, right-click to hide; the text is sharp now.")
+            ]),
+            WhatsNewSection(title: "Music", symbol: "music.note", items: [
+                WhatsNewItem(symbol: "hand.draw", title: "Swipe the new track away",
+                             text: "Swipe up with two fingers on the track's name to hide it; video covers fit their square.")
+            ])
+        ]),
         WhatsNewRelease(version: "1.32.3", sections: [
             WhatsNewSection(title: "Music", symbol: "music.note", items: [
                 WhatsNewItem(symbol: "rectangle.compress.vertical", title: "Smoother track change",

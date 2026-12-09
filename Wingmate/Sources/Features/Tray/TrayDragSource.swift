@@ -41,6 +41,7 @@ final class TrayDragOutSession: NSObject, NSDraggingSource {
 
     func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
         Self.running.remove(self)
+        TrayDragSides.shared.ended()
         guard operation != [] else { return }
         if move && TrayDragOut.tookFile(url) {
             moved()
@@ -108,6 +109,8 @@ final class TrayDragSourceView: NSView {
         let icon = NSWorkspace.shared.icon(forFile: url.path)
         item.setDraggingFrame(NSRect(x: bounds.midX - 22, y: bounds.midY - 22, width: 44, height: 44), contents: icon)
         beginDraggingSession(with: [item], event: downEvent, source: source)
+        // Convert and AirDrop open beside the panel (spec FT-29).
+        TrayDragSides.shared.began(url)
     }
 
     override func mouseUp(with event: NSEvent) {

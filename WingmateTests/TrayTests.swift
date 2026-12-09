@@ -13,6 +13,12 @@ struct TrayTests {
         #expect(TrayStore(defaults: defaults, folder: folder).folder == folder)
     }
 
+    @Test func renameKeepsTheExtension() {
+        let file = URL(fileURLWithPath: "/tmp/Report.final.pdf")
+        #expect(TrayFileActions.renamed(file, to: "Summary").lastPathComponent == "Summary.pdf")
+        #expect(TrayFileActions.renamed(URL(fileURLWithPath: "/tmp/Folder"), to: "Box").lastPathComponent == "Box")
+    }
+
     @Test func dragOutOffersMoveOnlyForTrayFilesOutside() {
         #expect(TrayDragOut.operations(move: true, outside: true) == [.copy, .move])
         #expect(TrayDragOut.operations(move: false, outside: true) == .copy)

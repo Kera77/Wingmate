@@ -77,8 +77,8 @@ struct ToolsIconButton: View {
 struct TimerTabView: View {
     let service: ToolsService
     let settings: ToolsSettings
-    @State private var typed = ""
-    @State private var name = ""
+    /// Whole minutes; typed or stepped with the arrows (spec TM-18).
+    @State private var typed = "1"
     @State private var invalid = false
 
     var body: some View {
@@ -105,7 +105,7 @@ struct TimerTabView: View {
             .scrollIndicators(.never)
             .overlay {
                 if service.timers.isEmpty {
-                    Text("Pick a time above, or type one: 12, 1:30, 90s, 1h 15m")
+                    Text("Pick a time above, or set the minutes and press Start")
                         .font(.notch(size: 12, weight: .medium))
                         .foregroundStyle(Color.white.level(0.5))
                 }
@@ -115,39 +115,57 @@ struct TimerTabView: View {
 
     private var entryRow: some View {
         HStack(spacing: 6) {
-            field("Time: 12, 1:30, 1h 15m", text: $typed)
-                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Theme.red, lineWidth: invalid ? 1 : 0))
-            field("Name (optional)", text: $name)
+            VStack(spacing: 0) {
+                stepArrow("chevron.up", by: 1)
+                TextField("1", text: $typed)
+                    .textFieldStyle(.plain)
+                    .font(.notch(size: 13, weight: .semibold))
+                    .monospacedDigit()
+                    .multilineTextAlignment(.center)
+                    .frame(width: 44, height: 24)
+                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.white.level(0.08)))
+                    .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Theme.red, lineWidth: invalid ? 1 : 0))
+                    .onSubmit(startTyped)
+                stepArrow("chevron.down", by: -1)
+            }
+            Text("min")
+                .font(.notch(size: 12, weight: .medium))
+                .foregroundStyle(Color.white.level(0.6))
             ToolsPill(title: "Start", symbol: "play.fill", prominent: true, action: startTyped)
                 .disabled(service.timers.count >= ToolsService.maxTimers)
         }
     }
 
-    private func field(_ prompt: String, text: Binding<String>) -> some View {
-        TextField(prompt, text: text)
-            .textFieldStyle(.plain)
-            .font(.notch(size: 12))
-            .padding(.horizontal, 8)
-            .frame(height: 24)
-            .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.white.level(0.08)))
-            .onSubmit(startTyped)
+    private var typedMinutes: Int? {
+        Int(typed.trimmingCharacters(in: .whitespaces)).flatMap { (1...999).contains($0) ? $0 : nil }
+    }
+
+    private func stepArrow(_ symbol: String, by step: Int) -> some View {
+        Button {
+            typed = String(min(999, max(1, (typedMinutes ?? 1) + step)))
+            invalid = false
+        } label: {
+            Image(systemName: symbol)
+                .font(.notch(size: 9, weight: .bold))
+                .foregroundStyle(Color.white.level(0.7))
+                .frame(width: 44, height: 12)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(step > 0 ? "One minute more" : "One minute less")
     }
 
     private func startTyped() {
-        guard let seconds = DurationInput.parse(typed) else {
+        guard let minutes = typedMinutes else {
             invalid = true
             return
         }
         invalid = false
-        if service.startTimer(seconds, name: name, custom: true) {
-            typed = ""
-            name = ""
-        }
+        service.startTimer(TimeInterval(minutes * 60), custom: true)
     }
 
     private func start(_ seconds: TimeInterval) {
-        service.startTimer(seconds, name: name)
-        name = ""
+        service.startTimer(seconds)
     }
 }
 

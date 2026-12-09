@@ -23,6 +23,8 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
     case cleaner
     case focus
     case settings
+    /// Only the Music module's Mixer in the notch (spec QT-20).
+    case mixer
     /// The one Apple shortcut put among the Tools (spec AK-13).
     case shortcut
 
@@ -48,6 +50,7 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
         case .cleaner: "Cleaner"
         case .focus: "Focus"
         case .settings: "Settings"
+        case .mixer: "Mixer"
         case .shortcut: "Shortcut"
         }
     }
@@ -70,7 +73,7 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
         .nightShift: "sun.horizon.fill", .lockScreen: "lock.fill", .hideDock: "dock.rectangle", .displaySleep: "display",
         .emptyTrash: "trash.fill", .ejectDisks: "eject.fill", .followMouse: "arrow.up.square.fill",
         .keyboardLock: "keyboard.fill", .ipad: "ipad.landscape", .spencer: "rectangle.3.group.fill",
-        .cleaner: CleanerGlyph.symbol, .focus: "moon.circle.fill", .settings: "gearshape.fill",
+        .cleaner: CleanerGlyph.symbol, .focus: "moon.circle.fill", .settings: "gearshape.fill", .mixer: "slider.vertical.3",
         .shortcut: "square.stack.3d.up.fill"
     ]
 
@@ -89,12 +92,14 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 
     /// Actions, not switches: no blue "on" state (spec QT-7).
-    var isAction: Bool { [.lockScreen, .displaySleep, .emptyTrash, .ejectDisks, .spencer, .cleaner, .settings, .shortcut].contains(self) }
+    var isAction: Bool {
+        [.lockScreen, .displaySleep, .emptyTrash, .ejectDisks, .spencer, .cleaner, .settings, .mixer, .shortcut].contains(self)
+    }
 
     /// The top-row controls: they act on the notch, so only its tiles run them, without a
     /// global shortcut (spec QT-13).
     var isNotchControl: Bool {
-        [.followMouse, .keyboardLock, .pinNotch, .ipad, .spencer, .cleaner, .focus, .settings].contains(self)
+        [.followMouse, .keyboardLock, .pinNotch, .ipad, .spencer, .cleaner, .focus, .settings, .mixer].contains(self)
     }
 
     /// iPad, Spencer and Focus drop down their menu under the tile, as their buttons do (spec QT-14).
@@ -108,6 +113,8 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
         case .spencer: SpencerService.shared.isInstalled
         // Only once a shortcut is put among the Tools (spec AK-13).
         case .shortcut: AppleShortcutsStore.shared.toolsShortcut != nil
+        // The per-app volume needs macOS 14.2 (spec AV-1).
+        case .mixer: if #available(macOS 14.2, *) { true } else { false }
         default: true
         }
     }
