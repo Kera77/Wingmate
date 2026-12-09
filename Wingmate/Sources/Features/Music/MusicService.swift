@@ -26,7 +26,9 @@ final class MusicIndicator {
 @MainActor
 @Observable
 final class MusicService {
-    private(set) var nowPlaying: NowPlaying?
+    private(set) var nowPlaying: NowPlaying? {
+        didSet { MusicBarsMeter.shared.follow(nowPlaying) }
+    }
     /// When `nowPlaying.position` was read; the position runs on from there while playing.
     private(set) var readAt = Date()
     private(set) var artwork: NSImage?

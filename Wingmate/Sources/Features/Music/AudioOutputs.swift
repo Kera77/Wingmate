@@ -13,6 +13,10 @@ enum SoundOutputs {
         deviceIDs().filter(hasOutput).compactMap { id in name(of: id).map { Device(id: id, name: $0) } }
     }
 
+    static func uid(of id: AudioDeviceID) -> String? {
+        AudioProperty.string(id, kAudioDevicePropertyDeviceUID)
+    }
+
     static var current: AudioDeviceID? {
         var address = AudioObjectPropertyAddress(
             mSelector: kAudioHardwarePropertyDefaultOutputDevice, mScope: kAudioObjectPropertyScopeGlobal,

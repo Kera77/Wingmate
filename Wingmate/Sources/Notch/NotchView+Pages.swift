@@ -109,7 +109,7 @@ extension NotchView {
         case .claudeSessions:
             ClaudeSessionsView(service: notices.sessions, open: openClaudeSession)
         case .music:
-            MusicFeatureView(service: music, isActive: model.isExpanded && model.currentFeature == .music)
+            MusicModuleView(service: music, isActive: model.isExpanded && model.currentFeature == .music)
         case .stats where model.showsCleaner:
             // The Cleaner in place of the Stats (spec TT-8).
             CleanerView(
