@@ -10,6 +10,7 @@ struct SwitcherSettingsView: View {
                 permissions: settings.showsPreviews ? [.accessibility, .screenRecording] : [.accessibility],
                 footer: "Accessibility lists and switches the windows; Screen Recording shows their previews."
             )
+            WindowSnapSettingsSection()
             Section {
                 Toggle("Window switcher", isOn: $settings.isOn)
             } footer: {

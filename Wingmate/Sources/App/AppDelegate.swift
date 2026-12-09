@@ -365,9 +365,7 @@ extension AppDelegate {
     fileprivate func startScreenshots(_ manager: NotchManager) {
         services.screenshots.openEditor = { [weak manager] url in manager?.openScreenshotEditor(url) }
         services.screenshots.announce = { [notices = services.notices] in notices.show($0) }
-        ScreenWatchService.shared.announce = { [notices = services.notices] in notices.show($0) }
-        OtherAgentService.shared.announce = { [notices = services.notices] in notices.show($0) }
-        OtherAgentService.shared.start()
+        ExtraServices.start(notices: services.notices)
         // The tray's Screenshots tab follows the tool (spec SH-11).
         let screenshotSettings = services.screenshots.settings
         services.tray.showsScreenshots = screenshotSettings.isOn
