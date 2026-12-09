@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.32 elfogadva** · Utolsó módosítás: 2026-12-08 (v1.32.0)
+> Állapot: **v1.32 elfogadva** · Utolsó módosítás: 2026-12-09 (v1.32.1)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2304,6 +2304,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.32.1** | Teszt build: a Vorssaint alapján bármely lejátszó, dalszöveg, élő hangsávok és Mixer (MU-11…MU-15, AV-1…AV-5), Tray kiterjesztés és konvertálás, letöltés-folyamat (FT-21…FT-26), Text/QR/Color/Watch módok (SH-43…SH-46, WA-1…WA-5), linktisztító (CB-11…CB-16), Copilot és Cursor (CS-35, CS-36), külső monitorok (H-10…H-13), ablakigazítás (WS-1…WS-4, WS-6), E-50. |
 | **v1.32.0** | Publikus kiadás: az 1.31.1–1.31.2 teszt buildek újdonságai (D-52, D-53, TB-12, N-45, E-49) |
 | **v1.31.2** | Teszt build: egyenletes Dynamic Island-keret a Black designon (D-53). |
 | **v1.31.1** | Teszt build: iPad-menü nyíl nélkül a gomb alatt (TB-12), felfelé swipe az első nyitás után is csuk (N-45), éles értesítés-modul (E-49), Dynamic Island-keret a Black designon (D-52). |
