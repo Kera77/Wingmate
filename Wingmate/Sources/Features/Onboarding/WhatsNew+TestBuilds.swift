@@ -3,6 +3,24 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.32.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds132: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.32.5", sections: [
+            WhatsNewSection(title: "Tools and System", symbol: "cup.and.saucer", items: [
+                WhatsNewItem(symbol: "cup.and.saucer.fill", title: "Keep Awake: Never",
+                             text: "Never keeps the Mac and the display awake, even after an update."),
+                WhatsNewItem(symbol: "battery.75percent", title: "Devices tile",
+                             text: "System shows every connected device's battery on one tile."),
+                WhatsNewItem(symbol: "arrow.up.and.down", title: "Toggles scroll while dragging",
+                             text: "Hold a tile above or below the rows and the tiles scroll."),
+                WhatsNewItem(symbol: "lock.fill", title: "Pinned modules show the lock",
+                             text: "Choosing a module set to Pin pins the notch, and the lock turns blue.")
+            ]),
+            WhatsNewSection(title: "Tray", symbol: "tray", items: [
+                WhatsNewItem(symbol: "pencil", title: "Rename like Finder",
+                             text: "The file comes to the middle with its whole name; only the name is selected."),
+                WhatsNewItem(symbol: "arrow.triangle.2.circlepath", title: "Smoother side strips",
+                             text: "Convert opens smoothly, and no green + shows over the strips.")
+            ])
+        ]),
         WhatsNewRelease(version: "1.32.4", sections: [
             WhatsNewSection(title: "Tray", symbol: "tray", items: [
                 WhatsNewItem(symbol: "arrow.triangle.2.circlepath", title: "Convert and AirDrop while dragging",

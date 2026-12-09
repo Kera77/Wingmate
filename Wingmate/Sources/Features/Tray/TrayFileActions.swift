@@ -28,9 +28,15 @@ final class TrayFileActions {
         return state != .idle
     }
 
+    /// The file being renamed, for the card in the middle (spec FT-30).
+    var renamingURL: URL? {
+        if case let .renaming(url) = state { return url }
+        return nil
+    }
+
     func startRenaming(_ url: URL) {
-        // Only the name is edited; the extension stays (spec FT-28).
-        draft = url.deletingPathExtension().lastPathComponent
+        // The whole name; only the part before the extension starts selected (spec FT-30).
+        draft = url.lastPathComponent
         state = .renaming(url)
     }
 
@@ -51,11 +57,9 @@ final class TrayFileActions {
         rename(url, to: target)
     }
 
-    /// The new name with the file's own extension kept (spec FT-28).
+    /// The new name as typed, its extension too (spec FT-30).
     nonisolated static func renamed(_ url: URL, to name: String) -> URL {
-        let folder = url.deletingLastPathComponent()
-        return url.pathExtension.isEmpty ? folder.appendingPathComponent(name)
-            : folder.appendingPathComponent(name).appendingPathExtension(url.pathExtension)
+        url.deletingLastPathComponent().appendingPathComponent(name)
     }
 
     /// Another extension of the same type, from the menu (spec FT-24).

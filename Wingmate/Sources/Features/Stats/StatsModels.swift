@@ -97,7 +97,7 @@ enum StatsWarnings {
 
 /// A tile of the Stats module, which can be moved and hidden (spec SY-19).
 enum StatsTile: String, CaseIterable, Identifiable, Sendable {
-    case cpu, memory, network, speed, disk, battery, displays
+    case cpu, memory, network, speed, disk, battery, displays, devices
 
     var id: String { rawValue }
 
@@ -110,6 +110,7 @@ enum StatsTile: String, CaseIterable, Identifiable, Sendable {
         case .disk: "Disk"
         case .battery: "Battery"
         case .displays: "Displays"
+        case .devices: "Devices"
         }
     }
 }

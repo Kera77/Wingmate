@@ -52,6 +52,8 @@ final class NotchViewModel {
     var isPinned = false { didSet { if !isPinned { pinnedBy = nil } } }
     /// The module whose opening pinned the panel (spec SC-2); moving to another releases the pin (spec SC-15).
     @ObservationIgnored var pinnedBy: FeatureID?
+    /// Whether a module is marked Pin in the settings (spec SC-2, SC-18).
+    @ObservationIgnored var pinsModule: (FeatureID) -> Bool = { _ in false }
     /// A swipe down over a hovered chat card puts the typing into its reply field (spec E-38).
     var replyFocusRequest = 0
     /// The modules of a shortcut chain under the closed notch while it is held (spec SC-5).

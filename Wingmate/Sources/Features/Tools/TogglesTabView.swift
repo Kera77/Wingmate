@@ -22,8 +22,20 @@ struct TogglesTabView: View {
     private static let space = "QuickToggles"
     /// The grid's width, for whole-point columns (spec D-54).
     @State private var gridWidth: CGFloat = 0
+    /// The visible height, and the scrolling while a tile is held above or below it (spec QT-21).
+    @State private var viewHeight: CGFloat = 0
+    @State private var autoScroll: Task<Void, Never>?
 
     var body: some View {
+        ScrollViewReader { proxy in
+            grid(proxy)
+        }
+        // States changed elsewhere show when the tab opens (spec QT-1).
+        .onAppear { toggles.refresh() }
+        .onChange(of: isActive) { _, active in if active { toggles.refresh() } }
+    }
+
+    private func grid(_ proxy: ScrollViewProxy) -> some View {
         ScrollView(.vertical) {
             LazyVGrid(columns: SharpGrid.columns(minimum: 86, maximum: 140, spacing: 10, in: gridWidth, alignment: .top), spacing: 10) {
                 ForEach(settings.shownToggles.filter { !$0.isNotchControl || controls != nil }) { toggle in
@@ -36,18 +48,46 @@ struct TogglesTabView: View {
                         // freezing the app (spec QT-17).
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[toggle] = $0 }
                         .zIndex(dragged == toggle ? 1 : 0)
-                        .gesture(reorder(toggle))
+                        .gesture(reorder(toggle, proxy))
                 }
             }
-            .coordinateSpace(name: Self.space)
             .padding(.top, 2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .readWidth($gridWidth)
         }
         .scrollIndicators(.never)
-        // States changed elsewhere show when the tab opens (spec QT-1).
-        .onAppear { toggles.refresh() }
-        .onChange(of: isActive) { _, active in if active { toggles.refresh() } }
+        // Measured on the visible area, not the content: a scroll moves the tiles under a still pointer (spec QT-21).
+        .coordinateSpace(name: Self.space)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewHeight = $0 }
+    }
+
+    /// Held above or below the visible rows: one row further every 0.4 s while it stays there (spec QT-21).
+    private func scrollIfAtEdge(_ proxy: ScrollViewProxy) {
+        guard autoScroll == nil, edgeDirection != 0 else { return }
+        autoScroll = Task { @MainActor in
+            while !Task.isCancelled, dragged != nil, let next = nextRow(edgeDirection) {
+                withAnimation(Motion.reorder) { proxy.scrollTo(next.id, anchor: edgeDirection < 0 ? .top : .bottom) }
+                try? await Task.sleep(for: .milliseconds(400))
+            }
+            autoScroll = nil
+        }
+    }
+
+    /// -1 at the top edge, 1 at the bottom edge, else 0.
+    private var edgeDirection: Int {
+        guard dragged != nil, viewHeight > 0 else { return 0 }
+        if pointer.y < 14 { return -1 }
+        if pointer.y > viewHeight - 14 { return 1 }
+        return 0
+    }
+
+    /// A tile of the first row out of sight in that direction.
+    private func nextRow(_ direction: Int) -> QuickToggle? {
+        if direction < 0 {
+            return frames.filter { $0.value.minY < -1 }.max { $0.value.minY < $1.value.minY }?.key
+        }
+        guard direction > 0 else { return nil }
+        return frames.filter { $0.value.maxY > viewHeight + 1 }.min { $0.value.minY < $1.value.minY }?.key
     }
 
     private func tile(_ toggle: QuickToggle) -> some View {
@@ -108,7 +148,7 @@ struct TogglesTabView: View {
     /// Dragging a tile over another one puts it there; the order is the settings' one (spec QT-8).
     /// The tile follows the pointer in any direction, across too, and on release lands on the
     /// tile under the pointer, even when the last move waited for the tiles to slide (spec QT-16).
-    private func reorder(_ toggle: QuickToggle) -> some Gesture {
+    private func reorder(_ toggle: QuickToggle, _ proxy: ScrollViewProxy) -> some Gesture {
         DragGesture(minimumDistance: 6, coordinateSpace: .named(Self.space))
             .onChanged { value in
                 if dragged != toggle {
@@ -117,6 +157,7 @@ struct TogglesTabView: View {
                     grab = CGSize(width: value.startLocation.x - frame.midX, height: value.startLocation.y - frame.midY)
                 }
                 pointer = value.location
+                scrollIfAtEdge(proxy)
                 // A pause after each move, while the tiles slide calmly, so it does not swing back (spec QT-18).
                 guard Date().timeIntervalSince(lastMove) > 0.4, let target = target(at: value.location, for: toggle) else { return }
                 lastMove = Date()
@@ -127,6 +168,8 @@ struct TogglesTabView: View {
                     withAnimation(Motion.reorder) { settings.moveToggle(toggle, onto: target) }
                 }
                 withAnimation(Motion.reorder) { dragged = nil }
+                autoScroll?.cancel()
+                autoScroll = nil
             }
     }
 

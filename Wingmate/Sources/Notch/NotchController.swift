@@ -133,10 +133,10 @@ final class NotchController {
         let windowRect = geometry.rect(for: geometry.windowSize)
         panel = NotchPanel(contentRect: windowRect)
         glassPanel = GlassPanel(level: panel.level)
-
         let rootView = makeRootView(services)
         observeModuleSizes(services)
         model.requestCollapse = { [weak self] in self?.collapse() }
+        model.pinsModule = { [shortcuts = services.shortcuts] in shortcuts.pins($0) }
         model.requestKeyboard = { [weak self] in self?.takeKeyboardForReply() }
         model.recheckPointer = { [weak self] in self?.evaluatePointerWhileExpanded() }
         panel.keepsKeyboard = { [weak self] point in self?.keepOpenZone.contains(point) ?? true }

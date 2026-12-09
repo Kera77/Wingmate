@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.32 elfogadva** · Utolsó módosítás: 2026-12-09 (v1.32.4)
+> Állapot: **v1.32 elfogadva** · Utolsó módosítás: 2026-12-09 (v1.32.5)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2276,6 +2276,17 @@ A Vorssaint (nyílt forrású menüsor-app, GPL) funkcióiból a notch-koncepci�
 | FT-29 | (FT-3, FT-25 bővítése) **Oldalsávok húzás közben:** amikor egy fájlt a Tray modulból kihúzunk, a nyitott panel **két oldalt kicsit kinyílik** (oldalanként 44 pt): balra **Convert** (ikon), jobbra **AirDrop** (ikon). Bármelyik sáv fölé húzva mindkét sáv szélesebbre nyílik (170 pt, a modul tartalma középen marad): jobbra az AirDrop ikon és alatta a felirat, balra a fájl **formátumai egymás alatt csempékben** (a FT-25 szerinti lista). Elengedve az AirDrop sávon a fájl AirDroppal megy (FT-3), egy formátum csempéjén arra a formátumra konvertálódik (FT-26 szerinti helyre). Nem konvertálható fájlnál a bal sávon „No formats”, és nem fogad. A húzás végén a sávok eltűnnek. |
 | QT-20 | (QT-13 bővítése, AV-1) **Mixer csempe:** a Tools › Toggles között (macOS 14.2+) *Mixer*: kattintásra a notch **csak a Mixert** mutatja (a Music modul Mixer listája, a lejátszó és a *Player \| Mixer* fülek nélkül), mint a Cleaner a Stats helyén (TT-8). Másik modulra váltva vagy a notch bezárásakor megszűnik. Notch-vezérlő csempe, globális gyorsbillentyű nélkül. |
 
+### Never alvás, eszköz-akkuk, rögzítés, Tray-átnevezés (v1.32.5)
+
+| # | Követelmény |
+|---|-------------|
+| KA-19 | (v1.32.5, hiba, KA-3 és KA-6 módosítása) **Never:** az *Indefinitely* mód neve **Never** (a gép soha nem alszik el). Ebben a módban a gép és a **kijelző is** ébren marad, a *Keep the display awake too* beállítástól függetlenül, és a Wingmate újraindulása (pl. frissítés) után is **folytatódik** (eddig az újraindulás kikapcsolta, és a gép elaludt). A *Turn off on battery* beállítás (KA-8) továbbra is érvényes. |
+| SY-20 | (SY-19 bővítése, BT-1) **Devices csempe:** a Stats csempéi között *Devices*: minden csatlakoztatott eszköz (billentyűzet, egér, trackpad, fülhallgató stb.) akkuszintje soronként (ikon, név, %, töltés jele), a Batteries modul adataiból; a Mac saját akkuja a *Battery* csempén marad. Csak akkor látszik, ha van ilyen eszköz; húzható és elrejthető, mint a többi (SY-19). |
+| QT-21 | (QT-8 kiegészítése) **Görgetés húzás közben:** ha a Toggles csempéjét a látható sorok fölé vagy alá húzom, a rács soronként arra görget, amíg ott tartom; a csempe a mutató alatt marad. |
+| SC-18 | (v1.32.5, hiba, SC-2 bővítése) **Pin-es modul kiválasztva is rögzít:** ha a nyitott notchban egy *Pin*-nel jelölt modulra lépek (ikon, swipe, csempe), a notch rögzül, és a lakat **kéken, zárva** látszik (eddig csak a gyorsbillentyű rögzített, és a lakat nyitva maradt). Másik modulra lépve a rögzítés megy (SC-15). |
+| FT-30 | (v1.32.5, hiba, FT-27 és FT-28 módosítása) **Átnevezés középen, mint a Finderben:** *Rename*-re a fájl ikonja a rácsból **középre emelkedik**, a többi fájl mögötte elmosva látszik; alatta a mező a **teljes nevet** mutatja (több sorba törve, mindig kifér), és csak a név van **kijelölve (kék)**, a kiterjesztés nem; a kiterjesztés is átírható, ha kijelölöm. Enter ment, Esc vagy kattintás mellé elveti; utána a fájl animálva visszakerül a helyére. (Hiba volt: a mutató alatti fájl elvette a billentyűzetet a mezőtől, ezért nem lehetett írni.) |
+| FT-31 | (v1.32.5, FT-29 módosítása) **Oldalsávok simán:** a Convert és AirDrop sáv fölé húzott fájl mellett nem jelenik meg a zöld „+” jel; a Convert sáv ugrás nélkül, folyamatosan nyílik ki oldalra, mint az AirDrop. |
+
 ---
 
 ## 5. Nyitott kérdések
@@ -2324,6 +2335,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
 | **v1.32.4** | Teszt build: zene-bejelentés felfelé pöccintéssel, széles borító a helyén (MU-18, MU-19); Timer perc mező nyilakkal, gépelhető (TM-26); Stats csempék átrendezése és elrejtése (SY-19); éles csemperácsok (D-54); Tray átnevezésnél a kiterjesztés marad (FT-28), Convert és AirDrop oldalsáv húzás közben (FT-29); Mixer csempe (QT-20). |
 | **v1.32.3** | Teszt build: zene-bejelentés notchba csukódó animációja, élő hangerő szín nélkül, Lyrics és élő sávok törölve (MU-14…MU-17); Tray Rename, Change Extension almenü, több Convert To (FT-27); fényerő Displays csempén és az iPad menüben (H-14, SY-18, TB-13); bukott deploy 5 perc után eltűnik (CS-37). |
 | **v1.32.2** | Teszt build: az 1.32.1 indítási hibájának javítása (a Now Playing adaptert az app nem linkeli, csak hordozza, MU-11). |

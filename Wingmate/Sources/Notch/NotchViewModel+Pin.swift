@@ -13,6 +13,12 @@ extension NotchViewModel {
         guard isPinned, let pinnedBy, settings.hostFeature(of: currentFeature) != pinnedBy else { return }
         isPinned = false
     }
+
+    /// A module marked Pin chosen in the open panel pins it too, so the lock shows it (spec SC-18).
+    func pinChosenModule() {
+        guard isExpanded, !isPreview, !isPinned, pinsModule(settings.hostFeature(of: currentFeature)) else { return }
+        pin(by: currentFeature)
+    }
 }
 
 extension NotchViewModel {

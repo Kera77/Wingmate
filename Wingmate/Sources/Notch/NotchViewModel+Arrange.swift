@@ -62,6 +62,7 @@ extension NotchViewModel {
         leaveTileIfMoved()
         leaveCleanerIfMoved()
         releaseModulePin()
+        pinChosenModule()
         leaveArrangeIfMoved()
     }
 

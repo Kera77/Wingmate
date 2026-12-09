@@ -39,6 +39,8 @@ struct TrayFeatureView: View {
 
     /// The grid's width, so a tile's full name stays inside it (spec FT-11d).
     @State private var gridWidth: CGFloat = 0
+    /// The renamed file's icon flies between its tile and the card (spec FT-30).
+    @Namespace private var renameSpace
 
     private var selected: TrayFolder? {
         store.folders.first { $0.id == store.selectedFolder }
@@ -66,11 +68,20 @@ struct TrayFeatureView: View {
                 .contentShape(Rectangle())
                 .onHover { store.isOverTabs = $0 }
             grid
+                // Renaming: the file in the middle, the others blurred behind it (spec FT-30).
+                .blur(radius: store.fileActions.renamingURL == nil ? 0 : 8)
+                .allowsHitTesting(store.fileActions.renamingURL == nil)
+                .overlay {
+                    if let url = store.fileActions.renamingURL {
+                        TrayRenameCard(actions: store.fileActions, url: url, space: renameSpace)
+                    }
+                }
             if store.fileActions.showsBar {
                 TrayFileActionsBar(actions: store.fileActions)
             }
         }
         .animation(.smooth(duration: 0.2), value: store.fileActions.state == .idle)
+        .animation(Motion.spring, value: store.fileActions.renamingURL)
         .padding(.horizontal, 16)
         .padding(.top, 6)
         .padding(.bottom, 10)
@@ -152,6 +163,7 @@ struct TrayFeatureView: View {
         return TrayFileCell(
             url: url, isChosen: chosen == url, isRow: store.showsList, gridWidth: gridWidth, move: trayItem != nil,
             actions: store.fileActions,
+            renameSpace: renameSpace,
             moved: { if let trayItem { store.remove(trayItem) } },
             // A double click opens a shot in the editor (spec SH-11).
             open: isScreenshots && ScreenshotFiles.isEditable(url) ? { edit(url) } : nil,

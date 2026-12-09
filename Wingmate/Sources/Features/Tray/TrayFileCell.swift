@@ -14,6 +14,8 @@ struct TrayFileCell: View {
     var move = false
     /// Renaming in place under the icon (spec FT-27).
     var actions: TrayFileActions?
+    /// Where the icon rises from while renaming (spec FT-30).
+    var renameSpace: Namespace.ID?
     var moved: @MainActor () -> Void = {}
     /// What a double click does instead of opening the file.
     var open: (() -> Void)?
@@ -72,16 +74,23 @@ struct TrayFileCell: View {
 
     private var isRenaming: Bool { actions?.state == .renaming(url) }
 
-    /// The name, or the field that renames the file: Enter saves, Esc cancels (spec FT-27).
-    @ViewBuilder private func name(size: CGFloat, weight: Font.Weight, lines: Int) -> some View {
-        if let actions, isRenaming {
-            TrayNameField(actions: actions, size: size)
+    private func name(size: CGFloat, weight: Font.Weight, lines: Int) -> some View {
+        Text(url.lastPathComponent)
+            .font(.notch(size: size, weight: weight))
+            .foregroundStyle(.white)
+            .lineLimit(lines)
+            .truncationMode(.middle)
+    }
+
+    /// The file's icon; while it is renamed it is up in the card instead (spec FT-30).
+    @ViewBuilder private func iconView(side: CGFloat) -> some View {
+        let icon = Image(nsImage: TrayIcons.icon(for: url)).resizable().scaledToFit()
+        if isRenaming {
+            Color.clear.frame(width: side, height: side)
+        } else if let renameSpace {
+            icon.frame(width: side, height: side).matchedGeometryEffect(id: url, in: renameSpace)
         } else {
-            Text(url.lastPathComponent)
-                .font(.notch(size: size, weight: weight))
-                .foregroundStyle(.white)
-                .lineLimit(lines)
-                .truncationMode(.middle)
+            icon.frame(width: side, height: side)
         }
     }
 
@@ -122,17 +131,16 @@ struct TrayFileCell: View {
     }
 
     @ViewBuilder private var content: some View {
-        let icon = Image(nsImage: TrayIcons.icon(for: url)).resizable().scaledToFit()
         if isRow {
             HStack(spacing: 8) {
-                icon.frame(width: 20, height: 20)
+                iconView(side: 20)
                 name(size: 12, weight: .regular, lines: 1)
                 Spacer(minLength: 0)
             }
         } else {
             VStack(spacing: 4) {
                 // The icon grows and lifts a little under the mouse, without a frame (spec FT-18).
-                icon.frame(width: 44, height: 44)
+                iconView(side: 44)
                     .scaleEffect(isHovering ? 1.16 : 1)
                     .offset(y: isHovering ? -2 : 0)
                     .shadow(color: .black.opacity(isHovering ? 0.35 : 0), radius: 6, y: 3)
@@ -142,28 +150,6 @@ struct TrayFileCell: View {
                     .frame(width: 90)
             }
         }
-    }
-}
-
-/// The file's name being edited in place; it starts with the name selected up to the extension.
-private struct TrayNameField: View {
-    @Bindable var actions: TrayFileActions
-    let size: CGFloat
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        TextField("Name", text: $actions.draft)
-            .textFieldStyle(.plain)
-            .font(.notch(size: size, weight: .medium))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 3)
-            .background(RoundedRectangle(cornerRadius: 4).fill(Color.white.level(0.15)))
-            .focused($focused)
-            .onAppear { focused = true }
-            .onSubmit { actions.submit() }
-            .onExitCommand { actions.cancel() }
-            // Clicking elsewhere keeps the old name.
-            .onChange(of: focused) { _, isFocused in if !isFocused, case .renaming = actions.state { actions.cancel() } }
     }
 }
 

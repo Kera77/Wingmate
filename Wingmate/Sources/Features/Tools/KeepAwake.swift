@@ -25,7 +25,8 @@ enum KeepAwakeLength: Hashable, Sendable {
         case .minutes(let minutes): Self.title(minutes: minutes)
         case .untilTimerEnds: "Until a timer ends"
         case .untilSessionsEnd: "Until session ends"
-        case .indefinitely: "Indefinitely"
+        // The Mac never sleeps (spec KA-19).
+        case .indefinitely: "Never"
         }
     }
 
@@ -152,8 +153,11 @@ final class KeepAwake {
     }
 
     func start(_ length: KeepAwakeLength, isCustom: Bool = false) {
-        guard takeAssertions() else { return }
         self.length = length
+        guard takeAssertions() else {
+            self.length = nil
+            return
+        }
         until = length.seconds.map { Date().addingTimeInterval($0) }
         isOn = true
         lastSessionWork = Date()
@@ -187,8 +191,12 @@ final class KeepAwake {
         releaseAssertions()
         ticker?.invalidate()
         ticker = nil
-        // An update restarts Wingmate in the middle of a session: it goes on afterwards (spec KA-17).
-        defaults.set(reason == .quit && length == .untilSessionsEnd, forKey: Self.resumeKey)
+        // An update restarts Wingmate in the middle of a session or of Never: it goes on afterwards (spec KA-17, KA-19).
+        if reason == .quit, let length, length == .untilSessionsEnd || length == .indefinitely {
+            defaults.set(length.stored, forKey: Self.resumeKey)
+        } else {
+            defaults.removeObject(forKey: Self.resumeKey)
+        }
         isOn = false
         length = nil
         until = nil
@@ -204,7 +212,12 @@ final class KeepAwake {
     /// "Keep the display awake too" changed: it counts at once (spec KA-6).
     func displaySettingChanged() {
         guard isOn else { return }
-        if settings.keepAwakeDisplay {
+        syncDisplayAssertion()
+    }
+
+    /// The display's assertion as the setting and the length want it, also when the length changes.
+    private func syncDisplayAssertion() {
+        if keepsDisplay {
             if displayAssertion == nil { displayAssertion = Self.assertion(kIOPMAssertionTypePreventUserIdleDisplaySleep) }
         } else if let displayAssertion {
             IOPMAssertionRelease(displayAssertion)
@@ -234,13 +247,24 @@ final class KeepAwake {
         if Self.sessionsEnded(lastWork: lastSessionWork, now: now) { stop(.expired) }
     }
 
+    /// What goes on after a restart; `true` is the older way of keeping "until sessions end" (spec KA-17, KA-19).
+    nonisolated static func resumed(_ stored: Any?) -> KeepAwakeLength? {
+        if let flag = stored as? Bool { return flag ? .untilSessionsEnd : nil }
+        guard let text = stored as? String, let length = KeepAwakeLength(stored: text),
+              length == .untilSessionsEnd || length == .indefinitely else { return nil }
+        return length
+    }
+
+    /// Never keeps the display awake too, whatever the setting (spec KA-6, KA-19).
+    private var keepsDisplay: Bool { settings.keepAwakeDisplay || length == .indefinitely }
+
     /// Every session has been done for three minutes: the Mac may sleep (spec KA-17).
     nonisolated static func sessionsEnded(lastWork: Date, now: Date) -> Bool { now.timeIntervalSince(lastWork) >= 180 }
 
     /// Told at launch which sessions to wait for (spec KA-17).
     func follow(_ sessions: ClaudeSessionService) {
         sessionsAtWork = { sessions.hasUnfinishedWork() }
-        if defaults.bool(forKey: Self.resumeKey) { start(.untilSessionsEnd) }
+        if let resumed = Self.resumed(defaults.object(forKey: Self.resumeKey)) { start(resumed) }
         defaults.removeObject(forKey: Self.resumeKey)
     }
 
@@ -262,10 +286,7 @@ final class KeepAwake {
             guard let created = Self.assertion(kIOPMAssertionTypePreventUserIdleSystemSleep) else { return false }
             systemAssertion = created
         }
-        displaySettingChanged()
-        if settings.keepAwakeDisplay, displayAssertion == nil {
-            displayAssertion = Self.assertion(kIOPMAssertionTypePreventUserIdleDisplaySleep)
-        }
+        syncDisplayAssertion()
         return true
     }
 

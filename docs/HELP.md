@@ -13,8 +13,8 @@ numbers. A test checks this.
 - A two-finger swipe up over a module closes the notch at once. A list with more below scrolls
   instead; over the top row the swipe always closes. A notch held open with the lock stays.
 - The lock in the top row keeps the notch open until you click it again. A module set to Pin (the lock
-  next to the eye in Settings › Modules) pins the notch when opened with its shortcut or from the
-  swipe-up row, only while it shows: move to another module and the pin goes by itself. Pin can be set
+  next to the eye in Settings › Modules) pins the notch when opened with its shortcut, from the
+  swipe-up row or by choosing it in the open notch (the lock turns blue and closed), only while it shows: move to another module and the pin goes by itself. Pin can be set
   for a module that has a shortcut or is in the swipe-up row.
 - Settings open from the gear at the right of the top row. Settings › Appearance › Open settings
   chooses between the notch and a separate window.
@@ -59,10 +59,12 @@ numbers. A test checks this.
   until you turn it off; a click on its icon beside the notch turns it off. ⌘-drag moves a button.
 - The cup is Keep Awake: it keeps the Mac awake for as long as you pick (also a custom length). Until
   session ends lasts while any AI session (Claude Code or Codex, also one started later) or a deploy
-  runs, and three minutes more.
+  runs, and three minutes more. Never keeps both the Mac and the display awake until you turn it off,
+  even after Wingmate restarts for an update.
   Settings › Tools has Keep the display awake too, Turn off on battery and Keep Awake beside the notch.
 - The switch button holds more quick toggles as tiles. Quick shortcuts can be given to them in
-  Settings › Modules › Quick shortcuts.
+  Settings › Modules › Quick shortcuts. Drag a tile to move it; held above or below the visible rows,
+  the tiles scroll.
 - The i before the gear opens Wingmate Help in the AI module: ask how anything in Wingmate works.
 - The keyboard button locks the keyboard (for cleaning it); click it again to unlock.
 - With Spencer installed, its button switches your window layouts, restores or updates the workspace,
@@ -334,7 +336,8 @@ emptied directly, only by quitting what uses it.
 Clean on the Disk card opens the Cleaner: leftovers of removed apps, caches, removing an app with its
 files, and files over 500 MB, all to the Trash. Options picks what shows beside the closed notch and
 which warnings you get. Drag the tiles to put them in another order; right-click a tile › Hide Tile
-hides it, and Options › Tiles shows or hides each one. The Batteries tab lists your Mac and connected devices with their charge;
+hides it, and Options › Tiles shows or hides each one. The Devices tile shows the charge of every
+connected keyboard, mouse, trackpad or headphones. The Batteries tab lists your Mac and connected devices with their charge;
 the low battery limit per device is in Settings › Notifications.
 
 ### Clipboard
@@ -355,9 +358,10 @@ a download the next opening of the notch shows the Tray first, with the file on 
 Smart opening).
 While you drag a file out of the Tray, the open notch grows a little on both sides: Convert on the
 left, AirDrop on the right. Drag onto either and both open wider: let go on AirDrop to send the file
-with AirDrop, or on one of the formats listed on the left to convert it to that format.
-Right-click a file › Rename makes its name editable right where it shows: type the new name (the
-extension stays as it is) and press Return (Esc keeps the old one; Undo is there for five seconds at the bottom). Change Extension lists the
+with AirDrop, or on one of the formats listed on the left to convert it to that format. No green + shows there.
+Right-click a file › Rename lifts the file to the middle, the others blurred behind it, with its whole
+name below; only the name is selected, as in Finder, so typing keeps the extension (select the
+extension to change it too). Press Return (Esc keeps the old one; Undo is there for five seconds at the bottom). Change Extension lists the
 other extensions of the same file type (such as .jpg for a .jpeg) and renames the file at once.
 Convert To makes a copy in another format: images to PNG, JPEG, HEIC, TIFF, GIF, BMP or PDF, videos to
 MP4, MOV, M4V or their sound only, sounds to M4A, WAV or AIFF, documents to PDF, Word, RTF, text or
