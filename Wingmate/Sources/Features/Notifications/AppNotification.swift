@@ -140,10 +140,12 @@ enum NotificationParser {
 
         let date = (plist["date"] as? Double).map(Date.init(timeIntervalSinceReferenceDate:)) ?? Date()
         let identifier = appIdentifier.isEmpty ? text(plist["app"]) : appIdentifier
+        // The native Google Chat app's records name no site (spec GW-38).
+        let isNativeChat = identifier.lowercased() == WebNotificationSource.googleChatApp
         return AppNotification(
             id: recordID, appIdentifier: identifier,
             title: title, subtitle: subtitle, body: body, date: date,
-            site: WebNotificationSource.site(in: plist),
+            site: isNativeChat ? "chat.google.com" : WebNotificationSource.site(in: plist),
             link: WebNotificationSource.conversationLink(in: plist)
         )
     }

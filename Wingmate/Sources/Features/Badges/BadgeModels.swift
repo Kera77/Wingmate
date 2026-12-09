@@ -30,7 +30,8 @@ struct BadgeApp: Codable, Identifiable, Equatable, Sendable {
         let identifier = app.bundleID.lowercased()
         let name = app.name.lowercased()
         if identifier.contains("beeper") { return .beeper }
-        if name.contains("google chat") || (name == "chat" && identifier.contains("webapp")) { return .googleChat }
+        if name.contains("google chat") || identifier == WebNotificationSource.googleChatApp
+            || (name == "chat" && identifier.contains("webapp")) { return .googleChat }
         return nil
     }
 }

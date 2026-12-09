@@ -25,6 +25,14 @@ struct FocusTests {
         #expect(!FocusRules.shouldSwitch(target: popUp, frontPID: 10, focusedWindow: 1, focusedIsDialog: false, targetIsStandard: true))
     }
 
+    /// Spec F-21: the password AutoFill pop-up holds the focus where it is.
+    @Test func passwordPopUpHoldsTheFocus() {
+        let window = ScreenWindow(id: 1, pid: 10, bounds: .zero, layer: 0, alpha: 1, owner: "Safari")
+        let popUp = ScreenWindow(id: 2, pid: 11, bounds: .zero, layer: 3, alpha: 1, owner: "AutoFillPanelService")
+        #expect(FocusRules.hasPasswordPopup(in: [popUp, window]))
+        #expect(!FocusRules.hasPasswordPopup(in: [window]))
+    }
+
     @Test func wingmateMenuOnScreenIsSeen() {
         let menu = ScreenWindow(id: 1, pid: 42, bounds: .zero, layer: FocusRules.popUpMenuLayer, alpha: 1)
         let panel = ScreenWindow(id: 2, pid: 42, bounds: .zero, layer: 27, alpha: 1)

@@ -11,7 +11,7 @@ numbers. A test checks this.
   only grows a little, and a two-finger swipe down (a flick down on a Magic Mouse) opens it. Move away
   and it closes after a short delay (Close delay, in the same place).
 - A two-finger swipe up over a module closes the notch at once. A list with more below scrolls
-  instead; over the top row the swipe always closes. A notch held open with the lock stays.
+  instead; over the top row the swipe always closes, even when the notch is pinned with the lock.
 - The lock in the top row keeps the notch open until you click it again. A module set to Pin (the lock
   next to the eye in Settings › Modules) pins the notch when opened with its shortcut, from the
   swipe-up row or by choosing it in the open notch (the lock turns blue and closed), only while it shows: move to another module and the pin goes by itself. Pin can be set
@@ -28,7 +28,7 @@ numbers. A test checks this.
 - Drag the bottom-right corner of a module to resize it. The size is kept for next time
   (Settings › Appearance › Resize modules from the bottom right corner).
 - Module switcher: swipe up with three or four fingers to pick a module from a strip
-  (Settings › Modules › Module switcher). Resting the pointer at the notch's bottom edge can show the
+  (Settings › Modules › Module switcher). The swipe taps once; each move to another module taps again. Resting the pointer at the notch's bottom edge can show the
   modules too, and resting on an icon can open its module.
 - The closed notch shows what matters beside it: meeting countdowns, timers, the AI usage pill, the
   tasks counter, app badges, the current song, low batteries and small notices. Swipe down with two
@@ -176,8 +176,9 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   Beeper or Google Chat too.
 - Beeper: chats on the left, the conversation on the right; hover a message to react or reply, drop a
   file to send it. Highlighted networks get their own tab and badge (Settings › Chats).
-- Google Chat: unread messages, read from their notifications or from the Google Chat web app
-  (Settings › Chats › Google Chat). The Google Chat tab and the Unread tile show how many are unread.
+- Google Chat: unread messages, read from their notifications or from the Google Chat web app or the
+  Google Chat Mac app (Settings › Chats › Google Chat); when both run, the Mac app is used.
+  To count its badge, add the Google Chat app under Settings › Badges. The Google Chat tab and the Unread tile show how many are unread.
   A conversation is read in the web app only when you click its card (or click the notch over its
   notification); just passing over it with the pointer reads nothing.
 - Teams: read from the Microsoft Teams app, or from Teams open in a browser window of its own. Like
@@ -359,6 +360,7 @@ Smart opening).
 While you drag a file out of the Tray, the open notch grows a little on both sides: Convert on the
 left, AirDrop on the right. Drag onto either and both open wider: let go on AirDrop to send the file
 with AirDrop, or on one of the formats listed on the left to convert it to that format. No green + shows there.
+Files you drag over do not light up or show their names; that happens only on a plain hover.
 Right-click a file › Rename lifts the file to the middle, the others blurred behind it, with its whole
 name below; only the name is selected, as in Finder, so typing keeps the extension (select the
 extension to change it too). Press Return (Esc keeps the old one; Undo is there for five seconds at the bottom). Change Extension lists the
@@ -449,7 +451,8 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
 - App badges: unread counts of chosen apps beside the notch (Settings › App badges).
 - Focus follows mouse: the window under the pointer gets the keyboard, without raising it
   (Settings › Focus). A window that lies behind the one you are typing in and overlaps it does not
-  take the keyboard; click it to switch.
+  take the keyboard; click it to switch. While a password AutoFill pop-up is open, the keyboard stays
+  where it is, so the pop-up does not close; click to move elsewhere.
 - Window snapping (Settings › Switcher › Window snapping, off by default; needs Accessibility):
   drag a window by its title to the left or right edge for half the screen, to a corner for a
   quarter, to the top to fill it; a preview shows where it lands. Dragged away it gets its size back.

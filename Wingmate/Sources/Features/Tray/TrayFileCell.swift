@@ -39,7 +39,7 @@ struct TrayFileCell: View {
             )
             // A tile shows its whole name while the mouse is over it (spec FT-11c, FT-11d).
             .overlay(alignment: .top) {
-                if isHovering && !isRow && !isRenaming {
+                if isHovering && !isRow && !isRenaming && !isDragging {
                     fullName
                         .transition(
                             .asymmetric(
@@ -66,11 +66,15 @@ struct TrayFileCell: View {
             }
             .help(url.path)
             .onHover { hovering in
+                // While a file is dragged nothing it passes over lights up or names itself (spec FT-32).
+                let hovering = hovering && !isDragging && NSEvent.pressedMouseButtons == 0
                 withAnimation(Self.pop) { isHovering = hovering }
                 if hovering { hovered() }
             }
             .zIndex(isHovering ? 1 : 0)
     }
+
+    private var isDragging: Bool { TrayDragSides.shared.file != nil }
 
     private var isRenaming: Bool { actions?.state == .renaming(url) }
 

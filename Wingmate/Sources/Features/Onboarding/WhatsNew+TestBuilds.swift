@@ -3,6 +3,22 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.32.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds132: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.32.6", sections: [
+            WhatsNewSection(title: "Notch", symbol: "rectangle.topthird.inset.filled", items: [
+                WhatsNewItem(symbol: "hand.draw", title: "Swipe up closes pinned modules",
+                             text: "A two-finger swipe up closes the notch even when it is pinned."),
+                WhatsNewItem(symbol: "hand.tap", title: "One tap for the module switcher",
+                             text: "Swiping up to pick a module taps once; moving to another module taps again."),
+                WhatsNewItem(symbol: "key.fill", title: "Password pop-ups stay open",
+                             text: "While the password AutoFill pop-up shows, focus follows mouse waits for a click."),
+                WhatsNewItem(symbol: "tray", title: "Calm Tray while dragging",
+                             text: "Files you drag over in the Tray no longer light up or show their names.")
+            ]),
+            WhatsNewSection(title: "Chats", symbol: "bubble.left.and.bubble.right", items: [
+                WhatsNewItem(symbol: "bubble.left.and.text.bubble.right", title: "Google Chat app",
+                             text: "The Google Chat Mac app works like the web app: unread chats, badge and replies.")
+            ])
+        ]),
         WhatsNewRelease(version: "1.32.5", sections: [
             WhatsNewSection(title: "Tools and System", symbol: "cup.and.saucer", items: [
                 WhatsNewItem(symbol: "cup.and.saucer.fill", title: "Keep Awake: Never",

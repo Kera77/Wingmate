@@ -322,7 +322,12 @@ extension NotchController {
             height: model.geometry.notchSize.height + 2 * SwitcherLayout.padding + tile.height
         )
         let wasShown = model.isShowingSwitcher
-        if !model.isExpanded { expand(animation: Self.switcherAnimation) }
+        // One tap for the swipe up: the opening's, or this one over an open module (spec QS-19).
+        if !model.isExpanded {
+            expand(animation: Self.switcherAnimation)
+        } else if !wasShown {
+            Haptics.perform(.featureSwitch, settings: settings)
+        }
         isHeldOpen = true
         withAnimation(Self.switcherAnimation) { model.setSwitcher(true, size: size, modules: true) }
         if !wasShown { holdGlassWhileSwitcherDrops() }
@@ -330,6 +335,8 @@ extension NotchController {
 
     /// The row gives way to the chosen module, which opens like its shortcut (spec QS-6).
     func openFromModuleSwitcher(_ feature: FeatureID, pinned: Bool) {
+        // A quick swipe over an open module taps once here; a closed notch taps as it opens (spec QS-19).
+        let felt = model.isExpanded && !model.isShowingSwitcher && !model.isShowingNotifications
         if model.isShowingSwitcher {
             withAnimation(Self.animation) {
                 model.setSwitcher(false)
@@ -343,6 +350,7 @@ extension NotchController {
             settings.visitingFeature = settings.hostFeature(of: feature)
         }
         open(feature, pinned: pinned)
+        if felt { Haptics.perform(.featureSwitch, settings: settings) }
     }
 
     func hideSwitcher() {

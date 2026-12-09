@@ -82,7 +82,8 @@ enum ChatSources {
     }
 
     static func isGoogleChat(_ notification: AppNotification, catalog: NotificationAppCatalog) -> Bool {
-        if notification.site == "chat.google.com" || notification.appIdentifier == WebNotificationSource.siteIdentifier("chat.google.com") {
+        if notification.site == "chat.google.com" || notification.appIdentifier == WebNotificationSource.siteIdentifier("chat.google.com")
+            || notification.appIdentifier.lowercased() == WebNotificationSource.googleChatApp {
             return true
         }
         let name = catalog.app(for: notification.appIdentifier).name.lowercased()

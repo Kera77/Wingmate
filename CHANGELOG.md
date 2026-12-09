@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [1.32.6] - 2026-12-09
+
+Test build.
+
+### Added
+- Google Chat: the native Google Chat Mac app (local.gchat.GoogleChat) is read, counted and answered like the Safari web app; it wins when both run (GW-38). Help updated.
+
+### Changed
+- A two-finger swipe up closes a pinned notch too (N-46). Help updated.
+
+### Fixed
+- Focus follows mouse no longer closes the password AutoFill pop-up: while it shows, focus stays until a click (F-21). Help updated.
+- Tray: dragging a file no longer lights up or names the files it passes over (FT-32). Help updated.
+- Module switcher: the swipe up tapped twice; now once, then once per move to another module (QS-19). Help updated.
+
 ## [1.32.5] - 2026-12-09
 
 Test build.

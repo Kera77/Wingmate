@@ -89,11 +89,17 @@ final class GoogleChatWebService {
         webApp()?.bundleIdentifier?.lowercased()
     }
 
+    /// The native app wins over the Safari web app when both run (spec GW-38).
     nonisolated private static func webApp() -> NSRunningApplication? {
-        NSWorkspace.shared.runningApplications.first { app in
-            (app.bundleIdentifier ?? "").hasPrefix("com.apple.Safari.WebApp")
-                && (app.localizedName ?? "").localizedCaseInsensitiveContains("chat")
-        }
+        let chats = NSWorkspace.shared.runningApplications.filter { isChatApp(bundleID: $0.bundleIdentifier, name: $0.localizedName) }
+        return chats.first { $0.bundleIdentifier?.lowercased() == WebNotificationSource.googleChatApp } ?? chats.first
+    }
+
+    /// The native Google Chat app, or a Safari web app named Chat (spec GW-38).
+    nonisolated static func isChatApp(bundleID: String?, name: String?) -> Bool {
+        let identifier = (bundleID ?? "").lowercased()
+        return identifier == WebNotificationSource.googleChatApp
+            || (identifier.hasPrefix("com.apple.safari.webapp") && (name ?? "").localizedCaseInsensitiveContains("chat"))
     }
 
     /// Reads the web app now (also on every Google Chat notification, spec GW-6).
