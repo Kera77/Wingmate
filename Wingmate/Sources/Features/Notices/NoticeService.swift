@@ -15,7 +15,7 @@ final class NoticeService {
     @ObservationIgnored var waitingReplies: [String: ClaudeReplyRequest] = [:]
     @ObservationIgnored var replyExpiry: Task<Void, Never>?
     @ObservationIgnored var activationObserver: NSObjectProtocol?
-    @ObservationIgnored private var downloadExpiry: Task<Void, Never>?
+    @ObservationIgnored var downloadExpiry: Task<Void, Never>?
     @ObservationIgnored private var expiry: Task<Void, Never>?
     /// When each Claude Code session last got a prompt: its "finished" goes then (spec CN-19).
     @ObservationIgnored var promptedAt: [String: Date] = [:]
@@ -61,7 +61,7 @@ final class NoticeService {
     nonisolated static func stacked(
         top: StickyNotice?, second: StickyNotice?, new: StickyNotice
     ) -> (top: StickyNotice, second: StickyNotice?) {
-        var earlier = [top, second].compactMap { $0 }.filter { $0.download == nil }
+        var earlier = [top, second].compactMap { $0 }.filter { $0.download == nil && $0.progress == nil }
         // Questions from different apps (the Claude app and VS Code) both stay (spec CQ-9).
         if new.whatsNew == nil {
             earlier.removeAll { $0.whatsNew == nil && $0.source == new.source && !$0.asksElsewhere(than: new) }
@@ -97,21 +97,6 @@ final class NoticeService {
     func dismissWhatsNew() {
         if second?.whatsNew != nil { second = nil }
         if let notice, notice.whatsNew != nil { remove(notice) }
-    }
-
-    /// A finished download, unless something more important stands there; it goes by itself.
-    func showDownload(_ file: URL) {
-        if let notice, notice.download == nil { return }
-        let shown = StickyNotice.downloaded(file)
-        guard popsUp(shown) else { return }
-        notice = shown
-        RecentNotice.shared.note(.tray, file: file, id: "download:" + file.path)
-        downloadExpiry?.cancel()
-        downloadExpiry = Task { [weak self] in
-            await PeekHover.shared.wait(.notice, seconds: Self.downloadStays)
-            guard !Task.isCancelled, let self else { return }
-            self.remove(shown)
-        }
     }
 
     /// The top notice goes and the one under it moves up. What's new does not go this way,

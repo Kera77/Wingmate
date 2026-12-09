@@ -102,6 +102,9 @@ extension NotchView {
                     .foregroundStyle(event.isConnected ? Theme.green : Color.white.level(0.6))
                 WingText(event.name, bold: true)
             }
+        case .notice(let notice) where notice.progress != nil:
+            // The download icon in a ring that fills as it runs (spec FT-21).
+            DownloadRing(progress: notice.progress ?? -1)
         case .notice(let notice) where notice.download != nil:
             // Only the icon: the notice stays about as wide as the notch (spec PV-57).
             Image(systemName: "arrow.down.circle.fill")
@@ -147,6 +150,8 @@ extension NotchView {
             }
         case .device(let event):
             deviceWingRight(event)
+        case .notice(let notice) where notice.progress != nil:
+            WingText(notice.detail, bold: true)
         case .notice(let notice) where notice.download != nil:
             Image(systemName: "checkmark.circle.fill")
                 .font(.notch(size: 14, weight: .semibold))
