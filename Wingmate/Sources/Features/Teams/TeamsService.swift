@@ -289,3 +289,11 @@ enum TeamsLog {
         DiagnosticsLog.append("teams", line)
     }
 }
+
+/// The two-column tab (spec MT-16).
+extension TeamsService: ChatColumnsSource {
+    var appName: String { "Teams" }
+    var columnChats: [TeamsChat] { snapshot?.chats ?? [] }
+
+    func openInApp(chat id: String?) { openInBrowser(chat: id) }
+}

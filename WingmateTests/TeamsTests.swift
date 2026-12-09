@@ -72,10 +72,26 @@ struct TeamsTests {
             TeamsChat(id: "c", name: "C", isUnread: true, isMention: true),
             TeamsChat(id: "d", name: "D", isUnread: true)
         ]
-        #expect(TeamsTabView.ordered(chats).map(\.id) == ["c", "b", "d", "a"])
+        #expect(ChatColumns.ordered(chats).map(\.id) == ["c", "b", "d", "a"])
         let many = (0..<40).map { TeamsChat(id: "\($0)", name: "\($0)") }
-        #expect(TeamsTabView.ordered(many).count == 30)
+        #expect(ChatColumns.ordered(many).count == 30)
         let app = BadgeApp(bundleID: TeamsWebReader.appID, name: "Microsoft Teams", isEnabled: true, icon: .app)
         #expect(BadgeApp.chatTab(for: app) == .teams)
+    }
+
+    @Test func unreadChatsPutMentionsFirst() {
+        let chats = [
+            TeamsChat(id: "a", name: "A", isUnread: true), TeamsChat(id: "b", name: "B"),
+            TeamsChat(id: "c", name: "C", isUnread: true, isMention: true)
+        ]
+        #expect(ChatColumns.unread(chats).map(\.id) == ["c", "a"])
+    }
+
+    @Test func googleChatConversationsBecomeListRows() {
+        var conversation = ChatWebConversation(id: "dm/x", name: "Anna", isUnread: true, unreadCount: 2)
+        #expect(GoogleChatWebService.columnChat(conversation).preview.isEmpty)
+        conversation.preview = ChatWebPreview(name: "Anna", time: "12:30", sender: nil, text: "Szia")
+        let row = GoogleChatWebService.columnChat(conversation)
+        #expect(row.preview == "Szia" && row.time == "12:30" && row.isUnread && row.id == "dm/x")
     }
 }

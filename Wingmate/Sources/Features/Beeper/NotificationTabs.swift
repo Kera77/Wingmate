@@ -171,8 +171,13 @@ struct NotificationsTabsView: View {
         case .mail:
             MailTabView(mail: mail)
         case .googleChat:
-            // Only the unread messages, like the All tab (spec GC-6).
-            NotificationsFeatureView(service: service, isActive: isActive) { ChatSources.isGoogleChat($0, catalog: service.catalog) }
+            if service.chatWeb.usesReader {
+                // Like the Teams tab, through the native app's reader window (spec GW-42).
+                ChatColumnsView(source: service.chatWeb, isActive: isActive)
+            } else {
+                // Only the unread messages, like the All tab (spec GC-6).
+                NotificationsFeatureView(service: service, isActive: isActive) { ChatSources.isGoogleChat($0, catalog: service.catalog) }
+            }
         case .teams:
             TeamsTabView(teams: .shared, service: service, isActive: isActive)
         case .network(let name):

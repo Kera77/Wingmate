@@ -13,7 +13,7 @@ struct SharpNotificationsTests {
         ("Notifications/NotificationViews.swift", 2),
         ("Beeper/NotificationTabs.swift", 1),
         ("Beeper/BeeperUnreadCard.swift", 1),
-        ("Teams/TeamsTabView.swift", 2)
+        ("Teams/ChatColumnsView.swift", 2)
     ])
     func rowsStayOnWholePoints(file: String, count: Int) throws {
         #expect(try Self.source(file).components(separatedBy: ".wholePoints()").count - 1 >= count)

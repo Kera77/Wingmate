@@ -11,6 +11,7 @@ extension NotificationService {
             self?.dropReadInChat(snapshot)
             self?.addUnreadFromChat(snapshot)
             self?.refreshChatCards(snapshot)
+            self?.prefillChatCards()
         }
         chatWeb.start()
     }
@@ -212,6 +213,29 @@ extension NotificationService {
         }
     }
 
+    /// With the reader window, a card made without a notification loads its unread messages by
+    /// itself, one card at a time: nothing is marked read there (spec GW-41).
+    func prefillChatCards() {
+        guard chatWeb.usesReader, chatPrefill == nil else { return }
+        chatPrefillTried.formIntersection(recent.map(\.id))
+        let waiting = recent.first { card in
+            card.sourceIdentifier == Self.chatWebSource && chatWebTexts[card.id] == nil
+                && !chatPrefillTried.contains(card.id) && !chatWebPending.values.contains(card.id)
+        }
+        guard let card = waiting else { return }
+        chatPrefillTried.insert(card.id)
+        guard let conversation = chatWeb.conversation(forTitle: card.title), conversation.isUnread else { return prefillChatCards() }
+        chatWebPending[conversation.id] = card.id
+        let wanted = max(conversation.unreadCount ?? 1, Self.unreadCount(in: card.body) ?? 1)
+        chatPrefill = Task { [weak self] in
+            let messages = await self?.chatWeb.openAndRead(conversationID: conversation.id)
+            guard let self else { return }
+            self.fill(card.id, conversationID: conversation.id, from: messages, wanted: wanted)
+            self.chatPrefill = nil
+            self.prefillChatCards()
+        }
+    }
+
     /// The opened conversation's last messages go into its card: as many as were unread (1…8);
     /// none read in time, the card shows its count again (spec GW-17, GW-19).
     private func fill(_ cardID: Int64, conversationID: String, from messages: [ChatWebMessage]?, wanted: Int) {
@@ -278,7 +302,7 @@ extension NotificationService {
     /// Reads the card's conversation in the web app, in the background, and removes the card (spec GW-28).
     func markChatRead(_ cards: [AppNotification]) {
         guard let card = cards.first else { return }
-        chatWeb.markRead(title: card.title)
+        chatWeb.markReadNow(title: card.title)
         chatWeb.returnHome()
         cards.forEach { remove($0) }
     }

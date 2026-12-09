@@ -2,86 +2,23 @@
 
 ## [Unreleased]
 
-## [1.32.6] - 2026-12-09
+## [1.33.0] - 2026-12-10
 
-Test build.
+Public release: everything from the 1.32.1–1.32.6 test builds, the Google Chat reader window and the steady Tray side strips.
 
 ### Added
+- Google Chat Mac app: Wingmate works in the app's invisible reader window, so the visible window never jumps; nothing is marked read by opening, only a reply sent from Wingmate or the tick marks read (GW-39, GW-40). Help and the Google Chat tab's tip updated.
+- Google Chat cards made from the sidebar load their unread messages by themselves, without a click (GW-41). Help updated.
+- Google Chat tab works like the Teams tab with the Mac app: conversations, the chosen one's messages and a reply field, a hideable list with unread cards (GW-42). Teams and Google Chat share the view. Help and tip updated.
 - Google Chat: the native Google Chat Mac app (local.gchat.GoogleChat) is read, counted and answered like the Safari web app; it wins when both run (GW-38). Help updated.
-
-### Changed
-- A two-finger swipe up closes a pinned notch too (N-46). Help updated.
-
-### Fixed
-- Focus follows mouse no longer closes the password AutoFill pop-up: while it shows, focus stays until a click (F-21). Help updated.
-- Tray: dragging a file no longer lights up or names the files it passes over (FT-32). Help updated.
-- Module switcher: the swipe up tapped twice; now once, then once per move to another module (QS-19). Help updated.
-
-## [1.32.5] - 2026-12-09
-
-Test build.
-
-### Added
 - System: a Devices tile shows every connected device's battery (SY-20). Help updated.
 - Tools: dragging a toggle tile above or below the visible rows scrolls the tiles (QT-21). Help updated.
-
-### Changed
-- Keep Awake: Indefinitely is now Never and keeps the display awake too (KA-19). Help and settings text updated.
-- Tray: Rename lifts the file to the middle over the blurred files, shows the whole name and selects only the name, as in Finder (FT-30). Help updated.
-- Tray: Convert side strip opens smoothly; no green + over the strips (FT-31). Help updated.
-
-### Fixed
-- Keep Awake: Never (Indefinitely) turned off when Wingmate restarted, so the Mac slept (KA-19).
-- Tray: the Rename field lost the keyboard to the file under the pointer and could not be typed in (FT-30).
-- Choosing a module set to Pin in the open notch now pins it and the lock shows blue (SC-18). Help updated.
-
-## [1.32.4] - 2026-12-09
-
-Test build.
-
-### Added
 - Tray: dragging a file out opens Convert on the left and AirDrop on the right of the notch; dropping on a format converts, on AirDrop sends (FT-29). Tray tip and help updated.
 - System: tiles can be dragged into another order and hidden (right-click › Hide Tile, Options › Tiles) (SY-19). System tip and help updated.
 - Tools: a Mixer toggle tile shows only the Music module's Mixer in the notch (QT-20). Help updated.
 - Music: a two-finger swipe up hides the new track's announcement (MU-18). Music tip and help updated.
-
-### Changed
-- Tools: the timer's own time is minutes with up and down arrows (default 1); the name field is gone (TM-26). Timer tip and help updated.
-- Tray: Rename edits only the name, the extension stays (FT-28). Help updated.
-
-### Fixed
-- Tools: the timer field could not be typed into (the Tools module did not take the keyboard) (TM-26).
-- Music: a wide cover (YouTube) spilled over the title in the module and the drop-down (MU-19).
-- Blurry text in the System tiles and in the Tray, Shortcuts and Toggles grids: whole-point columns, no shrunk values (D-54).
-
-## [1.32.3] - 2026-12-09
-
-Test build.
-
-### Added
 - Tray: Rename in place under the file (Enter saves, Undo in the bar); Change Extension is a submenu of the file type's own extensions, no bar or prompt; Convert To adds GIF, BMP, PDF for images, M4V for video, AIFF for audio, HTML for documents, JPEG pages and text for PDFs (FT-27). Tray tip and help updated.
 - Brightness of the built-in display and every external monitor in a new Displays tile in System and at the bottom of the iPad menu (H-14, SY-18, TB-13). Help updated.
-
-### Changed
-- Music: the track-change announcement folds into the notch, then the closed notch unfolds again, instead of a crossfade (MU-16).
-- Music: the volume slider is drawn by Wingmate (no accent flash on click) and sets the volume while dragging (MU-17).
-- A failed deploy disappears from the sessions five minutes after it failed (CS-37, CS-22). Help updated.
-
-### Removed
-- Music: Lyrics and the live bars on the cover, with their settings and the bars' audio tap (MU-14, MU-15); System Audio Recording is no longer listed as needed (only the Mixer uses it). Music tip, module text and help updated.
-
-## [1.32.2] - 2026-12-09
-
-Test build.
-
-### Fixed
-- 1.32.1 did not launch: the app linked the Now Playing adapter instead of only carrying it for perl (MU-11).
-
-## [1.32.1] - 2026-12-09
-
-Test build.
-
-### Added
 - Music plays from any player through the Mac's Now Playing (Apple Music, browsers…), with a preferred player for the empty state and an opt-in Lyrics view on the cover from lrclib (MU-11–MU-14). Music tip and help updated.
 - Live bars on the cover beside the notch from a Core Audio process tap, Simple or Off (MU-15); new System Audio Recording permission, listed in Settings › Permissions.
 - Mixer tab in Music (macOS 14.2+): per-app volume 0–150%, mute and output, remembered per app, Reset All, pinning; also opens under the volume HUD on hover (AV-1–AV-5). Help updated.
@@ -93,7 +30,32 @@ Test build.
 - Window snapping: edges with a preview, shortcuts (none by default), restore on drag (WS-1–WS-4, WS-6). Help updated.
 
 ### Changed
+- A two-finger swipe up closes a pinned notch too (N-46). Help updated.
+- Keep Awake: Indefinitely is now Never and keeps the display awake too (KA-19). Help and settings text updated.
+- Tray: Rename lifts the file to the middle over the blurred files, shows the whole name and selects only the name, as in Finder (FT-30). Help updated.
+- Tray: Convert side strip opens smoothly; no green + over the strips (FT-31). Help updated.
+- Tools: the timer's own time is minutes with up and down arrows (default 1); the name field is gone (TM-26). Timer tip and help updated.
+- Tray: Rename edits only the name, the extension stays (FT-28). Help updated.
+- Music: the track-change announcement folds into the notch, then the closed notch unfolds again, instead of a crossfade (MU-16).
+- Music: the volume slider is drawn by Wingmate (no accent flash on click) and sets the volume while dragging (MU-17).
+- A failed deploy disappears from the sessions five minutes after it failed (CS-37, CS-22). Help updated.
 - The "Claude or Codex finished" pop-up event is now "AI session finished"; new Download progress and Watched area events (E-50).
+
+### Fixed
+- Tray: the Convert and AirDrop side strips appear and widen at once, so the module keeps its transparency instead of flashing darker while they open (FT-33). Help updated.
+- Focus follows mouse no longer closes the password AutoFill pop-up: while it shows, focus stays until a click (F-21). Help updated.
+- Tray: dragging a file no longer lights up or names the files it passes over (FT-32). Help updated.
+- Module switcher: the swipe up tapped twice; now once, then once per move to another module (QS-19). Help updated.
+- Keep Awake: Never (Indefinitely) turned off when Wingmate restarted, so the Mac slept (KA-19).
+- Tray: the Rename field lost the keyboard to the file under the pointer and could not be typed in (FT-30).
+- Choosing a module set to Pin in the open notch now pins it and the lock shows blue (SC-18). Help updated.
+- Tools: the timer field could not be typed into (the Tools module did not take the keyboard) (TM-26).
+- Music: a wide cover (YouTube) spilled over the title in the module and the drop-down (MU-19).
+- Blurry text in the System tiles and in the Tray, Shortcuts and Toggles grids: whole-point columns, no shrunk values (D-54).
+- 1.32.1 did not launch: the app linked the Now Playing adapter instead of only carrying it for perl (MU-11).
+
+### Removed
+- Music: Lyrics and the live bars on the cover, with their settings and the bars' audio tap (MU-14, MU-15); System Audio Recording is no longer listed as needed (only the Mixer uses it). Music tip, module text and help updated.
 
 ## [1.32.0] - 2026-12-08
 

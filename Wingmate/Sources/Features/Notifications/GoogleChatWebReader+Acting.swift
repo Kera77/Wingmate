@@ -3,12 +3,14 @@ import Foundation
 
 // Acting in the web app: opening a conversation, writing, sending, going Home (spec GW-8, GW-9, GW-30).
 extension GoogleChatWebReader {
-    /// Opens a conversation in the web app, in the background (spec GW-8).
-    nonisolated static func open(_ conversationID: String, pid: pid_t, windowToken: UInt64?) -> Bool {
+    /// Opens a conversation in the web app, in the background (spec GW-8); in the reader window
+    /// when there is one, unless it is to be seen (spec GW-39).
+    nonisolated static func open(_ conversationID: String, pid: pid_t, windowToken: UInt64?, shown: Bool = false) -> Bool {
         var walker = Walker()
         // The sidebar comes first: the walk stops at the link instead of reading the whole page (spec GW-20b).
         walker.stopAtLink = conversationID
-        for window in AXWindows.all(pid: pid, hint: windowToken).0 { walker.walk(window) }
+        let windows = shown ? shownWindows(pid: pid, hint: windowToken) : chatWindows(pid: pid, hint: windowToken).windows
+        for window in windows { walker.walk(window) }
         guard let link = walker.links[conversationID] else { return false }
         return AXUIElementPerformAction(link, kAXPressAction as CFString) == .success
     }
@@ -16,7 +18,7 @@ extension GoogleChatWebReader {
     /// Writes into the open conversation's message box; true when it then holds the text.
     nonisolated static func write(_ text: String, pid: pid_t, windowToken: UInt64?) -> Bool {
         var walker = Walker()
-        for window in AXWindows.all(pid: pid, hint: windowToken).0 { walker.walk(window) }
+        for window in chatWindows(pid: pid, hint: windowToken).windows { walker.walk(window) }
         guard let composer = walker.composer else { return false }
         return write(text, into: composer)
     }
@@ -33,7 +35,7 @@ extension GoogleChatWebReader {
     /// - Returns: whether send was pressed; when not, the box is emptied again.
     nonisolated static func writeAndSend(_ text: String, pid: pid_t, windowToken: UInt64?) -> Bool {
         var walker = Walker()
-        for window in AXWindows.all(pid: pid, hint: windowToken).0 { walker.walk(window) }
+        for window in chatWindows(pid: pid, hint: windowToken).windows { walker.walk(window) }
         guard let composer = walker.composer, write(text, into: composer) else { return false }
         if let button = walker.sendButton {
             for attempt in 0..<10 {
@@ -53,7 +55,7 @@ extension GoogleChatWebReader {
     /// Presses the send button, only when it is enabled (it is once the web app took the text).
     nonisolated static func pressSend(pid: pid_t, windowToken: UInt64?) -> Bool {
         var walker = Walker()
-        for window in AXWindows.all(pid: pid, hint: windowToken).0 { walker.walk(window) }
+        for window in chatWindows(pid: pid, hint: windowToken).windows { walker.walk(window) }
         guard let button = walker.sendButton, AXRead.bool(button, kAXEnabledAttribute) != false else { return false }
         return AXUIElementPerformAction(button, kAXPressAction as CFString) == .success
     }
@@ -63,8 +65,16 @@ extension GoogleChatWebReader {
     nonisolated static func goHome(pid: pid_t, windowToken: UInt64?) -> Bool {
         var walker = Walker()
         walker.stopAtHome = true
-        for window in AXWindows.all(pid: pid, hint: windowToken).0 { walker.walk(window) }
+        for window in chatWindows(pid: pid, hint: windowToken).windows { walker.walk(window) }
         guard let home = walker.homeLink else { return false }
         return AXUIElementPerformAction(home, kAXPressAction as CFString) == .success
+    }
+
+    /// Presses the reader window's hidden button: Google may mark the open conversation read (spec GW-40).
+    nonisolated static func allowRead(pid: pid_t, windowToken: UInt64?) -> Bool {
+        var walker = Walker()
+        for window in chatWindows(pid: pid, hint: windowToken).windows { walker.walk(window) }
+        guard let button = walker.allowRead else { return false }
+        return AXUIElementPerformAction(button, kAXPressAction as CFString) == .success
     }
 }

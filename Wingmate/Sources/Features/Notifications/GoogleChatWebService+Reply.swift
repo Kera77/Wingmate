@@ -13,10 +13,6 @@ extension GoogleChatWebService {
     /// - Throws: `Unavailable` when nothing was written (the caller may reply the old way).
     func reply(_ text: String, toTitle title: String) async throws -> String {
         guard isEnabled, state == .reading, let pid = Self.webAppPID() else { throw Unavailable() }
-        // A new reply: the previous one's check would see the wrong conversation.
-        replyConfirmation?.cancel()
-        replyConfirmation = nil
-        noteOpenedToRead(nil)
         let started = ContinuousClock.now
         // Not in the last background read: read the page again before giving up (spec GW-29).
         var found = conversation(forTitle: title)
@@ -29,6 +25,17 @@ extension GoogleChatWebService {
             DiagnosticsLog.write("google-chat-web", "reply: conversation not found")
             throw Unavailable()
         }
+        return try await reply(text, to: conversation, fresh: fresh, started: started)
+    }
+
+    /// Sends a reply into a known conversation (also from the Google Chat tab, spec GW-42).
+    func reply(_ text: String, to conversation: ChatWebConversation, fresh: ChatWebSnapshot? = nil,
+               started: ContinuousClock.Instant = .now) async throws -> String {
+        guard isEnabled, state == .reading, let pid = Self.webAppPID() else { throw Unavailable() }
+        // A new reply: the previous one's check would see the wrong conversation.
+        replyConfirmation?.cancel()
+        replyConfirmation = nil
+        noteOpenedToRead(nil)
         let target = conversation.key
         let hint = windowTokenHint
 
@@ -79,11 +86,16 @@ extension GoogleChatWebService {
                 return
             }
             DiagnosticsLog.write("google-chat-web", "reply: confirmed in \(Self.ms(.now - pressed)) ms")
+            // Answered: now Google may mark it read (spec GW-40).
+            if self.usesReader {
+                await self.allowRead(pid)
+                try? await Task.sleep(for: .seconds(1))
+            }
             await self.goHome(pid, after: "reply")
         }
     }
 
-    private func goHome(_ pid: pid_t, after what: String) async {
+    func goHome(_ pid: pid_t, after what: String) async {
         let hint = windowTokenHint
         let home = await Task.detached { GoogleChatWebReader.goHome(pid: pid, windowToken: hint) }.value
         DiagnosticsLog.write("google-chat-web", home ? "\(what): back to Home" : "\(what): Home not found")
