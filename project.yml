@@ -33,8 +33,13 @@ targets:
       # Installed as wingmate-deploy for any project (spec CS-25).
       - path: scripts/deploy-status.sh
         buildPhase: resources
+      # Runs the Now Playing adapter inside the system perl (spec MU-11).
+      - path: NowPlayingAdapter/now-playing.pl
+        buildPhase: resources
     dependencies:
       - package: SwiftTerm
+      - target: NowPlayingAdapter
+        embed: true
     info:
       path: Wingmate/Resources/Info.plist
       properties:
@@ -109,6 +114,22 @@ targets:
           else
             echo "warning: SwiftLint not installed (brew install swiftlint)"
           fi
+
+  # Reads what plays through MediaRemote, loaded into /usr/bin/perl (spec MU-11).
+  NowPlayingAdapter:
+    type: library.dynamic
+    platform: macOS
+    sources:
+      - path: NowPlayingAdapter/NowPlayingAdapter.m
+    settings:
+      base:
+        PRODUCT_NAME: WingmateNowPlaying
+        EXECUTABLE_PREFIX: lib
+        CLANG_ENABLE_OBJC_ARC: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        SKIP_INSTALL: YES
+        OTHER_LDFLAGS: "-framework Foundation"
 
   # The rename bridge (spec RN-9, RN-10): the old name, so updaters up to 1.9.1 accept it; it only
   # installs the Wingmate of the same release.

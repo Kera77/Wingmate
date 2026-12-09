@@ -21,6 +21,11 @@ struct NowPlaying: Equatable, Sendable {
     var isRepeating: Bool
     /// 0…100
     var volume: Int
+    /// The player, when read from the system's Now Playing; nil: Spotify through its script (spec MU-11).
+    var appID: String?
+
+    /// Shuffle, repeat and the player's volume only work with Spotify's script (spec MU-12).
+    var hasSpotifyControls: Bool { appID == nil }
 
     var isPlaying: Bool { state == .playing }
 

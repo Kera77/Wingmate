@@ -50,6 +50,8 @@ final class MusicService {
     @ObservationIgnored private var artworkTask: Task<Void, Never>?
     @ObservationIgnored private var artworkTrack: String?
     @ObservationIgnored private var hasRead = false
+    /// What any player plays (spec MU-11).
+    @ObservationIgnored let bridge = NowPlayingBridge()
 
     /// Spotify announces play, pause and track changes itself; the script only fills the gaps:
     /// often while the player is on screen (seeking), rarely otherwise.
@@ -90,8 +92,10 @@ final class MusicService {
             })
         }
         hidingObserver = observeChanges { [hiding] in _ = hiding.minutes } onChange: { [weak self] in self?.updateGlance() }
+        bridge.changed = { [weak self] in self?.refresh() }
         settingsObserver = observeChanges { [weak self] in
             _ = self?.isOn
+            _ = MusicPlayerSettings.shared.source
             _ = self?.settings.showsNowPlaying
         } onChange: { [weak self] in
             self?.applyEnabled()
@@ -100,6 +104,8 @@ final class MusicService {
     }
 
     private func applyEnabled() {
+        let wantsBridge = isOn && MusicPlayerSettings.shared.source == .automatic
+        if wantsBridge { bridge.start() } else { bridge.stop() }
         if isOn, timer == nil {
             schedule()
             refresh()
@@ -132,6 +138,11 @@ final class MusicService {
 
     func refresh() {
         guard isOn else { return }
+        // Any player, from the system's Now Playing; Spotify keeps its own script (spec MU-11).
+        if MusicPlayerSettings.shared.source == .automatic, let reading = bridge.latest, reading.appID != SpotifyClient.bundleID {
+            applyBridge(reading)
+            return
+        }
         Task { [weak self] in
             let playing = await SpotifyClient.read()
             self?.apply(playing)
@@ -201,7 +212,31 @@ final class MusicService {
         }
     }
 
+    private func applyBridge(_ reading: NowPlayingBridge.Reading) {
+        let changedTrack = reading.identifier ?? "\(reading.title)|\(reading.artist)" != nowPlaying?.trackID
+        let playing = NowPlaying(
+            state: reading.isPlaying ? .playing : .paused, trackID: reading.identifier ?? "\(reading.title)|\(reading.artist)",
+            title: reading.title, artist: reading.artist, album: reading.album, artworkURL: nil, duration: reading.duration,
+            position: min(reading.elapsed, max(reading.duration, reading.elapsed)), isShuffling: false, isRepeating: false,
+            volume: 0, appID: reading.appID
+        )
+        if let appID = reading.appID { MusicPlayerSettings.shared.lastPlayer = appID }
+        if let data = reading.artwork, let image = NSImage(data: data) {
+            artworkTrack = playing.trackID
+            artwork = image
+            tint = ArtworkColor.dominant(of: image)
+        } else if changedTrack, artworkTrack != playing.trackID {
+            // No cover: the player's icon stands in (spec MU-11).
+            artworkTrack = playing.trackID
+            artwork = reading.appID.flatMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
+                .map { NSWorkspace.shared.icon(forFile: $0.path) }
+            tint = ArtworkColor.fallback
+        }
+        apply(playing)
+    }
+
     private func loadArtwork(for playing: NowPlaying?) {
+        if playing?.appID != nil { return }
         artworkTask?.cancel()
         artworkTrack = playing?.trackID
         guard let url = playing?.artworkURL, let track = playing?.trackID else {
@@ -233,16 +268,32 @@ extension MusicService {
             readAt = Date()
             updateGlance()
         }
+        if nowPlaying?.appID != nil { return sendToPlayer("toggle") }
         send(.playPause)
     }
 
-    func next() { send(.next) }
-    func previous() { send(.previous) }
+    func next() {
+        if nowPlaying?.appID != nil { sendToPlayer("next") } else { send(.next) }
+    }
+
+    func previous() {
+        if nowPlaying?.appID != nil { sendToPlayer("previous") } else { send(.previous) }
+    }
 
     func seek(to seconds: Double) {
         nowPlaying?.position = seconds
         readAt = Date()
+        if nowPlaying?.appID != nil { return sendToPlayer("seek:\(seconds)") }
         send(.seek(seconds))
+    }
+
+    /// Any other player, through the system's Now Playing (spec MU-12).
+    private func sendToPlayer(_ command: String) {
+        NowPlayingBridge.send(command)
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            self?.bridge.poke()
+        }
     }
 
     func toggleShuffle() {
