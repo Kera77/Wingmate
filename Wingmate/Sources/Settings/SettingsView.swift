@@ -163,6 +163,7 @@ private struct GeneralSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            DisplaysSettingsSection()
             GestureFocusSettingsSections(settings: settings)
             Section {
                 Toggle("Incoming calls in the notch", isOn: $settings.callsEnabled)

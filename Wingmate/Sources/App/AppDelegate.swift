@@ -68,7 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Keep Awake lets go on quit (spec KA-10).
     func applicationWillTerminate(_ notification: Notification) {
-        KeepAwake.shared.stop(.quit); MenuBarTintService.shared.stop()
+        KeepAwake.shared.stop(.quit); MenuBarTintService.shared.stop(); ExternalDisplays.shared.restore()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
