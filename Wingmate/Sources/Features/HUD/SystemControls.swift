@@ -33,6 +33,17 @@ enum VolumeControl {
     /// False for outputs whose volume can't be set (e.g. HDMI): their keys are left to macOS.
     /// The "virtual main volume" belongs to the Audio Hardware Service, which also covers
     /// Bluetooth headphones such as AirPods (spec H-2b).
+    /// HDMI or DisplayPort: the sound goes to a monitor (spec H-12).
+    static func isDisplayOutput(_ device: AudioDeviceID) -> Bool {
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyTransportType, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain
+        )
+        var transport = UInt32(0)
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &transport) == noErr else { return false }
+        return transport == kAudioDeviceTransportTypeHDMI || transport == kAudioDeviceTransportTypeDisplayPort
+    }
+
     static func isSettable(_ device: AudioDeviceID) -> Bool {
         var address = volumeAddress
         guard AudioHardwareServiceHasProperty(device, &address) else { return false }

@@ -42,6 +42,8 @@ final class HUDService {
     /// next key press goes on from this one (spec H-2b).
     @ObservationIgnored private var lastSet: (device: AudioDeviceID, set: (level: Double, date: Date))?
 
+    /// The monitor speakers' level last set, so the keys need not read it each time (spec H-12).
+    @ObservationIgnored private var monitorVolume: Double?
     private static let visibleFor: Duration = .milliseconds(1500)
 
     init(settings: AppSettings) {
@@ -54,6 +56,7 @@ final class HUDService {
         listenToVolume()
         // The other sources of the HUD and the top row's Focus (spec ES-4, FC-1).
         EdgeSliderService.shared.start(hud: self)
+        ExternalDisplays.shared.start()
         FocusModeService.shared.start()
     }
 
@@ -107,10 +110,14 @@ final class HUDService {
         let fine = nsEvent.modifierFlags.contains(.option) && nsEvent.modifierFlags.contains(.shift)
 
         if key.isVolume {
-            guard let device = VolumeControl.defaultOutputDevice(), VolumeControl.isSettable(device) else { return false }
+            guard let device = VolumeControl.defaultOutputDevice(), VolumeControl.isSettable(device) else {
+                return changeMonitorVolume(key, isDown: isDown, fine: fine)
+            }
             if isDown { changeVolume(key, device: device, fine: fine) }
             return true
         }
+        // The external monitor under the pointer, over DDC or dimmed (spec H-10, H-11).
+        if changeMonitorBrightness(key, isDown: isDown, fine: fine) { return true }
         guard BrightnessControl.isAvailable else { return false }
         if isDown { changeBrightness(increase: key == .brightnessUp, fine: fine) }
         return true
@@ -132,6 +139,28 @@ final class HUDService {
             VolumeControl.setMuted(level <= 0, on: device)
             show(.volume, level: level, muted: level <= 0)
         }
+    }
+
+    private func changeMonitorBrightness(_ key: MediaKey, isDown: Bool, fine: Bool) -> Bool {
+        guard let monitor = ExternalDisplays.shared.monitorUnderPointer() else { return false }
+        if isDown {
+            let level = HUDLogic.stepped(monitor.brightness, increase: key == .brightnessUp, fine: fine)
+            ExternalDisplays.shared.setBrightness(level, of: monitor.id)
+            show(.brightness, level: level, muted: false)
+        }
+        return true
+    }
+
+    /// A monitor's own speakers over DDC (spec H-12); false leaves the key to macOS.
+    private func changeMonitorVolume(_ key: MediaKey, isDown: Bool, fine: Bool) -> Bool {
+        guard let monitor = ExternalDisplays.shared.speakerMonitor else { return false }
+        guard isDown else { return true }
+        let current = monitorVolume ?? ExternalDisplays.shared.volume(of: monitor.id) ?? 0.5
+        let level = key == .mute ? 0 : HUDLogic.stepped(current, increase: key == .soundUp, fine: fine)
+        monitorVolume = level
+        ExternalDisplays.shared.setVolume(level, of: monitor.id)
+        show(.volume, level: level, muted: level <= 0)
+        return true
     }
 
     private func changeBrightness(increase: Bool, fine: Bool) {
