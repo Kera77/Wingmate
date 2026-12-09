@@ -1,9 +1,5 @@
 import SwiftUI
 
-extension ArtworkColor.RGB {
-    var color: Color { Color(red: red, green: green, blue: blue) }
-}
-
 /// The cover beside the closed notch with a ring that runs clockwise as the track plays, in the
 /// cover's colour (spec MU-2, MU-3).
 struct MusicCoverRing: View {
@@ -25,6 +21,7 @@ struct MusicCoverRing: View {
                     .padding(Self.lineWidth + 1.5)
                     .opacity(glance.isPlaying ? 1 : 0.55)
             }
+            .overlay(alignment: .trailing) { MusicBarsView(isPlaying: glance.isPlaying).offset(x: 4) }
             .frame(width: Self.size, height: Self.size)
         }
     }

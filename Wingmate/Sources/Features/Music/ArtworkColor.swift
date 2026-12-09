@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// The cover's dominant colour, for the ring around it (spec MU-3): the most common lively hue,
 /// made bright enough to show on black. Greyish covers give a soft white.
@@ -61,4 +62,8 @@ enum ArtworkColor {
         ).usingColorSpace(.sRGB) ?? color
         return RGB(red: bright.redComponent, green: bright.greenComponent, blue: bright.blueComponent)
     }
+}
+
+extension ArtworkColor.RGB {
+    var color: Color { Color(red: red, green: green, blue: blue) }
 }

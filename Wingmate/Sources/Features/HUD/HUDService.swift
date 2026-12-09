@@ -218,8 +218,14 @@ final class HUDService {
 
     // MARK: - Display
 
+    /// Keeps the HUD up while the pointer is on it or on its Mixer (spec AV-5).
+    func extend() {
+        if let display { show(display.kind, level: display.level, muted: display.muted) }
+    }
+
     private func show(_ kind: Kind, level: Double, muted: Bool) {
         display = Display(kind: kind, level: level, muted: muted)
+        if case .volume = kind, #available(macOS 14.2, *) { MixerHUDPanel.shared.volumeShown(by: self) }
         hideTask?.cancel()
         hideTask = Task { [weak self] in
             try? await Task.sleep(for: Self.visibleFor)
