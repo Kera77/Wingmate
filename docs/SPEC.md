@@ -2151,6 +2151,111 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | AI-50 | (KA-18 bővítése) **Gemini sessionfigyelés:** az *Until session ends* a Gemini (Antigravity CLI) munkameneteire is vár: dolgozónak számít, amíg az `agy` 1 percen belül írt valamelyik beszélgetésébe (`~/.gemini/antigravity-cli/conversations`). A beszélgetések tartalmát a Wingmate nem olvassa. |
 
 
+
+## 4ő-Z. Tervezett bővítések a Vorssaint alapján (tervezett, 2026-12-09)
+
+A Vorssaint (nyílt forrású menüsor-app, GPL) funkcióiból a notch-koncepcióhoz illők. Csak az ötlet és a viselkedés jön át, kód nem (a Wingmate saját megvalósítással készül). Az itt felsorolt rendszer-API-k tájékoztató jellegűek.
+
+### Bármely lejátszó, dalszöveg, élő hangsávok (Music)
+
+| # | Követelmény |
+|---|-------------|
+| MU-11 | (MU-1 módosítása) **Bármely lejátszó:** a Music modul a rendszer *Now Playing* adatából dolgozik, nem csak a Spotifyból: Apple Music, Spotify, böngészőben szóló zene és videó (YouTube, YouTube Music, SoundCloud…), podcast appok. Forrás a MediaRemote; mivel macOS 15.4 óta azt csak Apple-aláírású folyamat olvashatja, a hozzáférés a rendszer `/usr/bin/perl`-jén át futó kis adapteren megy (a Vorssaint is így teszi). A cím, az előadó, az album, a borító, a hossz és a pozíció jön; a borító nélküli forrásnál az app ikonja áll a helyén. *Settings › Modules › Music › Source*: **Automatic** (alap: amelyik app utoljára kezdett lejátszani) vagy **Spotify only** (a mostani viselkedés). A modul fejlécében a forrás appjának kis ikonja; rákattintva az app előjön. |
+| MU-12 | **Vezérlés forrásonként:** lejátszás/szünet, előző, következő és tekerés mindenhol, ahol a forrás engedi (a nem támogatott gomb halvány). A keverés, az ismétlés és az app hangereje (MU-5, MU-6) csak a Spotifynál marad (AppleScript), máshol a helyükön nincs semmi. A borító melletti karika (MU-3), a számváltás sora (MU-4), a borító elrejtése (MU-9) minden forrásra él. |
+| MU-13 | **Preferált lejátszó:** ha semmi nem szól, a lejátszás gomb vagy a borító helye a *Settings › Modules › Music › Open when nothing plays* appot nyitja (Spotify, Music vagy bármely telepített app; alap: amelyik utoljára szólt). Megnyitáskor nem indít lejátszást. |
+| MU-14 | **Dalszöveg:** *Settings › Modules › Music › Lyrics* (alapból **ki**, mert hálózatot használ). Bekapcsolva a modulban a borító mellett egy `quote.bubble` gomb a borító és a dalszöveg között vált. Forrás az **lrclib.net** nyilvános API-ja kulcs nélkül; csak a cím, az előadó, az album és a hossz megy ki, semmi más. Időzített dalszövegnél a mostani sor fehér és félkövér, a többi halvány, a lista magától görget a sorral (kézi görgetés után 5 mp-ig nem); kattintásra a sorra tekerünk. Időzítés nélküli szövegnél csak görgethető szöveg. Nincs találat: „No lyrics found”. Gyorsítótár a lemezen, az utolsó 200 számra; hálózat nélkül is a gyorsítótárból mutat. Naplóba csak a talált/nem talált állapot kerül, a szám neve nem. |
+| MU-15 | **Élő hangsávok:** a csukott notch melletti borító (MU-2) jobb szélén 4 kis oszlop mozog a ténylegesen lejátszott hang szerint (basszustól magasig négy sáv). Forrás: Core Audio *process tap* a lejátszó folyamatán (macOS 14.2+), csak a hangszint számolódik, hang nem kerül rögzítésre és nem megy sehová. Kell hozzá a hangrögzítési engedély (`NSAudioCaptureUsageDescription` a `project.yml`-ben); engedély nélkül vagy 14.2 alatt egyszerű, lejátszáskor mozgó, szünetben álló animáció. Rajzolás legfeljebb 20 kép/mp, szünetnél, rejtett notchnál és alacsony energiájú módban áll. *Settings › Modules › Music › Bars*: **Live** (alap), **Simple**, **Off**. |
+
+### Letöltések folyamata (Tray)
+
+| # | Követelmény |
+|---|-------------|
+| FT-21 | (PV-57 bővítése) **Folyamatban lévő letöltés a notch mellett:** a Letöltések mappában (`~/Downloads`) futó letöltés (félkész `.crdownload`, `.download`, `.part`) a PV-57 értesítés helyén látszik, amíg tart: bal oldalt letöltés ikon, körülötte az óramutató járásával telő karika, jobb oldalt a százalék. A folyamat a böngésző által közzétett `NSProgress`-ből jön (`Progress.addSubscriber(forFileURL:)`); ha nincs ilyen (ismeretlen méret), a karika forog és a letöltött MB látszik. Csak 3 mp-nél tovább tartó letöltés jelenik meg (a gyorsak villogás nélkül egyből a zöld pipát kapják). Elkészültekor átvált a PV-57 zöld pipájára, és a fájl a Tray tetejére kerül (FT-15). |
+| FT-22 | **Több letöltés, megszakítás:** egyszerre több letöltésnél a karika az összesített folyamatot mutatja, a szám helyén „3×”. Rámutatásra a notch alá lenyílik a lista: fájlnév, százalék, hátralévő idő (ha a sebesség ismert), és ha a böngésző engedi, egy × megszakítás gomb (`Progress.cancel()`). Megszakított vagy hibás letöltés csendben eltűnik a listából. |
+| FT-23 | **Beállítás:** az E-44 felugrók között *Tray › Download progress* (**Pop up** alap: a notch mellett látszik; **Off**: csak a kész jelzés marad). A mappát nem kérdezi le folyamatosan; a folyamatra csak feliratkozik, és a letöltés végével leiratkozik. |
+
+### Kiterjesztés módosítása és konvertálás a Trayben
+
+| # | Követelmény |
+|---|-------------|
+| FT-24 | (FT-5 bővítése) **Change Extension…:** a Tray elemének jobb klikkes menüjében (a Tray fülön, a Screenshots fülön és a csatolt mappákban is). A fájl csempéje alatt egy kis mező nyílik a mostani kiterjesztéssel kijelölve, alatta halványan: „Renames the file in its folder.” (a tálca hivatkozást tárol, FT-2, így az eredeti fájl nevét írja át). Enter átnevez, Esc bezár. Ha a fájl típusa ezzel megváltozna (pl. `.png` → `.txt`), előbb kérdez: „Change to .txt? The file may not open correctly.” *Change* / *Cancel*. Azonos alakú kiterjesztésnél (`.jpeg` → `.jpg`, `.htm` → `.html`, kis/nagybetű) nem kérdez. Ha már van ilyen nevű fájl, vagy a mappa nem írható: hibaüzenet a mező alatt, semmi nem változik. Siker után 5 mp-ig *Undo* látszik a csempe alatt. A tálca a fájlt az új néven követi, a kihúzáskori név (FT-12) is az új. |
+| FT-25 | **Convert To ›:** ugyanabban a menüben, almenüvel, csak a fájl fajtájának megfelelő és a mostanitól eltérő formátumokkal. Valódi konvertálás, új fájlba; az eredeti nem változik. **Kép** (PNG, JPEG, HEIC, TIFF, GIF, BMP, WebP bemenet): PNG, JPEG, HEIC, TIFF (ImageIO; JPEG és HEIC 85% minőséggel; a metaadat megmarad; animált GIF-nél csak az első kép, ezt az almenü jelzi: „first frame”). **Videó** (MOV, MP4, M4V): MP4 (H.264), MOV, és *Audio Only (M4A)* (AVFoundation; ahol lehet, újrakódolás nélkül). **Hang** (M4A, MP3, WAV, AIFF, CAF): M4A (AAC), WAV. **Dokumentum** (RTF, DOCX, DOC, ODT, HTML, TXT): PDF, DOCX, RTF, TXT. **PDF**: PNG (minden oldal külön fájl, „név – 1.png”…). Ami ezek közé nem esik, annál a *Convert To* nem jelenik meg. |
+| FT-26 | **A konvertált fájl helye:** az eredeti mellé, azonos néven, új kiterjesztéssel (foglalt névnél „név 2.png”). Ha az eredeti mappája nem írható, vagy az eredeti a Wingmate tálcamappájában van (FT-2), a tálcamappába. Az új fájl a Tray tetejére kerül, kijelölve. Hosszabb konvertálásnál (videó) a csempén telő karika és × megszakítás; megszakításkor félkész fájl nem marad. Hiba esetén rövid üzenet a csempe alatt („Could not convert to MP4”). A naplóba csak a fajta, a célformátum és az eredmény kerül, fájlnév nem. |
+
+### Szöveg, QR-kód és szín a képernyőről (Screenshots)
+
+| # | Követelmény |
+|---|-------------|
+| SH-43 | (SH-2 bővítése) **Három új mód** a képernyőkép mód-választójában (átrendezhetők, kikapcsolhatók, mint a többi): **Text** (`text.viewfinder`), **QR Code** (`qrcode.viewfinder`), **Color** (`eyedropper`). Mindhárom kaphat saját gyorsbillentyűt a *Settings › Screenshots* oldalon (alapból nincs). Képfájl egyiknél sem keletkezik. |
+| SH-44 | **Text:** terület kijelölése (mint az *Area*), a szöveget a Mac felismeri internet nélkül (Vision, pontos mód, a nyelv automatikus, angol és magyar elsőként), a sorokat sortöréssel a vágólapra teszi. Felugró a notch alatt (SH-6 helyén): „Copied 42 words” és az első sor eleje. Nincs szöveg: „No text found”, a vágólap nem változik. |
+| SH-45 | **QR Code:** terület kijelölése; a benne lévő QR- és vonalkód tartalma a vágólapra. Felugró: a tartalom eleje; ha webcím, egy **Open** gomb (a böngészőben nyitja; magától soha nem nyit meg semmit). Több kódnál az első, „+2 more” jelzéssel; nincs kód: „No code found”. |
+| SH-46 | **Color:** a macOS színválasztó nagyítója (`NSColorSampler`) indul; kattintásra a szín **HEX**-ként (`#1E90FF`) a vágólapra, Esc megszakít. Felugró: színminta, a kód, és gombok a többi formára (RGB `rgb(30, 144, 255)`, HSL, SwiftUI `Color(red:green:blue:)`), amelyekre kattintva azt másolja. Az alap forma a *Settings › Screenshots › Color format*-ban állítható. Az utolsó 8 szín a mód-választó alatt kis pöttyökként, kattintásra újra másolható. |
+
+### Képernyőterület figyelése (Watch)
+
+| # | Követelmény |
+|---|-------------|
+| WA-1 | **Watch mód** a képernyőkép mód-választójában (SH-2, `eye`, alapból kikapcsolt mód): egy terület kijelölése, amelyet a Wingmate figyel. Ha a kijelölés egy ablakra esik, a terület az ablakhoz kötődik (követi, ha az ablak mozog, és takarásban vagy másik Space-en is olvasható, ScreenCaptureKit ablakkép); ha nem, a kijelző fix része. Képernyőfelvételi engedély kell (a képernyőképhez már megvan). |
+| WA-2 | **Feltétel:** a kijelölés után a notch alatt kis sáv (mint a hangsáv, SH-5 után) a feltétellel: **When it changes** (a szöveg vagy szöveg híján a kép megváltozik), **When it stops changing** (legalább egyszer változott, utána 30 mp-ig áll, pl. egy napló vagy folyamatjelző vége), **When it shows…** (beírt szöveg megjelenik), **When the number reaches…** (a területen olvasott első szám ≥ vagy ≤ egy értéknél). Enter indítja, Esc megszakít. |
+| WA-3 | **Olvasás:** 2 mp-enként (akkumulátorról 5 mp-enként) a terület képe, a szöveget a Mac ismeri fel internet nélkül (Vision). Semmi nem mentődik és nem megy ki; a naplóba csak az állapot kerül (indul, teljesült, megállt), a tartalom nem. Zárolt képernyőn és minimalizált ablaknál szünetel, utána folytatja. |
+| WA-4 | **A notch mellett:** a jobb oldalon, a teendőszámláló után, `eye` ikon és a terület rövid értéke (pl. „73%”, legfeljebb 12 karakter; szöveg híján csak az ikon). Rámutatásra lenyílik: a terület kis képe, a feltétel, „Watching since 14:02”, és **Stop**. Egyszerre legfeljebb 3 figyelés; a negyediknél „Stop one to start another”. |
+| WA-5 | **Teljesült:** felugró a notch alatt (új E-44 esemény: *Screenshots › Watched area*, alap Pop up) a terület képével és az olvasott szöveggel; rákattintva az ablak előjön. A figyelés ezzel véget ér. Ha az ablak bezárul: „The window closed” felugró, a figyelés véget ér. Kilépéskor a figyelések nem maradnak meg. |
+
+### Appokénti hangerő (Music › Mixer)
+
+| # | Követelmény |
+|---|-------------|
+| AV-1 | **Mixer fül a Music modulban** (*Player \| Mixer*, D-29 fülváltás), macOS 14.2 alatt nincs. Soronként: az éppen hangot adó app ikonja és neve, csúszka **0–150%** között (100% fölött narancs), némítás gomb, és a kimenet választója. Ami elhallgatott, 1 percig halványan marad; a jobb klikkel kitűzött app mindig a lista elején áll. Üresen: „No app is playing sound”. |
+| AV-2 | **Megvalósítás:** csak azt az appot fogja meg, amelynek a szintje nem 100% vagy más kimenetre megy: Core Audio *process tap* (macOS 14.2+, az eredeti hangot elnémítja) és egy privát aggregate device, amely a megszorzott hangot játssza le; 100% fölött lágy limiter, hogy ne torzuljon. 100%-on és alapkimeneten az app érintetlen (nincs késleltetés). Hangrögzítési engedély kell (`NSAudioCaptureUsageDescription`, ugyanaz, mint MU-15); nélküle a fül egy *Allow* gombot mutat. Ha a Wingmate kilép vagy összeomlik, a tap a folyamattal együtt megszűnik, és minden app a rendszer szerint szól. |
+| AV-3 | **Appokénti kimenet:** a sor kimenetválasztója (alap: *System Output*) az appot más eszközre küldi (pl. zene a hangszórón, hívás a fejhallgatón). Ha az eszköz eltűnik, az app visszaáll a rendszerkimenetre. |
+| AV-5 | **A hangerő-HUD-ból is:** amíg a hangerő-HUD (H-1) látszik, rámutatva nem húzódik vissza (H-4 időzítése áll), és alá lenyílik a Mixer (AV-1 listája, kompaktan: ikon, csúszka, némítás); az egér elhagyásakor a szokásos késleltetéssel bezárul. A Mixer fül a Music modulban is megvan. Csak macOS 14.2+ és megadott hangrögzítési engedély mellett; különben a HUD a régi módon viselkedik. |
+| AV-4 | **Megjegyzi:** a szint, a némítás és a kimenet bundle ID szerint mentődik, és amikor az app újra hangot ad, visszaáll. *Reset All* a fül alján. A hangerőbillentyűk és a HUD (H-1…) továbbra is a rendszerhangerőt állítják. Hívásban lévő app (amely közben a mikrofont is használja) csak akkor kerül tapre, ha a felhasználó állítja. |
+
+### Copilot és Cursor a munkamenetek között (AI)
+
+| # | Követelmény |
+|---|-------------|
+| CS-35 | (CS-1 bővítése) **GitHub Copilot CLI és Cursor munkamenetek:** a Sessions fülön és a notch melletti munkamenet-listában (CL-29) a Claude Code és a Codex mellett, saját ikonnal és színnel. Forrás csak helyi fájlok, a tartalmuk nélkül: Copilot: `~/.copilot/session-state/` (munkamenetenként a projekt mappája és a fájl módosítási ideje), Cursor: `~/.cursor/projects/*/agent-transcripts/` (projekt és módosítási idő). Dolgozik, amíg a munkamenet fájlja 1 percen belül változott; utána *Finished*. Kattintásra a projekt mappáját nyitja a saját appjában (Cursor), Copilotnál a Terminált. |
+| CS-36 | **Befejezés és Keep Awake:** *Settings › General* kapcsolói közé: „Tell me when Copilot finishes”, „Tell me when Cursor finishes” (alapból be, ha a mappa létezik). A befejezés felugrója a CN-10 sora, az E-46 eseménye közös (*Claude, Codex, Copilot or Cursor finished*). A Keep Awake *Until session ends* (KA-18) ezekre is vár. **Fogyasztás-kör nincs:** a Copilot és a Cursor kereteit helyben nem lehet kiolvasni, ezért az AI usage fülön és a notch melletti körben nem szerepelnek. |
+
+### Külső monitor fényereje és hangja (HUD)
+
+| # | Követelmény |
+|---|-------------|
+| H-10 | (2.3 hatókör módosítása) **Külső monitor fényereje DDC/CI-n:** a fényerőbillentyűk (és a Option+Shift finom lépés, A-3) annak a kijelzőnek a fényerejét állítják, amelyen az egér van; külső monitornál DDC/CI-n (Apple Siliconon `IOAVService`, VCP `0x10`). A HUD (H-1…) ugyanúgy jelenik meg, azon a kijelzőn. Csatlakozáskor egy olvasás eldönti, támogatja-e a monitor; az írás legfeljebb 10/mp, mindig a legutolsó értékkel (a monitor védelmére). |
+| H-11 | **Tartalék:** ha a monitor nem támogatja a DDC-t (pl. egyes HDMI-kapcsolatok), szoftveres sötétítés (gamma) 0–100%, ha a *Settings › General › Displays › Dim with software when hardware control is missing* be van kapcsolva (alap). Kilépéskor és összeomlás után a gamma visszaáll (a rendszer is visszaállítja a folyamat végén). |
+| H-12 | (H-6 módosítása) **Monitor hangszórója:** ha a hangkimenet egy HDMI/DisplayPort monitor, és a monitor DDC-n engedi (VCP `0x62`, némítás `0x8D`), a hangerőbillentyűk azt állítják, HUD-dal; különben marad a H-6. |
+| H-13 | **Settings › General › Displays:** minden kijelző egy sora a nevével (EDID, átnevezhető), egy fényerő-csúszkával és a vezérlés módjával („Hardware”, „Software”, „Not supported”). A Home *Brightness* csempéje (ha van) a beépített kijelző mellett a külsőket is mutatja. |
+
+### Ablakok illesztése (Window snapping)
+
+| # | Követelmény |
+|---|-------------|
+| WS-1 | **Új funkció, *Window Snapping*:** *Settings › Windows* (új oldal; a *Switcher* oldal mellé), alapból kikapcsolva. Kisegítő hozzáférés kell (az ablakot az Accessibility API mozgatja: `kAXPosition`, `kAXSize`; ez a Focus follows mouse-hoz már megvan). A kijelző látható részébe illeszt (menüsor és Dock nélkül), a beállítható réssel (*Gap*, 0–20 pt, alap 0). Teljes képernyős és rendszerablak kimarad; a nem méretezhető ablak csak középre kerülhet. *Excluded apps* lista. |
+| WS-2 | **Gyorsbillentyűk, alapból üresen:** a *Settings › Windows* oldalon minden művelethez felvehető egy gyorsbillentyű, alapból egyik sincs kiosztva (a széle-húzás, WS-3, gyorsbillentyű nélkül is működik). Műveletek: bal / jobb / felső / alsó fél, a négy negyed, bal / középső / jobb harmad, bal / jobb kétharmad, kitöltés (új Space nélkül), középre, vissza az illesztés előtti helyre, előző / következő kijelzőre azonos arányban. Ugyanazt a fél-billentyűt ismételve a méret 1/2 → 2/3 → 1/3 között vált. Egy Wingmate-gyorsbillentyűvel (pl. ⌃⌥A) ütköző kombinációt a felvétel elutasítja.
+| WS-3 | **Húzás a képernyő szélére:** az ablakot a címsoránál húzva a bal vagy jobb szélre fél, a sarkokba negyed, a felső szélre (a notchon kívül) kitöltés. Elengedés előtt a célterület áttetsző előnézete látszik a notch designjában (fekete, lekerekített, vékony szürke keret, D-52). Ablakhúzás közben a notch nem nyílik le (a fájlok ejtési zónája, FT-1, csak fájlra nyílik). Kikapcsolható: *Snap by dragging to screen edges* (alap be). |
+| WS-4 | **Visszaállítás:** az illesztett ablak előző mérete ablakonként megmarad; ha a felhasználó elhúzza az illesztett helyéről, felveszi az illesztés előtti méretét (a pointer alatt marad). ⌃⌥⌫ ugyanezt teszi a helyén. |
+| WS-5 | **Húzás módosítóval** (opcionális, alap ki): *Move windows with ⌃⌥-drag* — a módosítót nyomva az ablak bárhol megfogható és mozgatható; jobb gombbal húzva méretez. |
+| WS-6 | **Spencer:** a Spencer egész elrendezéseket állít vissza, az illesztés egyes ablakokat mozgat; nem ütköznek, egy Spencer-visszaállítás felülírja az illesztést. A swipe-os ablakváltó (AS-…) változatlan. |
+
+### Linktisztító (Clipboard)
+
+| # | Követelmény |
+|---|-------------|
+| CB-11 | **Linktisztító:** a webcímekből (csak `http`/`https`, szóköz nélküli egyetlen link) kiveszi a követő paramétereket, a többit (út, a megmaradó paraméterek sorrendje és kódolása, a `#` utáni rész) betűre változatlanul hagyja. Hálózat nélkül, helyben dolgozik; a linket nem nyitja meg és nem követi az átirányításait. A paraméter nevét kódolás nélkül hasonlítja (a `%75tm_source` is `utm_source`), érvénytelen kódolásnál a nyers alakot. Ha minden paraméter kimegy, a `?` is. |
+| CB-12 | **Beépített szabályok, minden oldalon:** minden `utm_` kezdetű név, valamint `fbclid`, `gclid`, `dclid`, `gbraid`, `wbraid`, `msclkid`, `yclid`, `mc_cid`, `mc_eid`, `igshid`, `twclid`, `ttclid`, `li_fat_id`, `mkt_tok`, `_hsenc`, `_hsmi`, `__twitter_impression`, `fb_action_ids`, `fb_action_types`, `fb_source`, `mibextid`. **Oldalanként** (a domain és minden aldomainje; a szabályok összeadódnak): YouTube és youtu.be: `si`, `pp`, `feature`, `kw`; X és Twitter: `s`, `t`, `cn`, `src`, `refsrc`, `ref_src`, `ref_url`; Instagram: `igsh`; Spotify: `si`; Reddit: `correlation_id`, `ref_campaign`, `ref_source`, `rdt`, `share_id`, `_branch_match_id`, `$deep_link`, `$3p`, `$original_url`; TikTok: `u_code`, `preview_pb`, `_d`, `_t`, `_r`, `timestamp`, `user_id`, `share_app_name`, `share_iid`. Az oldalhoz kötés azért kell, mert ugyanaz a név máshol valódi adat (a `t` a YouTube-on a lejátszási pozíció, az X-en követő). |
+| CB-13 | **Automatikusan másoláskor:** *Settings › Clipboard › Clean links when copied* (alapból **ki**; a kézi tisztítás, CB-14, mindig elérhető). Ha a vágólapra egyetlen link kerül, és van mit kivenni, a Wingmate a tisztított linket teszi vissza (szövegként és URL-ként, a link előnézeti adatát is átírva), és a vágólap-előzménybe (CB-1) már a tisztított kerül. Nem nyúl hozzá, ha a vágólapon a linken kívül más tartalom is van (kép, fájl, fájlígéret, dokumentum, pl. a böngésző „Copy Image”-e), ha az app titkosnak vagy átmenetinek jelölte (`org.nspasteboard.ConcealedType`, `TransientType`, pl. jelszókezelő), vagy ha a Wingmate maga írta. A *Apps to skip* listán lévő app másolása kimarad. Visszajelzés nincs (csendes), a naplóba csak a kivett paraméterek száma kerül, a link nem. |
+| CB-14 | **Kézzel:** a vágólap-előzmény link elemének jobb klikkes menüjében **Clean Link** (csak ha van mit kivenni): a tisztított változat új elemként a lista elejére és a vágólapra kerül. A Home-on egy *Clean Link* csempe (1×1 és 2×1): kattintásra a vágólapon lévő linket tisztítja, és 2 mp-ig kiírja, mit vett ki („Removed utm_source, fbclid”), vagy hogy „Nothing to clean” / „No link on the clipboard”. |
+| CB-15 | **Saját szabályok:** *Settings › Clipboard › Link cleaning rules*: csoportonként (*All sites*, majd oldalanként) a nevek kapcsolókkal (a beépített kikapcsolható, a saját törölhető), oldalanként egy főkapcsolóval. *Add name* (egy paraméternév, `=` nélkül, szóköz nélkül) és *Add site* (domain vagy bemásolt link, ebből a domain lesz a kulcs). A változás a beépített listához képesti különbségként tárolódik, így egy későbbi verzió új beépített nevei is érvényesek lesznek. Alatta egy próbamező: link be, alatta a tisztított és a kivett nevek. A szabályok a beállítás-exportba (4ő-V) bekerülnek. |
+| CB-16 | **Tesztek** őrzik: a `t` csak az X-en megy ki, a YouTube-on marad; a `#` utáni rész és a megmaradó paraméterek kódolása változatlan; jelszókezelő és kép mellett álló link nem íródik át; kódolt név (`%75tm_source`) is kimegy. |
+
+### Közös
+
+| # | Követelmény |
+|---|-------------|
+| E-50 | (E-46 bővítése) **Új felugró-események:** *Tray › Download progress* (FT-23), *Screenshots › Watched area* (WA-5); a *Claude or Codex finished* neve *AI session finished* lesz, és a Copilotot és a Cursort is lefedi (CS-36). |
+| WN-11 | **Dokumentáció a fentiekhez:** minden tételhez sor a `docs/HELP.md`-ben (felhasználói nyelven), a módosult beállítás- és gesztushelyekhez a bemutató lépései és a modultippek (OB-14…OB-29: Music – forrás, dalszöveg, Mixer; Tray – Convert To; Screenshots – új módok; Clipboard – Clean Link; új Home csempe: Clean Link), What's new sor (WN-4) a kiadott verzióhoz, és CHANGELOG-bejegyzés. Az új engedély (`NSAudioCaptureUsageDescription`) a `project.yml`-be kerül, és a *Settings › Permissions* listájában a Music modulnál jelenik meg. |
+
 ---
 
 ## 5. Nyitott kérdések
