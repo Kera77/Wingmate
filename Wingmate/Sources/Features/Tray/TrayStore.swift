@@ -105,6 +105,8 @@ final class TrayStore {
     private let defaults: UserDefaults
     /// Wingmate's own tray folder, where files without a lasting place are copied (spec FT-2).
     let folder: URL
+    /// Change Extension and Convert To (spec FT-24…FT-26).
+    let fileActions = TrayFileActions()
 
     init(defaults: UserDefaults = .standard, folder: URL? = nil) {
         self.defaults = defaults
@@ -213,7 +215,7 @@ final class TrayStore {
     }
 
     /// "name.ext", or "name 2.ext" if taken.
-    static func freeName(for name: String, in folder: URL) -> URL {
+    nonisolated static func freeName(for name: String, in folder: URL) -> URL {
         let base = (name as NSString).deletingPathExtension
         let ext = (name as NSString).pathExtension
         var candidate = folder.appendingPathComponent(name)

@@ -55,7 +55,11 @@ struct TrayFeatureView: View {
                 .contentShape(Rectangle())
                 .onHover { store.isOverTabs = $0 }
             grid
+            if store.fileActions.state != .idle {
+                TrayFileActionsBar(actions: store.fileActions)
+            }
         }
+        .animation(.smooth(duration: 0.2), value: store.fileActions.state == .idle)
         .padding(.horizontal, 16)
         .padding(.top, 6)
         .padding(.bottom, 10)
@@ -157,6 +161,19 @@ struct TrayFeatureView: View {
             Button("Quick Look") { TrayQuickLook.shared.toggle(url) }
             Button("Open") { NSWorkspace.shared.open(url) }
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+            Divider()
+            // spec FT-24, FT-25
+            Button("Change Extension…") { store.fileActions.startRenaming(url) }
+            let targets = FileConversion.targets(for: url)
+            if !targets.isEmpty {
+                Menu("Convert To") {
+                    ForEach(targets, id: \.self) { target in
+                        Button(url.pathExtension.lowercased() == "gif" ? "\(target.title) (first frame)" : target.title) {
+                            store.fileActions.convert(url, to: target, store: store)
+                        }
+                    }
+                }
+            }
             if let trayItem {
                 Button("Remove from Tray") { store.remove(trayItem) }
             }
