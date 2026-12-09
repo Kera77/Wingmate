@@ -11,7 +11,8 @@ enum AISessionLogs {
         let logged = [AIProvider.claude, .chatgpt].contains { provider in
             recentLogs(of: provider, now: now).contains { isAtWork(provider, log: tail(of: $0)) }
         }
-        return logged || geminiAtWork(lastWritten: GeminiUsage.lastWritten(), now: now)
+        // Copilot and Cursor sessions count too (spec CS-36).
+        return logged || geminiAtWork(lastWritten: GeminiUsage.lastWritten(), now: now) || OtherAgentLogs.anyAtWork(now: now)
     }
 
     /// agy keeps its conversations in databases Wingmate does not read: one written within the last

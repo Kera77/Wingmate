@@ -223,6 +223,12 @@ private struct GeneralSettingsView: View {
                     }
                 Toggle("Tell me when Codex (ChatGPT) finishes", isOn: $codexHook)
                     .onChange(of: codexHook) { _, enabled in setCodexHook(enabled) }
+                // spec CS-36
+                ForEach(OtherAgent.allCases.filter(\.isInstalled), id: \.self) { agent in
+                    Toggle("Tell me when \(agent.title) finishes", isOn: Binding(
+                        get: { OtherAgentService.shared.tells(agent) }, set: { OtherAgentService.shared.setTells(agent, $0) }
+                    ))
+                }
                 Toggle("Tell me when Claude Code asks a question", isOn: $questionHook)
                     .onChange(of: questionHook) { _, enabled in
                         setQuestionHook(enabled)
