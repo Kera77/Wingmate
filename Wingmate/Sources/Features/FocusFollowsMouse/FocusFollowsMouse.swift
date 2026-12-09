@@ -61,8 +61,10 @@ final class FocusFollowsMouse {
         else { return }
         let windows = WindowPicker.screenWindows(from: info)
         if !afterLettingGo, letGoIfWingmateHoldsKeys(windows: windows) { return }
-        if isOverNotch() {
-            logSkip("the pointer is on the notch")
+        // The password pop-up closes when its app loses the focus: only a click moves it (spec F-21).
+        if let reason = FocusRules.hasPasswordPopup(in: windows) ? "the password pop-up is open"
+            : isOverNotch() ? "the pointer is on the notch" : nil {
+            logSkip(reason)
             return
         }
         if NSApp.windows.contains(where: FocusRules.takesKeyboard) {

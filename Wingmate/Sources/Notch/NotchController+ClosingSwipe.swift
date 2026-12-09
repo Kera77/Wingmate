@@ -9,7 +9,8 @@ extension NotchController {
     /// A swipe up over the module closes the notch; a list with more below scrolls instead.
     /// - Returns: true when the swipe closed it.
     func closesBySwipe(_ event: NSEvent) -> Bool {
-        guard !model.isPinned, !model.isShowingSettings, !model.isShowingToggles, !model.isShowingOverlayPage, !model.isArrangingHome
+        // A pinned panel closes too (spec N-46).
+        guard !model.isShowingSettings, !model.isShowingToggles, !model.isShowingOverlayPage, !model.isArrangingHome
         else { return false }
         if event.phase.contains(.began) {
             let free = isFreeForClosingSwipe

@@ -60,6 +60,21 @@ struct WebNotificationsTests {
         #expect(!WebNotificationSource.isWebApp("com.apple.safari.webapp"))
     }
 
+    /// Spec GW-38: the native Google Chat app is a Google Chat web app with chat.google.com's notifications.
+    @Test func nativeGoogleChatAppCountsAsTheWebApp() throws {
+        #expect(GoogleChatWebService.isChatApp(bundleID: "local.gchat.GoogleChat", name: "Google Chat"))
+        #expect(GoogleChatWebService.isChatApp(bundleID: "com.apple.Safari.WebApp.ABC", name: "Chat"))
+        #expect(!GoogleChatWebService.isChatApp(bundleID: "com.apple.Safari.WebApp.ABC", name: "Gmail"))
+        #expect(WebNotificationSource.isWebApp("local.gchat.googlechat"))
+        let data = try PropertyListSerialization.data(
+            fromPropertyList: ["req": ["titl": "Jane Doe", "body": "Hi"]], format: .binary, options: 0
+        )
+        let note = try #require(NotificationParser.parse(recordID: 1, appIdentifier: "local.gchat.googlechat", data: data))
+        #expect(note.site == "chat.google.com")
+        #expect(note.isFromBrowser)
+        #expect(NotificationApp.isDefaultEnabled(identifier: "local.gchat.googlechat", name: "Google Chat"))
+    }
+
     @Test func onlyTheDefaultBrowsersNotificationsPass() {
         let chrome = "com.google.chrome"
         #expect(WebNotificationSource.isFromOtherBrowser("app.zen-browser.zen", defaultBrowser: chrome))

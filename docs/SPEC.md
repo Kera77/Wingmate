@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.32 elfogadva** · Utolsó módosítás: 2026-12-09 (v1.32.5)
+> Állapot: **v1.32 elfogadva** · Utolsó módosítás: 2026-12-09 (v1.32.6)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -75,6 +75,7 @@
 | N-43 | (v1.30.2, N-37 módosítása) **Középről, gyorsan nyílik:** a csukott notchból nyitáskor a keret először (egy rajzolásra, láthatatlanul) a hardveres notch méretére és helyére áll, és onnan **mindkét oldalra egyformán** szélesedik és nyílik le; eddig a csukott, aszimmetrikus sor helyéről indult, ezért kicsit oldalról nyílt. A nyitás rugója kb. 0,13 s (eddig 0,17). *Reduce motion* mellett marad a régi. |
 | N-44 | (v1.30.4, hiba, N-14 és N-38 javítása) **Tétlenség után is azonnal nyílik:** a notch (és a rá épülő ablakváltó lenyílója) nyitáskor nem várja meg a naptár eseményeinek újraolvasását: ha az utolsó olvasás 60 mp-nél régebbi, az EventKit-lekérdezés a háttérben fut, és az eredménye utólag frissíti a nézetet. Eddig a fő szálon futott, és pár perc szünet után akár 1 mp-ig is visszatartotta az első nyitást (a következő nyitások már gyorsak voltak). |
 | N-45 | (v1.31.1, hiba, N-36 javítása) **Első nyitás után is csuk a felfelé swipe:** a notchot lenyitó swipe maradék (lendület) eseményei nem számítanak egy lista görgetésének, így a nyitás után azonnal indított felfelé swipe is becsukja a notchot. Eddig az első nyitás után 0,7 mp-ig (gyors egymásutánban gyakran) hatástalan volt, modulváltás után működött. Csak a mutató alatt még lefelé görgethető listán kezdett swipe számít görgetésnek. |
+| N-46 | (v1.32.6, N-36 módosítása) **Rögzített notch is csuk:** a két ujjas felfelé swipe (pöccintés) a lakattal rögzített (pinelt) modult is becsukja, a rögzítés feloldódik. A beállításokat és a Toggles oldalt továbbra sem csukja. |
 
 > Javaslat (nem kötelező): *Nyitási késleltetés* beállítás (alapból 0 s), ha a véletlen nyitások zavarnak, például amikor a menüsor közepére mész az egérrel.
 
@@ -484,6 +485,7 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | F-18 | (v0.102) (hiba) **Nem gépelős modulnál is elenged:** ha a Wingmate aktív app lett (pl. kattintás vagy menü után a System modulban), de egyik ablaka sem kéri a billentyűzetet, a lenyomott billentyűk eddig némán elvesztek, és a fókusz nem ment át a másik ablakra. Mostantól, ha az egér a lenyitott notch-on kívül egy ablakon megáll, a Wingmate elengedi a billentyűzetet, és az ablak (akkor is, ha a macOS szerint már ő a fókuszált) valóban megkapja. Amíg egy Wingmate-menü nyitva van, nem enged el. |
 | F-19 | (hiba) **A notch fölött nem vált:** amíg az egér a nyitott notch panelje fölött van (vagy a becsukott notch egy lenyílóján, értesítésén), a fókusz nem megy át a mögötte lévő ablakra, akkor sem, ha a notch épp nem kéri a billentyűzetet; csak ha az egér elhagyta a notch-ot. |
 | F-20 | (v1.18.1, hiba) **Egymást fedő ablakok:** ha az egér egy olyan ablakra ér, amely a fókuszban lévő ablak **mögött** van és azzal átfedésben áll (pl. VS Code és a Claude app egymáson), a fókusz nem megy át: köztük csak kattintás vált. Egymás mellett álló (legfeljebb 40 pontnyira érintkező) ablakoknál marad a követés. Napló: `focus.log` „behind the focused one”. |
+| F-21 | (v1.32.6, hiba) **Jelszó-felugró:** amíg a jelszó AutoFill felugrója (bármely appban, vagy a böngésző jelszókiterjesztéséé) a képernyőn van, a fókusz nem követi az egeret: a felugró nem tűnik el, csak kattintás vált. Napló: `focus.log` „the password pop-up is open”. |
 
 ---
 
@@ -1098,6 +1100,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | GW-35 | (v1.19.5, hiba, GW-22 módosítása) **Google Chat szám mindenhol:** a Google Chat jelvény száma a webapp olvasatlan összegének és a Dock-jelvény számának a **nagyobbika** (a Dock a követett szálakat és említéseket is számolja, amelyeket az oldalsáv nem jelöl), így a webapp-olvasás nem rejti el a jelvényt, ha a Dock olvasatlant mutat. Ugyanez a szám áll a Notifications modul **Google Chat** füle mellett (mint a Beeper és a Mail mellett) és a Home **Unread** csempéjén. A jelvény hover-listája az olvasatlan beszélgetések, ha a webapp mutat ilyet, különben a szokásos értesítéslista. |
 | GW-36 | (v1.23.1, hiba, GW-30 kiegészítése) **Olvasás után is vissza a Kezdőlapra:** ha a Wingmate csak olvasásra nyitott meg egy beszélgetést a webappban (kártya megnyitása, pipa), a kártya vagy a notch bezárása után a háttérben visszaviszi a webappot a **Kezdőlapra**. Eddig a beszélgetés nyitva maradt, így az oda érkező új üzeneteket a Google olvasottnak vette, és a Kezdőlap-lista (GW-21) sem volt olvasható. Nem lép vissza, ha a webapp van előtérben, vagy közben másik beszélgetés nyílt meg benne. |
 | GW-37 | (v1.30.2, hiba, GW-17, GW-5c és GW-36 javítása) **Nincs véletlen olvasás:** a Wingmate csak **szándékos** megnyitásra nyit meg egy beszélgetést a Google Chat webappban: kattintásra a kártyára, vagy kattintással/pinch-csel/swipe-pal a notch-on a jelzés alatt. Hoverrel nyíló notch (a jelzés fölött áthaladó mutató) és a magától nyitva mutatott egyetlen kártya **nem olvas** (ott a „N unread” látszik; az egyetlen kártyára kattintva töltődik be). A Kezdőlapra lépés (GW-36) akkor is megtörténik, ha a beszélgetés 6 mp alatt nem jelent meg, kivéve ha közben más beszélgetés van nyitva vagy a webapp előtérben van; minden háttérbeli megnyitás és a maradás oka a naplóba kerül (név nélkül). Olvasatlanra visszajelölni a háttérben továbbra sem lehet (GW-17c). |
+| GW-38 | (v1.32.6) **Natív Google Chat app:** a *Google Chat.app* (bundle ID `local.gchat.GoogleChat`, WKWebView a chat.google.com-mal) ugyanúgy forrás, mint a Safari webapp: olvasás (GW), háttérbeli válasz, értesítései chat.google.com-forrásként és webappként (E-13d) számítanak, alapból bekapcsolva; a Google Chat-ugrás (E-11d) a címet nyitja meg benne. Ha mindkettő fut, a natív app nyer. A felismerés egy közös függvényben van. A badge a natív app Dock-címkéjét olvassa, ha *Settings › Badges* alatt fel van véve (GW-35). |
 
 ## 4ä. AI modul: Claude és ChatGPT (v0.42)
 
@@ -1396,6 +1399,7 @@ Az alkalmazásváltó (4ö) mintájára, de a gyorsbillentyűs modulok között.
 | QS-16 | (v0.107) **Mindig a legutóbbin indul (QS-11 módosítása):** a swipe-up modulválasztó induláskor mindig a sorból **legutóbb megnyitott** modult jelöli ki, akkor is, ha az épp nyitva van a notchban (eddig ilyenkor az előtte lévőt). A választóból kiválasztott modul azonnal a legutóbbi lesz, akkor is, ha épp az volt nyitva. |
 | QS-17 | (v0.107) **Haptika a választóban:** a swipe-up modulválasztóban az ujjak oldalra mozgatásával minden kijelölés-lépés ugyanolyan haptikus visszajelzést ad, mint a modulváltás (ha a haptika be van kapcsolva). |
 | QS-18 | **Haptika a swipe-upra és a Module strip-szerű lista (QS-10, QS-17 kiegészítése):** a felfelé swipe maga is haptikus visszajelzést ad, amikor a modulsor lenyílik, vagy rövid swipe-nál, amikor a modul azonnal nyílik (ha a haptika be van kapcsolva). A *Settings › Modules › Module switcher* alatt a *Swipe-up modules* a *Modules in the strip* listával azonos kinézetű lenyíló lista: minden modul egy sor fogóval és kapcsolóval, elöl a sorban lévők a sorrendjükben, utánuk a többi; a kapcsoló felveszi (a sor végére) vagy kiveszi, húzással átrendezhető. A külön *Add a module* lista megszűnik. A kikapcsolt modul neve mellett „(Off)”. |
+| QS-19 | (v1.32.6, hiba, QS-18 módosítása) **Egy haptika a swipe-upra:** a modulválasztó felfelé swipe-ja egyetlen haptikát ad (csukott notchnál a lenyílásé, nyitott modulnál egy modulváltás-haptika); a modul megnyitása elengedéskor nem ad újat. Ezután csak a kijelölés továbblépése a kezdő modulról ad haptikát (QS-17). |
 
 ## 4ő++++++. Beállítások egységes designja (v0.95)
 
@@ -2286,6 +2290,7 @@ A Vorssaint (nyílt forrású menüsor-app, GPL) funkcióiból a notch-koncepci�
 | SC-18 | (v1.32.5, hiba, SC-2 bővítése) **Pin-es modul kiválasztva is rögzít:** ha a nyitott notchban egy *Pin*-nel jelölt modulra lépek (ikon, swipe, csempe), a notch rögzül, és a lakat **kéken, zárva** látszik (eddig csak a gyorsbillentyű rögzített, és a lakat nyitva maradt). Másik modulra lépve a rögzítés megy (SC-15). |
 | FT-30 | (v1.32.5, hiba, FT-27 és FT-28 módosítása) **Átnevezés középen, mint a Finderben:** *Rename*-re a fájl ikonja a rácsból **középre emelkedik**, a többi fájl mögötte elmosva látszik; alatta a mező a **teljes nevet** mutatja (több sorba törve, mindig kifér), és csak a név van **kijelölve (kék)**, a kiterjesztés nem; a kiterjesztés is átírható, ha kijelölöm. Enter ment, Esc vagy kattintás mellé elveti; utána a fájl animálva visszakerül a helyére. (Hiba volt: a mutató alatti fájl elvette a billentyűzetet a mezőtől, ezért nem lehetett írni.) |
 | FT-31 | (v1.32.5, FT-29 módosítása) **Oldalsávok simán:** a Convert és AirDrop sáv fölé húzott fájl mellett nem jelenik meg a zöld „+” jel; a Convert sáv ugrás nélkül, folyamatosan nyílik ki oldalra, mint az AirDrop. |
+| FT-32 | (v1.32.6, hiba) **Húzás közben nincs kiemelés:** amíg egy fájl húzás alatt van (vagy az egérgomb lenyomva), a Tray fájljai, amelyek fölött a mutató áthalad, nem emelkednek ki és nem írják ki a nevüket; ez csak sima hoverre történik. |
 
 ---
 
@@ -2335,6 +2340,7 @@ Jelenleg nincs.
 | **v0.18** | Hangerő/fényerő HUD a notch mellett, a macOS-kijelző helyett; AI session gomb; beírható előjelzés; beillesztés |
 | **v0.19** | Jegyzet-formázás és billentyűparancsok; számos, éles kör; villogásmentes HUD-ikon; bejelentés bezárásának javítása |
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
+| **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
 | **v1.32.4** | Teszt build: zene-bejelentés felfelé pöccintéssel, széles borító a helyén (MU-18, MU-19); Timer perc mező nyilakkal, gépelhető (TM-26); Stats csempék átrendezése és elrejtése (SY-19); éles csemperácsok (D-54); Tray átnevezésnél a kiterjesztés marad (FT-28), Convert és AirDrop oldalsáv húzás közben (FT-29); Mixer csempe (QT-20). |
 | **v1.32.3** | Teszt build: zene-bejelentés notchba csukódó animációja, élő hangerő szín nélkül, Lyrics és élő sávok törölve (MU-14…MU-17); Tray Rename, Change Extension almenü, több Convert To (FT-27); fényerő Displays csempén és az iPad menüben (H-14, SY-18, TB-13); bukott deploy 5 perc után eltűnik (CS-37). |

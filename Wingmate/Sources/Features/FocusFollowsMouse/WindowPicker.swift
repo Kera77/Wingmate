@@ -11,6 +11,8 @@ struct ScreenWindow: Equatable, Sendable {
     /// 0 = normal windows; menus, the Dock, the menu bar etc. are above.
     let layer: Int
     let alpha: Double
+    /// The owning process's name.
+    var owner = ""
 }
 
 /// Pure choice of the window under the pointer (spec F-2).
@@ -44,7 +46,8 @@ enum WindowPicker {
                 pid: pid,
                 bounds: bounds,
                 layer: entry[kCGWindowLayer as String] as? Int ?? 0,
-                alpha: entry[kCGWindowAlpha as String] as? Double ?? 1
+                alpha: entry[kCGWindowAlpha as String] as? Double ?? 1,
+                owner: entry[kCGWindowOwnerName as String] as? String ?? ""
             )
         }
     }
@@ -66,6 +69,14 @@ enum FocusRules {
     static func hasOpenMenu(in windows: [ScreenWindow], ownPID: pid_t) -> Bool {
         windows.contains { $0.pid == ownPID && $0.layer == popUpMenuLayer }
     }
+
+    /// The password AutoFill pop-up (any app, or a browser's password extension) is on screen:
+    /// focus stays where it is, so the pop-up does not close; a click still switches (spec F-21).
+    static func hasPasswordPopup(in windows: [ScreenWindow]) -> Bool {
+        windows.contains { passwordPopupOwners.contains($0.owner) && $0.alpha > 0.01 }
+    }
+
+    static let passwordPopupOwners: Set<String> = ["AutoFillPanelService", "PasswordManagerBrowserExtensionHelper"]
 
     /// `kCGPopUpMenuWindowLevel`.
     static let popUpMenuLayer = Int(CGWindowLevelForKey(.popUpMenuWindow))

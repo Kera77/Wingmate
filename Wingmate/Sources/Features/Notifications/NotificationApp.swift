@@ -52,7 +52,7 @@ struct NotificationApp: Identifiable {
         if systemName(for: identifier) != nil { return true }
         let identifier = identifier.lowercased()
         let name = name.lowercased()
-        if identifier.contains("beeper") { return true }
+        if identifier.contains("beeper") || identifier == WebNotificationSource.googleChatApp { return true }
         return identifier.contains("webapp") && (name.contains("gmail") || name.contains("google chat"))
     }
 }

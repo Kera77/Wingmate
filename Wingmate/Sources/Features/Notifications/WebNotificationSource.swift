@@ -45,11 +45,15 @@ enum WebNotificationSource {
         return lowered.hasPrefix("com.apple.webkit") || lowered.hasPrefix("com.apple.safari.webpush")
     }
 
+    /// The native Google Chat app (a WKWebView around chat.google.com), lower case as Notification
+    /// Center records it (spec GW-38).
+    static let googleChatApp = "local.gchat.googlechat"
+
     /// An installed web app (Safari "Add to Dock", a Chrome or Ardia app): its page closes its own
     /// notifications too, read or not (spec E-13d).
     static func isWebApp(_ identifier: String) -> Bool {
         let lowered = identifier.lowercased()
-        return lowered.hasPrefix("com.apple.safari.webapp.") || lowered.hasPrefix("com.google.chrome.app.")
+        return lowered == googleChatApp || lowered.hasPrefix("com.apple.safari.webapp.") || lowered.hasPrefix("com.google.chrome.app.")
             || lowered.hasPrefix("com.ardia.browser.app.")
     }
 

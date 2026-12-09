@@ -14,6 +14,8 @@ enum GoogleChatJump {
         let conversation = conversationName(from: title)
         let webApp = chatApp.lowercased().hasPrefix("com.apple.safari.webapp")
             ? NSWorkspace.shared.urlForApplication(withBundleIdentifier: chatApp) : nil
+        // The native app opens chat.google.com in its own window (spec GW-38).
+        let isNative = chatApp.lowercased() == WebNotificationSource.googleChatApp
         guard let appURL = webApp ?? TypedReply.appURL(for: sourceApp),
               let bundleID = Bundle(url: appURL)?.bundleIdentifier
         else { return try fail(text, "Google Chat could not be opened.") }
@@ -26,7 +28,7 @@ enum GoogleChatJump {
             NSWorkspace.shared.open([chatURL], withApplicationAt: appURL, configuration: configuration) { _, _ in }
         }
         guard await TypedReply.waitUntilFrontmost(bundleID) else { return try fail(text, "Google Chat didn't come to the front.") }
-        await waitForChat(bundleID, isWebApp: webApp != nil)
+        await waitForChat(bundleID, isWebApp: webApp != nil || isNative)
 
         // ⌘⇧K: find a person, group or space; the name; Return opens it.
         let fieldBefore = AXRead.focusedField(of: bundleID)
