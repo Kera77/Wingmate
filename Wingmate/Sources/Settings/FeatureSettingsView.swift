@@ -82,7 +82,9 @@ struct FeatureSettingsView: View {
     @ViewBuilder private var musicOptions: some View {
         Toggle("Cover beside the notch", isOn: $settings.showsNowPlaying)
             .disabled(!settings.isEnabled(.music))
-            .help("Show what Spotify plays beside the closed notch; hovering it opens Music")
+            .help("Show what plays beside the closed notch; hovering it opens Music")
+        MusicPlayerOptions()
+            .disabled(!settings.isEnabled(.music))
     }
 
 }

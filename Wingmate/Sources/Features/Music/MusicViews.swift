@@ -73,9 +73,10 @@ struct MusicFeatureView: View {
     private var empty: some View {
         VStack(spacing: 8) {
             Image(systemName: "music.note").font(.notch(size: 18))
-            Text(SpotifyClient.isRunning ? "Nothing is playing in Spotify" : "Spotify is not running")
+            Text("Nothing is playing")
                 .font(.notch(size: 12, weight: .medium))
-            Button(SpotifyClient.isRunning ? "Show Spotify" : "Open Spotify") { SpotifyClient.open() }
+            // The chosen player, never starting playback (spec MU-13).
+            Button("Open \(MusicPlayerSettings.shared.playerName)") { MusicPlayerSettings.shared.openPlayer() }
                 .buttonStyle(.notch)
                 .font(.notch(size: 11, weight: .semibold))
                 .padding(.horizontal, 10)
@@ -89,18 +90,12 @@ struct MusicFeatureView: View {
         GeometryReader { proxy in
             let side = min(proxy.size.height - 16, proxy.size.width * 0.4)
             HStack(spacing: 16) {
-                Button { SpotifyClient.open() } label: {
-                    MusicArtwork(image: service.artwork, cornerRadius: AppleStyle.corner(10))
-                        .frame(width: side, height: side)
-                        .shadow(color: service.tint.color.opacity(0.35), radius: 12)
-                }
-                .buttonStyle(.notch)
-                .help("Show Spotify")
+                MusicCoverOrLyrics(service: service, playing: playing, side: side)
                 VStack(alignment: .leading, spacing: 8) {
                     titles(playing)
                     MusicProgressBar(service: service, duration: playing.duration)
                     MusicControls(service: service, playing: playing)
-                    MusicVolumeRow(service: service, volume: playing.volume)
+                    MusicVolumeRow(service: service, volume: playing.volume, hasVolume: playing.hasSpotifyControls)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -182,11 +177,13 @@ struct MusicControls: View {
     var body: some View {
         HStack(spacing: compact ? 12 : 18) {
             toggle("shuffle", isOn: playing.isShuffling, help: "Shuffle", action: service.toggleShuffle)
+                .opacity(playing.hasSpotifyControls ? 1 : 0).disabled(!playing.hasSpotifyControls)
             button("backward.fill", size: compact ? 12 : 16, help: "Previous", action: service.previous)
             button(playing.isPlaying ? "pause.fill" : "play.fill", size: compact ? 16 : 22, help: playing.isPlaying ? "Pause" : "Play",
                    action: service.playPause)
             button("forward.fill", size: compact ? 12 : 16, help: "Next", action: service.next)
             toggle("repeat", isOn: playing.isRepeating, help: "Repeat", action: service.toggleRepeat)
+                .opacity(playing.hasSpotifyControls ? 1 : 0).disabled(!playing.hasSpotifyControls)
         }
         .frame(maxWidth: .infinity)
     }
@@ -223,19 +220,25 @@ struct MusicControls: View {
 struct MusicVolumeRow: View {
     var service: MusicService
     let volume: Int
+    /// Only Spotify's own volume can be set (spec MU-12).
+    var hasVolume = true
     @State private var level: Double = 0
     @State private var isEditing = false
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "speaker.fill").font(.notch(size: 10)).foregroundStyle(Color.white.level(0.5))
-            Slider(value: $level, in: 0...100) { editing in
-                isEditing = editing
-                if !editing { service.setVolume(Int(level.rounded())) }
+            if hasVolume {
+                Image(systemName: "speaker.fill").font(.notch(size: 10)).foregroundStyle(Color.white.level(0.5))
+                Slider(value: $level, in: 0...100) { editing in
+                    isEditing = editing
+                    if !editing { service.setVolume(Int(level.rounded())) }
+                }
+                .controlSize(.mini)
+                .tint(service.tint.color)
+                Image(systemName: "speaker.wave.3.fill").font(.notch(size: 10)).foregroundStyle(Color.white.level(0.5))
+            } else {
+                Spacer(minLength: 0)
             }
-            .controlSize(.mini)
-            .tint(service.tint.color)
-            Image(systemName: "speaker.wave.3.fill").font(.notch(size: 10)).foregroundStyle(Color.white.level(0.5))
             MusicOutputMenu(outputs: service.outputs)
             MusicHideMenu(hiding: service.hiding, service: service)
         }
@@ -289,7 +292,7 @@ struct MusicDropdown: View {
     var body: some View {
         if let playing = service.nowPlaying {
             HStack(spacing: 12) {
-                Button { SpotifyClient.open() } label: {
+                Button { MusicPlayerSettings.openApp(of: playing) } label: {
                     MusicArtwork(image: service.artwork, cornerRadius: AppleStyle.corner(8)).frame(width: 96, height: 96)
                 }
                 .buttonStyle(.notch)
@@ -299,7 +302,7 @@ struct MusicDropdown: View {
                     Text(playing.artist).font(.notch(size: 11)).foregroundStyle(Color.white.level(0.6)).lineLimit(1)
                     MusicProgressBar(service: service, duration: playing.duration)
                     MusicControls(service: service, playing: playing, compact: true)
-                    MusicVolumeRow(service: service, volume: playing.volume)
+                    MusicVolumeRow(service: service, volume: playing.volume, hasVolume: playing.hasSpotifyControls)
                 }
             }
             .padding(.horizontal, 12)
