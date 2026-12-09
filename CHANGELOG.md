@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.32.1] - 2026-12-09
+
+Test build.
+
 ### Added
 - Music plays from any player through the Mac's Now Playing (Apple Music, browsers…), with a preferred player for the empty state and an opt-in Lyrics view on the cover from lrclib (MU-11–MU-14). Music tip and help updated.
 - Live bars on the cover beside the notch from a Core Audio process tap, Simple or Off (MU-15); new System Audio Recording permission, listed in Settings › Permissions.
