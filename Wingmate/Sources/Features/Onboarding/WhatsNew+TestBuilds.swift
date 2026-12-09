@@ -3,6 +3,12 @@ import Foundation
 extension WhatsNew {
     /// The test builds after 1.32.0, newest first; merged into one entry at the next public release (spec WN-4).
     static let testBuilds132: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.32.2", sections: [
+            WhatsNewSection(title: "Music", symbol: "music.note", items: [
+                WhatsNewItem(symbol: "wrench.and.screwdriver", title: "Starts again",
+                             text: "Wingmate opens normally again with the new music features.")
+            ])
+        ]),
         WhatsNewRelease(version: "1.32.1", sections: [
             WhatsNewSection(title: "Music", symbol: "music.note", items: [
                 WhatsNewItem(symbol: "play.circle", title: "Any player",
