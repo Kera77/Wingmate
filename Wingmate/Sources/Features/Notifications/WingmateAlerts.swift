@@ -27,6 +27,8 @@ enum WingmateAlert: String, CaseIterable, Sendable {
     case track
     case meeting
     case download
+    case downloadProgress
+    case watch
     case timer
     case pomodoro
     case spencer
@@ -40,10 +42,12 @@ enum WingmateAlert: String, CaseIterable, Sendable {
         case .aiUsage: "AI usage"
         case .batteries: "Batteries charged"
         case .aiAnswered: "Answer ready"
-        case .aiFinished: "Claude or Codex finished"
+        case .aiFinished: "AI session finished"
         case .track: "New track"
         case .meeting: "Meeting soon"
         case .download: "Download finished"
+        case .downloadProgress: "Download progress"
+        case .watch: "Watched area"
         case .timer: "Timer finished"
         case .pomodoro: "Pomodoro phase done"
         case .spencer: "Layout switch"
@@ -61,9 +65,9 @@ enum WingmateAlert: String, CaseIterable, Sendable {
         case .aiFinished: .claudeSessions
         case .track: .music
         case .meeting: .calendar
-        case .download: .tray
+        case .download, .downloadProgress: .tray
         case .timer, .pomodoro: .tools
-        case .spencer, .updates: nil
+        case .spencer, .updates, .watch: nil
         }
     }
 
@@ -72,12 +76,13 @@ enum WingmateAlert: String, CaseIterable, Sendable {
         switch self {
         case .spencer: "Spencer"
         case .updates: "Wingmate"
+        case .watch: "Screenshots"
         default: module?.title ?? "Wingmate"
         }
     }
 
     /// A new track has nothing to list: it pops up or not (spec E-45).
-    var levels: [AlertLevel] { self == .track ? [.popUp, .off] : AlertLevel.allCases }
+    var levels: [AlertLevel] { self == .track || self == .downloadProgress ? [.popUp, .off] : AlertLevel.allCases }
 
     /// Shown in this module's options (spec E-48); Batteries and AI Usage are tabs of their host.
     func belongs(to feature: FeatureID) -> Bool {

@@ -19,6 +19,8 @@ struct StickyNotice: Equatable, Sendable {
     var sourceName: String?
     /// A finished download: a download icon and a green tick, gone after 3 s (spec PV-57).
     var download: URL?
+    /// A download still running: 0…1, or -1 when its size is unknown (spec FT-21).
+    var progress: Double?
     /// A click opens this module, e.g. the Tools after a timer (spec TM-5, WX-7).
     var opens: FeatureID?
     /// Goes by itself after this many seconds (spec TM-5, WX-7).
@@ -44,6 +46,14 @@ struct StickyNotice: Equatable, Sendable {
 
     /// A swipe down has something to show (spec CN-20).
     var hasDetails: Bool { sessionName != nil || answer != nil }
+
+    /// Downloads still running beside the notch (spec FT-21, FT-22).
+    static func downloading(_ summary: DownloadProgress.Summary) -> StickyNotice {
+        StickyNotice(
+            title: "Downloading", detail: summary.line, date: Date(), symbol: "arrow.down.circle",
+            sourceName: "Downloads", progress: summary.fraction ?? -1, alert: .downloadProgress
+        )
+    }
 
     /// A download in `~/Downloads` finished (spec PV-57).
     static func downloaded(_ file: URL) -> StickyNotice {

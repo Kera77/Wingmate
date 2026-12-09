@@ -59,6 +59,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settings.isEnabled(.tray) { tray.addDownload(file) }
         notices.showDownload(file)
     }
+    /// Downloads still running stand beside the notch (spec FT-21).
+    private lazy var downloadProgress = DownloadProgress { [notices = services.notices] summary in
+        notices.showDownloadProgress(summary)
+    }
     private var menuBarPanels: [MenuBarPopoverController] = []
     private lazy var focusFollowsMouse = FocusFollowsMouse(settings: settings)
 
@@ -286,6 +290,7 @@ extension AppDelegate {
     /// Batteries, music, the stats and screenshots, with their own notifications.
     private func startDeviceAndMediaModules() {
         downloadWatcher.start()
+        downloadProgress.start()
         services.battery.onCharged = { [notifications] device in
             notifications.present(
                 title: "\(device.name) is charged", body: "100%", appIdentifier: AppInfo.bundleIdentifier, kind: .batteries

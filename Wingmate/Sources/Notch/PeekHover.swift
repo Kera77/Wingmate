@@ -57,7 +57,7 @@ extension NotchController {
         hover.set(.device, closed && devices.current != nil && devicePeekZone.contains(point), by: id)
         hover.set(.screenshot, closed && screenshots.peek != nil
             && model.geometry.keepOpenZone(for: model.geometry.screenshotPeekSize).contains(point), by: id)
-        let timedNotice = notices.notice.map { $0.stays != nil || $0.download != nil } ?? false
+        let timedNotice = notices.notice.map { $0.stays != nil || $0.download != nil || $0.progress != nil } ?? false
         hover.set(.notice, closed && timedNotice && isOverNotice, by: id)
     }
 }
