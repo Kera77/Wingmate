@@ -22,6 +22,8 @@ struct DeployProgress: Equatable, Sendable {
     static let stallAfter: TimeInterval = 30 * 60
     /// "Deployed" stays this long (spec CS-21).
     static let doneShownFor: TimeInterval = 10 * 60
+    /// A failed deploy (its `fail`) goes this long after it failed (spec CS-37).
+    static let failedShownFor: TimeInterval = 5 * 60
     /// On the usage ring only this long, then the usage is back (spec CL-24).
     static let doneOnRingFor: TimeInterval = 60
     /// The file goes after this long (spec CS-22).
@@ -144,14 +146,17 @@ struct DeployProgress: Equatable, Sendable {
         return .deploying
     }
 
-    /// Shown with its session: while it runs, failed or stuck, and ten minutes after it is done.
+    /// Shown with its session: while it runs or is stuck, five minutes after it failed, and ten
+    /// minutes after it is done.
     func isShown(now: Date) -> Bool {
+        if finished == nil, error != nil { return now.timeIntervalSince(updated) < Self.failedShownFor }
         guard let finished else { return true }
         return now.timeIntervalSince(finished) < Self.doneShownFor
     }
 
     /// On the usage ring: as with its session, but only a minute once done (spec CL-24).
     func isOnRing(now: Date) -> Bool {
+        if finished == nil, error != nil { return isShown(now: now) }
         guard let finished else { return true }
         return now.timeIntervalSince(finished) < Self.doneOnRingFor
     }

@@ -105,7 +105,7 @@ final class TrayStore {
     private let defaults: UserDefaults
     /// Wingmate's own tray folder, where files without a lasting place are copied (spec FT-2).
     let folder: URL
-    /// Change Extension and Convert To (spec FT-24…FT-26).
+    /// Rename, Change Extension and Convert To (spec FT-24…FT-27).
     let fileActions = TrayFileActions()
 
     init(defaults: UserDefaults = .standard, folder: URL? = nil) {
@@ -127,6 +127,7 @@ final class TrayStore {
             watchSelectedFolder()
         }
         refreshShownFiles()
+        fileActions.renamedFile = { [weak self] in self?.refreshShownFiles() }
         // Files also leave while the app keeps running for days (spec FT-15).
         expiryCheck = Task { [weak self] in
             while !Task.isCancelled {

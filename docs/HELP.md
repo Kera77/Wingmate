@@ -286,7 +286,7 @@ the right instead, with the session's and the week's usage and the reset time. W
 icon becomes the step it is on (for example 5/7) with one mark per step on the right half of its frame,
 from the top down, always a little apart, then a seal when deployed or a red sign when it failed. Once
 deployed the dots turn green and fade after two seconds; after a failure they stay a minute or until you
-hover. A deploy started from Codex gets a small frame of its own after it, with the same dots.
+hover. A failed deploy disappears from the sessions by itself five minutes after it failed. A deploy started from Codex gets a small frame of its own after it, with the same dots.
 Hover the icon: the full text unfolds to the right inside its frame (for example "CI and release build")
 and the list of every running session and how each one stands drops down, the current session already
 opened (while it deploys, every step with its state). Hover another row to open that one instead. When a new session starts this list drops down
@@ -352,10 +352,12 @@ app, a browser or web mail such as a Gmail attachment (dropped in a Finder folde
 change its colour. Downloads can land here too; how long files stay is in Settings › Tray. Right after
 a download the next opening of the notch shows the Tray first, with the file on top (turn it off under
 Smart opening).
-Right-click a file › Change Extension… renames the original file (a bar at the bottom asks first if
-the type changes; Undo is there for five seconds). Convert To makes a copy in another format: images
-to PNG, JPEG, HEIC or TIFF, videos to MP4, MOV or their sound only, sounds to M4A or WAV, documents to
-PDF, Word, RTF or text. While a browser downloads, a small ring beside the notch shows how far it is
+Right-click a file › Rename makes its name editable right where it shows: type the new name and press
+Return (Esc keeps the old one; Undo is there for five seconds at the bottom). Change Extension lists the
+other extensions of the same file type (such as .jpg for a .jpeg) and renames the file at once.
+Convert To makes a copy in another format: images to PNG, JPEG, HEIC, TIFF, GIF, BMP or PDF, videos to
+MP4, MOV, M4V or their sound only, sounds to M4A, WAV or AIFF, documents to PDF, Word, RTF, text or
+HTML, and a PDF to one PNG or JPEG per page or to plain text. While a browser downloads, a small ring beside the notch shows how far it is
 (with several downloads, their number and the combined share); the pop-up for it can be turned off
 in Settings › Notifications.
 
@@ -405,15 +407,12 @@ Shortcuts module can sit among them (right-click it there › Add to Tools); a c
 ### Music
 Controls what plays: Spotify, Apple Music, a browser or any other player the Mac shows in its Now
 Playing controls. Play, skip, the progress bar and the Mac's sound output work with every player;
-shuffle, repeat and the volume slider only with Spotify. The current track also shows beside the
-closed notch; the eye menu hides the cover while paused. Settings › Modules › Music picks the source
-(Automatic or Spotify only), the player that opens when nothing plays, Lyrics and the bars.
-With Lyrics on, click the cover to see the song's lines, the current one highlighted (when the song's
-synced lyrics are found online; they are kept on the Mac afterwards).
-While a song plays, four small bars on the cover's edge move with the music (Live; Simple is a plain
-animation, Off hides them). Live bars need System Audio Recording; only the loudness is read, nothing
-is recorded.
-The Mixer tab (macOS 14.2 or later) lists the apps playing sound: each gets its own volume from 0 to
+shuffle, repeat and the volume slider only with Spotify; the volume changes as you drag. The current
+track also shows beside the closed notch, its cover with a ring for how far the song is; the eye menu
+hides the cover while paused. When the track changes, its name shows for a moment, then folds back
+into the notch before the notch's usual look opens again. Settings › Modules › Music picks the source
+(Automatic or Spotify only) and the player that opens when nothing plays.
+The Mixer tab at the top of the Music module (Player | Mixer, macOS 14.2 or later) lists the apps playing sound: each gets its own volume from 0 to
 150%, a mute button and its own output, such as music on the speakers and a call on headphones.
 Wingmate remembers them per app and sets them again when the app plays next time; Reset All puts
 every app back. Right-click an app to pin it to the top. Hover the volume indicator beside the notch
@@ -449,7 +448,8 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
 - External displays (Settings › General › Displays): the brightness keys set the display under the
   pointer, also a USB-C or DisplayPort monitor that allows it; others can be dimmed by software.
   When the sound goes to a monitor, the volume keys set the monitor's own speakers. Displays can be
-  renamed there.
+  renamed there. The System module has a Displays tile with a brightness slider for the built-in
+  display and each monitor; the same sliders are at the bottom of the iPad button's menu.
 - Window switcher: switch windows with the keyboard or a swipe, with previews (Settings › Switcher).
   A quick swipe switches at once, also after the Mac has been idle for a long time. With Short swipe
   switches to previous app it goes to the covered window behind (with Only covered windows on), not to

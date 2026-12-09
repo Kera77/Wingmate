@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// The bar under the tray's files while an extension is changed or a file converted (spec FT-24…FT-26).
+/// The bar under the tray's files while a file is converted or after it was renamed (spec FT-24…FT-27).
 struct TrayFileActionsBar: View {
-    @Bindable var actions: TrayFileActions
-    @FocusState private var fieldFocused: Bool
+    let actions: TrayFileActions
 
     var body: some View {
         HStack(spacing: 8) {
@@ -21,20 +20,6 @@ struct TrayFileActionsBar: View {
     @ViewBuilder
     private var content: some View {
         switch actions.state {
-        case let .renaming(url):
-            Text(url.deletingPathExtension().lastPathComponent + ".").lineLimit(1).truncationMode(.middle)
-            TextField("ext", text: $actions.draft)
-                .textFieldStyle(.plain)
-                .frame(width: 70)
-                .focused($fieldFocused)
-                .onAppear { fieldFocused = true }
-                .onSubmit { actions.submit() }
-                .onExitCommand { actions.cancel() }
-            Text("Renames the file in its folder.").foregroundStyle(Color.white.level(0.5)).lineLimit(1)
-        case let .confirming(url, new):
-            Text("Change to .\(new)? The file may not open correctly.").lineLimit(1)
-            Button("Change") { actions.rename(url, to: new) }.buttonStyle(.notch)
-            Button("Cancel") { actions.cancel() }.buttonStyle(.notch)
         case let .converting(_, target):
             ProgressView().controlSize(.small)
             Text("Converting to \(target.title)…")
@@ -50,7 +35,7 @@ struct TrayFileActionsBar: View {
             Button("Undo") { actions.undoRename() }.buttonStyle(.notch)
         case let .message(text):
             Text(text).lineLimit(1)
-        case .idle:
+        case .idle, .renaming:
             EmptyView()
         }
     }

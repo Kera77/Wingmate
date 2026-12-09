@@ -1,26 +1,12 @@
 import AppKit
 import SwiftUI
 
-/// Where the Music module reads from, and its extras (spec MU-11…MU-15).
+/// Where the Music module reads from (spec MU-11, MU-13).
 enum MusicSource: String, CaseIterable, Identifiable, Sendable {
     case automatic, spotifyOnly
 
     var id: String { rawValue }
     var title: String { self == .automatic ? "Automatic" : "Spotify only" }
-}
-
-/// The live bars beside the cover (spec MU-15).
-enum MusicBars: String, CaseIterable, Identifiable, Sendable {
-    case live, simple, off
-
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .live: "Live"
-        case .simple: "Simple"
-        case .off: "Off"
-        }
-    }
 }
 
 @MainActor
@@ -33,9 +19,6 @@ final class MusicPlayerSettings {
     var preferredPlayer: String? { didSet { defaults.set(preferredPlayer, forKey: "musicPreferredPlayer") } }
     /// The player that played last in this run.
     var lastPlayer: String?
-    /// Lyrics from lrclib.net; off by default, it uses the network (spec MU-14).
-    var showsLyrics: Bool { didSet { defaults.set(showsLyrics, forKey: "musicLyrics") } }
-    var bars: MusicBars { didSet { defaults.set(bars.rawValue, forKey: "musicBars") } }
 
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -43,8 +26,6 @@ final class MusicPlayerSettings {
         self.defaults = defaults
         source = MusicSource(rawValue: defaults.string(forKey: "musicSource") ?? "") ?? .automatic
         preferredPlayer = defaults.string(forKey: "musicPreferredPlayer")
-        showsLyrics = defaults.bool(forKey: "musicLyrics")
-        bars = MusicBars(rawValue: defaults.string(forKey: "musicBars") ?? "") ?? .live
     }
 
     /// The players offered: those installed of the usual ones.
@@ -74,7 +55,7 @@ final class MusicPlayerSettings {
     }
 }
 
-/// Settings › Modules › Music: source, player, lyrics, bars (spec MU-11…MU-15).
+/// Settings › Modules › Music: source and player (spec MU-11, MU-13).
 struct MusicPlayerOptions: View {
     @Bindable var settings = MusicPlayerSettings.shared
 
@@ -87,11 +68,6 @@ struct MusicPlayerOptions: View {
             Text("The last one").tag(String?.none)
             ForEach(MusicPlayerSettings.knownPlayers.filter { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil },
                     id: \.self) { Text(MusicPlayerSettings.name(of: $0)).tag(Optional($0)) }
-        }
-        Toggle("Lyrics", isOn: $settings.showsLyrics)
-            .help("Looks the lyrics up on lrclib.net: only the title, artist, album and length are sent")
-        Picker("Bars beside the cover", selection: $settings.bars) {
-            ForEach(MusicBars.allCases) { Text($0.title).tag($0) }
         }
     }
 }

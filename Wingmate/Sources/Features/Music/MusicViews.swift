@@ -21,7 +21,6 @@ struct MusicCoverRing: View {
                     .padding(Self.lineWidth + 1.5)
                     .opacity(glance.isPlaying ? 1 : 0.55)
             }
-            .overlay(alignment: .trailing) { MusicBarsView(isPlaying: glance.isPlaying).offset(x: 4) }
             .frame(width: Self.size, height: Self.size)
         }
     }
@@ -87,7 +86,13 @@ struct MusicFeatureView: View {
         GeometryReader { proxy in
             let side = min(proxy.size.height - 16, proxy.size.width * 0.4)
             HStack(spacing: 16) {
-                MusicCoverOrLyrics(service: service, playing: playing, side: side)
+                Button { MusicPlayerSettings.openApp(of: playing) } label: {
+                    MusicArtwork(image: service.artwork, cornerRadius: AppleStyle.corner(10))
+                        .frame(width: side, height: side)
+                        .shadow(color: service.tint.color.opacity(0.35), radius: 12)
+                }
+                .buttonStyle(.notch)
+                .help("Show the player")
                 VStack(alignment: .leading, spacing: 8) {
                     titles(playing)
                     MusicProgressBar(service: service, duration: playing.duration)
@@ -221,17 +226,18 @@ struct MusicVolumeRow: View {
     var hasVolume = true
     @State private var level: Double = 0
     @State private var isEditing = false
+    @State private var lastSent = Date.distantPast
 
     var body: some View {
         HStack(spacing: 8) {
             if hasVolume {
                 Image(systemName: "speaker.fill").font(.notch(size: 10)).foregroundStyle(Color.white.level(0.5))
-                Slider(value: $level, in: 0...100) { editing in
-                    isEditing = editing
-                    if !editing { service.setVolume(Int(level.rounded())) }
+                // The volume follows the drag, at most ten times a second (spec MU-17).
+                LevelSlider(value: level / 100, label: "Volume") { value, ended in
+                    isEditing = !ended
+                    level = value * 100
+                    if ended || Date().timeIntervalSince(lastSent) > 0.1 { send() }
                 }
-                .controlSize(.mini)
-                .tint(service.tint.color)
                 Image(systemName: "speaker.wave.3.fill").font(.notch(size: 10)).foregroundStyle(Color.white.level(0.5))
             } else {
                 Spacer(minLength: 0)
@@ -241,6 +247,11 @@ struct MusicVolumeRow: View {
         }
         .onAppear { level = Double(volume) }
         .onChange(of: volume) { _, new in if !isEditing { level = Double(new) } }
+    }
+
+    private func send() {
+        lastSent = Date()
+        service.setVolume(Int(level.rounded()))
     }
 }
 
@@ -308,39 +319,6 @@ struct MusicDropdown: View {
             .onAppear { service.setVisible(true) }
             .onDisappear { service.setVisible(false) }
         }
-    }
-}
-
-/// Where the sound goes (spec MU-6).
-struct MusicOutputMenu: View {
-    var outputs: MusicOutputs
-
-    var body: some View {
-        Menu {
-            ForEach(outputs.devices) { device in
-                Button {
-                    outputs.select(device.id)
-                } label: {
-                    if device.id == outputs.current {
-                        Label(device.name, systemImage: "checkmark")
-                    } else {
-                        Text(device.name)
-                    }
-                }
-            }
-        } label: {
-            Image(systemName: "airplayaudio")
-                .font(.notch(size: 12, weight: .semibold))
-                .foregroundStyle(Color.white.level(0.7))
-                .frame(width: 24, height: 22)
-        }
-        .menuStyle(.button)
-        .buttonStyle(.notch)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help("Sound output")
-        .accessibilityLabel("Sound output")
-        .onAppear(perform: outputs.refresh)
     }
 }
 

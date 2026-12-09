@@ -166,35 +166,3 @@ enum TapMath {
         return value < 0 ? -softened : softened
     }
 }
-
-/// Four bands of the tapped sound for the bars (spec MU-15): one-pole filters at 150 Hz, 600 Hz and
-/// 2.5 kHz split bass from treble; only the levels are kept.
-final class BandMeter: @unchecked Sendable {
-    /// Touched only on the IO thread.
-    private var state = SIMD3<Float>.zero
-    private let coefficients: SIMD3<Float>
-    private let levels = OSAllocatedUnfairLock(initialState: SIMD4<Float>.zero)
-
-    init(sampleRate: Float = 48_000) {
-        let cutoffs = SIMD3<Float>(150, 600, 2_500)
-        coefficients = SIMD3(1 - exp(-2 * .pi * cutoffs.x / sampleRate), 1 - exp(-2 * .pi * cutoffs.y / sampleRate),
-                             1 - exp(-2 * .pi * cutoffs.z / sampleRate))
-    }
-
-    var current: SIMD4<Float> { levels.withLock { $0 } }
-
-    func feed(_ input: UnsafePointer<AudioBufferList>) {
-        let sources = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input))
-        let count = TapMath.frames(sources)
-        guard count > 0 else { return }
-        var energy = SIMD4<Float>.zero
-        for frame in 0..<count {
-            let value = (TapMath.sample(sources, frame: frame, channel: 0) + TapMath.sample(sources, frame: frame, channel: 1)) / 2
-            state += coefficients * (SIMD3(repeating: value) - state)
-            let bands = SIMD4(state.x, state.y - state.x, state.z - state.y, value - state.z)
-            energy += bands * bands
-        }
-        let rms = (energy / Float(count)).squareRoot()
-        levels.withLock { $0 = rms }
-    }
-}

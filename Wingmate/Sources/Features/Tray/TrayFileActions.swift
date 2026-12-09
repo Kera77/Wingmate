@@ -1,16 +1,14 @@
 import Foundation
 import Observation
 
-/// Changing a tray file's extension and converting it, with the bar that asks and reports (spec FT-24…FT-26).
+/// Renaming a tray file, changing its extension and converting it, with the bar that reports (spec FT-24…FT-27).
 @MainActor
 @Observable
 final class TrayFileActions {
     enum State: Equatable {
         case idle
-        /// The new extension is being typed.
+        /// The new name is being typed under the file (spec FT-27).
         case renaming(URL)
-        /// The new extension makes it another type: asked first.
-        case confirming(URL, String)
         case converting(URL, FileConversion.Target)
         case message(String)
         /// Renamed; Undo stays for 5 seconds.
@@ -21,9 +19,17 @@ final class TrayFileActions {
     var draft = ""
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var clearTask: Task<Void, Never>?
+    /// A file got a new name: the tray reads its files again.
+    @ObservationIgnored var renamedFile: () -> Void = {}
+
+    /// The bar under the files: not while a name is typed in place.
+    var showsBar: Bool {
+        if case .renaming = state { return false }
+        return state != .idle
+    }
 
     func startRenaming(_ url: URL) {
-        draft = url.pathExtension
+        draft = url.lastPathComponent
         state = .renaming(url)
     }
 
@@ -32,21 +38,23 @@ final class TrayFileActions {
         state = .idle
     }
 
-    /// Enter in the field: renames, or asks first when the type changes.
+    /// Enter in the name field (spec FT-27).
     func submit() {
         guard case let .renaming(url) = state else { return }
-        let new = draft.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "."))
-        guard !new.isEmpty, !new.contains("/"), !new.contains(":") else { return show("Type an extension, such as png") }
-        guard new != url.pathExtension else { return cancel() }
-        if FileConversion.changesType(from: url.pathExtension, to: new) {
-            state = .confirming(url, new)
-        } else {
-            rename(url, to: new)
+        let name = draft.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty, !name.hasPrefix("."), !name.contains("/"), !name.contains(":") else {
+            return show("Type a name without / or :")
         }
+        guard name != url.lastPathComponent else { return cancel() }
+        rename(url, to: url.deletingLastPathComponent().appendingPathComponent(name))
     }
 
-    func rename(_ url: URL, to newExtension: String) {
-        let target = url.deletingPathExtension().appendingPathExtension(newExtension)
+    /// Another extension of the same type, from the menu (spec FT-24).
+    func changeExtension(of url: URL, to newExtension: String) {
+        rename(url, to: url.deletingPathExtension().appendingPathExtension(newExtension))
+    }
+
+    private func rename(_ url: URL, to target: URL) {
         // Only the case changes: the same file on most Mac disks, so it goes through a temporary name.
         let sameFile = target.path.lowercased() == url.path.lowercased()
         guard sameFile || !FileManager.default.fileExists(atPath: target.path) else {
@@ -60,8 +68,9 @@ final class TrayFileActions {
             } else {
                 try FileManager.default.moveItem(at: url, to: target)
             }
-            DiagnosticsLog.append("tray", "extension changed")
+            DiagnosticsLog.append("tray", "file renamed")
             state = .renamed(original: url, renamed: target)
+            renamedFile()
             clearLater(after: 5)
         } catch {
             show("This file cannot be renamed here")
@@ -72,6 +81,7 @@ final class TrayFileActions {
         guard case let .renamed(original, renamed) = state else { return }
         try? FileManager.default.moveItem(at: renamed, to: original)
         state = .idle
+        renamedFile()
     }
 
     /// Converts into a new file beside the original, or into the tray folder (spec FT-26).

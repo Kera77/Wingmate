@@ -66,6 +66,16 @@ final class TabletMenuBuilder: NSObject {
         }
         menu.addItem(.separator())
         item("Display Settings…", isOn: false, enabled: true, in: menu) { [service] in service.openDisplaySettings() }
+        // The displays' brightness at the bottom (spec TB-13).
+        if DisplayBrightnessRows.hasAny {
+            menu.addItem(.separator())
+            let rows = NSHostingView(rootView: DisplayBrightnessRows(inMenu: true).padding(.horizontal, 14).padding(.vertical, 4)
+                .frame(width: max(menu.size.width, 240)))
+            rows.frame.size = rows.fittingSize
+            let item = NSMenuItem()
+            item.view = rows
+            menu.addItem(item)
+        }
         // Kept alive while the menu is open: the items point at it.
         menu.popUp(positioning: nil, at: MenuAnchor.point(below: view, menuWidth: menu.size.width), in: nil)
         withExtendedLifetime(self) {}

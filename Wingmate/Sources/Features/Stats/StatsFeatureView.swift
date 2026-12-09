@@ -26,6 +26,10 @@ struct StatsFeatureView: View {
                         speedCard
                         diskCard
                         if let battery = service.snapshot.battery { batteryCard(battery) }
+                        // Every display's brightness in one tile (spec SY-18).
+                        if DisplayBrightnessRows.hasAny {
+                            StatsCard(title: "Displays", symbol: "sun.max", value: "") { DisplayBrightnessRows() }
+                        }
                     }
                 }
                 .scrollIndicators(.never)

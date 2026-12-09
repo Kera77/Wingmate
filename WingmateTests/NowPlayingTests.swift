@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Wingmate
 
-/// Any player and lyrics (spec MU-11, MU-14).
+/// Any player (spec MU-11).
 struct NowPlayingTests {
     @Test func bridgeLineRunsOnWhilePlaying() throws {
         let now = Date()
@@ -13,15 +13,5 @@ struct NowPlayingTests {
         #expect(abs(reading.elapsed - 15) < 0.01)
         #expect(reading.isPlaying)
         #expect(reading.appID == nil)
-    }
-
-    @Test func lrcLines() {
-        let lines = Lyrics.parseLRC("[00:01.50] One\n[ar:Band]\n[01:02.00]Two")
-        #expect(lines.map(\.text) == ["One", "Two"])
-        #expect(lines.map(\.time) == [1.5, 62])
-        let lyrics = Lyrics(lines: lines)
-        #expect(lyrics.isSynced)
-        #expect(lyrics.currentIndex(at: 30) == 0)
-        #expect(lyrics.currentIndex(at: 0.5) == nil)
     }
 }
