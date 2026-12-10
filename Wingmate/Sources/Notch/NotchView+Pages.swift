@@ -102,7 +102,10 @@ extension NotchView {
     /// The small Tray, or its browser on the large panel (spec FT-36).
     @ViewBuilder private var trayPage: some View {
         if model.isLarge {
-            TrayBrowserView(store: tray, edit: editScreenshot) { setTrayLarge(false) }
+            TrayBrowserView(
+                store: tray, edit: editScreenshot, collapse: { setTrayLarge(false) },
+                panelWidth: model.openSize.width - 2 * model.traySideWidth
+            )
         } else {
             TrayFeatureView(store: tray, edit: editScreenshot, airDrop: sendWithAirDrop) { setTrayLarge(true) }
         }

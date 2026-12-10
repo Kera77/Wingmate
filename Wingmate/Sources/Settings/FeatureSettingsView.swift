@@ -74,6 +74,7 @@ struct FeatureSettingsView: View {
             QuickShortcutsSection(shortcuts: shortcuts, settings: settings)
             if let switcher { ModuleSwitcherSections(settings: switcher, modules: settings) }
             ModuleStripSection(settings: settings)
+            SwipeDirectionsSection(settings: settings)
         }
         .formStyle(.grouped)
     }

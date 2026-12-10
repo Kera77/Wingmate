@@ -113,6 +113,36 @@ struct ModuleStripSection: View {
     }
 }
 
+/// The module each swipe direction opens over the closed notch (spec N-51).
+struct SwipeDirectionsSection: View {
+    @Bindable var settings: AppSettings
+    @Bindable var gestures = GestureSettings.shared
+
+    var body: some View {
+        Section {
+            ForEach(SwipeDial.Slot.allCases.filter { $0 != .down }) { slot in
+                Picker(slot.title, selection: module(slot)) {
+                    Text("None").tag(FeatureID?.none)
+                    ForEach(FeatureID.allCases.filter(settings.isEnabled)) { Text($0.title).tag(FeatureID?.some($0)) }
+                }
+            }
+            .disabled(!gestures.notchOnSwipe)
+        } header: {
+            Text("Swipe directions")
+        } footer: {
+            Text("With Settings › General › Open the notch with a swipe down on, swipe on the closed notch: down opens "
+                + "the last module, the other directions the module set here. Sideways a short and a long swipe can open "
+                + "different modules. The module opens when you lift your fingers; swipe back up to cancel.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func module(_ slot: SwipeDial.Slot) -> Binding<FeatureID?> {
+        Binding { gestures.dialModules[slot] } set: { gestures.dialModules[slot] = $0 }
+    }
+}
+
 /// Which modules the strip shows (spec MS-5).
 private struct StripModulesRows: View {
     @Bindable var settings: AppSettings

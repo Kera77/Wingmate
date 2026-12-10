@@ -1,0 +1,50 @@
+import CoreGraphics
+import Testing
+@testable import Wingmate
+
+struct SwipeDialTests {
+    private let all: (SwipeDial.Slot) -> Bool = { _ in true }
+
+    private func run(_ moves: [(CGFloat, CGFloat)], lift: Bool = false, has: (SwipeDial.Slot) -> Bool) -> [SwipeDial.Step] {
+        var dial = SwipeDial()
+        var steps: [SwipeDial.Step] = []
+        for (index, move) in moves.enumerated() {
+            let step = dial.handle(.init(right: move.0, down: move.1, began: index == 0, time: Double(index) * 0.02), has: has)
+            if let step { steps.append(step) }
+        }
+        if lift, let step = dial.handle(.init(right: 0, down: 0, began: false, ended: true, time: 1), has: has) {
+            steps.append(step)
+        }
+        return steps
+    }
+
+    @Test func eachDirectionOpensItsSlotOnLiftingTheFingers() {
+        #expect(run([(0, 10), (0, 12)], lift: true, has: all) == [.aim(.down), .open(.down)])
+        #expect(run([(10, 10), (10, 10)], lift: true, has: all) == [.aim(.downRight), .open(.downRight)])
+        #expect(run([(-10, 10), (-10, 10)], lift: true, has: all) == [.aim(.downLeft), .open(.downLeft)])
+        #expect(run([(-30, 0), (-80, 0)], lift: true, has: all) == [.aim(.leftShort), .aim(.leftLong), .open(.leftLong)])
+        #expect(run([(30, 0)], lift: true, has: all) == [.aim(.rightShort), .open(.rightShort)])
+        // Nothing opens while the fingers stay on the trackpad.
+        #expect(run([(30, 0), (80, 0)], has: all) == [.aim(.rightShort), .aim(.rightLong)])
+    }
+
+    @Test func theLockedDirectionNeverWandersToAnother() {
+        // Locked to the right, a later move down-left still stays on the right's modules.
+        #expect(run([(25, 0), (0, 60)], lift: true, has: all) == [.aim(.rightShort), .open(.rightShort)])
+        // Without a long module the short one stays picked.
+        #expect(run([(30, 0), (90, 0)], lift: true, has: { $0 != .rightLong }) == [.aim(.rightShort), .open(.rightShort)])
+    }
+
+    @Test func pullingBackStepsInAndThenDropsThePick() {
+        #expect(run([(100, 0), (-30, 0), (-65, 0)], lift: true, has: all) == [.aim(.rightLong), .aim(.rightShort), .aim(nil), .cancel])
+        #expect(run([(15, 15), (-12, -12)], lift: true, has: all) == [.aim(.downRight), .aim(nil), .cancel])
+        // Pushed forward again, the pick comes back.
+        #expect(run([(0, 25), (0, -20), (0, 20)], lift: true, has: all) == [.aim(.down), .aim(nil), .aim(.down), .open(.down)])
+    }
+
+    @Test func pullingUpOrAnEmptySlotOpensNothing() {
+        #expect(run([(0, -30)], has: all) == [.cancel])
+        #expect(run([(30, 30)], lift: true, has: { $0 == .down }) == [.cancel])
+        #expect(run([(5, 5)], lift: true, has: all) == [.cancel])
+    }
+}

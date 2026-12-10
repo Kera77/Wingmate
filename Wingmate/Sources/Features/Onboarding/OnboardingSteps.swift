@@ -127,7 +127,7 @@ struct OnboardingStepContent: View {
         VStack(alignment: .leading, spacing: 8) {
             OnboardingRow(
                 symbol: "cursorarrow.motionlines", title: "Hover to open",
-                text: "No click needed. Settings › General can open it with a swipe down instead."
+                text: "No click needed. Settings › General can open it with a swipe instead; Modules sets one for each direction."
             )
             OnboardingRow(
                 symbol: "arrow.down.right.and.arrow.up.left", title: "Move away to close",
