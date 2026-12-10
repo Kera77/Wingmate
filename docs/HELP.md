@@ -10,6 +10,13 @@ numbers. A test checks this.
 - Point at the notch and it opens, spreading from its middle to both sides. With Settings › General › Open the notch with a swipe down on, it
   only grows a little, and a two-finger swipe down (a flick down on a Magic Mouse) opens it. Move away
   and it closes after a short delay (Close delay, in the same place).
+- With the swipe opening on, the swipe's direction can pick the module (Settings › Modules › Swipe directions):
+  down opens the last module, down-left and down-right one module each, and left or right a short or a long
+  swipe one module each. Once you have swiped a little, the direction is set: the swipe then only picks among that
+  direction's modules. Their icons show right beside the notch (sideways) or on its bottom edge near the corner
+  (diagonally); a swipe down shows none. Pull back against the direction and the pick steps back, from the long
+  to the short one and then to none: let go then and nothing opens. Otherwise the module opens when you lift your
+  fingers, and the icons go at once. Swipe back up to cancel.
 - A two-finger swipe up over a module closes the notch at once. A list with more below scrolls
   instead; over the top row the swipe always closes, even when the notch is pinned with the lock.
 - The lock in the top row keeps the notch open until you click it again. A module set to Pin (the lock
@@ -21,6 +28,8 @@ numbers. A test checks this.
   chooses between the notch and a separate window.
 - Every module has its own page in the open notch. The top row has an icon for every module: click
   one to open it, swipe over the row to scroll it.
+- A module wider than the top row (a large view or a resized module) has round top corners too, like
+  its bottom ones.
 - Two fingers left or right on the trackpad move to the next or previous module; over a row of tabs
   they move to the next tab.
 - ⌘1–9 picks a module, ← and → step through them.

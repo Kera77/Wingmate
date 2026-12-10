@@ -39,6 +39,7 @@ final class GestureSettings {
         static let edgeBrightness = "edgeSliderBrightness"
         static let edgeKeyboard = "edgeSliderKeyboard"
         static let edgeSteps = "edgeSliderSteps"
+        static let dialModules = "swipeDialModules"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -77,6 +78,14 @@ final class GestureSettings {
         didSet { defaults.set(edgeSteps.rawValue, forKey: Key.edgeSteps) }
     }
 
+    /// The module each swipe direction opens over the closed notch; down opens the previous one (spec N-51).
+    var dialModules: [SwipeDial.Slot: FeatureID] {
+        didSet {
+            let stored = Dictionary(uniqueKeysWithValues: dialModules.map { ($0.key.rawValue, $0.value.rawValue) })
+            defaults.set(stored, forKey: Key.dialModules)
+        }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         dropdownsOnSwipe = defaults.bool(forKey: Key.dropdownsOnSwipe)
@@ -86,6 +95,10 @@ final class GestureSettings {
         edgeBrightness = defaults.object(forKey: Key.edgeBrightness) as? Bool ?? true
         edgeKeyboard = defaults.object(forKey: Key.edgeKeyboard) as? Bool ?? true
         edgeSteps = defaults.string(forKey: Key.edgeSteps).flatMap(EdgeSliderSteps.init(rawValue:)) ?? .macOS
+        let stored = defaults.dictionary(forKey: Key.dialModules) as? [String: String] ?? [:]
+        dialModules = Dictionary(uniqueKeysWithValues: stored.compactMap { key, value in
+            SwipeDial.Slot(rawValue: key).flatMap { slot in FeatureID(rawValue: value).map { (slot, $0) } }
+        })
     }
 
     func isOn(_ zone: EdgeZone) -> Bool {

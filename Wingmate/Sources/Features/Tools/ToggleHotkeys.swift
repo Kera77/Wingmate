@@ -58,6 +58,8 @@ final class ToggleHotkeys {
         guard handler == nil else { return }
         let callback: EventHandlerUPP = { _, event, userData in
             guard let event, let userData else { return OSStatus(eventNotHandledErr) }
+            // Only the Wingmate the pointer is on acts (spec U-22).
+            guard DevPointer.ownsInput else { return noErr }
             var hotKey = EventHotKeyID()
             let status = GetEventParameter(
                 event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,

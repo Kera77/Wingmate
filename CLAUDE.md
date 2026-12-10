@@ -88,9 +88,12 @@ approved package so the git status at session start stays short.
   `check.sh` once per coherent set of changes, not after every tiny edit.
 - `docs/SPEC.md` is huge: look things up with `./scripts/spec.sh` (`N-36` full row, `next N` next free
   number, `<regex>` shortened matches), not with `grep` or `sed`.
-- When a new session starts with only small, clear fixes, say in one line that `/model sonnet` would be
-  enough, then carry on.
+- Pick the model by the task's complexity: Sonnet when it is enough (small, clear fixes, text and docs,
+  a change in one known place), Opus when the work needs the strength (a new feature over several files,
+  tricky gestures, animation or concurrency, a bug whose cause is unknown). At the start of a task say in
+  one line which one fits and ask the owner before switching; do not switch on your own.
 - Keep replies short: the result, the risks, the open questions.
 - Do not start subagents on your own. When one would clearly help (e.g. two independent
-  features in parallel), propose it with the reason and the extra cost; start it only after the
-  owner approves.
+  features in parallel), say so: propose it with the reason, the extra cost and the model each one
+  would run on (pick it by its part's complexity, as above: Sonnet or Haiku for searching and simple
+  parts, Opus for hard ones); start it only after the owner approves.

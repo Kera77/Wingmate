@@ -62,6 +62,11 @@ final class DropdownReveal {
     /// The current swipe up may close the notch, and when a list last took the scrolling (spec N-36).
     @ObservationIgnored var mayClose = false
     @ObservationIgnored var lastScrolled: TimeInterval = -.infinity
+    /// The swipe's direction over the closed notch picks the module (spec N-47…N-50).
+    @ObservationIgnored var dial = SwipeDial()
+    var dialAim: SwipeDial.Slot?
+    /// The locked direction whose icons show, also when pulled back to no pick (spec N-48, N-50).
+    var dialDirection: SwipeDial.Direction?
     /// The current gesture began over a list that still scrolls down (spec N-45).
     @ObservationIgnored var listScrolls = false
 }

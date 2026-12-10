@@ -124,7 +124,12 @@ extension NotchView {
             )
         }
         guard isCapsule else {
-            return UnevenRoundedRectangle(bottomLeadingRadius: cornerRadius, bottomTrailingRadius: cornerRadius, style: .continuous)
+            // Wider than the top row: the top corners round like the bottom ones (spec M-31).
+            let top = model.isExpanded && !model.isPreview && sideWidth > anchoredSideWidth ? cornerRadius : 0
+            return UnevenRoundedRectangle(
+                topLeadingRadius: top, bottomLeadingRadius: cornerRadius, bottomTrailingRadius: cornerRadius,
+                topTrailingRadius: top, style: .continuous
+            )
         }
         // A side that is not round keeps the resting notch's small corner (spec N-13).
         let outline = capsule
@@ -179,10 +184,16 @@ extension NotchView {
 /// The panel, or with the Tray's side strips beside it: the top row stays as wide as the panel
 /// without them and the strips hang beside it from under the row, with round outer corners (spec FT-34).
 struct NotchPanelShape: Shape {
-    let base: UnevenRoundedRectangle
+    var base: UnevenRoundedRectangle
     var sideInset: CGFloat = 0
     var topRow: CGFloat = 0
     var radius: CGFloat = 0
+
+    /// The corners round and straighten smoothly (spec M-31).
+    var animatableData: UnevenRoundedRectangle.AnimatableData {
+        get { base.animatableData }
+        set { base.animatableData = newValue }
+    }
 
     func path(in rect: CGRect) -> Path {
         guard sideInset > 0, rect.width > 2 * sideInset, rect.height > topRow + radius else { return base.path(in: rect) }

@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [1.40.0] - 2026-12-11
+
+Public release: the notch opens the module of the swipe's direction, Wingmate Dev takes the shortcuts and swipes while the pointer is on it, round top corners on wide modules, a smoother large Tray.
+
+### Added
+
+- The swipe that opens the closed notch picks the module by its direction: down the last one, down-left and down-right one each, left and right a short and a long swipe one each, set in Settings › Modules › Swipe directions. The direction is set after a short swipe, and the swipe then only picks among that direction's modules; their icons show beside the notch (sideways) or on its bottom edge near the corner (diagonally), none for down. Pulling back steps the pick back to the short one and then to none, so nothing opens. The module opens when the fingers are lifted and the icons go at once; swiping back up cancels (N-47…N-51). Help and the tour's opening step mention it.
+- Wingmate Dev: while the pointer is on its window, the shortcuts and the trackpad swipes (window and module switcher) go to the Dev build and the Wingmate in the notch ignores them; elsewhere they go to the Wingmate in the notch (U-22). The notch's side of this works from the next release on.
+
+### Changed
+
+- A module wider than the top row (the notch and its icons) gets round top corners like its bottom ones; a module of the normal width keeps square top corners (M-31). Help mentions it.
+
+### Fixed
+
+- The Tray's large view opens smoothly (notch pulled down, button, or the large/small toggle): its sidebar and grid are laid out for the final size at once instead of on every frame (FT-43).
+
 ## [1.39.0] - 2026-12-10
 
 Public release: the tour's Full setup, Terminal extras (done mark, saved commands, find, copy output, restored tabs, split view, Explain error, Claude Code), Dock without delay, sessions always swipe away and old ones stay gone, the top row beside the notch, a clearer page link field.

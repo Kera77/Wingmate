@@ -1,0 +1,126 @@
+import AppKit
+import SwiftUI
+
+// MARK: - The swipe's direction picks the module (spec N-47…N-50)
+
+extension NotchController {
+    /// The slots with a module, down always (it opens the previous one).
+    var dialSlots: [SwipeDial.Slot] {
+        let modules = GestureSettings.shared.dialModules
+        return SwipeDial.Slot.allCases.filter { $0 == .down || modules[$0].map(settings.isEnabled) == true }
+    }
+
+    func handleDialSwipe(_ event: NSEvent) -> Bool {
+        let inverted = event.isDirectionInvertedFromDevice
+        let began: Bool? = event.phase.isEmpty && event.momentumPhase.isEmpty ? nil : event.phase.contains(.began)
+        let slots = dialSlots
+        let move = SwipeDial.Move(
+            right: inverted ? event.scrollingDeltaX : -event.scrollingDeltaX,
+            down: inverted ? event.scrollingDeltaY : -event.scrollingDeltaY,
+            began: began, ended: event.phase.contains(.ended) || event.phase.contains(.cancelled),
+            isMomentum: !event.momentumPhase.isEmpty, time: event.timestamp
+        )
+        let step = model.reveal.dial.handle(move, has: slots.contains)
+        switch step {
+        case .cancel: hideDial()
+        case .open(let slot): openFromDial(slot)
+        case .aim, nil: followDial(step)
+        }
+        // The whole trackpad gesture is the dial's, from its first event.
+        return step != nil || began != nil
+    }
+
+    /// The locked direction's icons and the pick among them (spec N-48, N-50).
+    private func followDial(_ step: SwipeDial.Step?) {
+        var aim = model.reveal.dialAim
+        if case .aim(let slot) = step { aim = slot }
+        let direction = model.reveal.dial.direction
+        guard aim != model.reveal.dialAim || direction != model.reveal.dialDirection else { return }
+        withAnimation(NotchView.quickAnimation) { (model.reveal.dialAim, model.reveal.dialDirection) = (aim, direction) }
+    }
+
+    /// The icons go at once and the module opens (spec N-50).
+    private func openFromDial(_ slot: SwipeDial.Slot) {
+        hideDial(animated: false)
+        openBySwipe(into: slot == .down ? nil : GestureSettings.shared.dialModules[slot])
+    }
+
+    func hideDial(animated: Bool = true) {
+        guard model.reveal.dialAim != nil || model.reveal.dialDirection != nil else { return }
+        var transaction = Transaction(animation: animated ? NotchView.quickAnimation : nil)
+        transaction.disablesAnimations = !animated
+        withTransaction(transaction) {
+            model.reveal.dialAim = nil
+            model.reveal.dialDirection = nil
+        }
+    }
+}
+
+/// The locked direction's icons by the closed notch: two right beside it on a side, one on its bottom
+/// edge near the corner on a diagonal, none down; the picked one grows, none when pulled back (spec N-48, N-50).
+struct SwipeDialView: View {
+    let modules: [(slot: SwipeDial.Slot, feature: FeatureID)]
+    let aim: SwipeDial.Slot?
+    /// The closed notch's size.
+    let notch: CGSize
+
+    private static let icon: CGFloat = 24
+    private static let gap: CGFloat = 6
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            ForEach(modules, id: \.slot) { slot, feature in
+                let isAim = aim == slot
+                let center = position(of: slot)
+                Image(symbol: feature.symbolName)
+                    .font(.notch(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: Self.icon, height: Self.icon)
+                    .background(Circle().fill(Color.black.opacity(isAim ? 0.6 : 0.4)))
+                    .background(Circle().fill(.ultraThinMaterial))
+                    .scaleEffect(isAim ? 1.2 : 1)
+                    .opacity(isAim ? 1 : 0.45)
+                    .sharpOffset(x: center.x, y: center.y - Self.icon / 2)
+                    .accessibilityLabel(feature.title)
+            }
+        }
+        .frame(width: notch.width + 4 * (Self.icon + 2 * Self.gap), height: notch.height + 2 * Self.icon, alignment: .top)
+        .allowsHitTesting(false)
+    }
+
+    /// The icon's middle, from the closed notch's top middle.
+    private func position(of slot: SwipeDial.Slot) -> CGPoint {
+        let side = notch.width / 2 + Self.gap + Self.icon / 2
+        // On the bottom edge, a little in from the corner (spec N-50).
+        let corner = CGPoint(x: notch.width / 2 - Self.icon / 2 - 14, y: notch.height + Self.icon / 2 + 4)
+        switch slot {
+        case .leftShort: return CGPoint(x: -side, y: notch.height / 2)
+        case .leftLong: return CGPoint(x: -(side + Self.icon + Self.gap), y: notch.height / 2)
+        case .rightShort: return CGPoint(x: side, y: notch.height / 2)
+        case .rightLong: return CGPoint(x: side + Self.icon + Self.gap, y: notch.height / 2)
+        case .downLeft: return CGPoint(x: -corner.x, y: corner.y)
+        case .downRight: return corner
+        case .down: return .zero // Never shown.
+        }
+    }
+}
+
+extension NotchView {
+    @ViewBuilder var swipeDial: some View {
+        if layer == .content, let direction = model.reveal.dialDirection, direction != .down {
+            let notch = CGSize(width: capsule.width, height: size.height - pillTrim)
+            SwipeDialView(modules: dialModules(toward: direction), aim: model.reveal.dialAim, notch: notch)
+                .sharpOffset(x: collapsedOffset + capsule.shift)
+                .padding(.top, isPill ? Self.pillGap : 0)
+                .transition(.opacity)
+        }
+    }
+    /// The icons of the direction the swipe is locked to (spec N-50).
+    func dialModules(toward direction: SwipeDial.Direction) -> [(slot: SwipeDial.Slot, feature: FeatureID)] {
+        let modules = GestureSettings.shared.dialModules
+        return SwipeDial.Slot.allCases.compactMap { slot in
+            guard slot.direction == direction, let feature = modules[slot], settings.isEnabled(feature) else { return nil }
+            return (slot, feature)
+        }
+    }
+}

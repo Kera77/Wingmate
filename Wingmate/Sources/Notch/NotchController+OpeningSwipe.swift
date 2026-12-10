@@ -39,6 +39,7 @@ extension NotchController {
     /// The pointer left the notch, or something else took its place: back to its own size.
     func settleOpeningHint() {
         if model.reveal.closedBySwipe, !openingSwipeZone.contains(NSEvent.mouseLocation) { model.reveal.closedBySwipe = false }
+        if !model.isExpanded, !openingSwipeZone.contains(NSEvent.mouseLocation) { hideDial() }
         guard model.reveal.hintsOpening else { return }
         let stays = !model.isExpanded && !callIsShown && !model.isHiddenForMissionControl && waitsForOpeningSwipe
             && openingSwipeZone.contains(NSEvent.mouseLocation)
@@ -53,19 +54,25 @@ extension NotchController {
     func handleOpeningSwipe(_ event: NSEvent) -> Bool {
         guard waitsForOpeningSwipe, !model.isHiddenForMissionControl, !OnboardingController.blocksNotch,
               screenshots.audioPrompt == nil, devices.current == nil,
-              openingSwipeZone.contains(NSEvent.mouseLocation), revealDirection(of: event, in: \.opening) == .open
+              openingSwipeZone.contains(NSEvent.mouseLocation)
         else { return false }
+        if dialSlots.contains(where: { $0 != .down }) { return handleDialSwipe(event) }
+        guard revealDirection(of: event, in: \.opening) == .open else { return false }
         // A late event shows the app was held back (spec N-38).
         let lag = ProcessInfo.processInfo.systemUptime - event.timestamp
         if lag > 0.1 { DiagnosticsLog.append("notch", "swipe open event came \(Int(lag * 1000)) ms late") }
+        openBySwipe(into: nil)
+        return true
+    }
+
+    func openBySwipe(into feature: FeatureID?) {
         hideStrip()
         setHoveredIndicator(nil)
         setHoveredBadge(nil)
         // The rest of this swipe is no list's scrolling: a swipe up right after still closes (spec N-45).
         model.reveal.listScrolls = false
         model.reveal.mayClose = false
-        expand(smart: true)
-        return true
+        expand(smart: feature == nil, into: feature)
     }
 }
 

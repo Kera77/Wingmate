@@ -251,6 +251,7 @@ struct NotchView: View {
                     .padding(.top, stripTop + NotchGeometry.stripGap + (isPill ? Self.pillGap : 0))
             }
         }
+        .overlay(alignment: .top) { swipeDial }
         .animation(Self.quickAnimation, value: showsStrip)
         .animation(NotchController.animation, value: model.notificationsTab)
         .animation(Self.quickAnimation, value: indicatorItems.map(\.id))

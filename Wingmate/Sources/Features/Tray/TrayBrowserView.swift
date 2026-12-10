@@ -9,11 +9,12 @@ struct TrayBrowserView: View {
     var edit: (URL) -> Void = { _ in }
     /// Back to the small Tray (spec FT-36).
     var collapse: () -> Void = {}
+    /// The panel's final width: the sidebar and the grid are laid out for it at once, not on every
+    /// frame of the opening (spec FT-43).
+    var panelWidth: CGFloat = 0
 
     @Bindable private var browser = TrayBrowser.shared
     @State private var chosen: URL?
-    @State private var width: CGFloat = 0
-    @State private var gridWidth: CGFloat = 0
     @FocusState private var isFocused: Bool
     @Namespace private var renameSpace
 
@@ -23,10 +24,15 @@ struct TrayBrowserView: View {
         return query.isEmpty ? store.shownFiles : store.shownFiles.filter { $0.lastPathComponent.localizedCaseInsensitiveContains(query) }
     }
 
+    /// Inside the side paddings.
+    private var width: CGFloat { max(panelWidth - 32, 0) }
+    private var sidebarWidth: CGFloat { Responsive.share(0.2, of: width, in: 130...220) }
+    private var gridWidth: CGFloat { max(width - sidebarWidth - 12, 0) }
+
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             TrayBrowserSidebar(store: store, browser: browser)
-                .frame(width: Responsive.share(0.2, of: width, in: 130...220))
+                .frame(width: sidebarWidth)
             VStack(alignment: .leading, spacing: 10) {
                 TrayBrowserHeader(browser: browser, collapse: collapse)
                 grid
@@ -42,7 +48,6 @@ struct TrayBrowserView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .readWidth($width)
         .padding(.horizontal, 16)
         .padding(.top, 6)
         .padding(.bottom, 10)
@@ -66,7 +71,6 @@ struct TrayBrowserView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .coordinateSpace(.named(TrayFileCell.gridSpace))
-            .readWidth($gridWidth)
         }
         .scrollIndicators(.never)
         .focusable()

@@ -123,10 +123,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The clipboard works even when its module is not in the notch (spec CB-1).
         services.clipboard.start()
         services.clipboardPicker.present = { [weak manager] shown in manager?.showClipboardPicker(shown) }
-        if !AppInfo.isDevWindow {
-            services.clipboardPicker.start()
-            startSwitcher(manager)
-        }
+        // The Dev window takes the shortcuts and swipes while the pointer is on it (spec U-22).
+        DevPointer.start()
+        services.clipboardPicker.start()
+        startSwitcher(manager)
         startScreenshots(manager)
         services.beeper.start()
         services.devices.start()
@@ -134,8 +134,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ExternalDisplays.shared.start()
         startToolsAndWeather()
 
-        guard !AppInfo.isDevWindow else { return }
         hotkeys = HotkeyCenter.startModules(store: services.shortcuts, manager: manager)
+        guard !AppInfo.isDevWindow else { return }
         menuBarPanels = makeMenuBarPanels()
         menuBarPanels.forEach { $0.start() }
     }
@@ -220,6 +220,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             TrackpadSwipe.start { [weak manager] event in
                 MainActor.assumeIsolated {
                     // Moves and ends go to both: each acts only on its own gesture.
+                    // A swipe starts only in the Wingmate the pointer is on (spec U-22).
+                    if case .touched = event, !DevPointer.ownsInput { return }
+                    if case .began = event, !DevPointer.ownsInput { return }
                     switch event {
                     case .touched: switcher.warmUp()
                     case .spaceBegan: manager?.spaceSwipe(.began)
@@ -336,7 +339,7 @@ extension AppDelegate {
         let toggleHotkeys = ToggleHotkeys(settings: .shared) { [weak announcer] toggle, isOn in
             announcer?.toggled(toggle, isOn: isOn)
         }
-        if !AppInfo.isDevWindow { toggleHotkeys.start() }
+        toggleHotkeys.start()
         self.toggleHotkeys = toggleHotkeys
         WeatherService.shared.openMyDay = { [weak self] in self?.notchManager?.openMyDay() ?? false }
         WeatherService.shared.start(settings: settings)
