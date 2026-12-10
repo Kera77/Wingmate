@@ -10,6 +10,8 @@ struct TrayFeatureView: View {
     var edit: (URL) -> Void = { _ in }
     /// Sends files with AirDrop, from the side strip while a file is dragged (spec FT-29).
     var airDrop: ([URL]) -> Void = { _ in }
+    /// Opens the large browser (spec FT-36).
+    var expand: () -> Void = {}
 
     /// The file Space shows in Quick Look (spec FT-8).
     @State private var chosen: URL?
@@ -136,6 +138,7 @@ struct TrayFeatureView: View {
             Spacer(minLength: 0)
             // Tiles or a list (spec FT-11).
             CapsulePicker(items: [false, true], selection: $store.showsList) { $0 ? "List" : "Tiles" }
+            CalendarIconButton(symbol: "arrow.up.left.and.arrow.down.right", help: "Browse folders", action: expand)
         }
     }
 
@@ -179,35 +182,41 @@ struct TrayFeatureView: View {
             }
         )
         .contextMenu {
-            if isScreenshots, ScreenshotFiles.isEditable(url) {
-                Button("Edit") { edit(url) }
-            }
-            Button("Quick Look") { TrayQuickLook.shared.toggle(url) }
-            Button("Open") { NSWorkspace.shared.open(url) }
-            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-            Divider()
-            // spec FT-24, FT-25, FT-27
-            Button("Rename") { store.fileActions.startRenaming(url) }
-            let extensions = FileConversion.otherExtensions(for: url)
-            if !extensions.isEmpty {
-                Menu("Change Extension") {
-                    ForEach(extensions, id: \.self) { ext in
-                        Button(".\(ext)") { store.fileActions.changeExtension(of: url, to: ext) }
-                    }
-                }
-            }
-            let targets = FileConversion.targets(for: url)
-            if !targets.isEmpty {
-                Menu("Convert To") {
-                    ForEach(targets, id: \.self) { target in
-                        Button(url.pathExtension.lowercased() == "gif" ? "\(target.title) (first frame)" : target.title) {
-                            store.fileActions.convert(url, to: target, store: store)
-                        }
-                    }
-                }
-            }
+            Self.fileMenu(url, store: store, edit: isScreenshots && ScreenshotFiles.isEditable(url) ? edit : nil)
             if let trayItem {
                 Button("Remove from Tray") { store.remove(trayItem) }
+            }
+        }
+    }
+
+    /// A file's right-click menu, in the small view and the browser (spec FT-5, FT-24…FT-27, FT-41).
+    @ViewBuilder
+    static func fileMenu(_ url: URL, store: TrayStore, edit: ((URL) -> Void)?) -> some View {
+        if let edit {
+            Button("Edit") { edit(url) }
+        }
+        Button("Quick Look") { TrayQuickLook.shared.toggle(url) }
+        Button("Open") { NSWorkspace.shared.open(url) }
+        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+        Divider()
+        // spec FT-24, FT-25, FT-27
+        Button("Rename") { store.fileActions.startRenaming(url) }
+        let extensions = FileConversion.otherExtensions(for: url)
+        if !extensions.isEmpty {
+            Menu("Change Extension") {
+                ForEach(extensions, id: \.self) { ext in
+                    Button(".\(ext)") { store.fileActions.changeExtension(of: url, to: ext) }
+                }
+            }
+        }
+        let targets = FileConversion.targets(for: url)
+        if !targets.isEmpty {
+            Menu("Convert To") {
+                ForEach(targets, id: \.self) { target in
+                    Button(url.pathExtension.lowercased() == "gif" ? "\(target.title) (first frame)" : target.title) {
+                        store.fileActions.convert(url, to: target, store: store)
+                    }
+                }
             }
         }
     }

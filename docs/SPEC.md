@@ -537,6 +537,8 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-39 | (v1.37.0, CS-9 és CL-37 bővítése) **Munkamenet eltüntetése a notch alól:** a munkamenetek lenyílójában minden sor végén, rámutatva, egy kis **X** az adott munkamenetet eltünteti (mint a Sessions fül *Remove* menüpontja: a futó folyamat addig nem jön vissza, amíg fut). Ha a lenyíló egy munkamenetet mutat (a keretére mutatva, CL-37, vagy csak egy van), rajta **két ujjal felfelé pöccintve** az a munkamenet tűnik el. |
 | CL-40 | (v1.38.0, hiba, CL-36 és CL-37 módosítása) **Projektenként egy karika:** a munkamenet-keretek projektenként (a munkamenet mappájának neve szerint) állnak, nem munkamenetenként: egy projekt több munkamenete (pl. minden befejezett beszélgetés után új) egy karikán osztozik. A karika a projekt vezető munkamenetét mutatja (deployja, különben a dolgozó, különben az első); a „Not deployed” jelzés bármelyik munkamenettől jöhet. A karikára mutatva a lenyíló a projekt összes munkamenetét mutatja, más projektét nem. |
 | CL-41 | (v1.38.0, hiba, CS-7 és CL-37 módosítása) **A magától lenyíló lista csak az új munkamenetet mutatja:** ha egy új munkamenet magától lenyitja a listát (CS-7), abban csak annak a projektnek a munkamenetei látszanak (CL-40), rögtön az elejétől, nem előbb az összes. Egy másik karikára mutatva az a projekt látszik. |
+| CL-42 | (hiba, CL-39 javítása) **Egymás után eltüntethető:** ha egy munkamenetet felfelé pöccintéssel tüntetsz el, és maradt még munkamenet, a lenyíló nem tiltja le magát: az egér alatti következő munkamenet lenyílik, és az is elpöccinthető, nem kell lemenni a notchról. Az utolsó után a lenyíló bezárul, mint eddig. |
+| CL-43 | (hiba, CS-7 és CS-8 módosítása) **Új munkamenetre nem nyílik le magától:** a munkamenetek csak hoverre nyílnak le. A *Drop down when a new session starts* kapcsoló alapból **ki** van; aki akarja, bekapcsolhatja. |
 
 ---
 
@@ -2348,6 +2350,18 @@ A Vorssaint (nyílt forrású menüsor-app, GPL) funkcióiból a notch-koncepci�
 | FT-35 | (v1.34.1, FT-34 módosítása) **Bezárás, mint a nyitás, fordítva:** a húzás végén a Convert és AirDrop sáv tartalma a panel széle felé visszacsúszva, áttűnve tűnik el (kb. 0,2 mp), és csak utána veszi fel az üveg a sávok nélküli méretét (egyből, FT-33); közben a sávok nem nyílnak és nem szűkülnek. Új húzás a bezárás alatt megszakítja azt. |
 
 ---
+
+### A Tray nagy nézete (Finder a notchban)
+
+| # | Követelmény |
+|---|-------------|
+| FT-36 | **Nagyítás gomb:** a Tray mappasorának jobb szélén, a mozaik / lista mellett egy nagyítás gomb (mint a naptárnál, K-29): a modul a nagy panelre vált, és ott a nagy nézetet mutatja; a nagy nézet fejlécében ugyanilyen gomb hozza vissza a kicsit. A választás megmarad. |
+| FT-37 | **Oldalsáv:** a nagy nézet bal oldalán felül a Tray, a Screenshots és a csatolt mappák (színes pöttyel), alatta **Favourites**: Desktop, Documents, Downloads, Home, iCloud Drive (ha van). Egy mappát az oldalsávra húzva csatolt mappa lesz (FT-4). Az oldalsáv a panel szélességével arányosan nő. |
+| FT-38 | **Bejárás:** mappára duplán kattintva belép, fájlra duplán kattintva megnyitja. A fejlécben vissza / előre nyíl és az útvonal (breadcrumb); az útvonal bármely elemére kattintva oda ugrik. ⌘↑ a szülőmappa, ⌘[ / ⌘] vissza / előre. A mappa változásait azonnal mutatja (FT-9). |
+| FT-39 | **Nézet és rendezés:** mozaik vagy lista (mint FT-11), és rendezés név, dátum, méret vagy fajta szerint; a mappák elöl. Mindkettőt megjegyzi. |
+| FT-40 | **Keresés:** keresőmező a fejlécben; a mostani mappában és almappáiban keres név szerint (legfeljebb 500 találat), üres mezőnél a mappa tartalma látszik. |
+| FT-41 | **Műveletek, mint a kis nézetben:** húzás ki és be (másolás, ⌥-tal áthelyezés), Quick Look szóközzel, a jobb klikkes menü (Quick Look, Open, Show in Finder, Rename, Change Extension, Convert To), és újként **Move to Trash** (a Kukába, nem végleges) és a háttéren jobb klikkre **New Folder**. A Tray fülön a Tray saját elemei látszanak, mint a kis nézetben. |
+| FT-42 | **Méretezhető:** a nagy nézet saját méretet tart, a jobb alsó sarkából méretezhető (RS-1, RS-3). |
 
 ## 5. Nyitott kérdések
 

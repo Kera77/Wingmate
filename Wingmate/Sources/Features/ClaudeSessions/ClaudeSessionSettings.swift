@@ -39,7 +39,8 @@ final class ClaudeSessionSettings {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         listsSessions = defaults.object(forKey: Key.list) as? Bool ?? true
-        popsUp = defaults.object(forKey: Key.popup) as? Bool ?? true
+        // Off unless turned on: the sessions drop down only when hovered (spec CL-43).
+        popsUp = defaults.object(forKey: Key.popup) as? Bool ?? false
         tracksDeploys = defaults.object(forKey: Key.deploySkill) as? Bool ?? true
     }
 }

@@ -237,7 +237,14 @@ final class TrayStore {
         panel.allowsMultipleSelection = false
         panel.prompt = "Attach"
         NSApp.activate()
-        guard panel.runModal() == .OK, let url = panel.url,
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        attach(url)
+    }
+
+    /// A folder becomes a tab; one dragged onto the browser's side list too (spec FT-37).
+    func attach(_ url: URL) {
+        guard (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true,
+              !folders.contains(where: { self.url(of: $0)?.standardizedFileURL == url.standardizedFileURL }),
               let bookmark = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
         else { return }
         let added = TrayFolder(bookmark: bookmark, name: url.lastPathComponent, colour: folders.count % 6)

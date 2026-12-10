@@ -26,7 +26,8 @@ enum OnboardingModuleTexts {
         .clipboard: "A history of everything you copy, text and images, kept across restarts. "
             + "Click an item to paste it back into the app you are in.",
         .tray: "A shelf for files: drop them on the notch to keep them at hand. "
-            + "Drag them out again into any app or folder when you need them.",
+            + "Drag them out again into any app or folder when you need them. "
+            + "The enlarge button turns it into a small Finder for any folder.",
         .tools: "Timers, a stopwatch with laps and a pomodoro. Quick toggles like Keep Awake sit behind the switch "
             + "button at the top right, next to the top-row buttons as tiles. "
             + "Running timers stay beside the closed notch, with controls on hover.",
