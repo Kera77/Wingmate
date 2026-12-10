@@ -159,6 +159,13 @@ extension ClaudeSessionService {
 }
 
 extension ClaudeSessionService {
+    /// Done (Ready or Finished, the green tick) longer than ten minutes ago: not listed until it
+    /// works again, also a Claude Code found running long ago (spec CS-6, CL-45).
+    nonisolated static func isListed(_ session: ClaudeSession, now: Date) -> Bool {
+        session.deploy != nil || session.awaitsDeploy || ![.ready, .finished].contains(session.state)
+            || now.timeIntervalSince(session.since) < finishedListTime
+    }
+
     /// A session's project: its folder's name; the key of its ring (spec CL-40).
     nonisolated static func projectName(_ folder: String) -> String {
         let name = (folder as NSString).lastPathComponent

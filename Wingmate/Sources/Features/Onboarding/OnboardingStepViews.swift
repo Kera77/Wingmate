@@ -87,7 +87,7 @@ struct OnboardingPowerStep: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let switcher { SwitcherRows(switcher: switcher) }
+            if let switcher { SwitcherRows(switcher: switcher, modules: settings) }
             OnboardingRow(symbol: "wand.and.stars", title: "Smart opening",
                           text: "The notch opens on what matters now: a meeting, a copied code, a download.")
             OnboardingRow(symbol: "command", title: "Shortcuts and pinning",
@@ -101,11 +101,18 @@ struct OnboardingPowerStep: View {
 
 private struct SwitcherRows: View {
     @Bindable var switcher: SwitcherSettings
+    let modules: AppSettings
 
     var body: some View {
         OnboardingRow(symbol: "hand.point.up.left", title: "Three-finger swipe up",
                       text: "Pick a module from a row. If Mission Control takes this swipe, set it to four fingers in Trackpad settings.") {
             Toggle("", isOn: $switcher.moduleSwitcherOn).labelsHidden().toggleStyle(.switch).controlSize(.small)
+        }
+        // Which modules the row shows and in what order, right under its switch (spec OB-44).
+        if switcher.moduleSwitcherOn {
+            SwipeModulesRows(settings: switcher, modules: modules, isOpen: true)
+                .font(.callout)
+                .padding(.leading, 34)
         }
         OnboardingRow(symbol: "rectangle.on.rectangle", title: "Window switcher",
                       text: "Swipe sideways to switch windows, with previews.") {

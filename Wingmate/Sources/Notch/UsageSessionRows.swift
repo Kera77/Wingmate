@@ -89,6 +89,7 @@ struct UsageSessionRows: View {
                 .contentShape(Rectangle())
                 .onHover { inside in
                     if inside { hovered = session.id } else if hovered == session.id { hovered = nil }
+                    SessionRowHover.id = hovered
                 }
                 .onTapGesture { open(session) }
                 .help(session.app == nil ? "" : "Show this session")
@@ -302,4 +303,10 @@ extension NotchIndicatorView {
         return "\(used)% used · \(100 - used)% left\(reset)"
     }
 
+}
+
+/// The drop-down's row under the pointer: a swipe up takes that session away (spec CL-44).
+@MainActor
+enum SessionRowHover {
+    static var id: String?
 }

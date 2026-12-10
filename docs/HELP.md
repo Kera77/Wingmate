@@ -67,6 +67,8 @@ numbers. A test checks this.
 - The switch button holds more quick toggles as tiles. Quick shortcuts can be given to them in
   Settings › Modules › Quick shortcuts. Drag a tile to move it; held above or below the visible rows,
   the tiles scroll.
+- The Hide Dock toggle hides the Dock with no delay: it slides out at once when the pointer reaches
+  the screen's edge (the Dock restarts once when you turn it on).
 - The i before the gear opens Wingmate Help in the AI module: ask how anything in Wingmate works.
 - The keyboard button locks the keyboard (for cleaning it); click it again to unlock.
 - With Spencer installed, its button switches your window layouts, restores or updates the workspace,
@@ -317,8 +319,10 @@ opened (while it deploys, every step with its state). Hover another row to open 
 of the same project share one frame, so a new conversation in a project does not add another. With several
 projects, hovering one frame drops down only that project's sessions, with their names and details, and no text
 unfolds beside the frames. To take a session away, hover its row and click the small X at its end, or swipe up
-with two fingers on the drop-down of a single session; the next one then drops down under the pointer, so you can
-swipe several away in a row. A new session does not drop the sessions down by itself, only your hover does (turn on
+with two fingers on the drop-down, however many sessions it shows: the session under the pointer goes (the top
+one when the pointer is not on a row), and the next one drops down, so you can swipe several away in a row. A
+session that has been done (green tick) for ten minutes leaves the list, even if its Claude Code still runs; it comes
+back only when it works again or a new session starts. Sessions waiting for a deploy stay. A new session does not drop the sessions down by itself, only your hover does (turn on
 Drop down when a new session starts in Settings › General › AI usage to have it). A second Claude account can be added in
 Settings › General › AI usage accounts.
 Wingmate uses Claude Code's sign-in and renews it by itself when it runs out, so the usage keeps
@@ -482,6 +486,21 @@ A real shell that keeps running when the notch closes. ⌘T opens a tab, ⌘W cl
 pastes its path. The header button opens the folder in Terminal. Typing works as soon as it opens. It
 closes when the pointer leaves, or on a two-finger swipe up over the top row or at the end of the output.
 
+- Tabs come back after Wingmate restarts, in the same folders (programs that were running do not).
+- ⌘D or the split button puts a second shell beside the first; click a side to type there, ⌘W closes
+  the side you are in. A split tab makes the module large by itself.
+- ⌘F finds text in the output. The copy button copies the last command's output.
+- The lightning button lists your saved commands: add them in Settings › Modules › Terminal (name,
+  command and an optional folder). A command runs in the shown tab, or in a new one if a program is
+  running there.
+- The Claude button opens a new tab in the same folder and starts Claude Code there.
+- A command that runs for at least 10 seconds tells you beside the notch when it ends while the
+  Terminal is not in sight: a green tick, or a red cross with its exit code. Click it to see the tab.
+  Settings › Modules › Terminal › Command finished sets it to pop up, stay quiet or be off.
+- After a failed command, Explain error (with the AI module on) asks the AI why, sending only that
+  command and the end of its output.
+- The finished mark, Copy output and Explain error work with zsh, the Mac's standard shell.
+
 ## More features
 
 - Volume and brightness: Wingmate shows them beside the notch instead of the macOS overlay
@@ -549,6 +568,15 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
 
 - The first-launch tour can be replayed in Settings › General › Onboarding › Replay tour. Each
   module shows a short tip the first time you open it.
+- The tour's first page offers two ways: Quick tour (about two minutes: opening the notch,
+  moving between modules, choosing modules, the look and permissions) and Full setup. Full setup
+  gives every module its own page with its switch; a module switched on shows all its settings
+  right there (shortcut, pinning, menu bar icon, pop-ups and its own settings page, such as
+  Calendar's or Clipboard's). After the modules come the rest of Settings, one page each:
+  Modules, General, Appearance, Focus, Switcher, Screenshots and Menu bar, then permissions.
+  A counter shows where you are; Back, Next and Skip tour work on every page.
+- In both ways, the Power moves page lists the swipe-up modules under the swipe-up switch:
+  switch on the ones you want in the row and drag them into order.
 - After an update Wingmate shows what is new once.
 - To report a problem, Settings › About › Copy Diagnostics collects what is needed, without any
   content.

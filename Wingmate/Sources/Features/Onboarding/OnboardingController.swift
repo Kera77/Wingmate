@@ -6,7 +6,13 @@ import SwiftUI
 @MainActor
 @Observable
 final class OnboardingModel {
-    var step = OnboardingStep.welcome
+    var mode = OnboardingMode.quick
+    var index = 0
+    var hasSwitcher = true
+    var pages: [OnboardingPage] { OnboardingPage.list(mode, hasSwitcher: hasSwitcher) }
+    var page: OnboardingPage { pages.indices.contains(index) ? pages[index] : .step(.welcome) }
+    var isFirst: Bool { index == 0 }
+    var isLast: Bool { index >= pages.count - 1 }
     /// Skipped: one line says where to replay it, then it closes (spec OB-3).
     var showsSkipNote = false
     /// The page's measured height under the notch, for the panel's size (spec OB-36).
@@ -45,13 +51,15 @@ final class OnboardingController {
         self.collapseNotches = collapseNotches
         self.closeSettings = closeSettings
         self.present = present
+        model.hasSwitcher = switcher != nil
         Self.shared = self
     }
 
     /// First launch, or a tour left half way (spec OB-1, OB-4); waits for a quiet screen (OB-12).
     func startIfNeeded() {
         guard !progress.isCompleted else { return }
-        startWhenClear(at: progress.savedStep)
+        model.mode = progress.savedMode
+        startWhenClear(at: progress.savedIndex)
     }
 
     /// Settings › General › Replay tour (spec OB-5).
@@ -60,7 +68,10 @@ final class OnboardingController {
         closeSettings()
         collapseNotches()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-            MainActor.assumeIsolated { self?.start(at: .welcome) }
+            MainActor.assumeIsolated {
+                self?.model.mode = .quick
+                self?.start(at: 0)
+            }
         }
     }
 
@@ -79,7 +90,7 @@ final class OnboardingController {
 
     var canEnd: Bool { progress.canEnd(running: Self.isRunning) }
 
-    private func startWhenClear(at step: OnboardingStep) {
+    private func startWhenClear(at step: Int) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, !Self.isRunning else { return }
@@ -91,7 +102,7 @@ final class OnboardingController {
         }
     }
 
-    private func start(at step: OnboardingStep) {
+    private func start(at step: Int) {
         guard !Self.isRunning else { return }
         Self.isRunning = true
         DiagnosticsLog.append("onboarding", "started at \(step)")
@@ -102,18 +113,25 @@ final class OnboardingController {
     // MARK: - Moving along
 
     func next() {
-        guard let next = model.step.next else { return finish() }
-        go(to: next)
+        guard !model.isLast else { return finish() }
+        go(to: model.index + 1)
+    }
+
+    /// Welcome › Quick tour or Full setup (spec OB-39).
+    func begin(_ mode: OnboardingMode) {
+        DiagnosticsLog.append("onboarding", "mode \(mode.rawValue)")
+        model.mode = mode
+        go(to: 1)
     }
 
     func back() {
-        guard let previous = model.step.previous else { return }
-        go(to: previous)
+        guard !model.isFirst else { return }
+        go(to: model.index - 1)
     }
 
     func skip() {
         guard Self.isRunning, !model.showsSkipNote else { return }
-        DiagnosticsLog.append("onboarding", "skipped at \(model.step)")
+        DiagnosticsLog.append("onboarding", "skipped at \(model.page)")
         progress.complete()
         model.showsSkipNote = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in
@@ -127,10 +145,11 @@ final class OnboardingController {
         close()
     }
 
-    private func go(to step: OnboardingStep) {
-        withAnimation(Motion.spring) { model.step = step }
-        progress.save(step)
-        DiagnosticsLog.append("onboarding", "step \(step)")
+    private func go(to index: Int) {
+        let index = min(max(index, 0), model.pages.count - 1)
+        withAnimation(Motion.spring) { model.index = index }
+        progress.save(index, mode: model.mode)
+        DiagnosticsLog.append("onboarding", "page \(model.page)")
     }
 
     private func close() {

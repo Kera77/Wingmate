@@ -108,6 +108,16 @@ extension NotchView {
         }
     }
 
+    /// Settings › Modules, the Terminal's row open on its saved commands (spec TE-14).
+    private func editTerminalCommands() {
+        let defaults = UserDefaults.standard
+        var open = Set((defaults.string(forKey: "settings.openModules") ?? "").split(separator: ",").map(String.init))
+        open.insert(FeatureID.terminal.rawValue)
+        defaults.set(open.sorted().joined(separator: ","), forKey: "settings.openModules")
+        defaults.set(SettingsTab.features.rawValue, forKey: "settingsLastTab")
+        if !model.isShowingSettings { toggleSettings() }
+    }
+
     private func setTrayLarge(_ large: Bool) {
         withAnimation(NotchController.animation) { model.setTrayLarge(large) }
     }
@@ -143,7 +153,17 @@ extension NotchView {
         case .terminal:
             TerminalFeatureView(
                 store: .shared,
-                isActive: model.isExpanded && !model.isPreview && !model.isShowingNotifications && model.currentFeature == .terminal
+                isActive: model.isExpanded && !model.isPreview && !model.isShowingNotifications && model.currentFeature == .terminal,
+                canExplain: settings.isEnabled(.claudeChat),
+                explain: { [model, chat] prompt in
+                    // The failure's explanation in a new AI chat (spec TE-17).
+                    withAnimation(NotchController.animation) { model.select(.claudeChat, exact: true) }
+                    chat.newChat()
+                    chat.draft = prompt
+                    chat.send()
+                },
+                relayout: { [model] in withAnimation(NotchController.animation) { model.updateLarge() } },
+                editCommands: editTerminalCommands
             )
         default:
             otherPage(for: feature)
@@ -159,11 +179,22 @@ extension NotchView {
         }
     }
 
+    /// The settings, in the notch and in the tour's Full setup (spec OB-40).
+    var settingsView: SettingsView {
+        SettingsView(
+            settings: settings, calendar: calendar, notifications: notifications,
+            badges: badges, shortcuts: shortcuts, updates: updates, clipboard: clipboard, tray: tray, beeper: beeper,
+            devices: devices, chat: chat, tasks: tasks, switcher: switcher?.settings,
+            screenshots: screenshots.settings, battery: battery, claudeUsage: claudeUsage
+        )
+    }
+
     /// The clipboard's items while its shortcut is held, or the drop zone (spec CB-3, FT-1).
     @ViewBuilder var overlayPage: some View {
         if model.showsTour, let tour = OnboardingController.shared {
             OnboardingView(
-                controller: tour, model: tour.model, notchHeight: geometry.notchSize.height, maxHeight: geometry.maxModuleSize.height
+                controller: tour, model: tour.model, settingsHost: settingsView,
+                notchHeight: geometry.notchSize.height, maxHeight: geometry.maxModuleSize.height
             )
         } else if !model.whatsNew.isEmpty {
             WhatsNewPage(releases: model.whatsNew, notchHeight: geometry.notchSize.height, done: doneWhatsNew)

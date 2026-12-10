@@ -11,27 +11,81 @@ final class TerminalSession: NSObject, Identifiable {
 
     private let onEnd: (TerminalSession, Int32?) -> Void
     private var isEnded = false
+    /// A finished command, from the shell's marks (spec TE-12).
+    var onRun: ((TerminalSession, TerminalRun) -> Void)?
+    /// The command running now: its text, start and first output line (spec TE-12).
+    private var running: Running?
 
-    init(fontSize: CGFloat, onEnd: @escaping (TerminalSession, Int32?) -> Void) {
+    private struct Running {
+        let command: String
+        let start: Date
+        let row: Int
+    }
+
+    init(fontSize: CGFloat, directory: String? = nil, onEnd: @escaping (TerminalSession, Int32?) -> Void) {
         self.onEnd = onEnd
         view = NotchTerminalView(frame: NSRect(x: 0, y: 0, width: 640, height: 300))
         super.init()
         view.getTerminal().changeHistorySize(NotchTerminalView.scrollback)
         view.processDelegate = self
         view.configure(fontSize: fontSize)
-        start()
+        view.getTerminal().registerOscHandler(code: 133) { [weak self] payload in
+            let text = String(bytes: payload, encoding: .utf8) ?? ""
+            MainActor.assumeIsolated { self?.marked(text) }
+        }
+        start(in: directory.flatMap { FileManager.default.fileExists(atPath: $0) ? $0 : nil } ?? NSHomeDirectory())
     }
 
-    private func start() {
+    /// The line the cursor is on, counted from the start of the scrollback.
+    private var cursorRow: Int {
+        let terminal = view.getTerminal()
+        return terminal.getTopVisibleRow() + terminal.buffer.y
+    }
+
+    private func marked(_ payload: String) {
+        switch TerminalShellIntegration.mark(payload) {
+        case .started(let command):
+            running = Running(command: command, start: Date(), row: cursorRow)
+        case .ended(let code):
+            guard let running else { return }
+            self.running = nil
+            let terminal = view.getTerminal()
+            // shortcut: rows shift once the 10 000-line scrollback trims, so such an output comes out cut.
+            let end = cursorRow
+            let output = end > running.row
+                ? terminal.getText(start: Position(col: 0, row: running.row), end: Position(col: terminal.cols, row: end - 1))
+                : ""
+            onRun?(self, TerminalRun(
+                command: running.command, exitCode: code, output: output, duration: Date().timeIntervalSince(running.start)
+            ))
+        case nil:
+            break
+        }
+    }
+
+    /// Sends a line to the shell, as if typed and Enter pressed.
+    func run(_ line: String) {
+        view.send(txt: line + "\r")
+    }
+
+    /// No program in front: typing goes to the shell (spec TE-14).
+    var isIdle: Bool {
+        let shellName = (Self.loginShell as NSString).lastPathComponent
+        guard let program = TerminalProcessInfo.foregroundName(descriptor: view.process.childfd) else { return true }
+        return program == shellName || program.hasPrefix("-")
+    }
+
+    private func start(in directory: String) {
         let shell = Self.loginShell
         let name = (shell as NSString).lastPathComponent
         var environment = Terminal.getEnvironmentVariables(termName: "xterm-256color", trueColor: true)
         // The login shell's path_helper builds the rest of PATH, as in Terminal.
         environment += ["SHELL=\(shell)", "PATH=/usr/bin:/bin:/usr/sbin:/sbin", "TERM_PROGRAM=Wingmate"]
+        environment += TerminalShellIntegration.environment(shell: shell)
         if let tmp = ProcessInfo.processInfo.environment["TMPDIR"] { environment.append("TMPDIR=\(tmp)") }
         // A leading "-" in argv[0] makes it a login shell.
         view.startProcess(executable: shell, args: [], environment: environment, execName: "-\(name)",
-                          currentDirectory: NSHomeDirectory())
+                          currentDirectory: directory)
     }
 
     func terminate() {

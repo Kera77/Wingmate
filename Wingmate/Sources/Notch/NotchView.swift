@@ -291,12 +291,7 @@ struct NotchView: View {
                 Color.clear.frame(height: max(geometry.blackRowHeight - geometry.menuBarHeight, 0) + 4)
             }
             if model.isShowingSettings {
-                SettingsView(
-                    settings: settings, calendar: calendar, notifications: notifications,
-                    badges: badges, shortcuts: shortcuts, updates: updates, clipboard: clipboard, tray: tray, beeper: beeper,
-                    devices: devices, chat: chat, tasks: tasks, switcher: switcher?.settings,
-                    screenshots: screenshots.settings, battery: battery, claudeUsage: claudeUsage
-                )
+                settingsView
                     .scrollContentBackground(.hidden)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .transition(.opacity)

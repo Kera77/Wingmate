@@ -99,13 +99,19 @@ extension NotchController {
         }
     }
 
+    /// The top row's sides stay beside the notch, as wide as in the normal panel (spec M-30).
+    private func anchoredSide(_ panel: CGRect) -> CGFloat {
+        let geometry = model.geometry
+        return min((panel.width - geometry.notchSize.width) / 2, (geometry.expandedSize.width - geometry.notchSize.width) / 2)
+    }
+
     /// The feature icons left of the notch in the open panel.
     var switcherZone: CGRect {
         let geometry = model.geometry
         let panel = geometry.rect(for: model.openSize)
-        let side = (panel.width - geometry.notchSize.width) / 2
+        let side = anchoredSide(panel)
         return CGRect(
-            x: panel.minX, y: panel.maxY - geometry.menuBarHeight,
+            x: panel.midX - geometry.notchSize.width / 2 - side, y: panel.maxY - geometry.menuBarHeight,
             width: side, height: geometry.menuBarHeight + NotchGeometry.topEdgeTolerance
         )
     }
@@ -114,9 +120,9 @@ extension NotchController {
     var trailingZone: CGRect {
         let geometry = model.geometry
         let panel = geometry.rect(for: model.openSize)
-        let side = (panel.width - geometry.notchSize.width) / 2
+        let side = anchoredSide(panel)
         return CGRect(
-            x: panel.maxX - side, y: panel.maxY - geometry.menuBarHeight,
+            x: panel.midX + geometry.notchSize.width / 2, y: panel.maxY - geometry.menuBarHeight,
             width: side, height: geometry.menuBarHeight + NotchGeometry.topEdgeTolerance
         )
     }

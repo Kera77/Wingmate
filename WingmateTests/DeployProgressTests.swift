@@ -172,3 +172,22 @@ struct DeployProgressTests {
         #expect(text.contains("\"/x/wingmate-deploy\" step <n>"))
     }
 }
+
+/// A long-done session is not listed until it works again (spec CL-45).
+struct DoneSessionListTests {
+    @MainActor @Test func longDoneSessionsGo() {
+        let now = Date()
+        let old = now.addingTimeInterval(-11 * 60)
+        let fresh = now.addingTimeInterval(-60)
+        func session(_ state: ClaudeSession.State, _ since: Date) -> ClaudeSession {
+            ClaudeSession(id: "a", project: "Wingmate", state: state, since: since, lastEvent: since)
+        }
+        #expect(!ClaudeSessionService.isListed(session(.ready, old), now: now))
+        #expect(!ClaudeSessionService.isListed(session(.finished, old), now: now))
+        #expect(ClaudeSessionService.isListed(session(.ready, fresh), now: now))
+        #expect(ClaudeSessionService.isListed(session(.working, old), now: now))
+        var waiting = session(.ready, old)
+        waiting.awaitsDeploy = true
+        #expect(ClaudeSessionService.isListed(waiting, now: now))
+    }
+}

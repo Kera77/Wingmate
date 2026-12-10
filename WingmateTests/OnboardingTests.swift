@@ -11,21 +11,31 @@ struct OnboardingTests {
     }
 
     @Test func stepsRunInOrder() {
-        #expect(OnboardingStep.welcome.previous == nil)
-        #expect(OnboardingStep.welcome.next == .openClose)
-        #expect(OnboardingStep.ready.isLast)
-        #expect(OnboardingStep.allCases.count == 9)
+        let quick = OnboardingPage.list(.quick)
+        #expect(quick == OnboardingStep.allCases.map(OnboardingPage.step))
+        #expect(quick.count == 9)
+    }
+
+    /// Full setup: every module once, no module list or look step, ends ready (spec OB-40…OB-43).
+    @Test func fullSetupCoversEveryModule() {
+        let full = OnboardingPage.list(.full)
+        let modules = full.compactMap { if case .module(let feature) = $0 { feature } else { nil } }
+        #expect(Set(modules) == Set(FeatureID.allCases))
+        #expect(modules.count == FeatureID.allCases.count)
+        #expect(!full.contains(.step(.modules)) && !full.contains(.step(.look)))
+        #expect(full.first == .step(.welcome) && full.last == .step(.ready))
+        #expect(!OnboardingPage.list(.full, hasSwitcher: false).contains(.settings(.switcher)))
     }
 
     @Test func firstLaunchThenDone() {
         let progress = makeProgress()
         #expect(!progress.isCompleted)
-        #expect(progress.savedStep == .welcome)
-        progress.save(.look)
-        #expect(progress.savedStep == .look)
+        #expect(progress.savedIndex == 0 && progress.savedMode == .quick)
+        progress.save(12, mode: .full)
+        #expect(progress.savedIndex == 12 && progress.savedMode == .full)
         progress.complete()
         #expect(progress.isCompleted)
-        #expect(progress.savedStep == .welcome)
+        #expect(progress.savedIndex == 0 && progress.savedMode == .quick)
     }
 
     @Test func replayResetsTourAndTips() {

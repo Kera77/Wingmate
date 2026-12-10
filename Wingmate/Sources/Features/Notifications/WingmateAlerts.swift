@@ -31,6 +31,7 @@ enum WingmateAlert: String, CaseIterable, Sendable {
     case watch
     case timer
     case pomodoro
+    case terminalDone
     case spencer
     case updates
 
@@ -50,6 +51,7 @@ enum WingmateAlert: String, CaseIterable, Sendable {
         case .watch: "Watched area"
         case .timer: "Timer finished"
         case .pomodoro: "Pomodoro phase done"
+        case .terminalDone: "Command finished"
         case .spencer: "Layout switch"
         case .updates: "Wingmate updated"
         }
@@ -67,6 +69,7 @@ enum WingmateAlert: String, CaseIterable, Sendable {
         case .meeting: .calendar
         case .download, .downloadProgress: .tray
         case .timer, .pomodoro: .tools
+        case .terminalDone: .terminal
         case .spencer, .updates, .watch: nil
         }
     }

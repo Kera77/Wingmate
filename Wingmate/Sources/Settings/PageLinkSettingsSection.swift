@@ -16,7 +16,10 @@ struct PageLinkSettingsSection: View {
                 }
             }
             HStack {
-                TextField("Site or link", text: $draft)
+                // Framed, with a prompt: a bare Form field looked like a label (spec CB-23).
+                TextField("Site or link", text: $draft, prompt: Text("Type a site or paste its link here"))
+                    .labelsHidden()
+                    .textFieldStyle(.roundedBorder)
                     .onSubmit(add)
                 Button("Add Site", action: add)
                     .disabled(PageLink.entry(from: draft) == nil)

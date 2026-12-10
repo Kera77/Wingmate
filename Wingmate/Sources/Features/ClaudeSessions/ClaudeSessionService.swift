@@ -265,7 +265,7 @@ final class ClaudeSessionService {
     /// The pop-up goes this long after it dropped down or the pointer left it (spec CS-7).
     static let popupTime: TimeInterval = 6
     /// Finished sessions stay listed this long (spec CS-6).
-    static let finishedListTime: TimeInterval = 10 * 60
+    nonisolated static let finishedListTime: TimeInterval = 10 * 60
     /// Turned off in the settings (spec CS-8).
     var popupEnabled: () -> Bool = { ClaudeSessionSettings.shared.dropsDown }
 
@@ -280,9 +280,7 @@ final class ClaudeSessionService {
     }
 
     private func listed(now: Date, expanded: String?) -> [ClaudeSession] {
-        let rows = withDeploys(now: now).filter {
-            $0.deploy != nil || $0.awaitsDeploy || $0.state != .finished || now.timeIntervalSince($0.since) < Self.finishedListTime
-        }
+        let rows = withDeploys(now: now).filter { Self.isListed($0, now: now) }
         // No row hovered: the current session's details are open, its deploy's steps at once (spec CS-33).
         let open = expanded ?? IndicatorItem.currentSession(rows, now: now)?.id
         return rows.map { session in

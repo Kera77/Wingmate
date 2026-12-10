@@ -170,9 +170,23 @@ final class QuickToggleService {
         }
     }
 
-    /// System Events hides the Dock without restarting it (spec QT-7).
+    /// Hiding: no delay before the Dock shows, a quick slide, the Dock restarted; showing: System
+    /// Events, without a restart (spec QT-7, QT-22).
     private func setDockHiding(_ hides: Bool) {
         states[.hideDock] = hides
+        if hides {
+            Task.detached {
+                let defaults = "/usr/bin/defaults"
+                _ = ProcessRunner.run(defaults, ["write", "com.apple.dock", "autohide", "-bool", "true"])
+                _ = ProcessRunner.run(defaults, ["write", "com.apple.dock", "autohide-delay", "-float", "0"])
+                _ = ProcessRunner.run(defaults, ["write", "com.apple.dock", "autohide-time-modifier", "-float", "0.25"])
+                _ = ProcessRunner.run("/usr/bin/killall", ["Dock"])
+                await MainActor.run { DiagnosticsLog.append("tools", "dock hidden without delay") }
+                try? await Task.sleep(for: .seconds(1))
+                await self.refresh()
+            }
+            return
+        }
         let script = "tell application \"System Events\" to tell dock preferences to set autohide to \(hides)"
         Task {
             _ = await AppleScriptRunner.run(script, log: "tools", what: "dock hiding") { _ in true }
