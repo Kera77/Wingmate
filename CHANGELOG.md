@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+- AI pill: sessions with a deploy stand right after the usage, the others after them; the drop-down follows the same order (CL-38). Every session row in the drop-down has an X on hover that removes it, and a two-finger swipe up on a single session's drop-down removes that session (CL-39). Help, the AI usage tip and What's new updated.
+- Tasks drop-down: a "+ New task" button at the bottom opens Reminders with the first New task field focused (R-40). New task has a calendar button that opens the day picker and a Time switch, so a task gets its date and time as it is added (R-41). Help, the Reminders tip and What's new updated.
+- Dev build in a window: it has a Dock icon and its window's close button quits it (U-16).
+
+### Fixed
+- App badges kept pulsing when the count went up and down (e.g. Beeper 1 → 2 → 1 → 2): a badge now pulses again only when it grows past its highest number since it appeared or was hovered (B-5c). Help updated.
+- The Sidecar iPad no longer shows as a display whose brightness can be set; the Mac cannot set it (H-16). Help updated.
+
 ## [1.36.0] - 2026-12-10
 
 Public release: a frame for every Claude Code session, the Google Chat app download, a green tick on Google Chat cards, and a Dev build that keeps its permissions.

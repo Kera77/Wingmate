@@ -24,6 +24,30 @@ extension NotchController {
 }
 
 extension NotchController {
+    /// A drop-down showing one session: a swipe up takes that session away (spec CL-39); nil
+    /// when no single session is down or the pointer is not on it.
+    func handleSessionSwipe(_ event: NSEvent, items: [IndicatorItem], layout: IndicatorLayout) -> Bool? {
+        guard let index = model.shownIndicator, items.indices.contains(index),
+              case .sessions(let sessions, _, _, _, let focus) = items[index] else { return nil }
+        let shown = IndicatorItem.focused(sessions, on: focus)
+        guard shown.count == 1, let session = shown.first else { return nil }
+        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
+            .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
+        guard area.contains(NSEvent.mouseLocation) else { return nil }
+        if isSwipeUp(event) {
+            Haptics.perform(.open, settings: settings)
+            suppressIndicatorHover = true
+            withAnimation(NotchView.quickAnimation) {
+                notices.sessions.removeFromNotch(session)
+                model.hoveredSessionID = nil
+                setHoveredIndicator(nil)
+            }
+        }
+        return true
+    }
+}
+
+extension NotchController {
     /// Each session's ring drops down its own session only (spec CL-37).
     func focusSessionRing(at point: CGPoint, slot: Int, items: [IndicatorItem], layout: IndicatorLayout) {
         guard case .sessions(let sessions, _, _, _, _) = items[slot] else { return }

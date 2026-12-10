@@ -49,6 +49,19 @@ struct BadgeTests {
         #expect(pulses.isEmpty)
     }
 
+    @Test func aFlickeringCountDoesNotPulseAgain() {
+        // Beeper's count going 1, 2, 1, 2: only the first rise to 2 is new (spec B-5c).
+        var peaks = BadgeTracker.peaks([:], current: ["a": "2"])
+        let late = now.addingTimeInterval(400)
+        peaks = BadgeTracker.peaks(peaks, current: ["a": "1"])
+        #expect(peaks["a"] == 2)
+        #expect(BadgeTracker.pulses([:], previous: ["a": "1"], current: ["a": "2"], now: late, peaks: peaks).isEmpty)
+        #expect(BadgeTracker.pulses([:], previous: ["a": "2"], current: ["a": "3"], now: late, peaks: peaks)["a"] == late)
+        // Gone: the next message pulses.
+        peaks = BadgeTracker.peaks(peaks, current: [:])
+        #expect(BadgeTracker.pulses([:], previous: [:], current: ["a": "1"], now: late, peaks: peaks)["a"] == late)
+    }
+
     @Test func textIsShort() {
         #expect(BadgeTracker.displayText("7") == "7")
         #expect(BadgeTracker.displayText(" 42 ") == "42")

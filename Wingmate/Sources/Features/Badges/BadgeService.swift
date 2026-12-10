@@ -19,6 +19,8 @@ final class BadgeService {
     /// Badge text per bundle identifier; only apps with a badge.
     private(set) var labels: [String: String] = [:]
     private(set) var pulses: [String: Date] = [:]
+    /// Each badge's highest number, so a flickering count does not pulse again (spec B-5c).
+    @ObservationIgnored private var peaks: [String: Int] = [:]
     /// Badges taken out of the notch for a while, by bundle identifier (spec B-11).
     private(set) var hidden: [String: BadgeHide] = [:] {
         didSet {
@@ -204,8 +206,9 @@ final class BadgeService {
 
     func apply(_ current: [String: String], now: Date) {
         let updated = hasBaseline
-            ? BadgeTracker.pulses(pulses, previous: labels, current: current, now: now)
+            ? BadgeTracker.pulses(pulses, previous: labels, current: current, now: now, peaks: peaks)
             : [:]
+        peaks = BadgeTracker.peaks(peaks, current: current)
         hasBaseline = true
         if updated != pulses { pulses = updated }
         if current != labels { labels = current }
@@ -225,11 +228,6 @@ final class BadgeService {
     func unhide(_ bundleID: String) {
         hidden[bundleID] = nil
         notifyIfVisibleChanged()
-    }
-
-    /// The pointer was on the badge: it was noticed, so it stops pulsing (spec B-5).
-    func acknowledge(_ bundleID: String) {
-        if pulses[bundleID] != nil { pulses[bundleID] = nil }
     }
 
     // MARK: - Choosing apps (spec B-1, B-3)
@@ -322,5 +320,14 @@ final class BadgeService {
 
     private func save() {
         if let data = try? JSONEncoder().encode(apps) { defaults.set(data, forKey: Self.appsKey) }
+    }
+}
+
+extension BadgeService {
+    /// The pointer was on the badge: it was noticed, so it stops pulsing (spec B-5).
+    func acknowledge(_ bundleID: String) {
+        if pulses[bundleID] != nil { pulses[bundleID] = nil }
+        // Seen at this number: the next rise pulses again (spec B-5c).
+        peaks[bundleID] = labels[bundleID].flatMap(BadgeTracker.count)
     }
 }

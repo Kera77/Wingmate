@@ -184,15 +184,27 @@ enum BadgeTracker {
     /// The pulse start of every app after a new reading: restarted by a new notification, dropped
     /// when the badge is gone.
     static func pulses(
-        _ pulses: [String: Date], previous: [String: String], current: [String: String], now: Date
+        _ pulses: [String: Date], previous: [String: String], current: [String: String], now: Date,
+        peaks: [String: Int] = [:]
     ) -> [String: Date] {
         var result: [String: Date] = [:]
         for (id, label) in current where !label.isEmpty {
-            if isNew(previous: previous[id], current: label) {
+            // A number falling and rising back to its peak is no new message (spec B-5c).
+            if isNew(previous: previous[id], current: label), count(label).map({ $0 > (peaks[id] ?? 0) }) ?? true {
                 result[id] = now
             } else if let start = pulses[id], isPulsing(since: start, now: now) {
                 result[id] = start
             }
+        }
+        return result
+    }
+
+    /// The highest number each shown badge reached; dropped when the badge goes (spec B-5c).
+    static func peaks(_ peaks: [String: Int], current: [String: String]) -> [String: Int] {
+        var result: [String: Int] = [:]
+        for (id, label) in current where !label.isEmpty {
+            let peak = max(count(label) ?? 0, peaks[id] ?? 0)
+            if peak > 0 { result[id] = peak }
         }
         return result
     }

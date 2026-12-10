@@ -17,7 +17,7 @@ final class DevNotchWindow: NSWindow {
         let size = CGSize(width: min(1512, visible.width - 40), height: min(640, visible.height - 40))
         super.init(
             contentRect: CGRect(origin: CGPoint(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2), size: size),
-            styleMask: [.titled, .resizable, .miniaturizable],
+            styleMask: [.titled, .closable, .resizable, .miniaturizable],
             backing: .buffered,
             defer: false
         )
@@ -32,6 +32,12 @@ final class DevNotchWindow: NSWindow {
             }
         }
         orderFrontRegardless()
+    }
+
+    /// Its close button quits the Dev build (spec U-16).
+    override func close() {
+        super.close()
+        NSApp.terminate(nil)
     }
 
     /// The content area as a notched display.

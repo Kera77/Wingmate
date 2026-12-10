@@ -236,12 +236,14 @@ Notes. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L
 
 ### Reminders
 Your Apple Reminders as a to-do list. Click New task at the end of a list and type; “tomorrow 9” sets
-the date. Click the circle to complete a task, the i for its details, which open in the notch, grown just as large as the details need. An overdue task waits under the
+the date. While you type, the calendar button at the end of the field opens the day and a Time switch
+under it, so the task gets its date and time as you add it. Click the circle to complete a task, the i for its details, which open in the notch, grown just as large as the details need. An overdue task waits under the
 closed notch until you complete it, dismiss it or click Later; swipe it up to hide it for 30 minutes.
 Each column has its own sort. Click Completed at the bottom of a column to show what you completed
 today and the two days before, newest first; click a tick to open the task again.
 The tasks counter beside the notch turns orange an hour before a task is due (Settings › General ›
-Tasks). Hover it to see the tasks and tick them off right there; when you tick the last one of today,
+Tasks). Hover it to see the tasks and tick them off right there; New task at the bottom of that list
+opens Reminders with the cursor already in the New task field; when you tick the last one of today,
 the list moves on to your other open tasks, or closes if none are left.
 
 ### AI
@@ -292,7 +294,7 @@ session and comes back with the next one. In Wings, the AI tab shows the session
 percentage on the left and the weekly limit on the right.
 Beside the closed notch the AI looks like a meeting countdown: the usage number sits in a small capsule
 whose outline fills clockwise from the top as the usage grows. Right after it, every running Claude Code
-session (in Terminal, VS Code or the Claude app) has a frame of its own, one after the other with its icon in its colour (dots while working, a question mark when it
+session (in Terminal, VS Code or the Claude app) has a frame of its own, the sessions with a deploy first, one after the other with its icon in its colour (dots while working, a question mark when it
 asks, a raised hand when it needs you, a green tick for two minutes once the work is done). If the session
 changed files and no deploy of that project has finished since, it shows a white box instead of the green
 tick ("Ready · not deployed") until the session is closed or a deploy finishes; while such a session is open
@@ -309,7 +311,8 @@ Hover the icon: the full text unfolds to the right inside its frame (for example
 and the list of every running session and how each one stands drops down, the current session already
 opened (while it deploys, every step with its state). Hover another row to open that one instead. With several
 sessions, hovering one frame drops down only that session, with its name and details, and no text unfolds
-beside the frames. When a new session starts the list of all of them drops down
+beside the frames. To take a session away, hover its row and click the small X at its end, or swipe up
+with two fingers on the drop-down of a single session. When a new session starts the list of all of them drops down
 for a moment by itself. A second Claude account can be added in
 Settings › General › AI usage accounts.
 Wingmate uses Claude Code's sign-in and renews it by itself when it runs out, so the usage keeps
@@ -468,7 +471,9 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
 - Incoming calls show in the notch (Settings › General › Incoming calls in the notch): the caller on
   the left, the buttons to text back, decline and answer on the right. The macOS
   call banner stays hidden meanwhile (Settings › General › Hide the macOS call banner).
-- App badges: unread counts of chosen apps beside the notch (Settings › App badges).
+- App badges: unread counts of chosen apps beside the notch (Settings › App badges). A badge pulses for
+  five minutes when its number grows past what it has shown; a number that drops and rises back does not
+  start it again. Hovering it stops the pulse.
 - Focus follows mouse: the window under the pointer gets the keyboard, without raising it
   (Settings › Focus). A window that lies behind the one you are typing in and overlaps it does not
   take the keyboard; click it to switch. While a password AutoFill pop-up is open, the keyboard stays
@@ -484,6 +489,7 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   renamed there. The System module has a Displays tile with a brightness slider for the built-in
   display and each monitor; the same sliders are at the bottom of the iPad button's menu. With two or
   more displays, All Displays on top sets every display to the same brightness at once (also in Settings).
+  An iPad used as a display is not listed: its brightness can only be set on the iPad.
 - Window switcher: switch windows with the keyboard or a swipe, with previews (Settings › Switcher).
   A quick swipe switches at once, also after the Mac has been idle for a long time. With Short swipe
   switches to previous app it goes to the covered window behind (with Only covered windows on), not to

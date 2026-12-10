@@ -32,6 +32,7 @@ struct NotchIndicatorView: View {
     var join: (CalendarEvent) -> Void = { _ in }
     /// Opens the Reminders module (spec R-10).
     var openTasks: () -> Void = {}
+    var newTask: () -> Void = {} // The drop-down's "New task" (spec R-40).
     /// Closes the notice under the notch (spec CN-5b).
     var dismissNotice: () -> Void = {}
     /// Closes only the earlier notice in the row under it (spec E-35).
@@ -71,6 +72,8 @@ struct NotchIndicatorView: View {
     /// Hovering a session row shows more of it (spec CS-13).
     var expandSession: (String?) -> Void = { _ in }
     var releaseSessions: () -> Void = {}
+    /// A session's X in the drop-down takes it away (spec CL-39).
+    var removeSession: (ClaudeSession) -> Void = { _ in }
 
     /// The usage ring's size: smaller in a pill, so it stays inside it (spec D-31).
     var ringDiameter: CGFloat = LevelRing.size

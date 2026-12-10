@@ -42,7 +42,7 @@ extension NotchIndicatorView {
         if !showsTaskList, !count.overdue.isEmpty {
             OverdueTaskRows(tasks: count.overdue)
         } else if let tasks = taskIndicator {
-            TasksDropDown(tasks: tasks, count: count) {
+            TasksDropDown(tasks: tasks, count: count, newTask: newTask) {
                 HStack(spacing: 8) {
                     OpenModuleButton(help: "Open Tasks", action: openTasks)
                     dismissButton(for: item, help: "Hide for a while; it comes back sooner when a task is added")
@@ -58,6 +58,8 @@ extension NotchIndicatorView {
 struct TasksDropDown<Dismiss: View>: View {
     var tasks: TaskIndicator
     let count: TaskCount
+    /// The "+ New task" at the bottom (spec R-40).
+    var newTask: () -> Void = {}
     @ViewBuilder let dismiss: () -> Dismiss
 
     var body: some View {
@@ -83,10 +85,25 @@ struct TasksDropDown<Dismiss: View>: View {
             .scrollIndicators(.never)
             .scrollDisabled(items.count <= IndicatorLayout.taskRows)
             .frame(height: CGFloat(min(items.count, IndicatorLayout.taskRows)) * IndicatorLayout.taskRowHeight)
-            .padding(.bottom, 6)
+            newTaskButton
+                .padding(.bottom, 6)
         }
         // The choice lasts until the drop-down closes; next time the soonest list comes first.
         .onDisappear { tasks.chosenListID = nil }
+    }
+
+    private var newTaskButton: some View {
+        Button(action: newTask) {
+            Label("New task", systemImage: "plus")
+                .font(.notch(size: 11, weight: .semibold))
+                .foregroundStyle(Color.white.level(0.6))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.notch)
+        .padding(.horizontal, 12)
+        .frame(height: IndicatorLayout.taskRowHeight)
+        .help("Open Tasks and add a task")
     }
 
     private func header(groups: [TaskGroup], selected: TaskGroup?) -> some View {

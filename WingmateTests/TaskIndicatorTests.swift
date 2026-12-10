@@ -115,7 +115,7 @@ struct TaskDropDownTests {
 
     @Test func dropDownHeightFollowsTheTasksUpToSix() {
         let base = IndicatorLayout.labelHeight
-        #expect(IndicatorItem.tasks(TaskCount(count: 2, isToday: true)).labelHeight == base + 2 * 22 + 6)
-        #expect(IndicatorItem.tasks(TaskCount(count: 20, isToday: false)).labelHeight == base + 6 * 22 + 6)
+        #expect(IndicatorItem.tasks(TaskCount(count: 2, isToday: true)).labelHeight == base + 3 * 22 + 6)
+        #expect(IndicatorItem.tasks(TaskCount(count: 20, isToday: false)).labelHeight == base + 7 * 22 + 6)
     }
 }
