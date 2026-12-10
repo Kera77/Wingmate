@@ -118,8 +118,8 @@ enum OnboardingTips {
         "appleShortcuts": "Click a tile to run the shortcut; type to search and Return runs the first. Right-click "
             + "to edit it in Shortcuts, pin it to the top, hide it or add it to Tools. Text it hands back shows below with Copy, files go "
             + "to the Tray. + makes a new shortcut.",
-        "terminal": "A real shell that keeps running when the notch closes. ⌘T opens a tab, ⌘W closes it, and a "
-            + "dropped file pastes its path. The header button opens the folder in Terminal; a two-finger swipe up closes the notch.",
+        "terminal": "A real shell that keeps running when the notch closes. ⌘T opens a tab, ⌘D splits it, ⌘F finds, ⌘W closes. "
+            + "The header has your saved commands (⚡), Claude Code in this folder, Copy output and, after a failure, Explain error.",
         "tools.timer": "Click a preset, or set the minutes with the arrows (or type them) and press Start or Return. "
             + "Up to five timers run at once beside the closed notch; hover one for Pause, +1 min and ×.",
         "tools.stopwatch": "Start, take laps while it runs, reset when stopped. The fastest lap is green, the slowest "

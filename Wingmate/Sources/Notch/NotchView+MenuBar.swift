@@ -8,8 +8,15 @@ extension NotchView {
         (model.openSize.width - geometry.notchSize.width) / 2 - model.traySideInset
     }
 
+    /// The top row's sides keep the normal panel's width beside the notch, however large the
+    /// module grows (spec M-30).
+    var anchoredSideWidth: CGFloat {
+        min(sideWidth, (geometry.expandedSize.width - geometry.notchSize.width) / 2)
+    }
+
     var menuBar: some View {
         HStack(spacing: 0) {
+            Spacer(minLength: 0)
             FeatureSwitcher(
                 features: settings.listedFeatures,
                 selected: model.isShowingSettings || model.isShowingToggles ? nil : settings.hostFeature(of: model.currentFeature)
@@ -19,7 +26,7 @@ extension NotchView {
                 settings.moveActiveFeature(feature, toActiveIndex: index)
             }
             .padding(.leading, 14)
-            .frame(width: sideWidth, alignment: .leading)
+            .frame(width: anchoredSideWidth, alignment: .leading)
 
             Color.clear.frame(width: geometry.notchSize.width)
 
@@ -52,7 +59,8 @@ extension NotchView {
                 }
             )
             .padding(.trailing, 14)
-                .frame(width: sideWidth, alignment: .trailing)
+                .frame(width: anchoredSideWidth, alignment: .trailing)
+            Spacer(minLength: 0)
         }
         .frame(height: geometry.menuBarHeight)
     }

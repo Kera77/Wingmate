@@ -4,6 +4,15 @@ import SwiftTerm
 /// SwiftTerm's terminal in the notch's look: SF Mono on black, Option as Meta (spec TE-1, TE-2).
 final class NotchTerminalView: LocalProcessTerminalView {
     static let scrollback = 10_000
+    /// Clicked: this panel of a split tab is the one in use (spec TE-18).
+    var onFocus: (() -> Void)?
+
+    /// ⌘F: the terminal's own find bar (spec TE-15).
+    func showFind() {
+        let item = NSMenuItem()
+        item.tag = Int(NSFindPanelAction.showFindPanel.rawValue)
+        performFindPanelAction(item)
+    }
 
     /// ⌘K: the lines scrolled away go, as in Terminal.
     func clearScrollback() {
@@ -27,7 +36,7 @@ final class NotchTerminalView: LocalProcessTerminalView {
     }
 }
 
-/// Holds the shown tab's terminal in the panel, takes the module's ⌘ keys and pastes the paths
+/// Holds one shown terminal in the panel, takes the module's ⌘ keys and pastes the paths
 /// of files dropped on it (spec TE-2, TE-4, TE-7). One terminal view moves between the panels
 /// of the displays, so the shell is the same everywhere.
 final class TerminalContainerView: NSView {
@@ -38,7 +47,19 @@ final class TerminalContainerView: NSView {
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
+        clipsToBounds = true
+        // Black at once over the whole new size while the terminal reflows at the end (spec TE-19).
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.black.cgColor
         registerForDraggedTypes([.fileURL])
+        // A click on either panel of a split tab makes it the one that types (spec TE-18).
+        let click = NSClickGestureRecognizer(target: self, action: #selector(clicked))
+        click.delaysPrimaryMouseButtonEvents = false
+        addGestureRecognizer(click)
+    }
+
+    @objc private func clicked() {
+        terminal?.onFocus?()
     }
 
     @available(*, unavailable)
@@ -78,7 +99,6 @@ final class TerminalContainerView: NSView {
         if view.superview !== self {
             subviews.forEach { $0.removeFromSuperview() }
             view.frame = bounds
-            view.autoresizingMask = [.width, .height]
             addSubview(view)
         }
         terminal = view
@@ -89,9 +109,25 @@ final class TerminalContainerView: NSView {
         window.makeFirstResponder(terminal)
     }
 
+    /// The terminal's size follows once the panel has settled (spec TE-19).
+    private var resizeWork: DispatchWorkItem?
+
+    /// While the panel grows or shrinks (⌘D, resizing) the terminal keeps its size, clipped, and
+    /// reflows once at the end, not on every frame of the animation (spec TE-19).
     override func layout() {
         super.layout()
-        terminal?.frame = bounds
+        guard let terminal, terminal.frame != bounds else { return }
+        resizeWork?.cancel()
+        guard !terminal.frame.isEmpty else {
+            terminal.frame = bounds
+            return
+        }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, let terminal = self.terminal else { return }
+            terminal.frame = self.bounds
+        }
+        resizeWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: work)
     }
 
     // MARK: - ⌘ keys (spec TE-2, TE-4)
@@ -110,6 +146,7 @@ final class TerminalContainerView: NSView {
         case "c": terminal.copy(self)
         case "v": terminal.paste(self)
         case "a": terminal.selectAll(nil)
+        case "f": terminal.showFind()
         case "k":
             terminal.clearScrollback()
             terminal.send(txt: "\u{0C}")
@@ -122,7 +159,8 @@ final class TerminalContainerView: NSView {
     private func tabs(_ key: String, shift: Bool, in store: TerminalStore) -> Bool {
         switch key {
         case "t": store.newSession()
-        case "w": store.closeSelected()
+        case "w": store.closeFocused()
+        case "d": store.toggleSplit()
         case "=", "+": store.setFontSize(store.fontSize + 1)
         case "-": store.setFontSize(store.fontSize - 1)
         case "0": store.setFontSize(nil)

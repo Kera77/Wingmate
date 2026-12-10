@@ -38,10 +38,11 @@ struct ModuleSwitcherSections: View {
 
 /// Which modules the swipe-up row shows, laid out like the strip's list (spec QS-10, QS-18):
 /// the chosen ones first in their order, then the rest; a toggle adds or removes, dragging reorders.
-private struct SwipeModulesRows: View {
+/// The tour shows it open under the swipe-up switch (spec OB-44).
+struct SwipeModulesRows: View {
     @Bindable var settings: SwitcherSettings
     var modules: AppSettings
-    @State private var isOpen = false
+    @State var isOpen = false
     /// The row being dragged to a new place (spec SD-4).
     @State private var dragged: FeatureID?
 

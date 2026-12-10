@@ -33,8 +33,8 @@ enum OnboardingModuleTexts {
             + "Running timers stay beside the closed notch, with controls on hover.",
         .appleShortcuts: "Your Shortcuts from the Shortcuts app as tiles: click one to run it. "
             + "Search by typing, pin favourites to the top, and + makes a new one in the Shortcuts app.",
-        .terminal: "A real shell inside the notch. "
-            + "Run a quick command without opening a Terminal window.",
+        .terminal: "A real shell inside the notch, with tabs, a split view and your saved commands. "
+            + "A long command tells you beside the notch when it is done, and the AI can explain a failure.",
         .claudeChat: "Ask Claude, ChatGPT, Gemini or Apple's on-device model without leaving the app you are in. "
             + "The Usage tab shows how much of your Claude limits is left and when they reset.",
         .claudeSessions: "Every Claude Code session in Terminal, VS Code or the Claude app, with what it is doing now. "

@@ -34,7 +34,7 @@ struct FeatureSettingsView: View {
                     FeatureRow(
                         feature: feature, settings: settings, shortcuts: shortcuts, alerts: alerts, isOpen: isOpen(feature),
                         inSwipeRow: switcher.map { $0.moduleSwitcherOn && $0.moduleRow.contains(feature) } ?? false
-                    ) { musicOptions }
+                    )
                         .reorderable(feature, in: settings.featureOrder, dragged: $dragged, id: feature.rawValue) {
                             settings.moveFeatures(from: $0, to: $1)
                         }
@@ -77,20 +77,11 @@ struct FeatureSettingsView: View {
         }
         .formStyle(.grouped)
     }
-
-    /// The cover beside the notch (spec MU-8).
-    @ViewBuilder private var musicOptions: some View {
-        Toggle("Cover beside the notch", isOn: $settings.showsNowPlaying)
-            .disabled(!settings.isEnabled(.music))
-            .help("Show what plays beside the closed notch; hovering it opens Music")
-        MusicPlayerOptions()
-            .disabled(!settings.isEnabled(.music))
-    }
-
 }
 
 /// One module: on or off, its shortcut beside the name; › opens its options (spec SD-5).
-private struct FeatureRow<Music: View>: View {
+/// The tour's Full setup shows it without the handle and the › (spec OB-40).
+struct FeatureRow: View {
     let feature: FeatureID
     @Bindable var settings: AppSettings
     var shortcuts: ShortcutStore
@@ -98,7 +89,8 @@ private struct FeatureRow<Music: View>: View {
     @Binding var isOpen: Bool
     /// In the swipe-up row: it can be pinned without a shortcut (spec SC-17).
     var inSwipeRow = false
-    @ViewBuilder let musicOptions: () -> Music
+    /// In the Modules list: dragged by its handle, opened with ›.
+    var inList = true
 
     private var isOn: Bool { settings.isSwitchedOn(feature) }
     @State private var pending: KeyShortcut?
@@ -108,7 +100,7 @@ private struct FeatureRow<Music: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                DragHandle()
+                if inList { DragHandle() }
                 SettingsRowLabel(title: feature.title, detail: shortcuts.shortcuts[feature]?.display) {
                     Image(symbol: feature.symbolName).foregroundStyle(.secondary)
                 }
@@ -119,24 +111,28 @@ private struct FeatureRow<Music: View>: View {
                 Toggle(feature.title, isOn: Binding(get: { isOn }, set: { settings.setEnabled(feature, $0) }))
                     .labelsHidden()
                     .toggleStyle(.switch)
-                Button {
-                    withAnimation(Motion.quick) { isOpen.toggle() }
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .rotationEffect(.degrees(isOpen ? 90 : 0))
-                        .frame(width: 20, height: 20)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.borderless)
-                .help("Shortcut and options for \(feature.title)")
-                .accessibilityLabel("Shortcut and options for \(feature.title)")
+                if inList { chevron }
             }
             if isOpen { options }
             // The Home's tiles, the full settings width (spec HT-20, HT-30).
             if isOpen, feature == .home { HomeTilesEditor(tiles: .shared, order: settings.featureOrder) }
         }
         .revealWhenOpened(isOpen)
+    }
+
+    private var chevron: some View {
+        Button {
+            withAnimation(Motion.quick) { isOpen.toggle() }
+        } label: {
+            Image(systemName: "chevron.right")
+                .font(.system(size: 10, weight: .semibold))
+                .rotationEffect(.degrees(isOpen ? 90 : 0))
+                .frame(width: 20, height: 20)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .help("Shortcut and options for \(feature.title)")
+        .accessibilityLabel("Shortcut and options for \(feature.title)")
     }
 
     /// A combination something else uses waits for Replace (spec SC-8).
@@ -195,6 +191,15 @@ private struct FeatureRow<Music: View>: View {
         .accessibilityLabel(pins ? "Don't pin \(feature.title) open" : "Pin \(feature.title) open")
     }
 
+    /// The cover beside the notch (spec MU-8).
+    @ViewBuilder private var musicOptions: some View {
+        Toggle("Cover beside the notch", isOn: $settings.showsNowPlaying)
+            .disabled(!settings.isEnabled(.music))
+            .help("Show what plays beside the closed notch; hovering it opens Music")
+        MusicPlayerOptions()
+            .disabled(!settings.isEnabled(.music))
+    }
+
     private var options: some View {
         // A little more room between the option rows (spec M-19).
         VStack(alignment: .leading, spacing: 10) {
@@ -227,11 +232,12 @@ private struct FeatureRow<Music: View>: View {
                 ))
                 .disabled(!isOn)
             }
-            if feature == .music { musicOptions() }
+            if feature == .music { musicOptions }
             // The module's pop-ups, the same setting as Settings › Notifications (spec E-48).
             ForEach(WingmateAlert.allCases.filter { $0.belongs(to: feature) }, id: \.self) { alert in
                 AlertLevelPicker(alert: alert, preferences: alerts)
             }
+            if feature == .terminal { TerminalCommandsEditor(store: .shared).disabled(!isOn) }
             if feature == .calculator {
                 Toggle("Auto-sum blocks", isOn: $autoSum)
                     .disabled(!isOn)

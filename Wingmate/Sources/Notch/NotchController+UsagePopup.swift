@@ -24,13 +24,14 @@ extension NotchController {
 }
 
 extension NotchController {
-    /// A drop-down showing one session: a swipe up takes that session away (spec CL-39); nil
-    /// when no single session is down or the pointer is not on it.
+    /// The sessions' drop-down: a swipe up takes a session away, the row under the pointer, else
+    /// the top one, however many are shown (spec CL-39, CL-44); nil when it is not down or the
+    /// pointer is not on it.
     func handleSessionSwipe(_ event: NSEvent, items: [IndicatorItem], layout: IndicatorLayout) -> Bool? {
         guard let index = model.shownIndicator, items.indices.contains(index),
               case .sessions(let sessions, _, _, _, let focus) = items[index] else { return nil }
         let shown = IndicatorItem.focused(sessions, on: focus)
-        guard shown.count == 1, let session = shown.first else { return nil }
+        guard let session = shown.first(where: { $0.id == SessionRowHover.id }) ?? shown.first else { return nil }
         let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
             .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
         guard area.contains(NSEvent.mouseLocation) else { return nil }
@@ -40,6 +41,7 @@ extension NotchController {
             suppressIndicatorHover = sessions.count <= 1
             withAnimation(NotchView.quickAnimation) {
                 notices.sessions.removeFromNotch(session)
+                SessionRowHover.id = nil
                 model.hoveredSessionProject = nil
                 setHoveredIndicator(nil)
             }

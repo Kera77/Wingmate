@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [1.39.0] - 2026-12-10
+
+Public release: the tour's Full setup, Terminal extras (done mark, saved commands, find, copy output, restored tabs, split view, Explain error, Claude Code), Dock without delay, sessions always swipe away and old ones stay gone, the top row beside the notch, a clearer page link field.
+
+### Fixed
+
+- ⌘D in the Terminal is smooth: the panel and the second shell animate together, and the shells reflow once at the end instead of every frame, the black background filling the new size at once (TE-19).
+- The top row's icons stay beside the notch when a module grows, instead of moving to the panel's edges (M-30).
+- Sessions can always be swiped away with two fingers up, whatever the drop-down shows: the row under the pointer, else the top one (CL-44).
+- Sessions done (green tick) for ten minutes no longer come back to the drop-down, also Claude Code processes found running long ago; they return only when they work again (CL-45).
+
+### Added
+
+- The tour's Welcome page offers Quick tour (the two-minute tour as before) or Full setup: one page per module with its switch and, once on, all its settings (the same views as in Settings), then the rest of Settings page by page, permissions and the end; a counter instead of dots (OB-39…OB-43). Help and What's new mention it.
+- Terminal: a "done" mark beside the notch for commands of 10 s or more (green tick or red cross with the exit code; its own pop-up setting), saved commands under the lightning button (Settings › Modules › Terminal), ⌘F find, Copy last output, tabs restored after a restart, ⌘D split view that makes the module large, Explain error with the AI, and Claude Code in the tab's folder (TE-12…TE-18). zsh gets Wingmate's own ZDOTDIR that loads the user's files and adds two hooks.
+- The tour's Power moves step lists the swipe-up modules under the swipe-up switch: pick which ones and drag them into order (OB-44).
+
+### Changed
+
+- Hide Dock hides the Dock with no delay and a quick slide (autohide-delay 0, autohide-time-modifier 0.25, the Dock restarted) (QT-22).
+- Settings › Clipboard › Copy the page link too: the site field has a frame and a "Type a site or paste its link here" prompt, so it is clear where to type (CB-23).
+
 ## [1.38.0] - 2026-12-10
 
 Public release: the page's link with copies on chosen sites, the Tray as a small Finder, one Claude Code frame per project, sessions only on hover, no X on pop-ups, the screenshot cross at once, New task on top, a steady iPad menu, calls during meetings, Dev build fixes.

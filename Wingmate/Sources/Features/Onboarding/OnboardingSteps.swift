@@ -19,7 +19,8 @@ extension OnboardingStep {
     var text: String {
         switch self {
         case .welcome:
-            "Wingmate puts your calendar, notifications, tools and AI right in the notch. This tour takes about two minutes."
+            "Wingmate puts your calendar, notifications, tools and AI right in the notch. "
+                + "The quick tour takes about two minutes; Full setup walks you through every module and setting."
         case .openClose:
             "Move the pointer up to the notch to open it. Move away and it closes."
         case .moving:
@@ -57,6 +58,46 @@ extension OnboardingStep {
         case .look: "paintpalette"
         case .permissions: "lock.shield"
         case .ready: "gearshape"
+        }
+    }
+}
+
+extension OnboardingPage {
+    var title: String {
+        switch self {
+        case .step(let step): step.title
+        case .module(let feature): feature.title
+        case .settings(let tab): tab.title
+        }
+    }
+
+    var text: String {
+        switch self {
+        case .step(let step): step.text
+        case .module(let feature): OnboardingModuleTexts.text(for: feature)
+        case .settings(let tab): Self.settingsText(tab)
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .step(let step): step.symbol
+        case .module(let feature): feature.symbolName
+        case .settings(let tab): tab.symbolName
+        }
+    }
+
+    /// One sentence over a settings page of the Full setup (spec OB-42).
+    private static func settingsText(_ tab: SettingsTab) -> String {
+        switch tab {
+        case .features: "The order of your modules, their shortcuts, the swipe-up row and the strip under the notch."
+        case .general: "Access, backups, displays, gestures, calls, tasks, AI usage and the Claude Code hooks."
+        case .appearance: "The design, the buttons beside the notch, where Settings open and which module opens first."
+        case .focus: "Focus follows mouse: the app under the pointer gets the keyboard, without raising its window."
+        case .switcher: "Switch between windows from the notch, with a shortcut or a swipe."
+        case .screenshots: "The screenshot shortcut, its modes, screen recording and the editor."
+        case .menuBar: "Spaces between your menu bar icons."
+        default: "Everything this page sets, the same as in Settings."
         }
     }
 }

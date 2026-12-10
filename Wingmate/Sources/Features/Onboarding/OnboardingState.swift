@@ -12,15 +12,37 @@ enum OnboardingStep: Int, CaseIterable, Sendable {
     case permissions
     case ready
 
-    var next: OnboardingStep? { OnboardingStep(rawValue: rawValue + 1) }
-    var previous: OnboardingStep? { OnboardingStep(rawValue: rawValue - 1) }
-    var isLast: Bool { next == nil }
+}
+
+/// Quick tour or Full setup, picked on the Welcome step (spec OB-39).
+enum OnboardingMode: String, Sendable {
+    case quick
+    case full
+}
+
+/// One page of the tour: a tour step, a module's setup or a settings page (spec OB-40…OB-42).
+enum OnboardingPage: Hashable, Sendable {
+    case step(OnboardingStep)
+    case module(FeatureID)
+    case settings(SettingsTab)
+
+    /// The pages in order; the same count whatever is switched on (spec OB-43).
+    static func list(_ mode: OnboardingMode, hasSwitcher: Bool = true) -> [OnboardingPage] {
+        guard mode == .full else { return OnboardingStep.allCases.map(Self.step) }
+        let tabs: [SettingsTab] = [.features, .general, .appearance, .focus, .switcher, .screenshots, .menuBar]
+        return [OnboardingStep.welcome, .openClose, .moving].map(Self.step)
+            + OnboardingModulesStep.groups.flatMap(\.1).map(Self.module)
+            + [OnboardingStep.beside, .power].map(Self.step)
+            + tabs.filter { hasSwitcher || $0 != .switcher }.map(Self.settings)
+            + [OnboardingStep.permissions, .ready].map(Self.step)
+    }
 }
 
 /// Where the tour stands, kept in UserDefaults (spec OB-1, OB-4, OB-23, OB-28).
 struct OnboardingProgress {
     static let completedKey = "onboarding.completed"
     static let stepKey = "onboarding.step"
+    static let modeKey = "onboarding.mode"
     /// A new list for the rewritten tips, so they show once after the update (spec OB-37).
     static let seenTipsKey = "onboarding.seenTips2"
     static let tipsOffKey = "onboarding.tipsOff"
@@ -29,25 +51,27 @@ struct OnboardingProgress {
 
     var isCompleted: Bool { defaults.bool(forKey: Self.completedKey) }
 
-    /// The step a tour left half way starts again from (spec OB-4).
-    var savedStep: OnboardingStep {
-        OnboardingStep(rawValue: defaults.integer(forKey: Self.stepKey)) ?? .welcome
-    }
+    /// The page a tour left half way starts again from, in its mode (spec OB-4, OB-39).
+    var savedIndex: Int { defaults.integer(forKey: Self.stepKey) }
+    var savedMode: OnboardingMode { OnboardingMode(rawValue: defaults.string(forKey: Self.modeKey) ?? "") ?? .quick }
 
-    func save(_ step: OnboardingStep) {
-        defaults.set(step.rawValue, forKey: Self.stepKey)
+    func save(_ index: Int, mode: OnboardingMode) {
+        defaults.set(index, forKey: Self.stepKey)
+        defaults.set(mode.rawValue, forKey: Self.modeKey)
     }
 
     /// Done or skipped: it does not come back by itself (spec OB-3).
     func complete() {
         defaults.set(true, forKey: Self.completedKey)
         defaults.removeObject(forKey: Self.stepKey)
+        defaults.removeObject(forKey: Self.modeKey)
     }
 
     /// Replay tour: the tour and the first-use tips start over (spec OB-5, OB-28).
     func reset() {
         defaults.removeObject(forKey: Self.completedKey)
         defaults.removeObject(forKey: Self.stepKey)
+        defaults.removeObject(forKey: Self.modeKey)
         defaults.removeObject(forKey: Self.seenTipsKey)
         defaults.removeObject(forKey: Self.tipsOffKey)
     }

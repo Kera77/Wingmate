@@ -170,10 +170,11 @@ extension NotchViewModel {
 }
 
 extension NotchViewModel {
-    /// The module asks for the large panel: the full calendar, the Tray's browser (spec K-29, FT-36).
+    /// The module asks for the large panel: the full calendar, the Tray's browser, a split terminal (spec K-29, FT-36, TE-18).
     var wantsLarge: Bool {
         [.notes, .reminders].contains(currentFeature) || (currentFeature == .calendar && settings.calendarLarge)
             || (currentFeature == .tray && TrayBrowser.shared.isLarge)
+            || (currentFeature == .terminal && TerminalStore.shared.isSplit)
     }
 
     func setTrayLarge(_ large: Bool) {
