@@ -123,7 +123,8 @@ enum IndicatorItem: Identifiable, Equatable {
         // The tasks drop down under their header (spec R-12).
         case .tasks(let count):
             IndicatorLayout.labelHeight + (count.isSplit ? IndicatorLayout.taskPickerExtra : 0)
-                + CGFloat(min(count.rows, IndicatorLayout.taskRows)) * IndicatorLayout.taskRowHeight + 6
+                // The rows, then the "+ New task" (spec R-40).
+                + CGFloat(min(count.rows, IndicatorLayout.taskRows) + 1) * IndicatorLayout.taskRowHeight + 6
         // Unfolded beside the notch, nothing drops down (spec PV-58).
         case .usage(_, true): 0
         case .usage(let limits, false): IndicatorLayout.usageLabelHeight(limits, [])
@@ -157,7 +158,13 @@ enum IndicatorItem: Identifiable, Equatable {
             + (soon ? [] : toolsItem) + (cleaner.map { [.cleaner($0)] } ?? [])
             + (watch.map { [.watch($0)] } ?? [])
             + (focus.map { [.focus($0)] } ?? []) + (working ? [.working] : [])
-            + (usage.map { [.usage($0)] } ?? []) + (sessions.isEmpty && codexDeploy == nil ? [] : [.sessions(sessions, codex: codexDeploy)])
+            + (usage.map { [.usage($0)] } ?? [])
+            + (sessions.isEmpty && codexDeploy == nil ? [] : [.sessions(deploysFirst(sessions), codex: codexDeploy)])
+    }
+
+    /// The sessions with a deploy right after the usage, the others after them (spec CL-38).
+    static func deploysFirst(_ sessions: [ClaudeSession]) -> [ClaudeSession] {
+        sessions.filter { $0.deploy != nil } + sessions.filter { $0.deploy == nil }
     }
 }
 

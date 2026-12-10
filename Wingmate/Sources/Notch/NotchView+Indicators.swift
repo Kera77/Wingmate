@@ -78,6 +78,8 @@ extension NotchView {
         row.expandSession = { id in withAnimation(Self.quickAnimation) { notices.sessions.expandedID = id } }
         row.releaseSessions = releaseSessionsAfterFold
         row.openSession = openSessionFromRow
+        row.newTask = newTaskFromRow
+        row.removeSession = { session in withAnimation(Self.quickAnimation) { notices.sessions.removeFromNotch(session) } }
         return row
     }
 
@@ -87,6 +89,12 @@ extension NotchView {
             try? await Task.sleep(for: .milliseconds(400))
             if model.shownIndicator == nil { notices.sessions.releaseHeldHeight() }
         }
+    }
+
+    /// The tasks drop-down's "New task": the module opens, its field ready (spec R-40).
+    func newTaskFromRow() {
+        reminders.focusesNewTask = true
+        openModule(.reminders)
     }
 
     /// A session's row clicked: its drop-down closes and its app comes forward (spec CS-10).

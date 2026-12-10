@@ -8,6 +8,7 @@ MainActor.assumeIsolated {
     let app = NSApplication.shared
     let delegate = AppDelegate()
     app.delegate = delegate
-    app.setActivationPolicy(.accessory)
+    // The Dev window build has a Dock icon to quit it by (spec U-16).
+    app.setActivationPolicy(AppInfo.isDevWindow ? .regular : .accessory)
     app.run()
 }

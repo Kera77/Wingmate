@@ -23,6 +23,8 @@ struct UsageSessionRows: View {
     var expand: (String?) -> Void = { _ in }
     /// The drop-down went: it may shrink again (spec CS-14).
     var release: () -> Void = {}
+    /// The hovered row's X takes the session away (spec CL-39).
+    var remove: ((ClaudeSession) -> Void)?
 
     @State private var hovered: String?
 
@@ -49,6 +51,9 @@ struct UsageSessionRows: View {
                                 .font(.notch(size: 11))
                                 .monospacedDigit()
                                 .foregroundStyle(Color.white.level(0.5))
+                            if let remove {
+                                removeButton(session, remove: remove)
+                            }
                         }
                         .frame(height: 18)
                         // The step, the answer or the task (spec CS-11); hovered, all of them (spec CS-13).
@@ -109,6 +114,20 @@ extension UsageSessionRows {
         try? await Task.sleep(for: .milliseconds(hovered == nil ? 250 : 400))
         guard !Task.isCancelled else { return }
         expand(hovered)
+    }
+
+    /// Always there, so the row does not shift; seen only on the hovered row (spec CL-39).
+    func removeButton(_ session: ClaudeSession, remove: @escaping (ClaudeSession) -> Void) -> some View {
+        Button { remove(session) } label: {
+            Image(systemName: "xmark")
+                .font(.notch(size: 9, weight: .bold))
+                .foregroundStyle(Color.white.level(0.55))
+                .frame(width: 14, height: 14)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.notch)
+        .opacity(hovered == session.id ? 1 : 0)
+        .help("Remove this session")
     }
 
     func expandedLine(_ line: ClaudeSession.DetailLine) -> some View {
@@ -202,7 +221,9 @@ extension NotchIndicatorView {
                     .frame(height: 16)
                 }
                 if !sessions.isEmpty {
-                    UsageSessionRows(sessions: sessions, now: now, open: openSession, expand: expandSession, release: releaseSessions)
+                    UsageSessionRows(
+                sessions: sessions, now: now, open: openSession, expand: expandSession, release: releaseSessions, remove: removeSession
+            )
                         .padding(.top, limits.isEmpty ? 0 : 4)
                 }
             }
@@ -264,7 +285,9 @@ extension NotchIndicatorView {
     /// drop-down a new session opened (CS-7).
     func sessionsLabel(_ sessions: [ClaudeSession], now: Date) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            UsageSessionRows(sessions: sessions, now: now, open: openSession, expand: expandSession, release: releaseSessions)
+            UsageSessionRows(
+                sessions: sessions, now: now, open: openSession, expand: expandSession, release: releaseSessions, remove: removeSession
+            )
             if usagePopup {
                 dismissButton(for: .sessions(sessions), help: "Hide until the next session starts")
             }

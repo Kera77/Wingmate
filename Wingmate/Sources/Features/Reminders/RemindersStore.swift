@@ -36,6 +36,8 @@ final class RemindersStore {
     }
     /// The reminder whose details are open (spec R-14).
     var editingID: String?
+    /// The drop-down's "New task": the first New task field takes the cursor (spec R-40).
+    var focusesNewTask = false
     /// How tall the open details' fields are, so the notch grows only as much as they need (spec R-32).
     var editorContentHeight: CGFloat = 0
     private(set) var now = Date()
@@ -251,7 +253,8 @@ final class RemindersStore {
 
     /// Creates a reminder from the quick-add text (spec R-3).
     @discardableResult
-    func add(_ text: String, into list: String? = nil) -> Bool {
+    /// `due` (chosen while adding, spec R-41) wins over a date in the text.
+    func add(_ text: String, into list: String? = nil, due chosen: (date: Date, hasTime: Bool)? = nil) -> Bool {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
         guard access == .granted else {
             log("add skipped: access=\(access)")
@@ -264,8 +267,8 @@ final class RemindersStore {
         reminder.title = parsed.title
         let listID = parsed.listID ?? list ?? selectedListID
         reminder.calendar = listID.flatMap(store.calendar(withIdentifier:)) ?? store.defaultCalendarForNewReminders()
-        if let due = parsed.due {
-            let components: Set<Calendar.Component> = parsed.dueHasTime
+        if let due = chosen?.date ?? parsed.due {
+            let components: Set<Calendar.Component> = chosen?.hasTime ?? parsed.dueHasTime
                 ? [.year, .month, .day, .hour, .minute]
                 : [.year, .month, .day]
             reminder.dueDateComponents = Calendar.current.dateComponents(components, from: due)

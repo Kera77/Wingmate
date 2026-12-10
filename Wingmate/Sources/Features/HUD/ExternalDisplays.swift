@@ -54,7 +54,9 @@ final class ExternalDisplays {
     /// Finds the external monitors and asks each once whether it answers DDC (spec H-10).
     func refresh() {
         let externals = NSScreen.screens.compactMap { screen -> (CGDirectDisplayID, String)? in
-            guard let id = ScreenCapture.displayID(of: screen), CGDisplayIsBuiltin(id) == 0 else { return nil }
+            // An iPad's brightness cannot be set from the Mac: it is left out (spec H-16).
+            guard let id = ScreenCapture.displayID(of: screen), CGDisplayIsBuiltin(id) == 0,
+                  !SidecarDisplay.isTablet(screen) else { return nil }
             return (id, screen.localizedName)
         }
         let avServices = DDCService.externalServices()

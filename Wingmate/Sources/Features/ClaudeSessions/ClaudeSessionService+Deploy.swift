@@ -177,3 +177,14 @@ extension ClaudeSession {
     /// The state's title while done but not deployed (spec CS-34).
     static let notDeployedTitle = "Ready · not deployed"
 }
+
+extension ClaudeSessionService {
+    /// A session's X or swipe under the notch (spec CL-39): a deploy-only row drops its deploy.
+    func removeFromNotch(_ session: ClaudeSession) {
+        if session.id.hasPrefix("deploy:"), let deploy = session.deploy {
+            dismissDeploy(deploy.project)
+        } else {
+            remove(session.id)
+        }
+    }
+}

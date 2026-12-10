@@ -78,7 +78,8 @@ enum OnboardingTips {
         "notes": "Your Apple Notes: All iCloud on top lists every note, "
             + "or pick a folder and a note on the left, or write a draft and save it to Notes. "
             + "Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.",
-        "reminders": "Click New task at the end of a list and type: “tomorrow 9” sets the date. Click the "
+        "reminders": "Click New task at the end of a list and type: “tomorrow 9” sets the date, or click the calendar "
+            + "button beside it to pick a day and time. Click the "
             + "circle to complete a task, the i for its details; each column's header picks what it shows and its sort, "
             + "and Completed at its bottom reopens recent tasks. "
             + "An overdue task stays in a thin row under the closed notch until you complete it, dismiss it or click Later; "
@@ -94,7 +95,8 @@ enum OnboardingTips {
             + "above 70% the AI in use shows there by itself. With a second account "
             + "(Settings › General › AI usage accounts) Auto shows the one in use, or pick one. Hover the pill's "
             + "session icons (one per running Claude Code session) to see them all, the current one opened; "
-            + "a new session drops them down for a few seconds (flick up to hide). "
+            + "a new session drops them down for a few seconds (flick up to hide). Sessions with a deploy come first; "
+            + "a row's X, or a flick up on one session's drop-down, removes that session. "
             + "Both can be turned off in Settings › General › AI usage.",
         "claudeSessions": "Your Claude Code sessions, newest on top: Working, Asks, Finished, how long and what each is doing. "
             + "Click one to "

@@ -285,7 +285,8 @@ extension NotchController {
             ?? handleMeetingCountdownScroll(event, items: items, layout: layout) {
             return handled
         }
-        if let handled = handleBesideMeetingScroll(event) ?? handleUsagePopupScroll(event, items: items, layout: layout) {
+        if let handled = handleBesideMeetingScroll(event) ?? handleUsagePopupScroll(event, items: items, layout: layout)
+            ?? handleSessionSwipe(event, items: items, layout: layout) {
             return handled
         }
         let announced = calendar.announcement.flatMap { announcement in
