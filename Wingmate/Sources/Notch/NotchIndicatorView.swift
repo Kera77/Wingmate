@@ -35,8 +35,6 @@ struct NotchIndicatorView: View {
     var newTask: () -> Void = {} // The drop-down's "New task" (spec R-40).
     /// Closes the notice under the notch (spec CN-5b).
     var dismissNotice: () -> Void = {}
-    /// Closes only the earlier notice in the row under it (spec E-35).
-    var dismissSecondNotice: () -> Void = {}
     var openNotice: () -> Void = {}
     /// A button of Claude Code's question or permission (spec CQ-5).
     var answerNotice: (String) -> Void = { _ in }
@@ -134,11 +132,8 @@ struct NotchIndicatorView: View {
                             .transition(.dropReveal)
                     }
                     if let secondNotice {
-                        PeekSecondRowView(
-                            row: .notice(secondNotice), app: nil, content: nil,
-                            // What's new goes with its Got it, a countdown with Cancel (spec E-35).
-                            dismiss: secondNotice.whatsNew == nil && secondNotice.countdown == nil ? dismissSecondNotice : nil
-                        )
+                        // No X on it either (spec E-51).
+                        PeekSecondRowView(row: .notice(secondNotice), app: nil, content: nil)
                             .frame(height: NotificationService.secondRowHeight)
                             .transition(.dropReveal)
                     }

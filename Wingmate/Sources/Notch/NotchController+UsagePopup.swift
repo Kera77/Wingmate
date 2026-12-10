@@ -39,7 +39,7 @@ extension NotchController {
             suppressIndicatorHover = true
             withAnimation(NotchView.quickAnimation) {
                 notices.sessions.removeFromNotch(session)
-                model.hoveredSessionID = nil
+                model.hoveredSessionProject = nil
                 setHoveredIndicator(nil)
             }
         }
@@ -48,12 +48,12 @@ extension NotchController {
 }
 
 extension NotchController {
-    /// Each session's ring drops down its own session only (spec CL-37).
+    /// Each project's ring drops down its own sessions only (spec CL-37, CL-40).
     func focusSessionRing(at point: CGPoint, slot: Int, items: [IndicatorItem], layout: IndicatorLayout) {
         guard case .sessions(let sessions, _, _, _, _) = items[slot] else { return }
         let start = layout.center(of: slot, notchRect: model.geometry.notchRect) - layout.slotWidths[slot] / 2
-        let id = sessions.count > 1 ? IndicatorItem.session(atRingOffset: point.x - start, in: sessions) : nil
-        guard model.hoveredSessionID != id else { return }
-        withAnimation(NotchView.quickAnimation) { model.hoveredSessionID = id }
+        let id = IndicatorItem.projects(sessions).count > 1 ? IndicatorItem.project(atRingOffset: point.x - start, in: sessions) : nil
+        guard model.hoveredSessionProject != id else { return }
+        withAnimation(NotchView.quickAnimation) { model.hoveredSessionProject = id }
     }
 }

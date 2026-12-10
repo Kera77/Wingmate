@@ -106,12 +106,6 @@ final class NoticeService {
         remove(notice)
     }
 
-    /// The X on the earlier notice under the top one: only that one goes (spec E-35).
-    func dismissSecond() {
-        guard let second, second.whatsNew == nil else { return }
-        remove(second)
-    }
-
     /// Links other programs open to tell Wingmate something (spec CN-2).
     func handle(_ url: URL) {
         switch ClaudeQuestionHook.event(from: url, now: Date()) {

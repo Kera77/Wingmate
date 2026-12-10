@@ -264,32 +264,51 @@ extension IndicatorLayout {
 }
 
 extension IndicatorItem {
-    /// A ring for every Claude session, then a Codex deploy's (spec CL-25, CL-27, CL-36). The current
+    /// The sessions' projects in list order: one ring each (spec CL-40).
+    static func projects(_ sessions: [ClaudeSession]) -> [String] {
+        var seen = Set<String>()
+        return sessions.map(\.project).filter { seen.insert($0).inserted }
+    }
+
+    /// A ring for every project with Claude sessions, then a Codex deploy's (spec CL-25, CL-27, CL-36,
+    /// CL-40). A project's ring shows its leading session (as `currentSession` picks it); the current
     /// session's ring (else the Codex one) carries the unfolded text.
     static func sessionRings(_ sessions: [ClaudeSession], codex: DeployProgress?, now: Date = Date()) -> [SessionGlanceCapsule.Ring] {
-        let current = currentSession(sessions, now: now)?.id
-        let claude = sessions.map {
-            SessionGlanceCapsule.Ring(
-                state: $0.state, deploy: $0.deploy.flatMap { $0.isOnRing(now: now) ? $0 : nil }, awaitsDeploy: $0.awaitsDeploy,
-                isCurrent: $0.id == current
+        let current = currentSession(sessions, now: now)?.project
+        let claude = projects(sessions).compactMap { project -> SessionGlanceCapsule.Ring? in
+            let own = sessions.filter { $0.project == project }
+            guard let lead = currentSession(own, now: now) else { return nil }
+            return SessionGlanceCapsule.Ring(
+                state: lead.state, deploy: lead.deploy.flatMap { $0.isOnRing(now: now) ? $0 : nil },
+                awaitsDeploy: own.contains(where: \.awaitsDeploy), isCurrent: project == current
             )
         }
         return claude + (codex.map { [SessionGlanceCapsule.Ring(deploy: $0, isCurrent: current == nil)] } ?? [])
     }
 
-    /// The hovered ring's session alone, else every session (spec CL-37).
-    static func focused(_ sessions: [ClaudeSession], on focus: String?) -> [ClaudeSession] {
-        let one = sessions.filter { $0.id == focus }
-        return one.isEmpty ? sessions : one
+    /// The hovered ring's project alone, else every session (spec CL-37, CL-40).
+    static func focused(_ sessions: [ClaudeSession], on project: String?) -> [ClaudeSession] {
+        let own = sessions.filter { $0.project == project }
+        return own.isEmpty ? sessions : own
     }
 
-    /// The session of the ring `offset` points into the sessions' slot, all rings shown; nil past
-    /// the Claude rings (a Codex ring) (spec CL-37).
-    static func session(atRingOffset offset: CGFloat, in sessions: [ClaudeSession]) -> String? {
+    /// The project of the ring `offset` points into the sessions' slot, all rings shown; nil past
+    /// the Claude rings (a Codex ring) (spec CL-37, CL-40).
+    static func project(atRingOffset offset: CGFloat, in sessions: [ClaudeSession]) -> String? {
         guard offset >= 0 else { return nil }
         let ring = offset < IndicatorLayout.ringSlotWidth
             ? 0 : 1 + Int((offset - IndicatorLayout.ringSlotWidth) / IndicatorLayout.extraRingWidth)
-        return sessions.indices.contains(ring) ? sessions[ring].id : nil
+        let projects = projects(sessions)
+        return projects.indices.contains(ring) ? projects[ring] : nil
+    }
+
+    /// The drop-down a new session opened shows only that session's project (spec CL-41).
+    static func focusingPopup(_ items: [IndicatorItem], on project: String?) -> [IndicatorItem] {
+        guard let project else { return items }
+        return items.map { item in
+            guard case .sessions(let sessions, let unfolded, let codex, let limit, nil) = item else { return item }
+            return .sessions(sessions, unfolded: unfolded, codex: codex, limit: limit, focus: project)
+        }
     }
 
     /// The first `limit` rings, the current one always among them (spec CL-36).
@@ -304,11 +323,11 @@ extension IndicatorItem {
     /// badges on the left do (spec CL-36, B-8). Hovered, the side unfolds with every ring.
     static func fittingSessions(_ items: [IndicatorItem], room: CGFloat?) -> [IndicatorItem] {
         guard let room, let index = items.firstIndex(where: { if case .sessions(_, false, _, _, _) = $0 { true } else { false } }),
-              case .sessions(let sessions, _, let codex, _, _) = items[index],
+              case .sessions(let sessions, _, let codex, _, let focus) = items[index],
               IndicatorLayout(items: items).unfoldedRightWidth > room else { return items }
         var fitted = items
         for limit in stride(from: sessionRings(sessions, codex: codex).count - 1, through: 1, by: -1) {
-            fitted[index] = .sessions(sessions, codex: codex, limit: limit)
+            fitted[index] = .sessions(sessions, codex: codex, limit: limit, focus: focus)
             if IndicatorLayout(items: fitted).unfoldedRightWidth <= room { break }
         }
         // Even one ring too wide: the side folds to its line as before (spec B-18).

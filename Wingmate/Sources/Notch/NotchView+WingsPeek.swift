@@ -136,17 +136,7 @@ extension NotchView {
                 // Runs once to its end; hovered, it starts again (spec PV-38).
                 WingsMarquee(text: Self.peekLine(notifications.content(for: notification).detail), dim: true, repeats: false)
                     .id("\(notification.id)-\(model.wingsLasting.peekHovers)")
-                // Deletes it from Wingmate, not from the Notification Centre (spec PV-55).
-                Button(action: dismissNotice) {
-                    // The usual X, never a bin (spec PV-62).
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.notch(size: 13))
-                        .foregroundStyle(Color.white.level(0.55))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.notch)
-                .help("Delete (or swipe up with two fingers)")
-                .accessibilityLabel("Delete")
+                // No X: a two-finger swipe up deletes it (spec PV-55, E-51).
             }
         case .device(let event):
             deviceWingRight(event)
@@ -194,15 +184,6 @@ extension NotchView {
                     .foregroundStyle(CalendarStyle.eventTime)
                     .lineLimit(1)
                     .fixedSize()
-                Button(action: dismissNotice) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.notch(size: 13))
-                        .foregroundStyle(Color.white.level(0.55))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.notch)
-                .help("Dismiss (or swipe up with two fingers)")
-                .accessibilityLabel("Dismiss")
             }
         }
     }
@@ -234,20 +215,7 @@ extension NotchView {
             .contentShape(Rectangle())
             // A click brings forward the app the work ran in (spec CN-6).
             .onTapGesture(perform: openNotice)
-            // What's new has no X: it goes with its Got it (spec WN-7).
-            if notice.whatsNew == nil {
-                Button {
-                    dismissNotice()
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.notch(size: 13))
-                        .foregroundStyle(Color.white.level(0.55))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.notch)
-                .help("Dismiss (or swipe up with two fingers)")
-                .accessibilityLabel("Dismiss")
-            }
+            // No X: a two-finger swipe up dismisses it (spec E-51).
         }
     }
 

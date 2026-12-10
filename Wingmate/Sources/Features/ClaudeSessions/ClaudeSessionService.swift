@@ -116,7 +116,7 @@ final class ClaudeSessionService {
         let found = isKnown ? nil : sessions.first { $0.pid != nil && $0.app == event.app && $0.project == Self.projectName(event.folder) }
         if let found { sessions.removeAll { $0.id == found.id } }
         if [.start, .prompt].contains(event.kind), !isKnown, found == nil, popupEnabled() {
-            showPopup(at: event.date)
+            showPopup(at: event.date, project: Self.projectName(event.folder))
         }
         guard event.kind != .end else {
             sessions.removeAll { $0.id == event.sessionID }
@@ -257,6 +257,8 @@ final class ClaudeSessionService {
 
     /// The usage and the sessions are down under the notch without hover (spec CS-7).
     private(set) var popupShown = false
+    /// The new session's project: only its sessions drop down (spec CL-41).
+    private(set) var popupProject: String?
     /// When it dropped down, or the last hover over it.
     private var popupActivity = Date.distantPast
     @ObservationIgnored private var popupTimer: Task<Void, Never>?
@@ -328,8 +330,9 @@ final class ClaudeSessionService {
         if now.timeIntervalSince(popupActivity) >= Self.popupTime { closePopup() }
     }
 
-    private func showPopup(at date: Date) {
+    private func showPopup(at date: Date, project: String) {
         popupShown = true
+        popupProject = project
         popupActivity = max(popupActivity, date)
         guard popupTimer == nil else { return }
         popupTimer = Task { [weak self] in
@@ -391,10 +394,5 @@ final class ClaudeSessionService {
             if deep { self.sessions[index].searchedName = true }
             if let name, self.sessions[index].name != name { self.sessions[index].name = name }
         }
-    }
-
-    nonisolated static func projectName(_ folder: String) -> String {
-        let name = (folder as NSString).lastPathComponent
-        return name.isEmpty ? "Claude Code" : String(name.prefix(60))
     }
 }

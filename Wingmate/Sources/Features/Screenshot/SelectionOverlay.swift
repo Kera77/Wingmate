@@ -16,6 +16,8 @@ final class SelectionOverlay {
     private var windows: [NSWindow] = []
     private var continuation: CheckedContinuation<Result, Never>?
     private var previousApp: NSRunningApplication?
+    /// Keeps the cross while another app is still in front and resets the cursor (spec SH-2b).
+    private var cursorTimer: Timer?
     private static var current: SelectionOverlay?
 
     static func run(_ kind: Kind) async -> Result {
@@ -44,7 +46,9 @@ final class SelectionOverlay {
             window.orderFrontRegardless()
             windows.append(window)
         }
-        NSApp.activate()
+        // Not the polite activate(): it can be refused while another app is in use, and then
+        // that app's arrow stays over the overlay.
+        NSApp.activate(ignoringOtherApps: true)
         let pointer = NSEvent.mouseLocation
         let start = windows.first { $0.frame.contains(pointer) } ?? windows.first
         start?.makeKey()
@@ -52,11 +56,14 @@ final class SelectionOverlay {
         // A cross while picking, like other screenshot tools (spec SH-2).
         windows.forEach { $0.invalidateCursorRects(for: $0.contentView ?? NSView()) }
         NSCursor.crosshair.set()
+        cursorTimer = RepeatingTimer.start(every: 0.05, tolerance: 0) { NSCursor.crosshair.set() }
     }
 
     private func finish(_ result: Result) {
         guard let continuation else { return }
         self.continuation = nil
+        cursorTimer?.invalidate()
+        cursorTimer = nil
         NSCursor.arrow.set()
         windows.forEach { $0.orderOut(nil) }
         windows = []

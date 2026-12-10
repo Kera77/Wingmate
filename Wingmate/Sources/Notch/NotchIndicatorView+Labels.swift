@@ -42,20 +42,9 @@ extension NotchIndicatorView {
                     NoticeChoiceButton(title: choice, isFirst: choice == reply.choices.first) { answerNotice(choice) }
                 }
             }
-            // The small X like everywhere else; a swipe up still works too (spec CN-5b).
-            // What's new has none: it goes with its Got it (spec WN-7). A countdown has Cancel (spec SL-4).
+            // No X: a two-finger swipe up dismisses it (spec E-51). A countdown keeps Cancel (spec SL-4).
             if let countdown = notice.countdown {
                 CountdownCancelPill(interval: countdown, cancel: dismissNotice)
-            } else if notice.whatsNew == nil {
-                Button(action: dismissNotice) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.notch(size: 13))
-                        .foregroundStyle(Color.white.level(0.55))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.notch)
-                .help("Dismiss (or swipe up with two fingers)")
-                .accessibilityLabel("Dismiss")
             }
         }
         .padding(.horizontal, 12)

@@ -13,7 +13,7 @@ extension NotchViewModel {
     func setHovered(indicator: Int?) {
         if indicator != hoveredIndicator {
             heldLabelHeight = nil
-            hoveredSessionID = nil
+            hoveredSessionProject = nil
         }
         hoveredIndicator = indicator
     }

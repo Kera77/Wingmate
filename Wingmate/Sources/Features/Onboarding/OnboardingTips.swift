@@ -127,7 +127,8 @@ enum OnboardingTips {
         "tools.pomodoro": "Focus and breaks in turns: Start, Skip to the next phase, or × to stop it for good. The dots show the cycle, "
             + "below are today's sessions and the week. Lengths and Shortcuts to run are in Settings › Tools.",
         "clipboard.history": "Everything you copy, text and images; click an item to paste it, the star saves it. "
-            + "⌥V pastes the last copy, hold it to choose one. Right-click a link › Clean Link drops its tracking parts.",
+            + "⌥V pastes the last copy, hold it to choose one. Right-click a link › Clean Link drops its tracking parts. "
+            + "Settings › Clipboard can add the page's link under copies made on chosen sites.",
         "clipboard.saved": "The items you starred stay here for good; drag to reorder them, "
             + "name them with the cursor icon, or add your own text. "
             + "⌥⇧V opens this list from any app.",

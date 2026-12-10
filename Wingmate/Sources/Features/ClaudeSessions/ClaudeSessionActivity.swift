@@ -157,3 +157,11 @@ extension ClaudeSessionService {
         sessions.contains { $0.isAtWork(now: now) } || deploys.contains { $0.phase(now: now) == .deploying }
     }
 }
+
+extension ClaudeSessionService {
+    /// A session's project: its folder's name; the key of its ring (spec CL-40).
+    nonisolated static func projectName(_ folder: String) -> String {
+        let name = (folder as NSString).lastPathComponent
+        return name.isEmpty ? "Claude Code" : String(name.prefix(60))
+    }
+}
