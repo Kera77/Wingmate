@@ -2,21 +2,17 @@
 
 ## [Unreleased]
 
+## [1.38.0] - 2026-12-10
+
+Public release: the page's link with copies on chosen sites, the Tray as a small Finder, one Claude Code frame per project, sessions only on hover, no X on pop-ups, the screenshot cross at once, New task on top, a steady iPad menu, calls during meetings, Dev build fixes.
+
 ### Added
 - Tray: an enlarge button beside Tiles | List opens the Tray as a small Finder on the large panel: the Tray, Screenshots and attached folders, then Favourites (Desktop, Documents, Downloads, Home, iCloud Drive) on the left, a folder dropped there is attached; double-click enters a folder, back / forward / up (⌘[ ⌘] ⌘↑) and a clickable path; search by name in the folder and below it; sorting by name, date, size or kind with folders first; Tiles | List; the usual file menu plus Move to Trash and New Folder; resizable on its own (FT-36…FT-42). Help, Tray tip, module description and What's new updated.
+- Clipboard: on sites listed in Settings › Clipboard › Copy the page link too (empty by default), a copy made in a scriptable browser (Ardia, Chrome, Arc, Safari…) brings the page's address into the history right under it; only the first copy on a page does, and nothing when the copy is the link itself; cleaned when Clean links when copied is on (CB-17…CB-22). Help, Clipboard tip and What's new updated.
 
 ### Fixed
 - AI pill: after swiping a session away, the next one drops down under the pointer, so several go in a row without leaving the notch (CL-42).
 - A new Claude Code session no longer drops the sessions down by itself: Drop down when a new session starts is now off by default (CL-43). Help and What's new updated.
-
-## [1.38.0] - 2026-12-10
-
-Public release: the page's link with copies on chosen sites, one Claude Code frame per project, no X on pop-ups, the screenshot cross at once, New task on top, a steady iPad menu, calls during meetings, Dev build fixes.
-
-### Added
-- Clipboard: on sites listed in Settings › Clipboard › Copy the page link too (empty by default), a copy made in a scriptable browser (Ardia, Chrome, Arc, Safari…) brings the page's address into the history right under it; only the first copy on a page does, and nothing when the copy is the link itself; cleaned when Clean links when copied is on (CB-17…CB-22). Help, Clipboard tip and What's new updated.
-
-### Fixed
 - AI pill: one frame per project instead of one per Claude Code session, so a new conversation in a project adds no frame; hovering it drops down that project's sessions (CL-40). The drop-down a new session opens by itself shows only its project from the start, not every session first (CL-41). Help and What's new updated.
 - Notifications and notices beside or under the closed notch (and the second row under them) no longer have the small X; the two-finger swipe up puts them away. Countdown Cancel, What's new Got it and the wings' app remove button stay (E-51). Help updated.
 - Screenshot area and window picking shows the cross cursor at once, also when another app was in front (SH-2b).
