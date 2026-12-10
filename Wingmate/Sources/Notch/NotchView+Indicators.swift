@@ -66,7 +66,6 @@ extension NotchView {
         row.recordingHovered = isRecordingHovered
         row.showsNoticeTask = notices.taskRowsHeight > 0 && !settings.noticesBeside
         row.dismissNotice = { withAnimation(Self.quickAnimation) { notices.dismiss() } }
-        row.dismissSecondNotice = { withAnimation(Self.quickAnimation) { notices.dismissSecond() } }
         row.openNotice = { openNotice() }
         row.answerNotice = { choice in withAnimation(Self.quickAnimation) { notices.answer(choice) } }
         row.openTools = openTools
@@ -159,9 +158,11 @@ extension NotchView {
         )
         let unfolded = IndicatorItem.unfoldingUsage(
             items, hovered: model.shownIndicator, wings: settings.noticesBeside, toolsBeside: settings.toolsControlsBeside,
-            sessionFocus: model.hoveredSessionID
+            sessionFocus: model.hoveredSessionProject
         )
-        return IndicatorItem.fittingSessions(unfolded, room: model.rightUnfolded ? nil : model.rightRoom)
+        let popup = notices.sessions.popupShown ? notices.sessions.popupProject : nil
+        let room = model.rightUnfolded ? nil : model.rightRoom
+        return IndicatorItem.fittingSessions(IndicatorItem.focusingPopup(unfolded, on: popup), room: room)
     }
 
     /// The module strip under the Wings: resting on an icon switches the Wings to it (spec MS-8).

@@ -134,7 +134,7 @@ swipe up over it with two fingers. Open My Day on the first unlock turns this of
 - The enlarge icon opens the month view with an agenda for the next two weeks. With Weather as a tab
   it sits in the row of the Calendar and Weather tabs, otherwise at the strip's end.
 - Before a meeting a countdown waits beside the closed notch; hover it for the name and Join.
-  To hide it, click its X or swipe up with two fingers while the pointer is on it.
+  To hide it, swipe up with two fingers while the pointer is on it (in the drop-down there is also an X).
   Settings › Calendar sets the countdown and how many minutes before it starts.
 - Calendar access is granted in Settings › Calendar.
 
@@ -145,6 +145,8 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
 ### Notifications
 - Everything that arrived, grouped by app and sender; click one to open its app. Swipe a
   notification up or click × to dismiss it, right-click to snooze it.
+- A new notification or notice that pops up under or beside the closed notch has no X: swipe up on it
+  with two fingers to put it away.
 - While you type a reply the notch stays open; if the pointer leaves it, it closes after 5 seconds
   unless the pointer comes back.
 - With Apple Mail as the mail source, pointing at Mail's badge lists the unread messages. Gmail's are
@@ -311,10 +313,11 @@ deployed the dots turn green and fade after two seconds; after a failure they st
 hover. A failed deploy disappears from the sessions by itself five minutes after it failed. A deploy started from Codex gets a small frame of its own after it, with the same dots.
 Hover the icon: the full text unfolds to the right inside its frame (for example "CI and release build")
 and the list of every running session and how each one stands drops down, the current session already
-opened (while it deploys, every step with its state). Hover another row to open that one instead. With several
-sessions, hovering one frame drops down only that session, with its name and details, and no text unfolds
-beside the frames. To take a session away, hover its row and click the small X at its end, or swipe up
-with two fingers on the drop-down of a single session. When a new session starts the list of all of them drops down
+opened (while it deploys, every step with its state). Hover another row to open that one instead. Sessions
+of the same project share one frame, so a new conversation in a project does not add another. With several
+projects, hovering one frame drops down only that project's sessions, with their names and details, and no text
+unfolds beside the frames. To take a session away, hover its row and click the small X at its end, or swipe up
+with two fingers on the drop-down of a single session. When a new session starts, its project's sessions drop down
 for a moment by itself. A second Claude account can be added in
 Settings › General › AI usage accounts.
 Wingmate uses Claude Code's sign-in and renews it by itself when it runs out, so the usage keeps
@@ -373,6 +376,11 @@ Apps to skip and the number of items are in Settings › Clipboard.
 Links: right-click a copied link › Clean Link takes tracking parts such as utm_source or fbclid out
 of it, or use the Clean Link tile on Home. With Clean links when copied (Settings › Clipboard, off by
 default) every copied link is cleaned at once. The rules per site can be turned off or extended there.
+Page links: add sites under Settings › Clipboard › Copy the page link too. When you copy something on
+one of them in Ardia, Chrome, Arc, Safari or another browser Wingmate can read, the page's address goes
+into the history right under your copy (the copy stays first, ⌥V pastes it). Only the first copy on a page
+brings its address; copying again on the same page does not repeat it. A domain covers its subdomains,
+a site with a path only the pages under it.
 
 ### Tray
 Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into any

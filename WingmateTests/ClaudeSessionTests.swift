@@ -159,14 +159,35 @@ struct ClaudeSessionTests {
         let fitted = IndicatorItem.fittingSessions(items, room: 1)
         guard case .sessions(_, _, _, let limit, _) = fitted[0] else { return #expect(Bool(false)) }
         #expect(limit == 1)
-        // Each ring drops down only its own session (spec CL-37).
+        // Each ring drops down only its own project's sessions (spec CL-37, CL-40).
         let ids = [idle, other, busy]
-        #expect(IndicatorItem.session(atRingOffset: 1, in: ids) == "a")
-        #expect(IndicatorItem.session(atRingOffset: IndicatorLayout.ringSlotWidth + 1, in: ids) == "b")
-        #expect(IndicatorItem.session(atRingOffset: IndicatorLayout.ringSlotWidth + IndicatorLayout.extraRingWidth + 1, in: ids) == "c")
-        #expect(IndicatorItem.session(atRingOffset: 500, in: ids) == nil)
-        #expect(IndicatorItem.focused(ids, on: "b").map(\.id) == ["b"])
+        #expect(IndicatorItem.project(atRingOffset: 1, in: ids) == "A")
+        #expect(IndicatorItem.project(atRingOffset: IndicatorLayout.ringSlotWidth + 1, in: ids) == "B")
+        #expect(IndicatorItem.project(atRingOffset: IndicatorLayout.ringSlotWidth + IndicatorLayout.extraRingWidth + 1, in: ids) == "C")
+        #expect(IndicatorItem.project(atRingOffset: 500, in: ids) == nil)
+        #expect(IndicatorItem.focused(ids, on: "B").map(\.id) == ["b"])
         #expect(IndicatorItem.focused(ids, on: nil).count == 3)
         guard case .sessions(_, _, _, nil, _) = IndicatorItem.fittingSessions(items, room: nil)[0] else { return #expect(Bool(false)) }
+    }
+
+    @Test func oneRingPerProjectAndThePopupShowsItsProject() {
+        let now = Date()
+        let first = ClaudeSession(id: "a", project: "Wingmate", state: .finished, since: now, lastEvent: now)
+        let other = ClaudeSession(id: "b", project: "Site", state: .ready, since: now, lastEvent: now)
+        let second = ClaudeSession(id: "c", project: "Wingmate", state: .working, since: now, lastEvent: now)
+        let all = [first, other, second]
+        // Two sessions of one project share a ring, which shows the one at work (spec CL-40).
+        let rings = IndicatorItem.sessionRings(all, codex: nil, now: now)
+        #expect(rings.count == 2)
+        #expect(rings.first?.state == .working && rings.first?.isCurrent == true)
+        #expect(IndicatorItem.project(atRingOffset: 1, in: all) == "Wingmate")
+        #expect(IndicatorItem.focused(all, on: "Wingmate").map(\.id) == ["a", "c"])
+        // The drop-down a new session opened shows only its project (spec CL-41).
+        let popped = IndicatorItem.focusingPopup([.sessions(all)], on: "Site")
+        guard case .sessions(_, _, _, _, let focus) = popped[0] else { return #expect(Bool(false)) }
+        #expect(focus == "Site")
+        let kept = IndicatorItem.fittingSessions(popped, room: 1)
+        guard case .sessions(_, _, _, _, let keptFocus) = kept[0] else { return #expect(Bool(false)) }
+        #expect(keptFocus == "Site")
     }
 }

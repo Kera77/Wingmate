@@ -2,7 +2,17 @@
 
 ## [Unreleased]
 
+## [1.38.0] - 2026-12-10
+
+Public release: the page's link with copies on chosen sites, one Claude Code frame per project, no X on pop-ups, the screenshot cross at once, New task on top, a steady iPad menu, calls during meetings, Dev build fixes.
+
+### Added
+- Clipboard: on sites listed in Settings › Clipboard › Copy the page link too (empty by default), a copy made in a scriptable browser (Ardia, Chrome, Arc, Safari…) brings the page's address into the history right under it; only the first copy on a page does, and nothing when the copy is the link itself; cleaned when Clean links when copied is on (CB-17…CB-22). Help, Clipboard tip and What's new updated.
+
 ### Fixed
+- AI pill: one frame per project instead of one per Claude Code session, so a new conversation in a project adds no frame; hovering it drops down that project's sessions (CL-40). The drop-down a new session opens by itself shows only its project from the start, not every session first (CL-41). Help and What's new updated.
+- Notifications and notices beside or under the closed notch (and the second row under them) no longer have the small X; the two-finger swipe up puts them away. Countdown Cancel, What's new Got it and the wings' app remove button stay (E-51). Help updated.
+- Screenshot area and window picking shows the cross cursor at once, also when another app was in front (SH-2b).
 - New task from the tasks drop-down: the New task field is the list's first row, ready to type; Enter puts the task in its sorted place and the field stays on top for the next one, until it loses the cursor (R-42). The field takes typing without a click: the notch keeps the keyboard after the click, and focus following the mouse leaves it there while that field is in use (R-43). Enter lets go of the pin, so the notch closes when the pointer leaves (R-44). Reminders pins the notch only from New task, not when opened from its icon, the tasks counter, a swipe or a tile (R-45). The cursor goes to the column showing the list chosen in the drop-down (R-46). Help and What's new updated.
 - Dev build: the installed Wingmate's focus following the mouse no longer takes the keyboard from the Dev window, and a field asking for the keys there brings the Dev app forward; the Dev window hands the keys on to its notch (U-17). The Dev build's Dock icon brings its window forward instead of opening Settings, and the Dev build always runs in its window beside the installed Wingmate (U-18). Its settings open in its notch, never in a window of their own (U-19). Starting or stopping the Dev build no longer pops up the installed Wingmate's Settings window: `dev.sh` opens the installed app only when it is not running (U-20). The Dev build logs to ~/Library/Logs/Wingmate Dev, so the two apps no longer overwrite each other's log lines (U-21).
 - The iPad button's menu no longer jumps down after it opens: its brightness rows keep the size they opened with (TB-14).

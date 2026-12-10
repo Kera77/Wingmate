@@ -31,11 +31,12 @@ extension NotchController {
             cleaner: CleanerService.shared.notchGlance, focus: FocusModeService.shared.active,
             watch: ScreenWatchService.shared.glance
         )
+        let unfolded = IndicatorItem.unfoldingUsage(
+            found, hovered: model.shownIndicator, wings: settings.noticesBeside, toolsBeside: settings.toolsControlsBeside,
+            sessionFocus: model.hoveredSessionProject
+        )
         let items = IndicatorItem.fittingSessions(
-            IndicatorItem.unfoldingUsage(
-                found, hovered: model.shownIndicator, wings: settings.noticesBeside, toolsBeside: settings.toolsControlsBeside,
-                sessionFocus: model.hoveredSessionID
-            ),
+            IndicatorItem.focusingPopup(unfolded, on: notices.sessions.popupShown ? notices.sessions.popupProject : nil),
             room: model.rightUnfolded ? nil : model.rightRoom
         )
         let fit = BadgeFit.make(badges: badges.visible, items: items, room: model.badgeRoom, unfolded: model.badgesUnfolded)
