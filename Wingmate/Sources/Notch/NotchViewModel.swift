@@ -246,9 +246,7 @@ final class NotchViewModel {
         size.width = geometry.sharp(size.width)
         size.height = size.height.rounded()
         // A tray file dragged out: Convert and AirDrop beside the module (spec FT-29).
-        if isExpanded, !isPreview, TrayDragSides.shared.sideWidth > 0 {
-            size.width = min(size.width + 2 * TrayDragSides.shared.sideWidth, geometry.windowSize.width)
-        }
+        size.width = min(size.width + 2 * traySideWidth, geometry.windowSize.width)
         return isClipboardInline ? CGSize(width: size.width, height: size.height + Self.inlinePickerHeight) : size
     }
 
