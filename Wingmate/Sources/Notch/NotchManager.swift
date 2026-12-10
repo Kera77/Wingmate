@@ -48,7 +48,8 @@ final class NotchManager {
         monitor.onVerticalSwipe = { [weak self] progress, ended in self?.missionControl?.swiped(progress: progress, ended: ended) }
         // Back to the Home with a pinch over a module opened from a tile (spec HT-40).
         monitor.onMagnify = { [weak self] event in self?.controllers.forEach { _ = $0.handleTilePinch(event) } }
-        monitor.start()
+        // Global gestures stay with the Wingmate in the notch (spec U-15).
+        if !AppInfo.isDevWindow { monitor.start() }
         spaceSwipes = monitor
         // Mission Control: the notch would cover the Spaces along the top (spec N-19).
         let missionControl = MissionControlWatcher { [weak self] shown in
@@ -273,6 +274,7 @@ final class NotchManager {
     }
 
     private func rebuildIfNeeded() {
+        if AppInfo.isDevWindow { return rebuildInDevWindow() }
         // No notch on an iPad used as a display (spec TB-10); every display if only that is left.
         let others = NSScreen.screens.filter { !SidecarDisplay.isTablet($0) }
         let screens = others.isEmpty ? NSScreen.screens : others
@@ -287,5 +289,35 @@ final class NotchManager {
             NotchController(screen: $0, services: services, openSettings: openSettings)
         }
         controllers.forEach { $0.start() }
+    }
+
+    /// One notch, in the Dev window that stands in for a display (spec U-15).
+    private func rebuildInDevWindow() {
+        let window = DevNotchWindow.shared
+        window.onChange = { [weak self] in self?.rebuildInDevWindow() }
+        window.childWindows?.forEach(window.removeChildWindow)
+        controllers.forEach { $0.stop() }
+        let controller = NotchController(
+            geometry: window.geometry, screenName: "Wingmate Dev", services: services, openSettings: openSettings
+        )
+        controllers = [controller]
+        controller.start()
+        window.addChildWindow(controller.panel, ordered: .above)
+    }
+}
+
+extension NotchController {
+    convenience init(screen: NSScreen, services: AppServices, openSettings: @escaping () -> Void) {
+        self.init(geometry: Self.geometry(for: screen), screenName: screen.localizedName, services: services, openSettings: openSettings)
+    }
+
+    static func geometry(for screen: NSScreen) -> NotchGeometry {
+        NotchGeometry.make(
+            screenFrame: screen.frame,
+            safeAreaTop: screen.safeAreaInsets.top,
+            auxiliaryLeftWidth: screen.auxiliaryTopLeftArea?.width,
+            auxiliaryRightWidth: screen.auxiliaryTopRightArea?.width,
+            menuBarHeight: screen.frame.maxY - screen.visibleFrame.maxY
+        )
     }
 }

@@ -54,6 +54,8 @@ struct ToolsGlance: Equatable, Sendable {
     var awake = false
     /// Keep Awake's end, shown as what is left beside the cup (spec KA-5).
     var awakeUntil: Date?
+    /// Keep Awake without an end ("Never", "Until session ends"): written after its Stop button (spec KA-20).
+    var awakeLength: String?
     /// Beside the notch (or in Wings) the hovered glance widens with its controls (spec TM-19).
     var unfolded = false
 

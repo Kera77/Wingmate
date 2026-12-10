@@ -153,6 +153,7 @@ final class ToolsService {
         let awakeShown = settings.togglesOn || TopRowLayout.shared.isShown(.keepAwake)
         glance.awake = awakeShown && settings.awakeBesideNotch && toggles.isOn(.keepAwake)
         glance.awakeUntil = glance.awake ? toggles.keepAwakeUntil : nil
+        glance.awakeLength = glance.awake && glance.awakeUntil == nil ? KeepAwake.shared.length?.title : nil
         return glance.isEmpty ? nil : glance
     }
 

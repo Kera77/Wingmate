@@ -116,7 +116,10 @@ extension IndicatorLayout {
 
     /// The hover controls right of the time, and the arrow that opens the module (spec TM-19).
     static func toolsUnfoldWidth(_ glance: ToolsGlance) -> CGFloat {
-        CGFloat(glance.controls.count + (glance.showsOpenArrow ? 1 : 0)) * (toolsControlSize + toolsControlSpacing) + 4
+        let buttons = CGFloat(glance.controls.count + (glance.showsOpenArrow ? 1 : 0)) * (toolsControlSize + toolsControlSpacing)
+        // The Keep Awake length after the Stop button (spec KA-20).
+        guard glance.clock == nil, let length = glance.awakeLength else { return buttons + 4 }
+        return buttons + 4 + textWidth(length, size: 11, weight: .regular) + toolsControlSpacing + 4
     }
 
     static let toolsControlSize: CGFloat = 20

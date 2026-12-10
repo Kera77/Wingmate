@@ -13,6 +13,15 @@ enum AppInfo {
         Bundle.main.bundleIdentifier ?? "com.peterkereki.Wingmate"
     }
 
+    /// The local Dev build (scripts/dev.sh, spec U-13): never updates itself.
+    static var isDevBuild: Bool {
+        bundleIdentifier.hasSuffix(".debug") && !isRunningTests
+    }
+
+    /// The Dev build runs in its own window, not in the notch, unless started with
+    /// `-WingmateDevNotch YES` (`scripts/dev.sh notch`, spec U-15).
+    static let isDevWindow = isDevBuild && !UserDefaults.standard.bool(forKey: "WingmateDevNotch")
+
     static var isRunningTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }

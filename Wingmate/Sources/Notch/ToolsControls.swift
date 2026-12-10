@@ -53,6 +53,13 @@ struct ToolsControlsRow: View {
             if glance.showsOpenArrow {
                 button("arrow.up.right", help: "Open Tools", action: open)
             }
+            if glance.clock == nil, let length = glance.awakeLength {
+                Text(length)
+                    .font(.notch(size: 11))
+                    .foregroundStyle(Color.white.level(0.6))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
         }
         .padding(.leading, 4)
     }

@@ -6,6 +6,16 @@ struct DisplaysSettingsSection: View {
 
     var body: some View {
         Section {
+            // Two or more displays: one slider sets them all alike (spec H-15).
+            let builtIn = BrightnessControl.brightness()
+            let levels = (builtIn.map { [$0] } ?? []) + displays.monitors.filter { $0.control != .none }.map(\.brightness)
+            if levels.count > 1 {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("All Displays")
+                    Slider(value: Binding(get: { DisplayBrightnessRows.average(levels) },
+                                          set: { DisplayBrightnessRows.setAll($0, builtIn: builtIn != nil) }), in: 0...1)
+                }
+            }
             ForEach(displays.monitors) { monitor in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {

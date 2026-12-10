@@ -10,19 +10,21 @@ e-mails the owner); never install a build whose tests have not all passed.
 
 ## Two kinds of release (spec U-6…U-10)
 
-- **Test build** – the default for "deploy" and for a plain "mehet": only the owner gets it. Bump the **last** number
-  (1.7.2 → 1.7.3). The tag makes `release.yml` publish a GitHub *prerelease*; only apps with
-  *Settings › About › Beta updates* on install it. Give it its own `WhatsNew` entry. There is no
-  test list in the app (spec TL-5): what to test goes only in the message to the owner (step 4).
-- **Publish to everyone** – only when the owner explicitly says "mehet publikussá" (or otherwise
-  clearly says to publish to everyone); a plain "mehet" is never this. Bump the **middle** number, last becomes 0 (1.7.4 → 1.8.0), from the approved
-  commit with no code changes besides the release bookkeeping. Merge the `WhatsNew` entries of the
-  cycle's test builds into one `1.8.0` entry (drop the test entries), and the CHANGELOG sections
-  of the cycle into `[1.8.0]`. Add one row to the SPEC version table for 1.8.0.
+The owner tries changes in the local Dev build first (`./scripts/dev.sh`, spec U-13), so the default is public (U-14).
+
+- **Publish to everyone** – the default for "deploy" and for a plain "mehet". Bump the **middle**
+  number, last becomes 0 (1.7.4 → 1.8.0; also straight from a public 1.7.0). Merge the `WhatsNew`
+  entries of the cycle's test builds (if any) into one `1.8.0` entry (drop the test entries), and the
+  CHANGELOG sections of the cycle into `[1.8.0]`. Add one row to the SPEC version table for 1.8.0.
+- **Test build** – only when the owner explicitly asks for one ("teszt build", "mehet tesztre"): only
+  the owner gets it. Bump the **last** number (1.7.2 → 1.7.3). The tag makes `release.yml` publish a
+  GitHub *prerelease*; only apps with *Settings › About › Beta updates* on install it. Give it its own
+  `WhatsNew` entry. There is no test list in the app (spec TL-5): what to test goes only in the
+  message to the owner (step 4).
 
 The steps below are the same for both.
 
-Before step 1 run `./scripts/deploy-status.sh start X.Y.Z test` (`public` for "mehet publikussá")
+Before step 1 run `./scripts/deploy-status.sh start X.Y.Z public` (`test` for a test build)
 and `./scripts/deploy-status.sh step 1 "Checks"`; before step 2 `… step 2 "Version bump"` (spec
 CS-16). `release.sh` reports the rest. If you stop earlier: `./scripts/deploy-status.sh fail "<error>"`.
 

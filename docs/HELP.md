@@ -60,7 +60,8 @@ numbers. A test checks this.
 - The cup is Keep Awake: it keeps the Mac awake for as long as you pick (also a custom length). Until
   session ends lasts while any AI session (Claude Code or Codex, also one started later) or a deploy
   runs, and three minutes more. Never keeps both the Mac and the display awake until you turn it off,
-  even after Wingmate restarts for an update.
+  even after Wingmate restarts for an update. Without a countdown, hovering the cup beside the notch
+  shows the length you picked after its Stop button.
   Settings › Tools has Keep the display awake too, Turn off on battery and Keep Awake beside the notch.
 - The switch button holds more quick toggles as tiles. Quick shortcuts can be given to them in
   Settings › Modules › Quick shortcuts. Drag a tile to move it; held above or below the visible rows,
@@ -234,6 +235,8 @@ Notes. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L
 Your Apple Reminders as a to-do list. Click New task at the end of a list and type; “tomorrow 9” sets
 the date. Click the circle to complete a task, the i for its details, which open in the notch, grown just as large as the details need. An overdue task waits under the
 closed notch until you complete it, dismiss it or click Later; swipe it up to hide it for 30 minutes.
+Each column has its own sort. Click Completed at the bottom of a column to show what you completed
+today and the two days before, newest first; click a tick to open the task again.
 The tasks counter beside the notch turns orange an hour before a task is due (Settings › General ›
 Tasks). Hover it to see the tasks and tick them off right there; when you tick the last one of today,
 the list moves on to your other open tasks, or closes if none are left.
@@ -472,7 +475,8 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   pointer, also a USB-C or DisplayPort monitor that allows it; others can be dimmed by software.
   When the sound goes to a monitor, the volume keys set the monitor's own speakers. Displays can be
   renamed there. The System module has a Displays tile with a brightness slider for the built-in
-  display and each monitor; the same sliders are at the bottom of the iPad button's menu.
+  display and each monitor; the same sliders are at the bottom of the iPad button's menu. With two or
+  more displays, All Displays on top sets every display to the same brightness at once (also in Settings).
 - Window switcher: switch windows with the keyboard or a swipe, with previews (Settings › Switcher).
   A quick swipe switches at once, also after the Mac has been idle for a long time. With Short swipe
   switches to previous app it goes to the covered window behind (with Only covered windows on), not to

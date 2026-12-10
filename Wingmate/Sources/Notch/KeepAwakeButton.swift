@@ -29,7 +29,7 @@ struct KeepAwakeButton: View {
     static func tooltip(_ keepAwake: KeepAwake, now: Date) -> String {
         guard keepAwake.isOn else { return "Keep Awake" }
         if let until = keepAwake.until { return "Keep Awake · \(KeepAwakeLength.remaining(until.timeIntervalSince(now))) left" }
-        if keepAwake.length == .untilSessionsEnd { return "Keep Awake · until session ends" }
-        return keepAwake.untilTimerEnds ? "Keep Awake · until a timer ends" : "Keep Awake · on"
+        // Without an end the chosen length names it (spec KA-20).
+        return keepAwake.length.map { "Keep Awake · \($0.title)" } ?? "Keep Awake · on"
     }
 }
