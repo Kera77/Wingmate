@@ -75,7 +75,9 @@ extension IndicatorItem {
     /// Beside the notch the hovered AI ring, countdown or low battery unfolds to the right
     /// instead of dropping down (spec PV-58, PV-69).
     /// The Tools' controls widen sideways in Wings mode as well (spec TM-19): `toolsBeside`.
-    static func unfoldingUsage(_ items: [IndicatorItem], hovered: Int?, wings: Bool, toolsBeside: Bool? = nil) -> [IndicatorItem] {
+    static func unfoldingUsage(
+        _ items: [IndicatorItem], hovered: Int?, wings: Bool, toolsBeside: Bool? = nil, sessionFocus: String? = nil
+    ) -> [IndicatorItem] {
         guard let hovered, items.indices.contains(hovered) else { return items }
         var unfolded = items
         switch items[hovered] {
@@ -85,7 +87,8 @@ extension IndicatorItem {
         case .meeting(let event, false) where wings: unfolded[hovered] = .meeting(event, unfolded: true)
         case .battery(let device, false) where wings: unfolded[hovered] = .battery(device, unfolded: true)
         // The session's text, beside the notch and in the drop-down mode alike (spec CS-32).
-        case .sessions(let sessions, false, let codex): unfolded[hovered] = .sessions(sessions, unfolded: true, codex: codex)
+        case .sessions(let sessions, false, let codex, _, _):
+            unfolded[hovered] = .sessions(sessions, unfolded: true, codex: codex, focus: sessionFocus)
         // The Tools' controls (spec TM-19).
         case .tools(var glance) where (toolsBeside ?? wings) && !glance.unfolded && !glance.controls.isEmpty:
             glance.unfolded = true
@@ -235,34 +238,81 @@ extension IndicatorLayout {
 
     /// The Claude session's part of the AI pill: its icon and unfolded text, not a Codex pill (spec CL-29).
     static func claudePillWidth(_ item: IndicatorItem) -> CGFloat {
-        guard case .sessions(let sessions, let unfolded, let codex) = item,
+        guard case .sessions(let sessions, let unfolded, let codex, let limit, _) = item,
               IndicatorItem.currentSession(sessions) != nil else { return 0 }
-        return sessionGlanceWidth(sessions, unfolded: unfolded, codex: codex) - (codex == nil ? 0 : extraRingWidth)
+        return sessionGlanceWidth(sessions, unfolded: unfolded, codex: codex, limit: limit) - (codex == nil ? 0 : extraRingWidth)
     }
 
     /// The rings, and the text while unfolded (spec CL-25, CS-32).
     static func sessionGlanceWidth(
-        _ sessions: [ClaudeSession], unfolded: Bool = false, codex: DeployProgress? = nil, now: Date = Date()
+        _ sessions: [ClaudeSession], unfolded: Bool = false, codex: DeployProgress? = nil, limit: Int? = nil, now: Date = Date()
     ) -> CGFloat {
-        let rings = IndicatorItem.sessionRings(sessions, codex: codex, now: now)
+        let all = IndicatorItem.sessionRings(sessions, codex: codex, now: now)
+        let rings = IndicatorItem.shownRings(all, limit: limit)
         guard !rings.isEmpty else { return 0 }
-        let text = unfolded
+        let chip = rings.count < all.count ? sessionChipGap + overflowChipWidth : 0
+        // With several rings nothing unfolds beside them: each ring drops its own session down (spec CL-37).
+        let text = unfolded && all.count == 1
             ? textWidth(sessionsGlanceText(sessions, codex: codex, now: now), size: SessionGlanceCapsule.textSize, weight: .semibold)
                 + 2 + SessionGlanceCapsule.textEnd
             : 0
-        return ringsWidth(rings.count) + text
+        return ringsWidth(rings.count) + text + chip
     }
+
+    /// The gap before the sessions' "+" (spec CL-36).
+    static let sessionChipGap: CGFloat = 4
 }
 
 extension IndicatorItem {
-    /// The current Claude session's ring, then a Codex deploy's (spec CL-25, CL-27).
+    /// A ring for every Claude session, then a Codex deploy's (spec CL-25, CL-27, CL-36). The current
+    /// session's ring (else the Codex one) carries the unfolded text.
     static func sessionRings(_ sessions: [ClaudeSession], codex: DeployProgress?, now: Date = Date()) -> [SessionGlanceCapsule.Ring] {
-        let claude = currentSession(sessions, now: now).map {
+        let current = currentSession(sessions, now: now)?.id
+        let claude = sessions.map {
             SessionGlanceCapsule.Ring(
-                state: $0.state, deploy: $0.deploy.flatMap { $0.isOnRing(now: now) ? $0 : nil }, awaitsDeploy: $0.awaitsDeploy
+                state: $0.state, deploy: $0.deploy.flatMap { $0.isOnRing(now: now) ? $0 : nil }, awaitsDeploy: $0.awaitsDeploy,
+                isCurrent: $0.id == current
             )
         }
-        return (claude.map { [$0] } ?? []) + (codex.map { [SessionGlanceCapsule.Ring(deploy: $0)] } ?? [])
+        return claude + (codex.map { [SessionGlanceCapsule.Ring(deploy: $0, isCurrent: current == nil)] } ?? [])
+    }
+
+    /// The hovered ring's session alone, else every session (spec CL-37).
+    static func focused(_ sessions: [ClaudeSession], on focus: String?) -> [ClaudeSession] {
+        let one = sessions.filter { $0.id == focus }
+        return one.isEmpty ? sessions : one
+    }
+
+    /// The session of the ring `offset` points into the sessions' slot, all rings shown; nil past
+    /// the Claude rings (a Codex ring) (spec CL-37).
+    static func session(atRingOffset offset: CGFloat, in sessions: [ClaudeSession]) -> String? {
+        guard offset >= 0 else { return nil }
+        let ring = offset < IndicatorLayout.ringSlotWidth
+            ? 0 : 1 + Int((offset - IndicatorLayout.ringSlotWidth) / IndicatorLayout.extraRingWidth)
+        return sessions.indices.contains(ring) ? sessions[ring].id : nil
+    }
+
+    /// The first `limit` rings, the current one always among them (spec CL-36).
+    static func shownRings(_ rings: [SessionGlanceCapsule.Ring], limit: Int?) -> [SessionGlanceCapsule.Ring] {
+        guard let limit, limit < rings.count else { return rings }
+        var kept = Array(rings.indices.prefix(max(limit, 1)))
+        if let current = rings.firstIndex(where: \.isCurrent), !kept.contains(current) { kept[kept.count - 1] = current }
+        return kept.map { rings[$0] }
+    }
+
+    /// Too many rings for the room right of the notch: the last ones wait behind a "+", as the
+    /// badges on the left do (spec CL-36, B-8). Hovered, the side unfolds with every ring.
+    static func fittingSessions(_ items: [IndicatorItem], room: CGFloat?) -> [IndicatorItem] {
+        guard let room, let index = items.firstIndex(where: { if case .sessions(_, false, _, _, _) = $0 { true } else { false } }),
+              case .sessions(let sessions, _, let codex, _, _) = items[index],
+              IndicatorLayout(items: items).unfoldedRightWidth > room else { return items }
+        var fitted = items
+        for limit in stride(from: sessionRings(sessions, codex: codex).count - 1, through: 1, by: -1) {
+            fitted[index] = .sessions(sessions, codex: codex, limit: limit)
+            if IndicatorLayout(items: fitted).unfoldedRightWidth <= room { break }
+        }
+        // Even one ring too wide: the side folds to its line as before (spec B-18).
+        return fitted
     }
 }
 

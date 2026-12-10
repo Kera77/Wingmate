@@ -31,8 +31,12 @@ extension NotchController {
             cleaner: CleanerService.shared.notchGlance, focus: FocusModeService.shared.active,
             watch: ScreenWatchService.shared.glance
         )
-        let items = IndicatorItem.unfoldingUsage(
-            found, hovered: model.shownIndicator, wings: settings.noticesBeside, toolsBeside: settings.toolsControlsBeside
+        let items = IndicatorItem.fittingSessions(
+            IndicatorItem.unfoldingUsage(
+                found, hovered: model.shownIndicator, wings: settings.noticesBeside, toolsBeside: settings.toolsControlsBeside,
+                sessionFocus: model.hoveredSessionID
+            ),
+            room: model.rightUnfolded ? nil : model.rightRoom
         )
         let fit = BadgeFit.make(badges: badges.visible, items: items, room: model.badgeRoom, unfolded: model.badgesUnfolded)
         return CollapsedRow(layout: model.foldedLayout(items: items, fit: fit), fit: fit, items: items)
@@ -119,6 +123,7 @@ extension NotchController {
                 return
             }
             setHoveredIndicator(slot)
+            focusSessionRing(at: point, slot: slot, items: items, layout: layout)
         } else {
             setHoveredIndicator(labelIndex(at: point, items: items, layout: layout))
         }

@@ -11,7 +11,10 @@ extension NotchViewModel {
     var shownBadge: String? { hoveredBadge }
 
     func setHovered(indicator: Int?) {
-        if indicator != hoveredIndicator { heldLabelHeight = nil }
+        if indicator != hoveredIndicator {
+            heldLabelHeight = nil
+            hoveredSessionID = nil
+        }
         hoveredIndicator = indicator
     }
 

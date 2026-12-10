@@ -172,13 +172,16 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
 - Unread Beeper and Google Chat conversations as cards; click one to read it and reply here. An
   opened conversation makes the notch tall enough for all of it, with the name on top and the
   reply field at the bottom; each reply you send adds its own height.
-- The tick on a card marks the conversation read at once: the card shows "Marked as read" with an ✕
-  for three seconds, and the ✕ undoes it. Left alone, the row folds up and goes, and it is read in
-  Beeper or Google Chat too.
+- The tick on a card marks the conversation read. On a Beeper card the card shows "Marked as read"
+  with an ✕ for three seconds, and the ✕ undoes it. On a Google Chat card the tick turns green for
+  three seconds; click it again to undo (it turns grey and nothing is marked read). Left alone, the
+  card goes, and it is read in Beeper or Google Chat too.
 - Beeper: chats on the left, the conversation on the right; hover a message to react or reply, drop a
   file to send it. Highlighted networks get their own tab and badge (Settings › Chats).
 - Google Chat: unread messages, read from their notifications or from the Google Chat web app or the
   Google Chat Mac app (Settings › Chats › Google Chat); when both run, the Mac app is used.
+  Settings › Chats › Google Chat shows the installed version of the Google Chat app and the newest
+  one; Download (or Update) fetches the newest, quits the running app, puts it in place and opens it.
   To count its badge, add the Google Chat app under Settings › Badges. The Google Chat tab and the Unread tile show how many are unread.
   A conversation is read in the web app only when you click its card (or click the notch over its
   notification); just passing over it with the pointer reads nothing.
@@ -288,12 +291,13 @@ from 70% and red from 90%. The ring goes after two minutes without a working
 session and comes back with the next one. In Wings, the AI tab shows the session's
 percentage on the left and the weekly limit on the right.
 Beside the closed notch the AI looks like a meeting countdown: the usage number sits in a small capsule
-whose outline fills clockwise from the top as the usage grows. Right after it, the current Claude Code
-session has a frame of its own with its icon in its colour (dots while working, a question mark when it
+whose outline fills clockwise from the top as the usage grows. Right after it, every running Claude Code
+session (in Terminal, VS Code or the Claude app) has a frame of its own, one after the other with its icon in its colour (dots while working, a question mark when it
 asks, a raised hand when it needs you, a green tick for two minutes once the work is done). If the session
 changed files and no deploy of that project has finished since, it shows a white box instead of the green
 tick ("Ready · not deployed") until the session is closed or a deploy finishes; while such a session is open
-the pill stays. When two AIs are in use, each number has its own capsule, Claude's right before its session.
+the pill stays. When the frames do not fit before the menu bar's icons, the last ones wait behind a "+"
+with their number; hover it to see them all. When two AIs are in use, each number has its own capsule, Claude's right before its session.
 The capsules side by side are joined by the same thin grey line at the top and bottom. Hover the number to see
 your limits: the session and the weekly limit, how much is used and when it resets; in Wings it widens to
 the right instead, with the session's and the week's usage and the reset time. While a deploy runs, the
@@ -303,7 +307,9 @@ deployed the dots turn green and fade after two seconds; after a failure they st
 hover. A failed deploy disappears from the sessions by itself five minutes after it failed. A deploy started from Codex gets a small frame of its own after it, with the same dots.
 Hover the icon: the full text unfolds to the right inside its frame (for example "CI and release build")
 and the list of every running session and how each one stands drops down, the current session already
-opened (while it deploys, every step with its state). Hover another row to open that one instead. When a new session starts this list drops down
+opened (while it deploys, every step with its state). Hover another row to open that one instead. With several
+sessions, hovering one frame drops down only that session, with its name and details, and no text unfolds
+beside the frames. When a new session starts the list of all of them drops down
 for a moment by itself. A second Claude account can be added in
 Settings › General › AI usage accounts.
 Wingmate uses Claude Code's sign-in and renews it by itself when it runs out, so the usage keeps
@@ -319,6 +325,7 @@ Tell me when Claude Code asks a question and Tell me when Codex (ChatGPT) finish
 GitHub Copilot (in the terminal) and Cursor agent sessions show in the Sessions list too, with their project and
 whether they work; click one to open Cursor or Terminal. Settings › General can tell you when each
 of them finishes.
+The "Claude finished" line can be turned off in Settings › General; the session frames show the same.
 The "Claude finished" line under the notch stays until you type into that session again; then it
 goes by itself (this needs Tell me when Claude Code asks a question on). Swipe down on it with two
 fingers to see the session's name and the first lines of Claude's last answer.

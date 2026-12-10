@@ -144,9 +144,11 @@ extension NotchView {
             tools: ToolsService.shared.glance, teams: TeamsService.shared.indicator, cleaner: CleanerService.shared.notchGlance,
             focus: FocusModeService.shared.active, watch: ScreenWatchService.shared.glance
         )
-        return IndicatorItem.unfoldingUsage(
-            items, hovered: model.shownIndicator, wings: settings.noticesBeside, toolsBeside: settings.toolsControlsBeside
+        let unfolded = IndicatorItem.unfoldingUsage(
+            items, hovered: model.shownIndicator, wings: settings.noticesBeside, toolsBeside: settings.toolsControlsBeside,
+            sessionFocus: model.hoveredSessionID
         )
+        return IndicatorItem.fittingSessions(unfolded, room: model.rightUnfolded ? nil : model.rightRoom)
     }
 
     /// The module strip under the Wings: resting on an icon switches the Wings to it (spec MS-8).

@@ -10,9 +10,13 @@ struct SessionGlanceCapsule: View {
         var deploy: DeployProgress?
         /// Done, but not deployed yet (spec CS-34).
         var awaitsDeploy = false
+        /// Its text unfolds on hover (spec CL-36).
+        var isCurrent = false
     }
 
     let rings: [Ring]
+    /// Rings behind the "+" (spec CL-36).
+    var hidden = 0
     let text: String
     let unfolded: Bool
     /// The frame's height: a countdown's (spec CL-33).
@@ -27,7 +31,7 @@ struct SessionGlanceCapsule: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(rings.enumerated()), id: \.offset) { index, ring in
-                let open = index == 0 && unfolded
+                let open = ring.isCurrent && unfolded && rings.count == 1 && hidden == 0
                 let slot = index == 0 ? IndicatorLayout.ringSlotWidth : IndicatorLayout.extraRingWidth
                 let dots = ring.deploy != nil && !open
                 HStack(spacing: 0) {
@@ -52,6 +56,11 @@ struct SessionGlanceCapsule: View {
                         AIPillBridge(radius: diameter / 2, gap: gap).fill(AIPillFrame.color)
                     }
                 }
+            }
+            if hidden > 0 {
+                OverflowChip(count: hidden, symbol: "chevron.right", help: "\(hidden) more session\(hidden == 1 ? "" : "s")")
+                    .padding(.leading, IndicatorLayout.sessionChipGap)
+                    .frame(height: diameter)
             }
         }
         .fixedSize()

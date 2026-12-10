@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.36.0] - 2026-12-10
+
+Public release: a frame for every Claude Code session, the Google Chat app download, a green tick on Google Chat cards, and a Dev build that keeps its permissions.
+
+### Changed
+- AI pill: every running Claude Code session (Terminal, VS Code, Claude app) has its own frame after the usage, not only the current one; when they do not fit before the menu bar's icons the last ones wait behind a "+N", hovering shows them all. Hovering one frame drops down only that session, its name and details (CL-37). The "Claude finished" line stays, switchable in Settings › General (CL-36). Help and the AI usage tip updated.
+- Settings › Chats › Google Chat: the installed and newest version of the Google Chat app, with a Download / Update button that installs the newest release from GitHub (Kera77/G-Chat) and reopens the app (GW-46). Help updated.
+- Dev build: `scripts/dev.sh` runs it as "Wingmate Dev" (its own name in System Settings' permission lists), quits every Dev copy before starting and keeps macOS from relaunching the build folder's older copy (U-13).
+- Google Chat cards: the tick turns green and the card stays for the undo time; a second click on the green tick undoes it (grey again, nothing marked read). Left alone, the card goes and the conversation is read. The "Marked as read" row stays only on Beeper cards (GW-45). Help updated.
+
 ## [1.35.0] - 2026-12-10
 
 Public release: per-column Reminders sort and a Completed part, one slider for every display, Keep Awake length on hover, the module pin fix, the 1.34.1 test build and the local Dev build.

@@ -143,4 +143,30 @@ struct ClaudeSessionTests {
         let ring = IndicatorItem.sessionRings([plain], codex: nil)
         #expect(ring.first?.awaitsDeploy == false)
     }
+
+    @Test func everySessionHasARingAndTheCurrentStaysWhenTrimmed() {
+        let now = Date()
+        let idle = ClaudeSession(id: "a", project: "A", state: .ready, since: now, lastEvent: now)
+        let other = ClaudeSession(id: "b", project: "B", state: .ready, since: now, lastEvent: now)
+        let busy = ClaudeSession(id: "c", project: "C", state: .working, since: now, lastEvent: now)
+        let rings = IndicatorItem.sessionRings([idle, other, busy], codex: nil, now: now)
+        #expect(rings.count == 3)
+        #expect(rings.map(\.isCurrent) == [false, false, true])
+        let shown = IndicatorItem.shownRings(rings, limit: 2)
+        #expect(shown.count == 2 && shown.last?.isCurrent == true)
+        #expect(IndicatorItem.shownRings(rings, limit: nil).count == 3)
+        let items: [IndicatorItem] = [.sessions([idle, other, busy])]
+        let fitted = IndicatorItem.fittingSessions(items, room: 1)
+        guard case .sessions(_, _, _, let limit, _) = fitted[0] else { return #expect(Bool(false)) }
+        #expect(limit == 1)
+        // Each ring drops down only its own session (spec CL-37).
+        let ids = [idle, other, busy]
+        #expect(IndicatorItem.session(atRingOffset: 1, in: ids) == "a")
+        #expect(IndicatorItem.session(atRingOffset: IndicatorLayout.ringSlotWidth + 1, in: ids) == "b")
+        #expect(IndicatorItem.session(atRingOffset: IndicatorLayout.ringSlotWidth + IndicatorLayout.extraRingWidth + 1, in: ids) == "c")
+        #expect(IndicatorItem.session(atRingOffset: 500, in: ids) == nil)
+        #expect(IndicatorItem.focused(ids, on: "b").map(\.id) == ["b"])
+        #expect(IndicatorItem.focused(ids, on: nil).count == 3)
+        guard case .sessions(_, _, _, nil, _) = IndicatorItem.fittingSessions(items, room: nil)[0] else { return #expect(Bool(false)) }
+    }
 }

@@ -1,11 +1,16 @@
 import SwiftUI
 
-/// Settings › Notifications › Google Chat: read the web app, how often, and what it sees (spec GW-14).
+/// Settings › Chats › Google Chat: read the web app, how often, and what it sees (spec GW-14).
 struct GoogleChatWebSettingsSection: View {
     @Bindable var chatWeb: GoogleChatWebService
+    @State private var installed = GoogleChatAppDownload.installedVersion
+    @State private var latest: GoogleChatAppDownload.Release?
+    @State private var download = "Check for the newest version"
+    @State private var isBusy = false
 
     var body: some View {
         Section {
+            appRow
             Toggle("Read from the Google Chat web app", isOn: $chatWeb.isEnabled)
             if chatWeb.isEnabled {
                 LabeledContent("Check every") {
@@ -26,6 +31,48 @@ struct GoogleChatWebSettingsSection: View {
                 + "and messages are kept in memory only. Without it, notifications and typing are used.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    /// The native app's version and a Download / Update button (spec GW-46).
+    private var appRow: some View {
+        LabeledContent("Google Chat app") {
+            HStack(spacing: 8) {
+                Text(download).foregroundStyle(.secondary)
+                Button(buttonTitle) { Task { await downloadNewest() } }
+                    .disabled(isBusy || (latest != nil && !canUpdate))
+            }
+        }
+        .task { await checkNewest() }
+    }
+
+    private var canUpdate: Bool {
+        guard let latest else { return true }
+        return installed.map { UpdateLogic.isNewer(latest.version, than: $0) } ?? true
+    }
+
+    private var buttonTitle: String {
+        installed == nil ? "Download" : (canUpdate ? "Update" : "Up to Date")
+    }
+
+    private func checkNewest() async {
+        installed = GoogleChatAppDownload.installedVersion
+        latest = try? await GoogleChatAppDownload.latest()
+        let have = installed.map { "Installed \($0)" } ?? "Not installed"
+        download = latest.map { "\(have) · newest \($0.version)" } ?? have
+    }
+
+    private func downloadNewest() async {
+        isBusy = true
+        defer { isBusy = false }
+        download = "Downloading…"
+        do {
+            let release: GoogleChatAppDownload.Release
+            if let latest { release = latest } else { release = try await GoogleChatAppDownload.latest() }
+            try await GoogleChatAppDownload.install(release)
+            await checkNewest()
+        } catch {
+            download = (error as? UpdateInstaller.Failure)?.message ?? "Download failed: \(error.localizedDescription)"
         }
     }
 

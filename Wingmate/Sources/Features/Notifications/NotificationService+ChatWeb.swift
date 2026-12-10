@@ -307,7 +307,7 @@ extension NotificationService {
         cards.forEach { remove($0) }
     }
 
-    /// The card's tick: it looks read at once, the web app hears of it after the undo time (spec GW-34).
+    /// The card's tick turns green; the web app hears of it after the undo time, then the card goes (spec GW-34, GW-45).
     func markChatReadSoon(_ cards: [AppNotification]) {
         guard let key = cards.map(\.id).max(), pendingChatReadTasks[key] == nil else { return }
         setChatReadPending(key, true)
