@@ -49,15 +49,37 @@ struct DisplayBrightnessRows: View {
         BrightnessControl.brightness() != nil || ExternalDisplays.shared.monitors.contains { $0.control != .none }
     }
 
+    /// Every display at one level (spec H-15): the built-in one when it answers, and each monitor that can be set.
+    @MainActor static func setAll(_ level: Double, builtIn: Bool = BrightnessControl.brightness() != nil) {
+        if builtIn { BrightnessControl.setBrightness(level) }
+        for monitor in ExternalDisplays.shared.monitors where monitor.control != .none {
+            ExternalDisplays.shared.setBrightness(level, of: monitor.id)
+        }
+    }
+
+    /// The shared slider's place: the displays' average level.
+    nonisolated static func average(_ levels: [Double]) -> Double {
+        levels.isEmpty ? 0 : levels.reduce(0, +) / Double(levels.count)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
+            let monitors = displays.monitors.filter { $0.control != .none }
+            let levels = (builtIn.map { [$0] } ?? []) + monitors.map(\.brightness)
+            // Two or more displays: one slider sets them all alike (spec H-15).
+            if levels.count > 1 {
+                row("All Displays", value: Self.average(levels)) { level in
+                    if builtIn != nil { builtIn = level }
+                    Self.setAll(level, builtIn: builtIn != nil)
+                }
+            }
             if let builtIn {
                 row("Built-in Display", value: builtIn) { level in
                     self.builtIn = level
                     BrightnessControl.setBrightness(level)
                 }
             }
-            ForEach(displays.monitors.filter { $0.control != .none }) { monitor in
+            ForEach(monitors) { monitor in
                 row(monitor.name, value: monitor.brightness) { displays.setBrightness($0, of: monitor.id) }
             }
         }

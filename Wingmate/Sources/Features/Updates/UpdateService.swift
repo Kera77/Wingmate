@@ -64,7 +64,7 @@ final class UpdateService {
     /// Looks for a newer release; installs it if that is automatic or the user asked for it.
     func check(installIfFound: Bool? = nil) {
         let beta = betaChannel
-        guard state != .checking, !isInstalling,
+        guard !AppInfo.isDevBuild, state != .checking, !isInstalling,
               let url = beta ? UpdateLogic.recentReleases : UpdateLogic.latestRelease else { return }
         state = .checking
         let install = installIfFound ?? installsAutomatically

@@ -16,7 +16,7 @@ final class RemindersStore {
     private(set) var lists: [ReminderList] = []
     /// Incomplete reminders of every list.
     private(set) var open: [ReminderItem] = []
-    /// Reminders of the selected list completed in the last 7 days.
+    /// Reminders of every list completed today and the 2 days before, newest first (spec R-39).
     private(set) var recentlyCompleted: [ReminderItem] = []
     /// Checked in the UI, saved a moment later (so the tick can be seen).
     private(set) var completing: Set<String> = []
@@ -41,17 +41,25 @@ final class RemindersStore {
     private(set) var now = Date()
 
     var selectedListID: String? {
-        didSet {
-            defaults.set(selectedListID, forKey: Key.list)
-            fetchCompleted()
-        }
+        didSet { defaults.set(selectedListID, forKey: Key.list) }
     }
+    /// The right column's (and the list's) sort; the left column has its own (spec R-38).
     var sort: ReminderSort {
         didSet { defaults.set(sort.rawValue, forKey: Key.sort) }
     }
+    var leftSort: ReminderSort {
+        didSet { defaults.set(leftSort.rawValue, forKey: Key.leftSort) }
+    }
+    /// The Completed part at the bottom of each column, open or folded (spec R-39).
     var showCompleted: Bool {
         didSet {
             defaults.set(showCompleted, forKey: Key.showCompleted)
+            fetchCompleted()
+        }
+    }
+    var leftShowsCompleted: Bool {
+        didSet {
+            defaults.set(leftShowsCompleted, forKey: Key.leftShowsCompleted)
             fetchCompleted()
         }
     }
@@ -69,6 +77,8 @@ final class RemindersStore {
         // A new key: everyone starts with the newest on top (spec R-13).
         static let sort = "remindersSortV2"
         static let showCompleted = "remindersShowCompleted"
+        static let leftSort = "remindersSortLeft"
+        static let leftShowsCompleted = "remindersLeftShowsCompleted"
         static let autoToday = "remindersAutoToday"
         static let removeDate = "remindersRemoveDate"
     }
@@ -84,37 +94,15 @@ final class RemindersStore {
         access = Self.currentAccess()
         selectedListID = defaults.string(forKey: Key.list)
         sort = defaults.string(forKey: Key.sort).flatMap(ReminderSort.init(rawValue:)) ?? .created
+        leftSort = defaults.string(forKey: Key.leftSort).flatMap(ReminderSort.init(rawValue:))
+            ?? defaults.string(forKey: Key.sort).flatMap(ReminderSort.init(rawValue:)) ?? .created
         showCompleted = defaults.bool(forKey: Key.showCompleted)
+        leftShowsCompleted = defaults.bool(forKey: Key.leftShowsCompleted)
         autoToday = defaults.bool(forKey: Key.autoToday)
         removeParsedDate = defaults.object(forKey: Key.removeDate) as? Bool ?? true
         leftSource = defaults.string(forKey: "remindersLeftSource").flatMap(ReminderSource.init(rawValue:)) ?? .upcoming
         rightSource = defaults.string(forKey: "remindersRightSource").flatMap(ReminderSource.init(rawValue:))
             ?? .list(defaults.string(forKey: Key.list) ?? "")
-    }
-
-    // MARK: - Derived
-
-    var selectedList: ReminderList? {
-        lists.first { $0.id == selectedListID }
-    }
-
-    /// Open reminders of the selected list, sorted.
-    var tasks: [ReminderItem] {
-        ReminderLogic.sorted(open.filter { $0.listID == selectedListID }, by: sort)
-    }
-
-    /// Open reminders due within 7 days (and overdue), from every list.
-    var upcoming: [ReminderItem] {
-        ReminderLogic.sorted(ReminderLogic.upcoming(open, now: now), by: sort == .title ? .title : .due)
-    }
-
-    /// Shown on the menu bar icon (spec R-7).
-    var openCount: Int {
-        open.filter { $0.listID == selectedListID && !completing.contains($0.id) }.count
-    }
-
-    func list(for item: ReminderItem) -> ReminderList? {
-        lists.first { $0.id == item.listID }
     }
 
     // MARK: - Loading
@@ -206,17 +194,20 @@ final class RemindersStore {
     }
 
     private func fetchCompleted() {
-        guard showCompleted, access == .granted,
-              let listID = selectedListID, let calendar = store.calendar(withIdentifier: listID)
-        else {
+        guard showCompleted || leftShowsCompleted, access == .granted else {
             if !recentlyCompleted.isEmpty { recentlyCompleted = [] }
             return
         }
-        let start = Calendar.current.date(byAdding: .day, value: -7, to: Date())
-        let predicate = store.predicateForCompletedReminders(withCompletionDateStarting: start, ending: Date(), calendars: [calendar])
+        let calendar = Calendar.current
+        let start = calendar.date(byAdding: .day, value: -Self.completedDays, to: calendar.startOfDay(for: Date()))
+        // Every list: each column picks its own (spec R-39).
+        let predicate = store.predicateForCompletedReminders(withCompletionDateStarting: start, ending: nil, calendars: nil)
         store.fetchReminders(matching: predicate) { [weak self] reminders in
             let items = (reminders ?? []).map(Self.makeItem)
-            Task { @MainActor in self?.recentlyCompleted = items }
+            // Sorted on the main actor: EventKit calls back on its own queue.
+            Task { @MainActor in
+                self?.recentlyCompleted = items.sorted { ($0.completed ?? .distantPast) > ($1.completed ?? .distantPast) }
+            }
         }
     }
 
@@ -248,6 +239,8 @@ final class RemindersStore {
     }
 
     private static let completedGrace: TimeInterval = 5
+    /// Completed reminders shown: today's and those of the days before (spec R-39).
+    static let completedDays = 2
 
     /// Unticks: a pending tick is cancelled, a completed reminder is reopened.
     func uncomplete(_ item: ReminderItem) {
@@ -348,7 +341,8 @@ extension RemindersStore {
             dueHasTime: components?.hour != nil,
             priority: reminder.priority,
             isCompleted: reminder.isCompleted,
-            created: reminder.creationDate
+            created: reminder.creationDate,
+            completed: reminder.completionDate
         )
     }
 
@@ -363,5 +357,32 @@ extension RemindersStore {
         self.open = open
         self.selectedListID = selectedListID
         access = .granted
+    }
+}
+
+extension RemindersStore {
+    // MARK: - Derived
+
+    var selectedList: ReminderList? {
+        lists.first { $0.id == selectedListID }
+    }
+
+    /// Open reminders of the selected list, sorted.
+    var tasks: [ReminderItem] {
+        ReminderLogic.sorted(open.filter { $0.listID == selectedListID }, by: sort)
+    }
+
+    /// Open reminders due within 7 days (and overdue), from every list.
+    var upcoming: [ReminderItem] {
+        ReminderLogic.sorted(ReminderLogic.upcoming(open, now: now), by: sort == .title ? .title : .due)
+    }
+
+    /// Shown on the menu bar icon (spec R-7).
+    var openCount: Int {
+        open.filter { $0.listID == selectedListID && !completing.contains($0.id) }.count
+    }
+
+    func list(for item: ReminderItem) -> ReminderList? {
+        lists.first { $0.id == item.listID }
     }
 }

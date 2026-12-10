@@ -105,7 +105,7 @@ final class NotchController {
     /// Opens the batteries after resting on a Bluetooth notice, so it can be flicked away first.
     var deviceHoverTask: Task<Void, Never>?
 
-    init(screen: NSScreen, services: AppServices, openSettings: @escaping () -> Void) {
+    init(geometry: NotchGeometry, screenName: String, services: AppServices, openSettings: @escaping () -> Void) {
         settings = services.settings
         calendar = services.calendar
         notifications = services.notifications
@@ -126,8 +126,7 @@ final class NotchController {
         stats = services.stats
         screenshots = services.screenshots
         self.openSettings = openSettings
-        let geometry = Self.geometry(for: screen)
-        model = NotchViewModel(settings: settings, geometry: geometry, screenName: screen.localizedName)
+        model = NotchViewModel(settings: settings, geometry: geometry, screenName: screenName)
         // The window always has the large size, so switching views never resizes it; outside
         // the visible panel it ignores the mouse (see evaluatePointerWhileExpanded).
         let windowRect = geometry.rect(for: geometry.windowSize)
@@ -136,7 +135,7 @@ final class NotchController {
         let rootView = makeRootView(services)
         observeModuleSizes(services)
         model.requestCollapse = { [weak self] in self?.collapse() }
-        model.pinsModule = { [shortcuts = services.shortcuts] in shortcuts.pins($0) }
+        model.pinsModule = { [services] in Self.pins($0, services) }
         model.requestKeyboard = { [weak self] in self?.takeKeyboardForReply() }
         model.recheckPointer = { [weak self] in self?.evaluatePointerWhileExpanded() }
         panel.keepsKeyboard = { [weak self] point in self?.keepOpenZone.contains(point) ?? true }

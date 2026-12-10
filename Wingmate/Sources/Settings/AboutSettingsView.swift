@@ -15,7 +15,7 @@ struct AboutSettingsView: View {
                 .frame(width: 72, height: 72)
             Text("Wingmate")
                 .font(.title2.bold())
-            Text("Version \(AppInfo.version) (\(AppInfo.build))\(UpdateLogic.isTestBuild(AppInfo.version) ? " · test build" : "")")
+            Text("Version \(AppInfo.version) (\(AppInfo.build))\(channelSuffix)")
                 .foregroundStyle(.secondary)
             if let url = AppInfo.repositoryURL {
                 Link("GitHub", destination: url)
@@ -69,6 +69,11 @@ struct AboutSettingsView: View {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(report, forType: .string)
         copied = true
+    }
+
+    private var channelSuffix: String {
+        if AppInfo.isDevBuild { return " · dev build" }
+        return UpdateLogic.isTestBuild(AppInfo.version) ? " · test build" : ""
     }
 
     private var isBusy: Bool {

@@ -16,13 +16,22 @@ Run `./scripts/check.sh` after every change (swiftlint --strict + xcodebuild tes
 A new privacy-sensitive API (Bluetooth, Speech, camera…) needs its `NS…UsageDescription` in
 `project.yml`, or macOS kills the app at launch; tests do not catch launch crashes.
 
+## Trying a change locally (spec U-13, U-15)
+
+After `check.sh` passes, run `./scripts/dev.sh` (prints `DEV running …` or `DEV FAILED: …`): it builds the
+Debug app and runs it as "Wingmate Dev" in a window that imitates a notched display, while the installed
+Wingmate stays in the notch (own permissions and settings, no self-update). Global shortcuts, trackpad
+gestures and other system-wide parts are off in the window: for changes to those use `./scripts/dev.sh notch`
+(runs it in the real notch in place of the installed one). The owner tries the change there; tell them in
+one or two lines what to try. `./scripts/dev.sh copy` first copies the installed app's settings to the Dev build. `./scripts/dev.sh stop` quits the Dev build. Commit each package the owner
+accepts; several packages may collect before a release.
+
 ## Releasing
 
-Only when the owner approves a deploy; then follow the `release` skill step by step.
-A deploy is a **test build** (`1.x.y`, y+1, GitHub prerelease, only the owner's app gets it);
-only when the owner approves a tested version for everyone does `1.(x+1).0` go out (spec U-6).
-Wording: "mehet" (or any plain deploy approval) always means the next **test build**; only
-"mehet publikussá" (publish it) means the public `1.(x+1).0` release. Once the
+Only when the owner approves a release; then follow the `release` skill step by step.
+Default (spec U-14): "mehet" (or any plain release approval) means the **public** `1.(x+1).0` release.
+A **test build** (`1.x.y`, y+1, GitHub prerelease, only the owner's app gets it, U-6) goes out only when
+the owner explicitly asks for one ("teszt build", "mehet tesztre"). Once the
 new version is installed and running on the Mac, always send the owner a list of what to test
 in it (grouped by feature, with the log to send if something fails).
 

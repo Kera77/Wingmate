@@ -79,7 +79,8 @@ enum OnboardingTips {
             + "or pick a folder and a note on the left, or write a draft and save it to Notes. "
             + "Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.",
         "reminders": "Click New task at the end of a list and type: “tomorrow 9” sets the date. Click the "
-            + "circle to complete a task, the i for its details; each column's header picks what it shows. "
+            + "circle to complete a task, the i for its details; each column's header picks what it shows and its sort, "
+            + "and Completed at its bottom reopens recent tasks. "
             + "An overdue task stays in a thin row under the closed notch until you complete it, dismiss it or click Later; "
             + "swipe it up to hide it for 30 minutes.",
         "claudeChat": "Ask Claude, ChatGPT, Gemini or Apple's on-device model; the header picks the provider, the model "

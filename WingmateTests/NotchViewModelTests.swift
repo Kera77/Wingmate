@@ -132,6 +132,8 @@ struct NotchViewModelTests {
         let model = makeModel()
         #expect(!model.wantsKeyboard)
         model.setExpanded(true)
+        // Not the Home: its fields come from the shared settings, which `dev.sh copy` may fill (spec U-13).
+        model.select(.music)
         #expect(!model.wantsKeyboard)
         model.select(.calculator)
         #expect(model.wantsKeyboard)

@@ -17,6 +17,8 @@ struct ReminderItem: Identifiable, Equatable, Sendable {
     let priority: Int
     let isCompleted: Bool
     let created: Date?
+    /// When it was ticked: the Completed part lists the newest first (spec R-39).
+    var completed: Date?
 
     func isOverdue(at now: Date, calendar: Calendar = .current) -> Bool {
         guard let due, !isCompleted else { return false }

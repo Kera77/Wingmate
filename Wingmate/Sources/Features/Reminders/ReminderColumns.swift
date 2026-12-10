@@ -100,9 +100,29 @@ extension RemindersStore {
         }
     }
 
+    /// Each column sorts on its own (spec R-38).
+    func sort(for side: Side) -> ReminderSort { side == .left ? leftSort : sort }
+
+    func setSort(_ value: ReminderSort, for side: Side) {
+        if side == .left { leftSort = value } else { sort = value }
+    }
+
+    func showsCompleted(_ side: Side) -> Bool { side == .left ? leftShowsCompleted : showCompleted }
+
+    func toggleCompleted(_ side: Side) {
+        if side == .left { leftShowsCompleted.toggle() } else { showCompleted.toggle() }
+    }
+
+    /// The done reminders a column's Completed part lists, newest first: a list's own, a smart list every list's (spec R-39).
+    func completedItems(for source: ReminderSource) -> [ReminderItem] {
+        guard case .list(let id) = source else { return recentlyCompleted }
+        return recentlyCompleted.filter { $0.listID == id }
+    }
+
     /// Sorted as chosen; Upcoming and Scheduled by due date unless sorted by title.
-    func items(for source: ReminderSource) -> [ReminderItem] {
+    func items(for source: ReminderSource, side: Side = .right) -> [ReminderItem] {
         let found = source.filter(open, now: now)
+        let sort = sort(for: side)
         switch source {
         case .upcoming, .scheduled: return ReminderLogic.sorted(found, by: sort == .title ? .title : .due)
         default: return ReminderLogic.sorted(found, by: sort)
@@ -111,7 +131,7 @@ extension RemindersStore {
 }
 
 /// One column: its picker and sort in the header, then the reminders; a list also gets "New
-/// task" and, on the right, its recently completed tasks (spec R-15, R-6b).
+/// task"; at the bottom the foldable Completed part (spec R-15, R-6b, R-38, R-39).
 struct ReminderColumn: View {
     @Bindable var store: RemindersStore
     let side: RemindersStore.Side
@@ -120,7 +140,7 @@ struct ReminderColumn: View {
         let source = store.source(for: side)
         VStack(alignment: .leading, spacing: 6) {
             header(source)
-            let items = store.items(for: source)
+            let items = store.items(for: source, side: side)
             if items.isEmpty, !isList(source) {
                 Label("Nothing here", systemImage: "tray")
                     .font(.notch(size: 12, weight: .medium))
@@ -132,8 +152,8 @@ struct ReminderColumn: View {
             }
             if case .list(let id) = source {
                 NewTaskRow(store: store, listID: id)
-                completed(listID: id)
             }
+            completed(source)
         }
     }
 
@@ -141,15 +161,31 @@ struct ReminderColumn: View {
         if case .list = source { true } else { false }
     }
 
+    /// Folded by a click on its title; a tick reopens a reminder (spec R-39).
     @ViewBuilder
-    private func completed(listID: String) -> some View {
-        if store.showCompleted, listID == store.selectedListID, !store.recentlyCompleted.isEmpty {
-            Text("Completed (7 days)")
-                .font(.notch(size: 11, weight: .semibold))
-                .foregroundStyle(Color.white.level(0.45))
-                .padding(.top, 6)
-            ForEach(store.recentlyCompleted) { item in
-                ReminderRow(store: store, item: item, showsList: false)
+    private func completed(_ source: ReminderSource) -> some View {
+        let open = store.showsCompleted(side)
+        Button { store.toggleCompleted(side) } label: {
+            HStack(spacing: 4) {
+                Image(systemName: open ? "chevron.down" : "chevron.right").font(.notch(size: 8, weight: .bold))
+                Text("Completed")
+            }
+            .font(.notch(size: 11, weight: .semibold))
+            .foregroundStyle(Color.white.level(0.45))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.notch)
+        .padding(.top, 6)
+        .help(open ? "Hide completed" : "Show what was completed today and the 2 days before")
+        if open {
+            let done = store.completedItems(for: source)
+            if done.isEmpty {
+                Text("Nothing completed")
+                    .font(.notch(size: 11))
+                    .foregroundStyle(Color.white.level(0.4))
+            }
+            ForEach(done) { item in
+                ReminderRow(store: store, item: item, showsList: !isList(source))
             }
         }
     }
@@ -189,14 +225,14 @@ struct ReminderColumn: View {
 
     private var sortMenu: some View {
         Menu {
-            Picker("Sort", selection: $store.sort) {
+            Picker("Sort", selection: Binding(get: { store.sort(for: side) }, set: { store.setSort($0, for: side) })) {
                 ForEach(ReminderSort.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.inline)
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: "arrow.up.arrow.down")
-                Text(store.sort.title)
+                Text(store.sort(for: side).title)
             }
             .font(.notch(size: 11, weight: .semibold))
             .foregroundStyle(Color.white.level(0.7))

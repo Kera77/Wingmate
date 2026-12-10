@@ -20,6 +20,13 @@ extension NotchController {
         open(feature, pinned: pinned)
     }
 
+    /// The settings' lock (spec SC-2, SC-17, SC-19): a stored pin counts only where the module can be pinned.
+    static func pins(_ feature: FeatureID, _ services: AppServices) -> Bool {
+        let switcher = services.switcher.settings
+        return services.shortcuts.pins(feature) && (services.shortcuts.hasShortcut(feature)
+            || switcher.moduleSwitcherOn && switcher.moduleRow.contains(feature))
+    }
+
     /// Whether the open panel shows the feature (spec SC-1, SC-6).
     func isShowing(_ feature: FeatureID) -> Bool {
         model.isExpanded && model.currentFeature == feature && !model.isPreview

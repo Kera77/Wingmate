@@ -7,7 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var notifications = NotificationService(settings: settings)
     private lazy var clipboard = ClipboardStore()
     private lazy var reminders = RemindersStore()
-    private lazy var services = AppServices(
+    private(set) lazy var services = AppServices(
         settings: settings,
         calendar: CalendarService(settings: settings),
         notifications: notifications,
@@ -83,21 +83,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         services.notifications.start()
         // Loads the open count for the menu bar icon if access was granted before; never prompts.
         services.reminders.start()
-        focusFollowsMouse.start()
         // A Claude Code session at work makes Claude the AI in use (spec CL-20).
         services.claudeUsage.start(following: services.notices.sessions)
         // Sessions in every app, also the ones that sent no hook event yet (spec CS-9).
         services.notices.sessions.startScanning()
-        services.hud.start()
         // Which haptics came from the trackpad: its touches are watched from launch (spec H-9).
         Multitouch.start()
         startBadges()
-        MenuBarSpacerService.shared.start()
-        MenuBarTintService.shared.start()
+        // The Dev window leaves the system-wide parts to the Wingmate in the notch (spec U-15).
+        if !AppInfo.isDevWindow {
+            focusFollowsMouse.start()
+            services.hud.start()
+            MenuBarSpacerService.shared.start(); MenuBarTintService.shared.start()
+            ClaudeHook.upgradeIfNeeded(); ClaudeQuestionHook.upgradeIfNeeded(); CodexHook.upgradeIfNeeded()
+        }
         services.calls.start()
-        ClaudeHook.upgradeIfNeeded()
-        ClaudeQuestionHook.upgradeIfNeeded()
-        CodexHook.upgradeIfNeeded()
         // A file a shortcut hands back goes into the Tray (spec AK-9).
         AppleShortcutsStore.shared.keepFile = { [tray = services.tray] in tray.add([$0]) }
         startDeviceAndMediaModules()
@@ -118,20 +118,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         startWatchingNotch(manager)
         startOnboarding(manager)
         announceUpdate()
-        offerTextService(manager)
+        if !AppInfo.isDevWindow { offerTextService(manager) }
 
         // The clipboard works even when its module is not in the notch (spec CB-1).
         services.clipboard.start()
         services.clipboardPicker.present = { [weak manager] shown in manager?.showClipboardPicker(shown) }
-        services.clipboardPicker.start()
-        startSwitcher(manager)
+        if !AppInfo.isDevWindow {
+            services.clipboardPicker.start()
+            startSwitcher(manager)
+        }
         startScreenshots(manager)
         services.beeper.start()
         services.devices.start()
+        // The Displays tile needs the monitors in the Dev window too, where the HUD stays off (spec H-14, U-15).
+        ExternalDisplays.shared.start()
         startToolsAndWeather()
 
+        guard !AppInfo.isDevWindow else { return }
         hotkeys = HotkeyCenter.startModules(store: services.shortcuts, manager: manager)
-
         menuBarPanels = makeMenuBarPanels()
         menuBarPanels.forEach { $0.start() }
     }
@@ -260,7 +264,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// displays (spec SL-3, SL-4).
     private func startWatchingNotch(_ manager: NotchManager) {
         focusFollowsMouse.isOverNotch = { [weak manager] in manager?.holdsPointer() ?? false }
-        SpencerService.shared.start(notices: services.notices)
+        if !AppInfo.isDevWindow { SpencerService.shared.start(notices: services.notices) }
     }
 
     private func offerTextService(_ manager: NotchManager) {
@@ -309,7 +313,7 @@ extension AppDelegate {
             }
         }
         services.stats.start()
-        services.screenshots.start()
+        if !AppInfo.isDevWindow { services.screenshots.start() }
     }
 }
 
@@ -325,28 +329,10 @@ extension AppDelegate {
         let toggleHotkeys = ToggleHotkeys(settings: .shared) { [weak announcer] toggle, isOn in
             announcer?.toggled(toggle, isOn: isOn)
         }
-        toggleHotkeys.start()
+        if !AppInfo.isDevWindow { toggleHotkeys.start() }
         self.toggleHotkeys = toggleHotkeys
         WeatherService.shared.openMyDay = { [weak self] in self?.notchManager?.openMyDay() ?? false }
         WeatherService.shared.start(settings: settings)
-    }
-}
-
-extension AppDelegate {
-    /// The badges beside the notch, with Gmail's count from Mail (spec GM-7) and the highlighted
-    /// Beeper networks' badges of their own (spec BP-14).
-    func startBadges() {
-        services.badges.labelOverride = { [weak notifications = services.notifications] app, dock in
-            notifications?.mailBadgeLabel(for: app) ?? notifications?.chatBadgeLabel(for: app, dock: dock)
-        }
-        services.notifications.hasGmailBadge = { [weak badges = services.badges] in
-            badges?.apps.contains { $0.isEnabled && NotificationService.isGmailApp($0) } ?? false
-        }
-        services.badges.beeperNetworks = { [weak beeper = services.beeper] in beeper?.highlightedNetworks ?? [] }
-        services.badges.beeperNetworkUnread = { [weak beeper = services.beeper] in beeper?.unreadTotal(network: $0) ?? 0 }
-        services.badges.teamsWebUnread = { TeamsService.shared.snapshot?.unread.count }
-        services.badges.removeBeeperNetwork = { [weak beeper = services.beeper] in beeper?.setHighlighted($0, false) }
-        services.badges.start()
     }
 }
 

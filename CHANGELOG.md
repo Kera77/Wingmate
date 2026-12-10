@@ -2,9 +2,20 @@
 
 ## [Unreleased]
 
-## [1.34.1] - 2026-12-10
+## [1.35.0] - 2026-12-10
+
+Public release: per-column Reminders sort and a Completed part, one slider for every display, Keep Awake length on hover, the module pin fix, the 1.34.1 test build and the local Dev build.
+
+### Added
+- Local Dev build: `scripts/dev.sh` builds and runs a separate Wingmate Dev copy (own permissions and settings, no self-update, "dev build" in Settings › About) in its own window that imitates a notched display, while the installed Wingmate stays in the notch; global shortcuts, gestures and other system-wide parts stay off there. `scripts/dev.sh copy` first copies the installed Wingmate's settings over, `scripts/dev.sh notch` runs it in the real notch instead, `scripts/dev.sh stop` quits it (U-13, U-15). Approved releases are public by default, test builds only on request (U-13, U-14).
+
+### Changed
+- Reminders: each column has its own sort; a foldable Completed part at the bottom of both columns lists everything completed today and the 2 days before, ticked, newest first, from every list (a list column: its own); a click on the tick reopens it. The old show-completed button of the bottom bar is gone (R-38, R-39). Help and the Reminders tip updated.
+- Display brightness: with two or more adjustable displays an All Displays slider sets them all at once, in the System module's Displays tile, the iPad menu and Settings › General › Displays (H-15). Help updated.
+- Keep Awake without a countdown (Never, Until session ends) names its length after the Stop button when hovered beside the notch, and in the cup's tooltip (KA-20). Help updated.
 
 ### Fixed
+- Switching modules no longer pins every module: only one whose lock is closed in the settings pins the panel (SC-19).
 - Tray: when a dragged file is dropped or the drag ends, the Convert and AirDrop strips slide back into the panel the way they opened, then the glass takes its size (FT-35).
 - Google Chat (Mac app): a card opened in the notch to reply no longer vanishes; a conversation the invisible reader window opened stays unread in Wingmate until the reader reloads (it looked read there meanwhile though nothing was marked read). Messages read without a sender heading get the sender from the Home list (GW-44).
 

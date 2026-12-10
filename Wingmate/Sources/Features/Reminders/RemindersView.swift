@@ -90,15 +90,6 @@ struct RemindersView: View {
 
     private var bottomBar: some View {
         HStack(spacing: 10) {
-            Button {
-                store.showCompleted.toggle()
-            } label: {
-                Image(systemName: store.showCompleted ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                    .font(.notch(size: 15))
-                    .foregroundStyle(store.showCompleted ? Self.blue : Color.white.level(0.6))
-            }
-            .buttonStyle(.notch)
-            .help(store.showCompleted ? "Hide completed" : "Show tasks completed in the last 7 days")
             // The quick add's options, in the notch without its field (spec R-22).
             if layout == .split { optionsMenu }
 
