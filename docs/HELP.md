@@ -315,7 +315,7 @@ changed files and no deploy of that project has finished since, it shows a white
 tick ("Ready · not deployed") until the session is closed or a deploy finishes; while such a session is open
 the pill stays. When the frames do not fit before the menu bar's icons, the last ones wait behind a "+"
 with their number; hover it to see them all. When two AIs are in use, each number has its own capsule, Claude's right before its session.
-The capsules side by side are joined by the same thin grey line at the top and bottom. Hover the number to see
+The capsules side by side are joined by the same thin grey line at the top and bottom; between the usage and the sessions it is a dotted grey line, like a deploy's dots. Hover the number to see
 your limits: the session and the weekly limit, how much is used and when it resets; in Wings it widens to
 the right instead, with the session's and the week's usage and the reset time. While a deploy runs, the
 icon becomes the step it is on (for example 5/7) with one mark per step on the right half of its frame,
@@ -375,7 +375,7 @@ the busiest apps are listed; ↻ quits one and opens it again in the background,
 it had swapped out (an app that asks to save first is not reopened until it has quit). Swap cannot be
 emptied directly, only by quitting what uses it.
 Clean on the Disk card opens the Cleaner: leftovers of removed apps, caches, removing an app with its
-files, and files over 500 MB, all to the Trash. Options picks what shows beside the closed notch and
+files, and files over 500 MB, all to the Trash. An app the Finder removes only with your password asks for it here too; the notch stays pinned until the dialog closes and waits open until you are back on it. Options picks what shows beside the closed notch and
 which warnings you get. Drag the tiles to put them in another order; right-click a tile › Hide Tile
 hides it, and Options › Tiles shows or hides each one. The Devices tile shows the charge of every
 connected keyboard, mouse, trackpad or headphones. The Batteries tab lists your Mac and connected devices with their charge;

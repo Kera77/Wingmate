@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.41.0] - 2026-12-11
+
+Public release: the Cleaner removes apps that need a password, a dotted line between the AI usage and the sessions.
+
+### Changed
+
+- Between the AI usage and the Claude Code sessions beside the closed notch the joining line is dotted, grey like before, like a deploy's dots (CL-46). Help mentions it.
+
+### Fixed
+
+- The Cleaner removes an app that the Finder deletes only with a password: the system's password dialog shows, and the notch stays pinned until it closes, then waits open until the pointer is back (TT-34). Help mentions it.
+
 ## [1.40.0] - 2026-12-11
 
 Public release: the notch opens the module of the swipe's direction, Wingmate Dev takes the shortcuts and swipes while the pointer is on it, round top corners on wide modules, a smoother large Tray.

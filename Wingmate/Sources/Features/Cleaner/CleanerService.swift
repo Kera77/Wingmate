@@ -251,7 +251,20 @@ final class CleanerService {
         glanceTimer?.cancel()
         notchGlance = .cleaning
         Task {
-            let (moved, freedNow) = await Task.detached(priority: .userInitiated) { Self.trash(items) }.value
+            let (done, refused) = await Task.detached(priority: .userInitiated) { Self.trash(items) }.value
+            var moved = done.count, freedNow = done.reduce(0) { $0 + $1.size }
+            // What the Finder deletes only with a password (e.g. an app installed by root): asked
+            // like the Finder asks, the panel held open meanwhile (spec TT-34).
+            if !refused.isEmpty {
+                isAuthorizing = true
+                let recycled = await Self.recycle(refused.map(\.url))
+                isAuthorizing = false
+                for item in refused where recycled.contains(item.url) {
+                    moved += 1
+                    freedNow += item.size
+                }
+                CleanerLog.write("trash: \(refused.count) needed a password, \(recycled.count) moved")
+            }
             let failedNow = all.count - moved
             CleanerLog.write("trash: \(moved) moved, \(failedNow) failed, \(freedNow / 1_000_000) MB, tab=\(tab.rawValue)")
             selected.subtract(items.map(\.url))
@@ -262,15 +275,8 @@ final class CleanerService {
         }
     }
 
-    nonisolated private static func trash(_ items: [CleanerItem]) -> (moved: Int, freed: Int64) {
-        var freed: Int64 = 0
-        var moved = 0
-        for item in items where (try? FileManager.default.trashItem(at: item.url, resultingItemURL: nil)) != nil {
-            freed += item.size
-            moved += 1
-        }
-        return (moved, freed)
-    }
+    /// The password dialog is up: the notch stays pinned (spec TT-34).
+    private(set) var isAuthorizing = false
 
     /// The tick waits beside the closed notch for ten minutes, unless the clean was watched (spec TT-13).
     private func finishCleaning() {
@@ -312,5 +318,27 @@ final class CleanerService {
 enum CleanerLog {
     static func write(_ line: String) {
         DiagnosticsLog.append("cleaner", line)
+    }
+}
+
+extension CleanerService {
+    /// The items that reached the Trash, and those refused (usually no write permission): the
+    /// Finder's own route asks for their password (spec TT-34).
+    nonisolated static func trash(_ items: [CleanerItem]) -> (moved: [CleanerItem], refused: [CleanerItem]) {
+        items.reduce(into: ([CleanerItem](), [CleanerItem]())) { result, item in
+            if (try? FileManager.default.trashItem(at: item.url, resultingItemURL: nil)) != nil {
+                result.0.append(item)
+            } else {
+                result.1.append(item)
+            }
+        }
+    }
+
+    /// NSWorkspace's recycle shows the system's password dialog where the Finder would; the
+    /// URLs that reached the Trash come back.
+    static func recycle(_ urls: [URL]) async -> Set<URL> {
+        await withCheckedContinuation { continuation in
+            NSWorkspace.shared.recycle(urls) { moved, _ in continuation.resume(returning: Set(moved.keys)) }
+        }
     }
 }
