@@ -24,6 +24,29 @@ struct GoogleChatWebTests {
         #expect(!GoogleChatWebService.keepingOpenUnread(now, previous: before).conversations[0].isUnread)
     }
 
+    @Test func readerKeepsHeldConversationsUnreadUntilItReloads() {
+        var before = ChatWebSnapshot()
+        before.fromReader = true
+        before.conversations = [ChatWebConversation(id: "dm/AB", name: "Anna", isUnread: true, unreadCount: 2)]
+        var home = before
+        home.conversations = [ChatWebConversation(id: "dm/AB", name: "Anna", isUnread: false)]
+        #expect(GoogleChatWebService.keepingOpenUnread(home, previous: before, held: ["AB"]).conversations[0].isUnread)
+        let now = Date()
+        let held = ["AB": now]
+        #expect(GoogleChatWebService.stillHeld(held, in: home, now: now).count == 1)
+        #expect(GoogleChatWebService.stillHeld(held, in: before, now: now).isEmpty)
+        #expect(GoogleChatWebService.stillHeld(held, in: home, now: now.addingTimeInterval(61)).isEmpty)
+    }
+
+    @Test func messagesWithoutHeadingTakeTheHomeListSender() {
+        let preview = ChatWebPreview(name: "Team", time: "", sender: "Gergő", text: "ok")
+        let space = ChatWebConversation(id: "space/X", name: "Team", isUnread: true, preview: preview)
+        let read = [ChatWebMessage(id: "1", text: "hi"), ChatWebMessage(id: "2", text: "ok")]
+        #expect(GoogleChatWebService.withSender(read, of: space).allSatisfy { $0.sender == "Gergő" })
+        let headed = [ChatWebMessage(id: "1", text: "hi", sender: "Anna"), ChatWebMessage(id: "2", text: "ok")]
+        #expect(GoogleChatWebService.withSender(headed, of: space) == headed)
+    }
+
     @Test func addressNamesTheOpenConversation() {
         #expect(GoogleChatWebReader.openID(fromPath: "/app/chat/AAAAWDkvO2Q") == "AAAAWDkvO2Q")
         #expect(GoogleChatWebReader.openID(fromPath: "/u/0/app/dm/9N1_2cAAAAE") == "9N1_2cAAAAE")

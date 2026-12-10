@@ -22,20 +22,32 @@ final class TrayDragSides {
     /// What each side adds to the panel's width.
     var sideWidth: CGFloat { file == nil ? 0 : hovered == nil ? Self.narrow : Self.wide }
 
+    /// The strips' content is sliding back into the panel; the glass shrinks after it (spec FT-35).
+    private(set) var isClosing = false
+
     func began(_ url: URL) {
+        isClosing = false
         atOnce { file = url }
     }
 
+    /// Closes like it opened, in reverse: the content slides back into the panel, then the glass
+    /// takes its size at once (spec FT-35).
     func ended() {
-        atOnce {
-            file = nil
-            hovered = nil
-            targetedFormat = nil
+        guard file != nil else { return }
+        isClosing = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + TrayDragSideView.duration) { [self] in
+            guard isClosing else { return }
+            isClosing = false
+            atOnce {
+                file = nil
+                hovered = nil
+                targetedFormat = nil
+            }
         }
     }
 
     func hover(_ side: Side?) {
-        guard hovered != side else { return }
+        guard hovered != side, !isClosing else { return }
         atOnce { hovered = side }
         if side != .convert { targetedFormat = nil }
     }
@@ -75,9 +87,18 @@ struct TrayDragSideView: View {
         .scaleEffect(x: isShown ? 1 : 0.6, anchor: side == .convert ? .trailing : .leading)
         .onAppear { withAnimation(Self.motion) { isShown = true } }
         .onChange(of: sides.hovered != nil) { _, open in withAnimation(Self.motion) { isOpen = open } }
+        .onChange(of: sides.isClosing) { _, closing in
+            withAnimation(closing ? Self.closing : Self.motion) {
+                isShown = !closing
+                if closing { isOpen = false }
+            }
+        }
     }
 
-    private static let motion = Animation.easeOut(duration: 0.22)
+    static let duration = 0.22
+    private static let motion = Animation.easeOut(duration: duration)
+    /// A little quicker than the timer, so the content is in before the glass shrinks (spec FT-35).
+    private static let closing = Animation.easeIn(duration: duration * 0.9)
 
     @ViewBuilder
     private func content(height: CGFloat) -> some View {

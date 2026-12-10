@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.34 elfogadva** · Utolsó módosítás: 2026-12-10 (v1.34.0)
+> Állapot: **v1.34 elfogadva** · Utolsó módosítás: 2026-12-10 (v1.34.1)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1106,6 +1106,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | GW-41 | (v1.33.0, GW-17 és GW-37 módosítása az olvasó ablaknál) **Szöveg megnyitás nélkül:** a jelzés nélküli Google Chat-kártyák (GW-5b) a beszélgetés olvasatlan üzeneteinek szövegét (legfeljebb 8) **maguktól**, egyesével betöltik a háttérben, kattintás nélkül; olvasás után az olvasó ablak rögtön a Kezdőlapra lép (GW-36 helyett). |
 | GW-42 | (v1.33.0, GC-6 módosítása az olvasó ablaknál, MT-16, MT-19 és MT-20 mintájára) **Google Chat fül, mint a Teams:** olvasó ablaknál a Google Chat fül két oszlopos: balra a beszélgetések (név, utolsó üzenet a feladóval, idő, olvasatlan pötty; olvasatlanok elöl, legfeljebb 30), jobbra a kiválasztott beszélgetés utolsó üzenetei (legfeljebb 20, buborékokban) és válaszmező; fejlécében *Open in Google Chat*. A lista elrejthető (`sidebar.left`): ekkor az olvasatlan beszélgetések kártyák pipával (GW-40) és a listával megnyitó nyíllal. Olvasó ablak nélkül a fül a régi lista (GC-6). A Teams és a Google Chat fül ugyanazt a nézetet használja. |
 | GW-43 | (v1.34.0, hiba, GW-30, GW-40 és GW-41 javítása az olvasó ablaknál) **Olvasatlan marad, amíg nem válaszolsz:** az olvasó ablakban nincs *Kezdőlap* menüpont, ezért a Wingmate a Chat logó linkjével (`chat.google.com/home`) lép vissza a Kezdőlapra; korábban olvasás után az olvasó ablak a beszélgetésen ragadt, a beszélgetés olvasottnak látszott, a kártya és a bal oldali Google Chat jelvény eltűnt, majd újra megjelent. Amíg a beszélgetés nyitva van az olvasó ablakban, és a Wingmate még nem engedte olvasottnak jelölni (GW-40), az utoljára látott olvasatlan állapota (és száma) marad: a jelvény, a kártya a feladóval, az üzenettel és a válaszmezővel a válaszig vagy a pipáig megmarad. |
+| GW-44 | (v1.34.1, hiba, GW-41 és GW-43 javítása) **A megnyitott kártya marad, a feladóval:** a Kezdőlapra visszalépett olvasó ablak a megnyitott beszélgetést az újratöltéséig olvasottnak mutatja, pedig a Google nem kapott jelölést; ezért egy kártyát megnyitva az eltűnt a notchból. Az olvasó ablakban jelölés nélkül megnyitott beszélgetés a Wingmate-ben olvasatlan marad, amíg az olvasó ablak újra olvasatlannak nem mutatja (újratöltött), a válaszig vagy a pipáig, legfeljebb 60 mp-ig (utána, ha olvasott, a látható ablakban olvastad). Ha a beolvasott üzenetek közt nincs feladó-fejléc (a csoport kezdete nem látszik), mind az utolsó csoporthoz tartoznak: feladójuk a Kezdőlap-lista utolsó üzenetének feladója (ha nem te vagy). |
 
 ## 4ä. AI modul: Claude és ChatGPT (v0.42)
 
@@ -2298,6 +2299,7 @@ A Vorssaint (nyílt forrású menüsor-app, GPL) funkcióiból a notch-koncepci�
 | FT-32 | (v1.32.6, hiba) **Húzás közben nincs kiemelés:** amíg egy fájl húzás alatt van (vagy az egérgomb lenyomva), a Tray fájljai, amelyek fölött a mutató áthalad, nem emelkednek ki és nem írják ki a nevüket; ez csak sima hoverre történik. |
 | FT-33 | (v1.33.0, hiba, FT-29 és FT-31 módosítása) **Nincs sötét villanás az oldalsávoknál:** a Convert és AirDrop sáv animáció nélkül, egyből jelenik meg, nyílik szélesre és tűnik el, mert amíg az üveg mérete animálódik, a rendszer sötétebben rajzolja (mint R-35): a modul húzás közben is végig a beállított átlátszóságával látszik. |
 | FT-34 | (v1.34.0, FT-29 és FT-33 módosítása) **A felső sor a helyén marad:** húzás közben a Convert és AirDrop sáv a felső notch sor **alatt** nyílik a panel mellé; a felső sor (modulváltó, jobb oldali gombok) szélessége és helye nem változik, a sávok külső felső sarka kerek. Az üveg továbbra is egyből veszi fel a méretét (FT-33), de a sávok tartalma **finoman nyílik**: megjelenéskor a panel széléből kicsúszva, áttűnve (0,22 mp), szélesre nyíláskor az ikon, a felirat és a formátumok áttűnve, a méretük simán változik. |
+| FT-35 | (v1.34.1, FT-34 módosítása) **Bezárás, mint a nyitás, fordítva:** a húzás végén a Convert és AirDrop sáv tartalma a panel széle felé visszacsúszva, áttűnve tűnik el (kb. 0,2 mp), és csak utána veszi fel az üveg a sávok nélküli méretét (egyből, FT-33); közben a sávok nem nyílnak és nem szűkülnek. Új húzás a bezárás alatt megszakítja azt. |
 
 ---
 
@@ -2349,6 +2351,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.34.1** | Tesztbuild: a Tray-oldalsávok bezárása a nyitás fordítottja (FT-35), a megnyitott Google Chat kártya marad, a feladóval (GW-44) |
 | **v1.34.0** | Publikus kiadás: a Tray-oldalsávok a felső sor alatt, finom nyílással (FT-34), és a Google Chat olvasatlan üzenetei megmaradnak a válaszig (GW-43) |
 | **v1.33.0** | Publikus kiadás: az 1.32.1–1.32.6 teszt buildek újdonságai, a Google Chat olvasó ablak (GW-39…GW-42) és az azonnal nyíló Tray-oldalsávok (FT-33) |
 | **v1.32.4** | Teszt build: zene-bejelentés felfelé pöccintéssel, széles borító a helyén (MU-18, MU-19); Timer perc mező nyilakkal, gépelhető (TM-26); Stats csempék átrendezése és elrejtése (SY-19); éles csemperácsok (D-54); Tray átnevezésnél a kiterjesztés marad (FT-28), Convert és AirDrop oldalsáv húzás közben (FT-29); Mixer csempe (QT-20). |

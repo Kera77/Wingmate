@@ -88,7 +88,7 @@ extension GoogleChatWebService {
             DiagnosticsLog.write("google-chat-web", "reply: confirmed in \(Self.ms(.now - pressed)) ms")
             // Answered: now Google may mark it read (spec GW-40).
             if self.usesReader {
-                await self.allowRead(pid)
+                await self.allowRead(pid, key: target)
                 try? await Task.sleep(for: .seconds(1))
             }
             await self.goHome(pid, after: "reply")
