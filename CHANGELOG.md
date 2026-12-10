@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+- New task from the tasks drop-down: the New task field is the list's first row, ready to type; Enter puts the task in its sorted place and the field stays on top for the next one, until it loses the cursor (R-42). The field takes typing without a click: the notch keeps the keyboard after the click, and focus following the mouse leaves it there while that field is in use (R-43). Enter lets go of the pin, so the notch closes when the pointer leaves (R-44). Reminders pins the notch only from New task, not when opened from its icon, the tasks counter, a swipe or a tile (R-45). The cursor goes to the column showing the list chosen in the drop-down (R-46). Help and What's new updated.
+- Dev build: the installed Wingmate's focus following the mouse no longer takes the keyboard from the Dev window, and a field asking for the keys there brings the Dev app forward; the Dev window hands the keys on to its notch (U-17). The Dev build's Dock icon brings its window forward instead of opening Settings, and the Dev build always runs in its window beside the installed Wingmate (U-18). Its settings open in its notch, never in a window of their own (U-19). Starting or stopping the Dev build no longer pops up the installed Wingmate's Settings window: `dev.sh` opens the installed app only when it is not running (U-20). The Dev build logs to ~/Library/Logs/Wingmate Dev, so the two apps no longer overwrite each other's log lines (U-21).
+- The iPad button's menu no longer jumps down after it opens: its brightness rows keep the size they opened with (TB-14).
+- A call during a meeting, with a notification arriving: after the call the notification and the meeting row take the pointer again; the calls log notes what was under the call card (P-9).
+
 ## [1.37.0] - 2026-12-10
 
 Public release: removing Claude Code sessions from the notch, deploys first, New task from the tasks drop-down with a date while adding, steadier badge pulse, no iPad brightness slider, Dev window in the Dock.

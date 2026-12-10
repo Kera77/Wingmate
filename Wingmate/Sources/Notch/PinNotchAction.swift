@@ -5,6 +5,11 @@ private struct PinNotchKey: EnvironmentKey {
     static let defaultValue: @MainActor @Sendable () -> Void = {}
 }
 
+/// Lets go of the open notch's pin, so it closes when the pointer leaves (spec R-44).
+private struct UnpinNotchKey: EnvironmentKey {
+    static let defaultValue: @MainActor @Sendable () -> Void = {}
+}
+
 /// Lets the open notch take the keyboard, so a reply field focused by itself can be typed
 /// into without a click (spec E-27).
 private struct TakeKeyboardKey: EnvironmentKey {
@@ -32,6 +37,11 @@ extension EnvironmentValues {
         get { self[PinNotchKey.self] }
         set { self[PinNotchKey.self] = newValue }
     }
+
+    var unpinNotch: @MainActor @Sendable () -> Void {
+        get { self[UnpinNotchKey.self] }
+        set { self[UnpinNotchKey.self] = newValue }
+    }
 }
 
 extension View {
@@ -39,5 +49,9 @@ extension View {
     func notchHolds(_ model: NotchViewModel) -> some View {
         environment(\.pinNotch) { [model] in model.holdsForTyping = true }
             .environment(\.holdForReply) { [model] in model.holdsForReply = true }
+            .environment(\.unpinNotch) { [model] in
+                model.isPinned = false
+                model.holdsForTyping = false
+            }
     }
 }

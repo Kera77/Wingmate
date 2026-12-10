@@ -11,6 +11,13 @@ final class DevNotchWindow: NSWindow {
 
     /// Called once the window was moved or resized, so the notch is built again.
     var onChange: () -> Void = {}
+    /// Called when the window takes the keys, so a notch that wants them gets them (spec U-17).
+    var onBecameKey: () -> Void = {}
+
+    override func becomeKey() {
+        super.becomeKey()
+        DispatchQueue.main.async { [weak self] in self?.onBecameKey() }
+    }
 
     private init() {
         let visible = NSScreen.main?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)

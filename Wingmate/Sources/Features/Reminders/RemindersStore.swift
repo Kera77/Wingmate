@@ -38,6 +38,10 @@ final class RemindersStore {
     var editingID: String?
     /// The drop-down's "New task": the first New task field takes the cursor (spec R-40).
     var focusesNewTask = false
+    /// Opened from the drop-down: New task leads the list until its field lets go of the cursor (spec R-42).
+    var newTaskOnTop = false
+    /// The list the drop-down showed when New task was clicked (spec R-46).
+    @ObservationIgnored var newTaskListID: String?
     /// How tall the open details' fields are, so the notch grows only as much as they need (spec R-32).
     var editorContentHeight: CGFloat = 0
     private(set) var now = Date()

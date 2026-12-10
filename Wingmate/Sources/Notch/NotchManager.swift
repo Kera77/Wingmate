@@ -303,6 +303,11 @@ final class NotchManager {
         controllers = [controller]
         controller.start()
         window.addChildWindow(controller.panel, ordered: .above)
+        // A click or focus switch onto the window hands the keys on to the notch typing in it (spec U-17).
+        window.onBecameKey = { [weak controller] in
+            guard let panel = controller?.panel, panel.allowsKey, panel.isVisible else { return }
+            panel.makeKey()
+        }
     }
 }
 

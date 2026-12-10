@@ -93,8 +93,13 @@ extension NotchView {
 
     /// The tasks drop-down's "New task": the module opens, its field ready (spec R-40).
     func newTaskFromRow() {
+        DiagnosticsLog.append("focus", "new task: from the drop-down")
+        // The list the drop-down shows gets the new task (spec R-46).
+        reminders.newTaskListID = tasks.selectedGroup?.listID
         reminders.focusesNewTask = true
+        reminders.newTaskOnTop = true
         openModule(.reminders)
+        model.pin(by: .reminders) // Unpinned again by Enter (spec R-44, R-45).
     }
 
     /// A session's row clicked: its drop-down closes and its app comes forward (spec CS-10).

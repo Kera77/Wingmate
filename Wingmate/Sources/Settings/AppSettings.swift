@@ -345,8 +345,8 @@ final class AppSettings {
         hiddenFromMenuBar = Set((defaults.stringArray(forKey: Key.hiddenFromMenuBar) ?? []).compactMap(FeatureID.init(rawValue:)))
         claudeUsageAlerts = defaults.object(forKey: Key.claudeAlerts) as? Bool ?? true
         focusDelay = Self.stored(defaults, Key.focusDelay, default: 0.1, in: Self.focusDelayRange)
-        settingsPresentation = defaults.string(forKey: Key.settingsPresentation)
-            .flatMap(SettingsPresentation.init(rawValue:)) ?? .notch
+        settingsPresentation = AppInfo.isDevWindow ? .notch : defaults.string(forKey: Key.settingsPresentation)
+            .flatMap(SettingsPresentation.init(rawValue:)) ?? .notch // Dev window: in its notch (spec U-19).
         let storedLead = defaults.object(forKey: Key.calendarLeadMinutes) as? Int ?? Self.defaultCalendarLeadMinutes
         calendarLeadMinutes = min(max(storedLead, Self.calendarLeadRange.lowerBound), Self.calendarLeadRange.upperBound)
         loadModuleOptions()

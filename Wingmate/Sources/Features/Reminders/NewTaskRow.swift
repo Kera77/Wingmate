@@ -7,10 +7,15 @@ struct NewTaskRow: View {
     var store: RemindersStore
     /// The list new tasks go to (spec R-15).
     var listID: String?
+    /// The column it stands in (spec R-43).
+    var side: RemindersStore.Side = .right
 
     @State private var text = ""
     @FocusState private var isFocused: Bool
     @Environment(\.takeKeyboard) private var takeKeyboard
+    @Environment(\.unpinNotch) private var unpinNotch
+    /// Had the cursor once, so losing it now sends the field back to the end (spec R-42).
+    @State private var hadFocus = false
     /// The day and time chosen with the calendar button, nil until then (spec R-41).
     @State private var due: Date?
     @State private var hasTime = false
@@ -56,6 +61,9 @@ struct NewTaskRow: View {
         .contentShape(Rectangle())
         .onTapGesture { isFocused = true }
         .task(id: store.focusesNewTask) { await focusIfAsked() }
+        .onChange(of: isFocused) { _, focused in
+            if focused { hadFocus = true } else if hadFocus, store.newTaskOnTop { store.newTaskOnTop = false }
+        }
     }
 
     /// The chosen day (and time) once set, else a calendar mark.
@@ -80,6 +88,8 @@ struct NewTaskRow: View {
 
     private func add() {
         guard store.add(text, into: listID, due: due.map { ($0, hasTime) }) else { return }
+        // Added from the drop-down's New task: the notch no longer stays pinned (spec R-44).
+        if store.newTaskOnTop { unpinNotch() }
         text = ""
         due = nil
         hasTime = false
@@ -90,11 +100,53 @@ struct NewTaskRow: View {
     /// The first field to see the request takes it, once the module has opened (spec R-40).
     private func focusIfAsked() async {
         guard store.focusesNewTask else { return }
+        DiagnosticsLog.append("focus", "new task field: asked (list \(listID ?? "none"), on top \(store.newTaskOnTop))")
         try? await Task.sleep(for: .milliseconds(350))
-        guard store.focusesNewTask, !Task.isCancelled else { return }
+        // The view is built again while the notch opens: every live copy of the chosen column's field tries.
+        guard store.focusesNewTask, store.newTaskSide == side, !Task.isCancelled else { return }
+        // Asked again until the panel really has the keys: a click or a focus switch may take them back (spec R-43).
+        var found = false
+        for _ in 0..<8 where !Task.isCancelled {
+            takeKeyboard()
+            isFocused = true
+            // SwiftUI's focus alone did not reach the field: the visible field takes it, as on a click.
+            if let panel = NSApp.keyWindow as? NotchPanel, let field = field(in: panel) {
+                found = true
+                if !Self.isEditing(field, in: panel) { panel.makeFirstResponder(field) }
+            }
+            try? await Task.sleep(for: .milliseconds(150))
+            if let panel = NSApp.keyWindow as? NotchPanel, let field = field(in: panel), Self.isEditing(field, in: panel) { break }
+        }
+        guard !Task.isCancelled else { return }
+        let panel = NSApp.keyWindow as? NotchPanel
+        let editing = panel.flatMap { field(in: $0) }.map { Self.isEditing($0, in: panel ?? NSWindow()) } ?? false
+        let responder = NSApp.keyWindow?.firstResponder.map { String(describing: type(of: $0)) } ?? "none"
+        DiagnosticsLog.append("focus", "new task field: found=\(found) editing=\(editing) focused=\(isFocused) "
+            + "panel key=\(NSApp.keyWindow is NotchPanel) responder=\(responder) wingmate active=\(NSApp.isActive)")
         store.focusesNewTask = false
-        takeKeyboard()
-        isFocused = true
+    }
+
+    /// This column's New task field in the panel: of two, the left or the right one.
+    private func field(in panel: NSWindow) -> NSTextField? {
+        var fields: [NSTextField] = []
+        Self.collectFields(in: panel.contentView, into: &fields)
+        let sorted = fields.sorted { $0.convert($0.bounds, to: nil).minX < $1.convert($1.bounds, to: nil).minX }
+        return side == .left ? sorted.first : sorted.last
+    }
+
+    /// The field takes the typing: its editor is the panel's first responder.
+    private static func isEditing(_ field: NSTextField, in panel: NSWindow) -> Bool {
+        field.currentEditor() != nil && panel.firstResponder === field.currentEditor()
+    }
+
+    /// The visible New task text fields in a view tree.
+    private static func collectFields(in view: NSView?, into fields: inout [NSTextField]) {
+        guard let view, !view.isHiddenOrHasHiddenAncestor else { return }
+        if let field = view as? NSTextField, field.isEditable, !field.visibleRect.isEmpty,
+           (field.placeholderString ?? field.placeholderAttributedString?.string) == "New task" {
+            fields.append(field)
+        }
+        view.subviews.forEach { collectFields(in: $0, into: &fields) }
     }
 
     /// Today, at the next whole hour.

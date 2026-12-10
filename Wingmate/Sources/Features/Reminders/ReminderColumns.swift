@@ -74,6 +74,15 @@ enum ReminderSource: Equatable, Hashable, Sendable {
 extension RemindersStore {
     enum Side { case left, right }
 
+    /// The column whose New task takes the drop-down's request: the one showing the drop-down's
+    /// list, else the right one when it shows a list (spec R-43, R-46).
+    var newTaskSide: Side? {
+        let sides = [Side.right, .left]
+        if let id = newTaskListID, let side = sides.first(where: { source(for: $0) == .list(id) }) { return side }
+        for side in sides { if case .list = source(for: side) { return side } }
+        return nil
+    }
+
     func source(for side: Side) -> ReminderSource {
         let source = side == .left ? leftSource : rightSource
         // A list that is gone falls back to the selected one.
@@ -147,11 +156,15 @@ struct ReminderColumn: View {
                     .foregroundStyle(Color.white.level(0.75))
                     .padding(.vertical, 4)
             }
+            // From the drop-down the field leads the list; a task added there takes its sorted place (spec R-42).
+            if store.newTaskOnTop, case .list(let id) = source {
+                NewTaskRow(store: store, listID: id, side: side)
+            }
             ForEach(items) { item in
                 ReminderRow(store: store, item: item, showsList: !isList(source))
             }
-            if case .list(let id) = source {
-                NewTaskRow(store: store, listID: id)
+            if !store.newTaskOnTop, case .list(let id) = source {
+                NewTaskRow(store: store, listID: id, side: side)
             }
             completed(source)
         }

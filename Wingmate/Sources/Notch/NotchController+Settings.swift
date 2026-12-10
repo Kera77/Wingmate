@@ -160,7 +160,9 @@ extension NotchController {
         guard !model.wantsKeyboard, !model.isExpanded || model.isPreview else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, !self.model.wantsKeyboard, NSApp.isActive || self.panel.isKeyWindow else { return }
+                // Not after the drop-down's New task: its field is about to take the keys (spec R-43).
+                guard let self, !self.model.wantsKeyboard, !self.reminders.focusesNewTask,
+                      NSApp.isActive || self.panel.isKeyWindow else { return }
                 DiagnosticsLog.append("focus", "wings click: wingmate active=\(NSApp.isActive) panel key=\(self.panel.isKeyWindow)")
                 self.giveKeyboardBack(evenIfNotKey: true)
             }
@@ -189,6 +191,7 @@ extension NotchController {
     func takeKeyboardForReply() {
         guard model.isExpanded, model.wantsKeyboard else { return }
         panel.allowsKey = true
+        if AppInfo.isDevWindow, !NSApp.isActive { NSApp.activate() } // Dev: keys only while active (spec U-17).
         panel.makeKey()
     }
 

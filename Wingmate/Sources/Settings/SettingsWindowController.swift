@@ -24,6 +24,11 @@ final class SettingsWindowController {
     }
 
     func show() {
+        // The Dev window has its settings in its notch, never a window of their own (spec U-19).
+        if AppInfo.isDevWindow {
+            DiagnosticsLog.append("notch", "Dev: settings window asked by \(Thread.callStackSymbols.dropFirst().prefix(4))")
+            return
+        }
         let window = window ?? makeWindow()
         self.window = window
         NSApp.activate()

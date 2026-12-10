@@ -16,7 +16,9 @@ extension NotchViewModel {
 
     /// A module marked Pin chosen in the open panel pins it too, so the lock shows it (spec SC-18).
     func pinChosenModule() {
-        guard isExpanded, !isPreview, !isPinned, pinsModule(settings.hostFeature(of: currentFeature)) else { return }
+        // Reminders pins only from the drop-down's New task (spec R-45).
+        guard isExpanded, !isPreview, !isPinned, currentFeature != .reminders,
+              pinsModule(settings.hostFeature(of: currentFeature)) else { return }
         pin(by: currentFeature)
     }
 }

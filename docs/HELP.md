@@ -15,7 +15,8 @@ numbers. A test checks this.
 - The lock in the top row keeps the notch open until you click it again. A module set to Pin (the lock
   next to the eye in Settings › Modules) pins the notch when opened with its shortcut, from the
   swipe-up row or by choosing it in the open notch (the lock turns blue and closed), only while it shows: move to another module and the pin goes by itself. Pin can be set
-  for a module that has a shortcut or is in the swipe-up row.
+  for a module that has a shortcut or is in the swipe-up row. Reminders is the exception: chosen in
+  the notch it never pins; only New task in the tasks drop-down pins it, until you press Enter.
 - Settings open from the gear at the right of the top row. Settings › Appearance › Open settings
   chooses between the notch and a separate window.
 - Every module has its own page in the open notch. The top row has an icon for every module: click
@@ -243,7 +244,8 @@ Each column has its own sort. Click Completed at the bottom of a column to show 
 today and the two days before, newest first; click a tick to open the task again.
 The tasks counter beside the notch turns orange an hour before a task is due (Settings › General ›
 Tasks). Hover it to see the tasks and tick them off right there; New task at the bottom of that list
-opens Reminders with the cursor already in the New task field; when you tick the last one of today,
+opens Reminders with the New task field as the list's first row, ready to type without a click, even
+with focus following the mouse (Enter puts the task in its sorted place and unpins the notch); when you tick the last one of today,
 the list moves on to your other open tasks, or closes if none are left.
 
 ### AI
