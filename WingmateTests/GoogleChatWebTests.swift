@@ -11,6 +11,19 @@ struct GoogleChatWebTests {
         #expect(GoogleChatWebReader.conversationID(fromDOM: "space") == nil)
     }
 
+    @Test func readerKeepsItsOpenConversationUnread() {
+        var before = ChatWebSnapshot()
+        before.fromReader = true
+        before.conversations = [ChatWebConversation(id: "dm/AB", name: "Anna", isUnread: true, unreadCount: 2)]
+        var now = before
+        now.openID = "AB"
+        now.conversations = [ChatWebConversation(id: "dm/AB", name: "Anna", isUnread: false)]
+        let kept = GoogleChatWebService.keepingOpenUnread(now, previous: before).conversations[0]
+        #expect(kept.isUnread && kept.unreadCount == 2)
+        now.openID = nil
+        #expect(!GoogleChatWebService.keepingOpenUnread(now, previous: before).conversations[0].isUnread)
+    }
+
     @Test func addressNamesTheOpenConversation() {
         #expect(GoogleChatWebReader.openID(fromPath: "/app/chat/AAAAexample") == "AAAAexample")
         #expect(GoogleChatWebReader.openID(fromPath: "/u/0/app/dm/example_AAE") == "example_AAE")

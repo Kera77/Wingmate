@@ -89,3 +89,17 @@ extension WhatsNew {
         ])
     ]
 }
+
+extension WhatsNew {
+    /// 1.34.0: the calmer Tray side strips and Google Chat unread that stays (spec WN-4).
+    static let publicSections1340: [WhatsNewSection] = [
+        WhatsNewSection(title: "Tray", symbol: "tray", items: [
+            WhatsNewItem(symbol: "arrow.left.and.right", title: "Calmer side strips",
+                         text: "Convert and AirDrop open softly beside the panel, and the top row stays where it is.")
+        ]),
+        WhatsNewSection(title: "Google Chat", symbol: "bubble.left.and.bubble.right", items: [
+            WhatsNewItem(symbol: "app.badge", title: "Unread stays unread",
+                         text: "An unread chat keeps its badge and its card with sender, message and reply until you answer it.")
+        ])
+    ]
+}

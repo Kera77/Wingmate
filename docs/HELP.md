@@ -187,7 +187,8 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   read it here: only a reply you send from Wingmate, or the tick, marks it read. The Google Chat tab
   then works like the Teams tab: conversations on the left (unread first), the chosen one's last
   messages and a reply field on the right, Open in Google Chat on top. The sidebar button hides the
-  list, leaving the unread conversations as cards with a tick and an arrow.
+  list, leaving the unread conversations as cards with a tick and an arrow. An unread conversation keeps its
+  Google Chat badge on the left and its card (sender, message, reply field) until you reply or tick it.
 - Teams: read from the Microsoft Teams app, or from Teams open in a browser window of its own. Like
   Beeper: the chats on the left (@mentions first, then unread), the chosen chat's messages and a reply
   field on the right; the reply goes only when you press Enter or the send button. The sidebar button
@@ -367,7 +368,8 @@ Smart opening).
 While you drag a file out of the Tray, the open notch grows a little on both sides: Convert on the
 left, AirDrop on the right. Drag onto either and both open wider: let go on AirDrop to send the file
 with AirDrop, or on one of the formats listed on the left to convert it to that format. No green + shows there.
-The sides appear at once, without an animation, so the notch keeps its see-through look while they open.
+The sides open under the top row, which keeps its width and place. The notch takes its new size at once,
+so it keeps its see-through look, and the sides' content slides out and opens softly.
 Files you drag over do not light up or show their names; that happens only on a plain hover.
 Right-click a file › Rename lifts the file to the middle, the others blurred behind it, with its whole
 name below; only the name is selected, as in Finder, so typing keeps the extension (select the

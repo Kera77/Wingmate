@@ -4,7 +4,8 @@ import SwiftUI
 
 extension NotchView {
     var sideWidth: CGFloat {
-        (model.openSize.width - geometry.notchSize.width) / 2
+        // The Tray's side strips leave the top row as it was (spec FT-34).
+        (model.openSize.width - geometry.notchSize.width) / 2 - model.traySideInset
     }
 
     var menuBar: some View {

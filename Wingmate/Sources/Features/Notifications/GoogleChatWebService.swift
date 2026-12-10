@@ -25,6 +25,8 @@ final class GoogleChatWebService {
     private(set) var snapshot: ChatWebSnapshot?
     /// When each conversation was last seen unread (spec GW-7).
     @ObservationIgnored private(set) var lastSeenUnread: [String: Date] = [:]
+    /// Until when Google may mark the reader's open conversation read (spec GW-40, GW-43).
+    @ObservationIgnored var readAllowedUntil = Date.distantPast
 
     var isEnabled: Bool {
         didSet { defaults.set(isEnabled, forKey: "googleChatWebEnabled"); restart() }
@@ -133,7 +135,7 @@ final class GoogleChatWebService {
 
     private func apply(_ result: (ChatWebSnapshot, UInt64?)?) {
         guard isEnabled else { return }
-        guard let (read, token) = result else {
+        guard let (found, token) = result else {
             // The reader window reloads after held reads: its last read stands meanwhile (spec GW-40).
             if snapshot?.fromReader == true, let last = lastReaderRead, Date().timeIntervalSince(last) < 20 { return }
             snapshot = nil
@@ -141,6 +143,7 @@ final class GoogleChatWebService {
         }
         windowTokenHint = token
         let now = Date()
+        let read = now < readAllowedUntil ? found : Self.keepingOpenUnread(found, previous: snapshot)
         lastReaderRead = read.fromReader ? now : nil
         if read.fromReader != snapshot?.fromReader {
             DiagnosticsLog.write("google-chat-web", read.fromReader ? "reading the reader window" : "reading the app's windows")
@@ -149,6 +152,22 @@ final class GoogleChatWebService {
         snapshot = read
         setState(.reading)
         onSnapshot?(read)
+    }
+
+    /// Open in the reader window, a conversation looks read though nothing was marked read: it
+    /// stays unread as last seen until Google may mark it (spec GW-43).
+    nonisolated static func keepingOpenUnread(_ read: ChatWebSnapshot, previous: ChatWebSnapshot?) -> ChatWebSnapshot {
+        guard read.fromReader, let open = read.openID,
+              let index = read.conversations.firstIndex(where: { $0.key == open && !$0.isUnread }),
+              let before = previous?.conversations.first(where: { $0.key == open && $0.isUnread })
+        else { return read }
+        let now = read.conversations[index]
+        var kept = read
+        kept.conversations[index] = ChatWebConversation(
+            id: now.id, name: now.name.isEmpty ? before.name : now.name, isUnread: true,
+            unreadCount: before.unreadCount, preview: now.preview ?? before.preview
+        )
+        return kept
     }
 
     private func setState(_ new: State) {
@@ -291,6 +310,7 @@ final class GoogleChatWebService {
 
     /// Lets Google mark the reader's open conversation read (spec GW-40).
     func allowRead(_ pid: pid_t) async {
+        readAllowedUntil = Date().addingTimeInterval(10)
         let hint = windowTokenHint
         let pressed = await Task.detached { GoogleChatWebReader.allowRead(pid: pid, windowToken: hint) }.value
         DiagnosticsLog.write("google-chat-web", pressed ? "read allowed in the reader" : "reader: allow button not found")

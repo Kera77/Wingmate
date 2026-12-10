@@ -105,7 +105,15 @@ extension NotchView {
             && (hud.display == nil || hud.display?.isAnnouncement == true)
     }
 
-    var shape: UnevenRoundedRectangle {
+    /// The panel's outline; while a tray file is dragged out, the top row keeps its width (spec FT-34).
+    var shape: NotchPanelShape {
+        NotchPanelShape(
+            base: baseShape, sideInset: model.traySideInset,
+            topRow: settings.design == .split ? geometry.blackRowHeight : geometry.menuBarHeight, radius: cornerRadius
+        )
+    }
+
+    private var baseShape: UnevenRoundedRectangle {
         if isPill {
             // A capsule only at rest; anything dropping down or open has the notch's own corners,
             // the top ones as round as the bottom ones (spec D-7, D-23).
@@ -165,5 +173,28 @@ extension NotchView {
         if model.isExpanded { return model.openSize }
         // The opening starts from the hardware notch itself (spec N-43).
         return model.reveal.opensFromNotch ? geometry.notchSize : hinted(collapsedSize)
+    }
+}
+
+/// The panel, or with the Tray's side strips beside it: the top row stays as wide as the panel
+/// without them and the strips hang beside it from under the row, with round outer corners (spec FT-34).
+struct NotchPanelShape: Shape {
+    let base: UnevenRoundedRectangle
+    var sideInset: CGFloat = 0
+    var topRow: CGFloat = 0
+    var radius: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        guard sideInset > 0, rect.width > 2 * sideInset, rect.height > topRow + radius else { return base.path(in: rect) }
+        let row = CGRect(x: rect.minX + sideInset, y: rect.minY, width: rect.width - 2 * sideInset, height: topRow + radius)
+        let body = CGRect(x: rect.minX, y: rect.minY + topRow, width: rect.width, height: rect.height - topRow)
+        let top = UnevenRoundedRectangle(
+            topLeadingRadius: base.cornerRadii.topLeading, topTrailingRadius: base.cornerRadii.topTrailing, style: .continuous
+        )
+        let lower = UnevenRoundedRectangle(
+            topLeadingRadius: radius, bottomLeadingRadius: base.cornerRadii.bottomLeading,
+            bottomTrailingRadius: base.cornerRadii.bottomTrailing, topTrailingRadius: radius, style: .continuous
+        )
+        return top.path(in: row).union(lower.path(in: body))
     }
 }

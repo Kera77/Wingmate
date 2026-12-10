@@ -348,7 +348,9 @@ enum GoogleChatWebReader {
         /// The sidebar's Home: a link to …/app/home, or a link or button titled Home.
         private func isHomeItem(_ element: AXUIElement, role: String) -> Bool {
             guard role == "AXLink" || role == (kAXButtonRole as String) else { return false }
-            if let url = AXRead.url(element), url.path.hasSuffix("/app/home") || url.fragment?.hasSuffix("/home") == true { return true }
+            // The reader window has no Home item: its Chat logo links to /home (spec GW-43).
+            if let url = AXRead.url(element),
+               url.path == "/home" || url.path.hasSuffix("/app/home") || url.fragment?.hasSuffix("/home") == true { return true }
             let title = AXRead.string(element, kAXTitleAttribute) ?? AXRead.string(element, kAXDescriptionAttribute) ?? ""
             return GoogleChatWebReader.homeTitles.contains(title.trimmingCharacters(in: .whitespacesAndNewlines))
         }

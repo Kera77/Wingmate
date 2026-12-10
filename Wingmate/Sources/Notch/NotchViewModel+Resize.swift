@@ -156,3 +156,15 @@ extension NotchViewModel {
         settings.isMerged(.claudeUsage) ? CGSize(width: max(size.width, geometry.mediumSize.width), height: size.height) : size
     }
 }
+
+// MARK: - Tray side strips (spec FT-29, FT-34)
+
+extension NotchViewModel {
+    var traySideWidth: CGFloat { isExpanded && !isPreview ? TrayDragSides.shared.sideWidth : 0 }
+
+    /// How far each Tray side strip reaches beside the top row, which keeps its width (spec FT-34).
+    var traySideInset: CGFloat {
+        guard traySideWidth > 0 else { return 0 }
+        return max((openSize.width - geometry.sharp(fitted(resizeBase).width)) / 2, 0)
+    }
+}

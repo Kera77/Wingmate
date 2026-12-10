@@ -56,7 +56,10 @@ struct TrayDragSideView: View {
     let airDrop: ([URL]) -> Void
 
     private var sides: TrayDragSides { .shared }
-    private var isOpen: Bool { sides.hovered != nil }
+    /// Follows the strip's state with a short animation of its own: the glass takes its size at
+    /// once (spec FT-33), the strip's content slides out from the panel and opens softly (spec FT-34).
+    @State private var isOpen = false
+    @State private var isShown = false
     private var isOver: Bool { sides.hovered == side }
     private var formats: [FileConversion.Target] { sides.file.map(FileConversion.targets(for:)) ?? [] }
 
@@ -68,7 +71,13 @@ struct TrayDragSideView: View {
                 .onDrop(of: [.fileURL], delegate: SideDrop(side: side, formats: formats, height: proxy.size.height, perform: perform))
         }
         .padding(6)
+        .opacity(isShown ? 1 : 0)
+        .scaleEffect(x: isShown ? 1 : 0.6, anchor: side == .convert ? .trailing : .leading)
+        .onAppear { withAnimation(Self.motion) { isShown = true } }
+        .onChange(of: sides.hovered != nil) { _, open in withAnimation(Self.motion) { isOpen = open } }
     }
+
+    private static let motion = Animation.easeOut(duration: 0.22)
 
     @ViewBuilder
     private func content(height: CGFloat) -> some View {

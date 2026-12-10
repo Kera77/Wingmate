@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.34.0] - 2026-12-10
+
+Public release: Tray side strips under the top row with a soft opening, and Google Chat unread messages that stay.
+
+### Changed
+- Tray: while a file is dragged out, Convert and AirDrop open beside the panel under the top row, which keeps its width and place; their content slides out and opens softly, the glass still takes its size at once (FT-34). Help updated; the Tray tip still matches.
+
+### Fixed
+- Google Chat (Mac app): after reading a conversation the invisible reader window goes back to Home through the Chat logo (it has no Home item), and the conversation it has open stays unread until a reply or the tick; the badge on the left and the card with sender, message and reply field no longer vanish and come back (GW-43). Help updated.
+
 ## [1.33.0] - 2026-12-10
 
 Public release: everything from the 1.32.1–1.32.6 test builds, the Google Chat reader window and the steady Tray side strips.
