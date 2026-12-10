@@ -71,10 +71,12 @@ struct FoldHint: View {
 /// "‹ +3": more badges than fit beside the menu bar; hovering shows them (spec B-8).
 struct OverflowChip: View {
     let count: Int
+    var symbol = "chevron.left"
+    var help: String?
 
     var body: some View {
         HStack(spacing: 2) {
-            Image(systemName: "chevron.left")
+            Image(systemName: symbol)
                 .font(.notch(size: 8, weight: .bold))
             Text("+\(count)").numericTransition()
                 .font(.notch(size: 11, weight: .semibold, design: .rounded))
@@ -84,7 +86,7 @@ struct OverflowChip: View {
         .frame(width: IndicatorLayout.overflowChipWidth, height: IndicatorLayout.capsuleHeight)
         .background(Capsule(style: .continuous).fill(Color.white.level(0.14)))
         .frame(height: IndicatorLayout.iconHeight)
-        .help("\(count) more app\(count == 1 ? "" : "s") with notifications")
+        .help(help ?? "\(count) more app\(count == 1 ? "" : "s") with notifications")
     }
 }
 
@@ -103,7 +105,8 @@ extension NotchViewModel {
     func foldedLayout(items: [IndicatorItem], fit: BadgeFit) -> IndicatorLayout {
         var layout = IndicatorLayout(items: items, badges: fit.shown, overflow: fit.hidden > 0, hidesIcons: fit.hidesIcons)
         layout.folds = SideFolds.make(
-            layout: layout, leftRoom: badgeRoom, rightRoom: rightRoom, leftUnfolded: badgesUnfolded, rightUnfolded: rightUnfolded
+            layout: layout, leftRoom: badgeRoom, rightRoom: rightRoom, leftUnfolded: badgesUnfolded,
+            rightUnfolded: rightUnfolded || items.contains { if case .sessions(_, true, _, _, _) = $0 { true } else { false } }
         )
         return layout
     }

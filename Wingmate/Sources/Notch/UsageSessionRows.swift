@@ -220,9 +220,11 @@ extension NotchIndicatorView {
         case .usage(let limits, let unfolded):
             let rings = usageNumbers(IndicatorItem.pillRings(limits, claudeLast: sessionInPill))
             if unfolded { unfoldedUsage(item, limits: limits, ring: rings, now: now) } else { rings }
-        case .sessions(let sessions, let unfolded, let codex):
+        case .sessions(let sessions, let unfolded, let codex, let limit, _):
+            let all = IndicatorItem.sessionRings(sessions, codex: codex, now: now)
+            let rings = IndicatorItem.shownRings(all, limit: limit)
             SessionGlanceCapsule(
-                rings: IndicatorItem.sessionRings(sessions, codex: codex, now: now),
+                rings: rings, hidden: all.count - rings.count,
                 text: IndicatorLayout.sessionsGlanceText(sessions, codex: codex, now: now), unfolded: unfolded,
                 now: now, usageGap: followsFoldedUsage ? IndicatorLayout.spacing : nil
             )
@@ -253,7 +255,7 @@ extension NotchIndicatorView {
     func aiLabel(_ item: IndicatorItem, now: Date) -> some View {
         switch item {
         case .usage(let limits, _): usageLabel(for: limits, sessions: [], now: now)
-        case .sessions(let sessions, _, _): sessionsLabel(sessions, now: now)
+        case .sessions(let sessions, _, _, _, let focus): sessionsLabel(IndicatorItem.focused(sessions, on: focus), now: now)
         default: EmptyView()
         }
     }

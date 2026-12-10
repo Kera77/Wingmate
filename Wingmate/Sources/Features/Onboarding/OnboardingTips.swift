@@ -93,7 +93,7 @@ enum OnboardingTips {
             + "the open tab's AI beside the closed notch while you use it; "
             + "above 70% the AI in use shows there by itself. With a second account "
             + "(Settings › General › AI usage accounts) Auto shows the one in use, or pick one. Hover the pill's "
-            + "session icon to see your running Claude Code sessions, the current one opened; "
+            + "session icons (one per running Claude Code session) to see them all, the current one opened; "
             + "a new session drops them down for a few seconds (flick up to hide). "
             + "Both can be turned off in Settings › General › AI usage.",
         "claudeSessions": "Your Claude Code sessions, newest on top: Working, Asks, Finished, how long and what each is doing. "

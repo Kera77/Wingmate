@@ -71,6 +71,8 @@ final class NotchViewModel {
     @ObservationIgnored var holdsForPreview = false
     /// Countdown beside the closed notch under the pointer (spec K-8d).
     var hoveredIndicator: Int?
+    /// The session whose ring is under the pointer: only it drops down (spec CL-37).
+    var hoveredSessionID: String?
     /// The hovered tasks list does not shrink under the pointer when a task is checked off; it
     /// keeps its tallest height until the pointer leaves (spec R-30).
     var heldLabelHeight: CGFloat?

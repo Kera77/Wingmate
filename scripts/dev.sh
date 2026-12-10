@@ -7,10 +7,14 @@
 set -euo pipefail
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 cd "$(dirname "$0")/.."
-APP="build/dev/Wingmate.app"
+APP="build/dev/Wingmate Dev.app"
+BUILT="build/dev/DerivedData/Build/Products/Debug/Wingmate.app"
+# Every Dev copy, also one macOS started from the build folder (e.g. "Quit & Reopen" after a permission).
+DEV_PROCS="$PWD/build/dev/.*\.app/Contents/MacOS/Wingmate"
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 if [[ "${1:-}" == "stop" ]]; then
-  pkill -f "$PWD/$APP/Contents/MacOS/" 2>/dev/null || true
+  pkill -f "$DEV_PROCS" 2>/dev/null || true
   open /Applications/Wingmate.app
   echo "DEV stopped, installed Wingmate running"
   exit 0
@@ -38,9 +42,9 @@ fi
 
 # Two apps cannot hold the notch: only the notch mode quits the installed one.
 [[ "$MODE" == "notch" ]] && { osascript -e 'quit app id "com.peterkereki.Wingmate"' 2>/dev/null || true; }
-pkill -f "$PWD/$APP/Contents/MacOS/" 2>/dev/null || true
+pkill -f "$DEV_PROCS" 2>/dev/null || true
 sleep 1
-rm -rf "$APP"
+rm -rf "$APP" build/dev/Wingmate.app
 
 if [[ "${1:-}" == "copy" ]]; then
   # The whole settings domain is replaced; only the Dev window's own place is kept (spec U-13).
@@ -50,7 +54,17 @@ if [[ "${1:-}" == "copy" ]]; then
   [[ -n "$frame" ]] && defaults write com.peterkereki.Wingmate.debug "$frame_key" -string "$frame"
   echo "DEV settings copied from the installed Wingmate"
 fi
-ditto build/dev/DerivedData/Build/Products/Debug/Wingmate.app "$APP"
+ditto "$BUILT" "$APP"
+# Its own name in System Settings' permission lists (Full Disk Access…), next to the installed Wingmate.
+plutil -replace CFBundleName -string "Wingmate Dev" "$APP/Contents/Info.plist"
+plutil -replace CFBundleDisplayName -string "Wingmate Dev" "$APP/Contents/Info.plist"
+printf '"CFBundleDisplayName" = "Wingmate Dev";\n"CFBundleName" = "Wingmate Dev";\n' \
+  > "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
+codesign --force --sign "$IDENTITY" --preserve-metadata=identifier,entitlements,requirements,flags,runtime "$APP" 2>/dev/null \
+  || { echo "DEV FAILED: re-signing $APP"; exit 1; }
+# Only this copy is known to macOS, so a relaunch never starts the build folder's older one.
+"$LSREGISTER" -u "$BUILT" 2>/dev/null || true
+"$LSREGISTER" -f "$APP" 2>/dev/null || true
 if [[ "$MODE" == "notch" ]]; then
   open "$APP" --args -WingmateDevNotch YES
 else

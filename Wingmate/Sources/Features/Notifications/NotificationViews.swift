@@ -272,15 +272,17 @@ struct NotificationsFeatureView: View {
 struct NotificationHeaderButton: View {
     let symbol: String
     let help: String
+    /// Green while a tick waits to go through (spec GW-45).
+    var isOn = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.notch(size: 10, weight: .bold))
-                .foregroundStyle(Color.white.level(0.7))
+                .foregroundStyle(isOn ? Color.white : Color.white.level(0.7))
                 .frame(width: 20, height: 20)
-                .background(Circle().fill(Color.white.level(0.12)))
+                .background(Circle().fill(isOn ? Theme.green : Color.white.level(0.12)))
                 .contentShape(Circle())
         }
         .buttonStyle(.notch)

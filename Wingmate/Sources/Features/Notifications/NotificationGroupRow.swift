@@ -24,17 +24,6 @@ struct NotificationGroupRow: View {
     private var app: NotificationApp { service.catalog.app(for: group.latest.appIdentifier) }
 
     var body: some View {
-        if service.isChatReadPending(group.notifications) {
-            // Ticked: read at once, undoable for a few seconds (spec GW-34).
-            ReadUndoRow(name: service.content(for: group.latest).sender) {
-                withAnimation(Motion.quick) { service.undoChatRead(group.notifications) }
-            }
-        } else {
-            card
-        }
-    }
-
-    private var card: some View {
         VStack(alignment: .leading, spacing: 6) {
             header
                 .contentShape(Rectangle())
@@ -100,12 +89,19 @@ struct NotificationGroupRow: View {
                         .font(.notch(size: 10))
                         .foregroundStyle(Color.white.level(0.45))
                         .lineLimit(1)
-                    // Read in the Google Chat web app without replying (spec GW-28).
+                    // Read in the Google Chat web app without replying; green while undoable (spec GW-28, GW-45).
                     if service.canMarkChatRead(group.latest) {
-                        NotificationHeaderButton(symbol: "checkmark", help: "Mark as read") {
-                            withAnimation(Motion.quick) { service.markChatReadSoon(group.notifications) }
+                        let pending = service.isChatReadPending(group.notifications)
+                        NotificationHeaderButton(symbol: "checkmark", help: pending ? "Undo" : "Mark as read", isOn: pending) {
+                            withAnimation(Motion.quick) {
+                                if pending {
+                                    service.undoChatRead(group.notifications)
+                                } else {
+                                    service.markChatReadSoon(group.notifications)
+                                }
+                            }
                         }
-                        .accessibilityLabel("Mark \(content.sender) as read")
+                        .accessibilityLabel(pending ? "Undo marking \(content.sender) as read" : "Mark \(content.sender) as read")
                     }
                     // The X removes; an open group closes with the arrow (spec E-5c, PV-62).
                     NotificationHeaderButton(symbol: "xmark", help: "Remove") {

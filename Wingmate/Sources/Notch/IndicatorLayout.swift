@@ -10,9 +10,11 @@ enum IndicatorItem: Identifiable, Equatable {
     /// All usage limits; the capsule shows the fullest one. Unfolded: in Wings mode the hovered
     /// ring widens to the right with the reset time and an X (spec PV-58).
     case usage([UsageLimit], unfolded: Bool = false)
-    /// The Claude Code sessions: the current one's state or deploy step beside the ring, all of
-    /// them in its drop-down (spec CS-27, CS-28); hovered, its text unfolds (spec CS-32); a Codex deploy's ring (CL-27).
-    case sessions([ClaudeSession], unfolded: Bool = false, codex: DeployProgress? = nil)
+    /// The Claude Code sessions: a ring each, all of them in the drop-down (spec CS-27, CS-28, CL-36);
+    /// hovered, the current one's text unfolds (spec CS-32); a Codex deploy's ring (CL-27).
+    /// `limit`: the most rings that fit, the rest behind a "+" (nil: all). `focus`: the hovered
+    /// ring's session, the only one in the drop-down (spec CL-37; nil: all).
+    case sessions([ClaudeSession], unfolded: Bool = false, codex: DeployProgress? = nil, limit: Int? = nil, focus: String? = nil)
     /// Claude is writing an answer in the chat (spec CC-4).
     case working
     /// A device whose battery is low (spec BT-3).
@@ -85,7 +87,8 @@ enum IndicatorItem: Identifiable, Equatable {
             IndicatorLayout.ringsWidth(IndicatorItem.usageRings(limits).count)
                 + (unfolded ? IndicatorLayout.usageUnfoldWidth(for: limits) : 0)
         case .working: IndicatorLayout.ringSlotWidth
-        case .sessions(let list, let unfolded, let codex): IndicatorLayout.sessionGlanceWidth(list, unfolded: unfolded, codex: codex)
+        case .sessions(let list, let unfolded, let codex, let limit, _):
+            IndicatorLayout.sessionGlanceWidth(list, unfolded: unfolded, codex: codex, limit: limit)
         case .battery(let device, let unfolded):
             IndicatorLayout.batterySlotWidth + (unfolded ? IndicatorLayout.batteryUnfoldWidth(for: device) : 0)
         case .tasks(let count): count.count > 9 ? IndicatorLayout.tasksSlotWidth + 7 : IndicatorLayout.tasksSlotWidth
@@ -124,7 +127,7 @@ enum IndicatorItem: Identifiable, Equatable {
         // Unfolded beside the notch, nothing drops down (spec PV-58).
         case .usage(_, true): 0
         case .usage(let limits, false): IndicatorLayout.usageLabelHeight(limits, [])
-        case .sessions(let sessions, _, _): IndicatorLayout.usageLabelHeight([], sessions)
+        case .sessions(let sessions, _, _, _, let focus): IndicatorLayout.usageLabelHeight([], IndicatorItem.focused(sessions, on: focus))
         }
     }
 
