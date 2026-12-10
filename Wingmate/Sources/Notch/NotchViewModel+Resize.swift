@@ -168,3 +168,16 @@ extension NotchViewModel {
         return max((openSize.width - geometry.sharp(fitted(resizeBase).width)) / 2, 0)
     }
 }
+
+extension NotchViewModel {
+    /// The module asks for the large panel: the full calendar, the Tray's browser (spec K-29, FT-36).
+    var wantsLarge: Bool {
+        [.notes, .reminders].contains(currentFeature) || (currentFeature == .calendar && settings.calendarLarge)
+            || (currentFeature == .tray && TrayBrowser.shared.isLarge)
+    }
+
+    func setTrayLarge(_ large: Bool) {
+        TrayBrowser.shared.isLarge = large
+        updateLarge()
+    }
+}

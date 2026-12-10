@@ -11,8 +11,15 @@ struct ClaudeSessionPopupTests {
         return event
     }
 
+    /// Off unless turned on: a new session drops nothing down by itself (spec CL-43).
+    @Test func theDropDownIsOffByDefault() {
+        let defaults = UserDefaults(suiteName: "ClaudeSessionPopupTests.\(UUID())") ?? .standard
+        #expect(!ClaudeSessionSettings(defaults: defaults).dropsDown)
+    }
+
     @Test func aNewSessionPopsUpAndItsXClosesIt() {
         let service = ClaudeSessionService()
+        service.popupEnabled = { true }
         let start = Date()
         service.handle(event("SessionStart", at: start))
         #expect(service.popupShown)
@@ -26,6 +33,7 @@ struct ClaudeSessionPopupTests {
 
     @Test func itGoesByItselfAfterAFewSecondsUnlessHovered() {
         let service = ClaudeSessionService()
+        service.popupEnabled = { true }
         let start = Date()
         service.handle(event("SessionStart", at: start))
         service.handle(event("UserPromptSubmit", at: start.addingTimeInterval(2)))

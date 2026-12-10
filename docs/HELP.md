@@ -317,8 +317,9 @@ opened (while it deploys, every step with its state). Hover another row to open 
 of the same project share one frame, so a new conversation in a project does not add another. With several
 projects, hovering one frame drops down only that project's sessions, with their names and details, and no text
 unfolds beside the frames. To take a session away, hover its row and click the small X at its end, or swipe up
-with two fingers on the drop-down of a single session. When a new session starts, its project's sessions drop down
-for a moment by itself. A second Claude account can be added in
+with two fingers on the drop-down of a single session; the next one then drops down under the pointer, so you can
+swipe several away in a row. A new session does not drop the sessions down by itself, only your hover does (turn on
+Drop down when a new session starts in Settings › General › AI usage to have it). A second Claude account can be added in
 Settings › General › AI usage accounts.
 Wingmate uses Claude Code's sign-in and renews it by itself when it runs out, so the usage keeps
 showing even if you have not used Claude Code for days; Claude Code goes on with the renewed sign-in
@@ -388,6 +389,15 @@ app, a browser or web mail such as a Gmail attachment (dropped in a Finder folde
 change its colour. Downloads can land here too; how long files stay is in Settings › Tray. Right after
 a download the next opening of the notch shows the Tray first, with the file on top (turn it off under
 Smart opening).
+The enlarge button at the right end of the Tray's tabs turns the Tray into a small Finder on the large
+panel (the same button there brings the small Tray back, and the choice is kept). On the left are the
+Tray, Screenshots and your attached folders, then Favourites: Desktop, Documents, Downloads, Home and
+iCloud Drive. Drag a folder onto that list to attach it. Double-click a folder to open it, a file to
+open the file. Back and forward (⌘[ and ⌘]), the enclosing folder (⌘↑) and the path at the top take you
+around; click any folder of the path to jump there. Search finds names in the folder and the folders
+inside it. The arrows button sorts by name, date, size or kind (folders first), and Tiles | List
+changes the layout. Files drag in and out as in the small Tray; right-click a file for the usual menu
+plus Move to Trash, or the empty space for New Folder. The large view can be resized from its corner.
 While you drag a file out of the Tray, the open notch grows a little on both sides: Convert on the
 left, AirDrop on the right. Drag onto either and both open wider: let go on AirDrop to send the file
 with AirDrop, or on one of the formats listed on the left to convert it to that format. No green + shows there.

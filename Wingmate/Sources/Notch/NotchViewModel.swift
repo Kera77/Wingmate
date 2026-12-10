@@ -372,9 +372,9 @@ final class NotchViewModel {
         updateLarge()
     }
 
-    private func updateLarge() {
+    func updateLarge() {
         let large = isExpanded && !isShowingNotifications && !isShowingSettings && !isShowingToggles
-            && ([.notes, .reminders].contains(currentFeature) || (currentFeature == .calendar && settings.calendarLarge))
+            && wantsLarge
         if large != isLarge { isLarge = large }
     }
 

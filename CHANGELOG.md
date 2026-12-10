@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+- Tray: an enlarge button beside Tiles | List opens the Tray as a small Finder on the large panel: the Tray, Screenshots and attached folders, then Favourites (Desktop, Documents, Downloads, Home, iCloud Drive) on the left, a folder dropped there is attached; double-click enters a folder, back / forward / up (⌘[ ⌘] ⌘↑) and a clickable path; search by name in the folder and below it; sorting by name, date, size or kind with folders first; Tiles | List; the usual file menu plus Move to Trash and New Folder; resizable on its own (FT-36…FT-42). Help, Tray tip, module description and What's new updated.
+
+### Fixed
+- AI pill: after swiping a session away, the next one drops down under the pointer, so several go in a row without leaving the notch (CL-42).
+- A new Claude Code session no longer drops the sessions down by itself: Drop down when a new session starts is now off by default (CL-43). Help and What's new updated.
+
 ## [1.38.0] - 2026-12-10
 
 Public release: the page's link with copies on chosen sites, one Claude Code frame per project, no X on pop-ups, the screenshot cross at once, New task on top, a steady iPad menu, calls during meetings, Dev build fixes.

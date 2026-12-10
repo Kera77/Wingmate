@@ -99,13 +99,26 @@ extension NotchView {
         }
     }
 
+    /// The small Tray, or its browser on the large panel (spec FT-36).
+    @ViewBuilder private var trayPage: some View {
+        if model.isLarge {
+            TrayBrowserView(store: tray, edit: editScreenshot) { setTrayLarge(false) }
+        } else {
+            TrayFeatureView(store: tray, edit: editScreenshot, airDrop: sendWithAirDrop) { setTrayLarge(true) }
+        }
+    }
+
+    private func setTrayLarge(_ large: Bool) {
+        withAnimation(NotchController.animation) { model.setTrayLarge(large) }
+    }
+
     @ViewBuilder
     private func morePage(for feature: FeatureID) -> some View {
         switch feature {
         case .clipboard:
             ClipboardFeatureView(store: clipboard, close: closeNotifications)
         case .tray:
-            TrayFeatureView(store: tray, edit: editScreenshot, airDrop: sendWithAirDrop)
+            trayPage
         case .claudeSessions:
             ClaudeSessionsView(service: notices.sessions, open: openClaudeSession)
         case .music:

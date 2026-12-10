@@ -36,7 +36,8 @@ extension NotchController {
         guard area.contains(NSEvent.mouseLocation) else { return nil }
         if isSwipeUp(event) {
             Haptics.perform(.open, settings: settings)
-            suppressIndicatorHover = true
+            // With sessions left the next one drops down without leaving the notch (spec CL-42).
+            suppressIndicatorHover = sessions.count <= 1
             withAnimation(NotchView.quickAnimation) {
                 notices.sessions.removeFromNotch(session)
                 model.hoveredSessionProject = nil
