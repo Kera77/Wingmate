@@ -148,7 +148,7 @@ enum AIPillFrame {
 }
 
 /// The top and bottom line from the capsule before to this one, across the gap between them (spec CL-34):
-/// both capsules stand a point inside their places, `gap` apart. Filled, not stroked: the lines stop
+/// both capsules stand a point inside their places, `gap` apart; with a gap the line is dotted (CL-46). Filled, not stroked: the lines stop
 /// where the capsules' round ends begin, so the see-through grey never lies twice (spec CL-34).
 struct AIPillBridge: Shape {
     let radius: CGFloat
@@ -156,6 +156,7 @@ struct AIPillBridge: Shape {
 
     func path(in rect: CGRect) -> Path {
         let end = rect.minX + 1 + radius, start = end - gap - 2 - 2 * radius
+        if gap > 0 { return dots(from: start, to: end, in: rect) }
         let style = StrokeStyle(lineWidth: AIPillFrame.lineWidth)
         var lines = Path(), ends = Path()
         for y in [rect.midY - radius, rect.midY + radius] {
@@ -166,6 +167,26 @@ struct AIPillBridge: Shape {
             ends.addEllipse(in: CGRect(x: x - radius, y: rect.midY - radius, width: 2 * radius, height: 2 * radius))
         }
         return lines.strokedPath(style).subtracting(ends.strokedPath(style))
+    }
+
+    /// Between the usage and the sessions: grey dots like the deploy's, evenly spaced, clear of
+    /// the capsules' round ends (spec CL-46).
+    private func dots(from start: CGFloat, to end: CGFloat, in rect: CGRect) -> Path {
+        let size = AIPillFrame.lineWidth, step: CGFloat = size + 1.5
+        // Where the line clears the round end's stroke: sqrt((r + 1)² - r²), plus the dot's half.
+        let inset = (2 * radius + 1).squareRoot() + size / 2 + 0.5
+        let from = start + inset, length = end - inset - from
+        guard length >= 0 else { return Path() }
+        let count = Int(length / step) + 1
+        let spacing = count > 1 ? length / CGFloat(count - 1) : 0
+        var path = Path()
+        for index in 0..<count {
+            let x = count > 1 ? from + CGFloat(index) * spacing : from + length / 2
+            for y in [rect.midY - radius, rect.midY + radius] {
+                path.addEllipse(in: CGRect(x: x - size / 2, y: y - size / 2, width: size, height: size))
+            }
+        }
+        return path
     }
 }
 

@@ -203,7 +203,7 @@ final class NotchController {
             || OpenMenus.isOpen || hasOpenPopup
         // The window is larger than the visible panel: let clicks around the panel through.
         panel.ignoresMouseEvents = !isInside
-        if isInside { isHeldOpen = false }
+        isHeldOpen = model.isExpanded && CleanerService.shared.isAuthorizing || isHeldOpen && !isInside // password dialog (spec TT-34)
         if model.isHeldByClick || model.holdsForReply { watchClicksOutsideSettings() }
         if isInside || isHeldOpen || model.keepsOpen {
             graceUntil = nil

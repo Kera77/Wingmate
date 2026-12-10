@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.40 elfogadva** · Utolsó módosítás: 2026-12-11 (v1.40.0)
+> Állapot: **v1.41 elfogadva** · Utolsó módosítás: 2026-12-11 (v1.41.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -546,6 +546,7 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-43 | (v1.38.0, hiba, CS-7 és CS-8 módosítása) **Új munkamenetre nem nyílik le magától:** a munkamenetek csak hoverre nyílnak le. A *Drop down when a new session starts* kapcsoló alapból **ki** van; aki akarja, bekapcsolhatja. |
 | CL-44 | (hiba, CL-39 és CL-42 javítása) **Mindig elpöccinthető:** a lenyíló munkamenet-listán két ujjal felfelé pöccintve **mindig** eltűnik egy munkamenet, akárhány látszik (egy projekt karikája több munkamenettel, vagy a teljes lista): az egér alatti sor munkamenete, ha az egér nem soron áll, a legfelső. Utána a CL-42 szerint a következő lenyílik. |
 | CL-45 | (hiba, CS-6 javítása) **Régi kész munkamenetek nem jönnek vissza:** a zöld pipás, kész (*Ready* vagy *Finished*) munkamenet a kész állapot kezdete után 10 perccel eltűnik a lenyílóból és a karikáról, akkor is, ha a Claude Code folyamata még fut (a régen indult, futva talált folyamatoké is). Csak akkor jelenik meg újra, ha az a munkamenet ismét dolgozik, vagy új munkamenet indul. Kivétel: amihez deploy tartozik, vagy deployra vár (CS-34, doboz ikon). |
+| CL-46 | (CL-34 módosítása) **Pöttyözött összekötés a usage és a munkamenetek között:** a usage kapszulája és a munkamenetek kerete közti felső és alsó összekötő nem teli vonal, hanem szaggatott: egyenletesen elosztott, 2 pt-os kerek pöttyök 1,5 pt körüli réssel, mint a deploy pöttyei, ugyanabban a szürkében, mint eddig a vonal; a pöttyök nem futnak rá a kapszulák kerek végére. Két AI usage-kapszulája között a teli vonal marad. |
 
 ---
 
@@ -1971,6 +1972,7 @@ A Spencer for Mac (ablak- és Space-elrendezés-kezelő) saját parancssori eszk
 | TT-31 | (TT-9 módosítása) **Új Cleaner ikon:** a Cleaner ikonja mindenhol egy kitöltött lemez (`internaldrive.fill`) a jobb felső sarkában kis szikrával (`sparkle`), a felső sor többi kitöltött ikonjához illően: a notch felső sorának gombján és a *Settings* felső sor beállításában a kettő együtt, ahol csak egy SF Symbol fér (What's new), a `internaldrive.fill`. A korábbi `externaldrive.badge.minus` megszűnik. |
 | TT-32 | (v1.10.7, TT-31 kiegészítése) **Szürke Cleaner gomb:** a felső sor jobb oldalán a Cleaner (lemez) ikonja nyugalomban ugyanolyan szürke, mint az iPad, Spencer és a lakat gomb; megnyitva fehér, mint eddig. |
 | TT-33 | (v1.10.7, TT-8 módosítása) **‹ Stats csak a Statsból:** a Cleaner fejlécében a *‹ Stats* gomb csak akkor látszik, ha a Cleaner a Stats modulból (a Disk kártya *Clean* gombjáról) nyílt. A felső sor gombjáról, a csukott notch jelzőjéről vagy a Kezdőlap csempéjéről nyitva nincs; ott a csípés vagy a gomb újbóli megnyomása zárja. |
+| TT-34 | (hiba, TT-17 és TT-26 javítása) **Jelszóval törölhető app:** ha egy app (vagy fájlja) csak jelszóval kerülhet a Kukába (a Finder is jelszót kér, pl. rootként telepített app), a Cleaner törlése ugyanúgy feldobja a rendszer jelszókérő ablakát, és a jelszó után a Kukába teszi. Amíg az ablak látszik, a nyitott notch **rögzítve** van, mint pinelve, hogy ne csukódjon be; az ablak bezárulta után a rögzítés megszűnik, a panel nyitva vár, amíg az egér vissza nem ér rá, onnan a szokásos módon csukódik. Mégse esetén az elem a sikertelenek közé számít. |
 
 ## 4ő-R. Átnevezés: Wingmate (v1.9.3)
 
@@ -2438,6 +2440,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.41.0** | Publikus kiadás: jelszót kérő appok törlése a Cleanerből, a notch közben nyitva marad (TT-34), pöttyözött összekötés a usage és a munkamenetek között (CL-46). |
 | **v1.40.0** | Publikus kiadás: irányfüggő lenyitás swipe-ra, rögzített iránnyal, visszahúzással és ikonokkal a notch mellett (N-47…N-51), a Dev ablak kapja a gyorsbillentyűket és swipe-okat, amíg rajta az egér (U-22), széles modul kerek felső sarkai (M-31), sima nagy Tray (FT-43). |
 | **v1.39.0** | Publikus kiadás: a bemutató Full setup módja modulonkénti valódi beállításokkal és a swipe-up modulok listájával (OB-39…OB-44), Terminal: kész jelzés, mentett parancsok, keresés, utolsó kimenet másolása, fülek visszaállítása, osztott nézet, hiba magyarázata, Claude Code (TE-12…TE-19), Dock késleltetés nélkül (QT-22), mindig elpöccinthető és 10 perc után eltűnő kész munkamenetek (CL-44, CL-45), a felső sor a notch mellett (M-30), keretes link-mező (CB-23). |
 | **v1.38.0** | Publikus kiadás: az oldal linkje a másolat alatt a megadott oldalakon (CB-17…CB-22), a Tray kis Finderként a nagy panelen (FT-36…FT-42), munkamenetek ellökése egymás után (CL-42), új munkamenetnél alapból nincs lenyíló (CL-43), projektenként egy karika és a magától lenyíló lista csak az új projekttel (CL-40, CL-41), nincs X a felugró értesítéseken és jelzéseken (E-51), kereszt azonnal a képmetszőben (SH-2b), New task felül, gépelhető (R-42…R-46), stabil iPad-menü (TB-14), hívás után minden a helyén (P-9), Dev build javítások (U-17…U-21) |
