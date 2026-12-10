@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.37.0] - 2026-12-10
+
+Public release: removing Claude Code sessions from the notch, deploys first, New task from the tasks drop-down with a date while adding, steadier badge pulse, no iPad brightness slider, Dev window in the Dock.
+
 ### Changed
 - AI pill: sessions with a deploy stand right after the usage, the others after them; the drop-down follows the same order (CL-38). Every session row in the drop-down has an X on hover that removes it, and a two-finger swipe up on a single session's drop-down removes that session (CL-39). Help, the AI usage tip and What's new updated.
 - Tasks drop-down: a "+ New task" button at the bottom opens Reminders with the first New task field focused (R-40). New task has a calendar button that opens the day picker and a Time switch, so a task gets its date and time as it is added (R-41). Help, the Reminders tip and What's new updated.

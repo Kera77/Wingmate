@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.36 elfogadva** · Utolsó módosítás: 2026-12-10 (v1.36.0)
+> Állapot: **v1.37 elfogadva** · Utolsó módosítás: 2026-12-10 (v1.37.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2370,6 +2370,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.37.0** | Publikus kiadás: deployos munkamenetek elöl (CL-38), munkamenet eltüntetése X-szel vagy felfelé pöccintéssel (CL-39), + New task a feladat-lenyílóban (R-40), dátum és időpont már felvételkor (R-41), ugráló jelvényszám nem villogtat újra (B-5c), az iPad nem állítható fényerejű kijelző (H-16), Dev ablak Dock-ikonnal (U-16) |
 | **v1.36.0** | Publikus kiadás: minden Claude Code munkamenetnek saját keret, karikánként a saját lenyíló (CL-36, CL-37), a Google Chat app letöltése a beállításokból (GW-46), zöld, helyben visszavonható pipa a Google Chat-kártyán (GW-45), „Wingmate Dev” néven futó Dev build (U-13) |
 | **v1.35.0** | Publikus kiadás: oszloponkénti rendezés és Completed rész a Remindersben (R-38, R-39), közös fényerő-csúszka (H-15), Keep Awake hossza a hover-sorban (KA-20), csak a beállított modul rögzít (SC-19), helyi Dev build (U-13…U-15) és az 1.34.1 tesztbuild |
 | **v1.34.1** | Tesztbuild: a Tray-oldalsávok bezárása a nyitás fordítottja (FT-35), a megnyitott Google Chat kártya marad, a feladóval (GW-44) |
