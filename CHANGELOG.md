@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.34.1] - 2026-12-10
+
+### Fixed
+- Tray: when a dragged file is dropped or the drag ends, the Convert and AirDrop strips slide back into the panel the way they opened, then the glass takes its size (FT-35).
+- Google Chat (Mac app): a card opened in the notch to reply no longer vanishes; a conversation the invisible reader window opened stays unread in Wingmate until the reader reloads (it looked read there meanwhile though nothing was marked read). Messages read without a sender heading get the sender from the Home list (GW-44).
+
 ## [1.34.0] - 2026-12-10
 
 Public release: Tray side strips under the top row with a soft opening, and Google Chat unread messages that stay.
