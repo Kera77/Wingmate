@@ -8,7 +8,9 @@ enum DiagnosticsLog {
     nonisolated(unsafe) private static var cache: [String: [String]] = [:]
 
     static var directory: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Wingmate")
+        // The Dev build keeps its own: two apps rewriting one file lost each other's lines (spec U-21).
+        let folder = AppInfo.isDevBuild ? "Library/Logs/Wingmate Dev" : "Library/Logs/Wingmate"
+        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(folder)
     }
 
     /// The home folder as "~", so the user name stays out of the logs.

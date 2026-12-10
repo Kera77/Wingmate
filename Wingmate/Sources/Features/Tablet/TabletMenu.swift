@@ -71,6 +71,8 @@ final class TabletMenuBuilder: NSObject {
             menu.addItem(.separator())
             let rows = NSHostingView(rootView: DisplayBrightnessRows(inMenu: true).padding(.horizontal, 14).padding(.vertical, 4)
                 .frame(width: max(menu.size.width, 240)))
+            // A fixed size: rows resizing after the menu opened grew or shrank it from the bottom, and its top jumped (spec TB-14).
+            rows.sizingOptions = []
             rows.frame.size = rows.fittingSize
             let item = NSMenuItem()
             item.view = rows

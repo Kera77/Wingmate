@@ -11,11 +11,15 @@ APP="build/dev/Wingmate Dev.app"
 BUILT="build/dev/DerivedData/Build/Products/Debug/Wingmate.app"
 # Every Dev copy, also one macOS started from the build folder (e.g. "Quit & Reopen" after a permission).
 DEV_PROCS="$PWD/build/dev/.*\.app/Contents/MacOS/Wingmate"
+# Opening the installed app while it runs makes it show its Settings window: only when it is not running (spec U-20).
+open_installed() {
+  pgrep -f "^/Applications/Wingmate.app/Contents/MacOS/Wingmate" >/dev/null || open "$@" /Applications/Wingmate.app 2>/dev/null || true
+}
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 if [[ "${1:-}" == "stop" ]]; then
   pkill -f "$DEV_PROCS" 2>/dev/null || true
-  open /Applications/Wingmate.app
+  open_installed
   echo "DEV stopped, installed Wingmate running"
   exit 0
 fi
@@ -70,6 +74,6 @@ if [[ "$MODE" == "notch" ]]; then
 else
   open "$APP"
   # The installed Wingmate keeps the notch while the Dev build runs in its window.
-  open -g /Applications/Wingmate.app 2>/dev/null || true
+  open_installed -g
 fi
 echo "DEV running $(defaults read "$PWD/$APP/Contents/Info" CFBundleShortVersionString) in the $MODE ($APP)"

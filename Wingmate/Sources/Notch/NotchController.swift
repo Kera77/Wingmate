@@ -138,7 +138,7 @@ final class NotchController {
         model.pinsModule = { [services] in Self.pins($0, services) }
         model.requestKeyboard = { [weak self] in self?.takeKeyboardForReply() }
         model.recheckPointer = { [weak self] in self?.evaluatePointerWhileExpanded() }
-        panel.keepsKeyboard = { [weak self] point in self?.keepOpenZone.contains(point) ?? true }
+        panel.keepsKeyboard = { [weak self] point in self?.keepsKeyboard(at: point) ?? true }
         panel.letGoOfKeyboard = { [weak self] in self?.giveKeyboardBack(evenIfNotKey: true) }
         var glassView = rootView
         glassView.layer = .glass
@@ -252,6 +252,7 @@ final class NotchController {
     func collapse() {
         // The tour stays until it ends (spec OB-36).
         if model.showsTour { return }
+        reminders.newTaskOnTop = false
         stickyZone = nil
         cancelClose()
         stopHoverTimer()

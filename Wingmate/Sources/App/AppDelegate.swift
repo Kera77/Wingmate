@@ -284,6 +284,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        // The Dev build's Dock icon brings its window forward (spec U-18).
+        if AppInfo.isDevWindow {
+            DevNotchWindow.shared.makeKeyAndOrderFront(nil)
+            NSApp.activate()
+            return false
+        }
         // Launching the app again (e.g. from Finder) opens Settings, since there is no Dock icon.
         settingsWindow.show()
         return false

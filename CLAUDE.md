@@ -18,11 +18,17 @@ A new privacy-sensitive API (Bluetooth, Speech, camera…) needs its `NS…Usage
 
 ## Trying a change locally (spec U-13, U-15)
 
+**Always the Dev app first:** every change goes only into the Dev app; then send the owner the list of
+what to test in it. Nothing goes further (no release) without the owner's word: public release only
+when the owner says so, a beta (test build) only when the owner explicitly asks for one.
+
 After `check.sh` passes, run `./scripts/dev.sh` (prints `DEV running …` or `DEV FAILED: …`): it builds the
 Debug app and runs it as "Wingmate Dev" in a window that imitates a notched display, while the installed
-Wingmate stays in the notch (own permissions and settings, no self-update). Global shortcuts, trackpad
-gestures and other system-wide parts are off in the window: for changes to those use `./scripts/dev.sh notch`
-(runs it in the real notch in place of the installed one). The owner tries the change there; tell them in
+Wingmate stays in the notch (own permissions and settings, no self-update). **This is always the setup:**
+the stable Wingmate in the notch, the Dev build in its own window (its Dock icon brings that window
+forward). Never use `./scripts/dev.sh notch` (it replaces the installed one in the notch) unless the
+owner asks for it; global shortcuts, trackpad gestures and other system-wide parts are off in the
+window, so say which items of the test list can only be tried after a release. The owner tries the change there; tell them in
 one or two lines what to try. `./scripts/dev.sh copy` first copies the installed app's settings to the Dev build. `./scripts/dev.sh stop` quits the Dev build. Commit each package the owner
 accepts; several packages may collect before a release.
 
@@ -40,7 +46,7 @@ in it (grouped by feature, with the log to send if something fails).
 - `Wingmate/Sources/Notch/` – the notch panel (one `NotchController` per display, `NotchManager`).
 - `Wingmate/Sources/Features/<Module>/` – modules. `App/AppServices.swift` lists the services,
   `App/Theme.swift` the shared colours, motion and controls.
-- Logs: `~/Library/Logs/Wingmate/*.log` (no message content is logged).
+- Logs: `~/Library/Logs/Wingmate/*.log`, the Dev build's in `~/Library/Logs/Wingmate Dev/` (no message content is logged).
 
 ## New modules
 

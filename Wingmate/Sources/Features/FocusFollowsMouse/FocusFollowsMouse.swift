@@ -71,7 +71,7 @@ final class FocusFollowsMouse {
             logSkip("a Wingmate window has the keyboard")
             return
         }
-        guard let target = WindowPicker.window(at: point, in: windows, ownPID: getpid()) else { return }
+        guard let target = WindowPicker.window(at: point, in: windows, ownPID: getpid()), !isWingmateDev(target.pid) else { return }
 
         let frontPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let focusedWindow = frontPID.flatMap(SkyLightFocus.focusedWindowID(of:))
@@ -145,6 +145,14 @@ final class FocusFollowsMouse {
     }
 
     /// Why focus did not follow, at most once a minute per reason (no app or window names).
+    /// The Wingmate Dev build's window and notch take the keys on their own (spec U-17).
+    private func isWingmateDev(_ pid: pid_t) -> Bool {
+        let bundle = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier
+        guard bundle?.hasPrefix(AppInfo.bundleIdentifier) == true else { return false }
+        logSkip("the pointer is on Wingmate Dev")
+        return true
+    }
+
     private func logSkip(_ reason: String) {
         let now = Date()
         guard now.timeIntervalSince(lastSkipLog[reason] ?? .distantPast) > 60 else { return }
