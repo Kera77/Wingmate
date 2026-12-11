@@ -3,6 +3,7 @@ import Foundation
 extension WhatsNew {
     /// The 1.40 line onwards, newest first: kept here so the main list stays short.
     static let publicReleases140: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.44.0", sections: publicSections1440),
         WhatsNewRelease(version: "1.43.0", sections: publicSections1430),
         WhatsNewRelease(version: "1.42.0", sections: publicSections1420),
         WhatsNewRelease(version: "1.41.0", sections: publicSections1410),
@@ -44,6 +45,22 @@ extension WhatsNew {
                          text: "A running session you swipe away stays away until you give it a new prompt."),
             WhatsNewItem(symbol: "ellipsis", title: "Sessions working again",
                          text: "A session that goes on working by itself shows the working dots instead of a green tick.")
+        ])
+    ]
+
+    /// The public 1.44.0 release (spec WN-4).
+    static let publicSections1440: [WhatsNewSection] = [
+        WhatsNewSection(title: "New", symbol: "sparkles", items: [
+            WhatsNewItem(symbol: "arrow.down.to.line", title: "A long swipe down",
+                         text: "Settings › Modules › Swipe directions › Down (long): a longer swipe down opens its own module.")
+        ]),
+        WhatsNewSection(title: "Changes", symbol: "paintbrush", items: [
+            WhatsNewItem(symbol: "hand.draw", title: "One module, no icons",
+                         text: "A swipe direction with only one module opens it at once, without the icons.")
+        ]),
+        WhatsNewSection(title: "Fixes", symbol: "wrench.and.screwdriver", items: [
+            WhatsNewItem(symbol: "bubble.left.and.bubble.right", title: "Google Chat stays open",
+                         text: "After sending from a Google Chat card you can keep writing, as with Beeper.")
         ])
     ]
 

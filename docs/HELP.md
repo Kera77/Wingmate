@@ -12,9 +12,11 @@ numbers. A test checks this.
   and it closes after a short delay (Close delay, in the same place).
 - With the swipe opening on, the swipe's direction can pick the module (Settings › Modules › Swipe directions):
   down opens the last module, down-left and down-right one module each, and left or right a short, a long
-  and a longest swipe one module each (the longest falls back to the long one when it has none). Once you have swiped a little, the direction is set: the swipe then only picks among that
+  and a longest swipe one module each (the longest falls back to the long one when it has none). With Down (long) set,
+  a short swipe down still opens the last module and a longer one shows that module's icon under the notch and opens it.
+  When a direction has only one module, no icons show and it opens as soon as the direction is set. Once you have swiped a little, the direction is set: the swipe then only picks among that
   direction's modules. Their icons show grey, without a background, right beside the notch (sideways) or on its bottom edge near the corner
-  (diagonally); the picked one turns white. A swipe down shows none. Pull back against the direction and the pick steps back, from the long
+  (diagonally); the picked one turns white. Pull back against the direction and the pick steps back, from the long
   to the short one and then to none: let go then and nothing opens. Sideways, once back near the start, a wide
   middle shows no icons and picks nothing either way; carry on past it and that side's icons show and pick. Otherwise the module opens when you lift your
   fingers, and the icons go at once. Swipe back up to cancel.

@@ -5,12 +5,14 @@ import Foundation
 /// Pure, so it can be tested.
 struct SwipeDial {
     enum Slot: String, CaseIterable, Identifiable, Sendable {
-        case leftFar, leftLong, leftShort, downLeft, down, downRight, rightShort, rightLong, rightFar
+        case leftFar, leftLong, leftShort, downLeft, down, downLong, downRight, rightShort, rightLong, rightFar
 
         var id: String { rawValue }
 
-        /// The settings' order: left short to longest, right the same, then the diagonals (spec N-55).
-        static let settingsOrder: [Slot] = [.leftShort, .leftLong, .leftFar, .rightShort, .rightLong, .rightFar, .downLeft, .downRight]
+        /// The settings' order: left short to longest, right the same, then the diagonals and the long down (spec N-55, N-57).
+        static let settingsOrder: [Slot] = [
+            .leftShort, .leftLong, .leftFar, .rightShort, .rightLong, .rightFar, .downLeft, .downRight, .downLong
+        ]
 
         var title: String {
             switch self {
@@ -19,6 +21,7 @@ struct SwipeDial {
             case .leftFar: "Left (longest)"
             case .downLeft: "Down-left"
             case .down: "Down"
+            case .downLong: "Down (long)"
             case .downRight: "Down-right"
             case .rightShort: "Right (short)"
             case .rightLong: "Right (long)"
@@ -30,7 +33,7 @@ struct SwipeDial {
             switch self {
             case .leftFar, .leftLong, .leftShort: .left
             case .downLeft: .downLeft
-            case .down: .down
+            case .down, .downLong: .down
             case .downRight: .downRight
             case .rightShort, .rightLong, .rightFar: .right
             }
@@ -111,8 +114,8 @@ struct SwipeDial {
         var progress = Self.progress(right: right, down: down, toward: locked)
         if inMiddle(&locked, progress: &progress) { return change(to: nil) }
         let slot = Self.slot(in: locked, progress: progress, has: has)
-        // Every slot waits for the lift (spec N-49); a wheel has none.
-        guard began == nil, let slot else { return change(to: slot) }
+        // Every slot waits for the lift (spec N-49), a wheel has none; a direction with one module opens at once (spec N-56).
+        guard began == nil || Self.slots(of: locked).filter(has).count == 1, let slot else { return change(to: slot) }
         done = true
         return .open(slot)
     }
@@ -179,9 +182,14 @@ struct SwipeDial {
         case .left: progress >= far ? [.leftFar, .leftLong, .leftShort] : progress >= long ? [.leftLong, .leftShort] : [.leftShort]
         case .right: progress >= far ? [.rightFar, .rightLong, .rightShort] : progress >= long ? [.rightLong, .rightShort] : [.rightShort]
         case .downLeft: [.downLeft]
-        case .down: [.down]
+        case .down: progress >= long ? [.downLong, .down] : [.down]
         case .downRight: [.downRight]
         }
         return slots.first(where: has)
+    }
+
+    /// Every slot of a direction (spec N-56).
+    static func slots(of direction: Direction) -> [Slot] {
+        Slot.allCases.filter { $0.direction == direction }
     }
 }
