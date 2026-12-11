@@ -37,6 +37,8 @@ struct SessionGlanceCapsule: View {
                 HStack(spacing: 0) {
                     part(ring, slot: slot, dots: dots)
                         .frame(width: slot, height: diameter)
+                        // In the middle of its frame, which starts further in after another one (spec CL-52).
+                        .offset(x: index == 0 ? 0 : AIPillFrame.ringGap / 2)
                     if open {
                         Text(text)
                             .font(.notch(size: Self.textSize, weight: .semibold))
@@ -50,10 +52,13 @@ struct SessionGlanceCapsule: View {
                 }
                 // Its own frame like a countdown's; the deploy's dots are its right end (spec CL-33).
                 .background {
-                    AIPillOutline(radius: diameter / 2, rightCap: !dots)
+                    let inset = index == 0 ? 1 : 1 + AIPillFrame.ringGap
+                    AIPillOutline(radius: diameter / 2, rightCap: !dots, inset: inset)
                         .stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
-                    if let gap = index == 0 ? usageGap : 0 {
-                        AIPillBridge(radius: diameter / 2, gap: gap).fill(gap > 0 ? AIPillFrame.dotColor : AIPillFrame.color)
+                    if index > 0 {
+                        AIPillBridge(radius: diameter / 2, gap: AIPillFrame.ringGap, inset: inset, dotted: false).fill(AIPillFrame.color)
+                    } else if let usageGap {
+                        AIPillBridge(radius: diameter / 2, gap: usageGap).fill(usageGap > 0 ? AIPillFrame.dotColor : AIPillFrame.color)
                     }
                 }
             }
@@ -142,8 +147,11 @@ struct SessionGlanceCapsule: View {
 enum AIPillFrame {
     static let lineWidth: CGFloat = 2
     static let color = Color.white.level(0.14)
-    /// Round dots cover less than a line: a lighter grey looks as strong (spec CL-49).
-    static let dotColor = Color.white.level(0.26)
+    /// Round dots cover less than half of a line: twice its grey looks as strong (spec CL-49, CL-51).
+    /// Not `level(0.26)`: that lands in the line's own level, as faint as before.
+    static let dotColor = Color.white.opacity(min(AppleStyle.level(0.14) * 2.2, 1))
+    /// Between two sessions' frames, more than the two points the frames' own insets leave (spec CL-52).
+    static let ringGap: CGFloat = 2
 
     /// The radius the deploy's dots run on, for a circle of the given size: the frame's line (spec CL-31).
     static func ringRadius(inner: CGFloat) -> CGFloat { inner / 2 - lineWidth / 2 }
@@ -155,10 +163,13 @@ enum AIPillFrame {
 struct AIPillBridge: Shape {
     let radius: CGFloat
     let gap: CGFloat
+    /// How far inside its place this capsule's frame starts.
+    var inset: CGFloat = 1
+    var dotted = true
 
     func path(in rect: CGRect) -> Path {
-        let end = rect.minX + 1 + radius, start = end - gap - 2 - 2 * radius
-        if gap > 0 { return dots(from: start, to: end, in: rect) }
+        let end = rect.minX + inset + radius, start = rect.minX - 1 - radius - gap
+        if gap > 0, dotted { return dots(from: start, to: end, in: rect) }
         let style = StrokeStyle(lineWidth: AIPillFrame.lineWidth)
         var lines = Path(), ends = Path()
         for y in [rect.midY - radius, rect.midY + radius] {
@@ -205,10 +216,12 @@ extension AIPillBridge {
 struct AIPillOutline: Shape {
     let radius: CGFloat
     var rightCap = true
+    /// Left of a session after another, further in: a gap between the frames (spec CL-52).
+    var inset: CGFloat = 1
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        let start = rect.minX + 1 + radius, end = max(rect.maxX - 1 - radius, start)
+        let start = rect.minX + inset + radius, end = max(rect.maxX - 1 - radius, start)
         let top = rect.midY - radius, bottom = rect.midY + radius
         path.move(to: CGPoint(x: start, y: top))
         path.addLine(to: CGPoint(x: end, y: top))

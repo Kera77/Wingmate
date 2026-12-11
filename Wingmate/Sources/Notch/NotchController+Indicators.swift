@@ -123,8 +123,10 @@ extension NotchController {
                 openFromIndicator(feature)
                 return
             }
-            setHoveredIndicator(slot)
-            focusSessionRing(at: point, slot: slot, items: items, layout: layout)
+            // The ring's project goes in with the hover, so the other project's sessions never flash in (spec CL-50).
+            let project = sessionRingProject(at: point, slot: slot, items: items, layout: layout)
+            setHoveredIndicator(slot, sessionProject: project)
+            focusSessionRing(project)
         } else {
             setHoveredIndicator(labelIndex(at: point, items: items, layout: layout))
         }
@@ -200,10 +202,13 @@ extension NotchController {
     /// While a countdown is hovered the closed panel takes the mouse (for the X button) and the
     /// pointer is polled, since the panel then hides the mouse-moved events from the monitor.
     /// opening: the panel opens next, so the module built unseen stays through it (spec N-41).
-    func setHoveredIndicator(_ index: Int?, opening: Bool = false) {
+    func setHoveredIndicator(_ index: Int?, opening: Bool = false, sessionProject: String? = nil) {
         guard model.hoveredIndicator != index else { return }
         // As quick as a badge's list, so the drop-down keeps up with its shadow (spec B-17).
-        withAnimation(NotchView.quickAnimation) { model.setHovered(indicator: index) }
+        withAnimation(NotchView.quickAnimation) {
+            model.setHovered(indicator: index)
+            model.hoveredSessionProject = sessionProject
+        }
         if !opening { prebuildModule(of: index) }
         updateCollapsedInteraction()
     }

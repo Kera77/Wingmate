@@ -186,7 +186,8 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   Notifications too.
 - Black notifications under the notch and small notices beside the notch are in Settings › Appearance.
   With notices beside the notch, a notification that comes while the pointer is on the notch waits
-  until the pointer leaves it.
+  until the pointer leaves it. A drop-down you are looking at (sessions, AI usage, tasks, a badge's list) is
+  never covered by a new notification either: it shows once the pointer leaves.
 
 ### Chats: Beeper, Google Chat, Teams, Mail
 - Unread Beeper and Google Chat conversations as cards; click one to read it and reply here. An
@@ -213,7 +214,7 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   messages and a reply field on the right, Open in Google Chat on top. The sidebar button hides the
   list, leaving the unread conversations as cards with a tick and an arrow. An unread conversation keeps its
   Google Chat badge on the left and its card (sender, message, reply field) until you reply or tick it.
-- Teams: read from the Microsoft Teams app, or from Teams open in a browser window of its own. Like
+- Teams: read from the Microsoft Teams app (also while another window covers it), or from Teams open in a browser window of its own. Like
   Beeper: the chats on the left (@mentions first, then unread), the chosen chat's messages and a reply
   field on the right; the reply goes only when you press Enter or the send button. The sidebar button
   hides the chat list: then only the unread chats show, as cards; click one to read its last messages
