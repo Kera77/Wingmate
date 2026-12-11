@@ -3,6 +3,7 @@ import Foundation
 extension WhatsNew {
     /// The 1.40 line onwards, newest first: kept here so the main list stays short.
     static let publicReleases140: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.48.0", sections: publicSections1480),
         WhatsNewRelease(version: "1.47.0", sections: publicSections1470),
         WhatsNewRelease(version: "1.46.0", sections: publicSections1460),
         WhatsNewRelease(version: "1.45.0", sections: publicSections1450),
@@ -121,6 +122,13 @@ extension WhatsNew {
     ]
 
     /// The public 1.47.0 release (spec WN-4).
+    static let publicSections1480: [WhatsNewSection] = [
+        WhatsNewSection(title: "Fixed", symbol: "wrench.and.screwdriver", items: [
+            WhatsNewItem(symbol: "person.crop.circle.badge.checkmark", title: "One account, shown once",
+                         text: "AI usage: the same Claude account signed in again is listed once; earlier copies are merged.")
+        ])
+    ]
+
     static let publicSections1470: [WhatsNewSection] = [
         WhatsNewSection(title: "New", symbol: "sparkles", items: [
             WhatsNewItem(symbol: "capsule", title: "Glass pill",
