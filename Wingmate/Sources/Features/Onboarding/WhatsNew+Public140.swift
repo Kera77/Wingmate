@@ -3,6 +3,7 @@ import Foundation
 extension WhatsNew {
     /// The 1.40 line onwards, newest first: kept here so the main list stays short.
     static let publicReleases140: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.43.0", sections: publicSections1430),
         WhatsNewRelease(version: "1.42.0", sections: publicSections1420),
         WhatsNewRelease(version: "1.41.0", sections: publicSections1410),
         WhatsNewRelease(version: "1.40.0", sections: publicSections1400)
@@ -43,6 +44,27 @@ extension WhatsNew {
                          text: "A running session you swipe away stays away until you give it a new prompt."),
             WhatsNewItem(symbol: "ellipsis", title: "Sessions working again",
                          text: "A session that goes on working by itself shows the working dots instead of a green tick.")
+        ])
+    ]
+
+    /// The public 1.43.0 release (spec WN-4).
+    static let publicSections1430: [WhatsNewSection] = [
+        WhatsNewSection(title: "New", symbol: "sparkles", items: [
+            WhatsNewItem(symbol: "bolt.horizontal.circle.fill", title: "Automations",
+                         text: "Settings › Automations: when a time comes, an app opens, the charger or a display changes or a meeting "
+                            + "starts, turn on a Focus, run a shortcut, open a module or an app. The lightning button switches them."),
+            WhatsNewItem(symbol: "hand.draw", title: "A third module sideways",
+                         text: "Left and right, a longest swipe can open its own module; back at the start nothing is picked.")
+        ]),
+        WhatsNewSection(title: "Changes", symbol: "paintbrush", items: [
+            WhatsNewItem(symbol: "circle.grid.2x1", title: "Cleaner swipe icons",
+                         text: "The swipe icons beside the notch are grey without a backdrop; the picked one turns white.")
+        ]),
+        WhatsNewSection(title: "Fixes", symbol: "wrench.and.screwdriver", items: [
+            WhatsNewItem(symbol: "envelope.badge", title: "Exact Gmail count",
+                         text: "The Gmail badge counts unread conversations, as Gmail does."),
+            WhatsNewItem(symbol: "circle.dotted", title: "Clearer session dots",
+                         text: "The dots between the AI usage and the sessions are as easy to see as the lines.")
         ])
     ]
 }

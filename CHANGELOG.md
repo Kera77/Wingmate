@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [1.43.0] - 2026-12-11
+
+Public release: Automations ("When… do…" rules), a third sideways swipe module with a wide middle, an exact Gmail count, clearer swipe icons and session dots.
+
+### Added
+
+- Settings › Automations: "When… do…" rules. Triggers: a time every day, an app opens or quits, the charger, a display, unlocking, a meeting's start or end. Actions: turn a Focus on or off, run a shortcut, open a module, open an app, restore a Spencer layout (AU-1…AU-8). Help mentions it.
+- Automations on/off for all rules at once: at the top of Settings › Automations, as the Automations quick toggle, and as a lightning button beside the notch (a touch larger, so it looks as big as its neighbours) whose menu also switches single rules and opens the settings (AU-9, AU-10). Help mentions it.
+- A third module for a sideways swipe: Left/Right (longest) in Settings › Modules › Swipe directions, listed left short to longest, then right (N-55). Help mentions it.
+
+### Changed
+
+- A sideways swipe over the closed notch can cross the start to the other side: pulled back to the start nothing is picked, carried on, the other side's icons show and pick (N-52); back near the start a wide middle (about 45 pt either way) shows no icons and picks nothing (N-54). Help mentions it.
+- The swipe-direction icons by the closed notch have no dark backdrop: grey, the picked one white; the Notes icon is no longer cut on its right (N-50). Help mentions it.
+
+### Fixed
+
+- The dots between the AI usage and the sessions are as strong as the lines: a lighter grey, on whole points (CL-49).
+- A swipe that opened nothing no longer shows its side's icons for a moment at the next swipe to the other side (N-53).
+- The Gmail badge counts unread conversations, as Gmail does: two unread messages in one thread, or Mail's copies of one message, count once; the list shows one row per thread (GM-20). Help mentions it.
+
 ## [1.42.0] - 2026-12-11
 
 Public release: the Cleaner's password dialog shows, swiped sessions stay away, sessions working again lose their green tick.

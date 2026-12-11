@@ -11,11 +11,12 @@ numbers. A test checks this.
   only grows a little, and a two-finger swipe down (a flick down on a Magic Mouse) opens it. Move away
   and it closes after a short delay (Close delay, in the same place).
 - With the swipe opening on, the swipe's direction can pick the module (Settings › Modules › Swipe directions):
-  down opens the last module, down-left and down-right one module each, and left or right a short or a long
-  swipe one module each. Once you have swiped a little, the direction is set: the swipe then only picks among that
-  direction's modules. Their icons show right beside the notch (sideways) or on its bottom edge near the corner
-  (diagonally); a swipe down shows none. Pull back against the direction and the pick steps back, from the long
-  to the short one and then to none: let go then and nothing opens. Otherwise the module opens when you lift your
+  down opens the last module, down-left and down-right one module each, and left or right a short, a long
+  and a longest swipe one module each (the longest falls back to the long one when it has none). Once you have swiped a little, the direction is set: the swipe then only picks among that
+  direction's modules. Their icons show grey, without a background, right beside the notch (sideways) or on its bottom edge near the corner
+  (diagonally); the picked one turns white. A swipe down shows none. Pull back against the direction and the pick steps back, from the long
+  to the short one and then to none: let go then and nothing opens. Sideways, once back near the start, a wide
+  middle shows no icons and picks nothing either way; carry on past it and that side's icons show and pick. Otherwise the module opens when you lift your
   fingers, and the icons go at once. Swipe back up to cancel.
 - A two-finger swipe up over a module closes the notch at once. A list with more below scrolls
   instead; over the top row the swipe always closes, even when the notch is pinned with the lock.
@@ -80,6 +81,9 @@ numbers. A test checks this.
   the screen's edge (the Dock restarts once when you turn it on).
 - The i before the gear opens Wingmate Help in the AI module: ask how anything in Wingmate works.
 - The keyboard button locks the keyboard (for cleaning it); click it again to unlock.
+- The lightning button is Automations: blue while your rules run. Its menu turns all rules on or off,
+  turns single rules on or off, and opens Settings › Automations. All rules can be switched with the
+  Automations quick toggle too (also by a quick shortcut).
 - With Spencer installed, its button switches your window layouts, restores or updates the workspace,
   and can switch by itself when your displays change, and a minute after you log in. A layout saved for
   other displays is greyed out, since Spencer would refuse it: save one in Spencer for the displays you
@@ -217,7 +221,8 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   instead. During a meeting in the browser the mic and the controls sit beside the
   notch; Warn when I talk while muted is in Settings › Chats › Teams, also Move Teams to its own window.
 - Mail: unread mail of your Apple Mail accounts, grouped by account. Pick the accounts in
-  Settings › Chats.
+  Settings › Chats. Like Gmail, the count is of conversations: several unread messages in one thread count
+  once, and the list shows the thread's newest one.
 
 ### Calculator
 Type a calculation on each line; the result shows on the right, click it to copy. Variables
@@ -512,6 +517,14 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
 
 ## More features
 
+- Automations (Settings › Automations): "When… do…" rules. Add rule, then pick when it runs (at a time
+  every day, an app opens or quits, the charger is connected or disconnected, a display is connected or
+  disconnected, the Mac is unlocked, a meeting starts or ends) and what it does (turn on a Focus, turn off
+  the Focus, run a shortcut, open a module in the notch, open an app, restore a Spencer layout). Each rule
+  has its own switch and a bin to delete it. A rule runs once for each new event: apps already open and
+  times or meetings already passed when Wingmate starts do not count, and a time missed by more than
+  5 minutes while the Mac slept is skipped. A rule with nothing chosen ("Choose …") does not run.
+  Automations on, at the top of the page, switches all rules at once; each keeps its own switch.
 - Volume and brightness: Wingmate shows them beside the notch instead of the macOS overlay
   (Settings › General; needs Accessibility). Option-Shift gives finer steps.
 - Trackpad edge sliders: slide along the trackpad's edges for volume, display brightness or the

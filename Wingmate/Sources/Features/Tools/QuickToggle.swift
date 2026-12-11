@@ -27,6 +27,8 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
     case mixer
     /// The one Apple shortcut put among the Tools (spec AK-13).
     case shortcut
+    /// All Settings › Automations rules on or off (spec AU-9).
+    case automations
 
     var id: String { rawValue }
 
@@ -52,6 +54,7 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
         case .settings: "Settings"
         case .mixer: "Mixer"
         case .shortcut: "Shortcut"
+        case .automations: "Automations"
         }
     }
 
@@ -74,7 +77,7 @@ enum QuickToggle: String, CaseIterable, Identifiable, Codable, Sendable {
         .emptyTrash: "trash.fill", .ejectDisks: "eject.fill", .followMouse: "arrow.up.square.fill",
         .keyboardLock: "keyboard.fill", .ipad: "ipad.landscape", .spencer: "rectangle.3.group.fill",
         .cleaner: CleanerGlyph.symbol, .focus: "moon.circle.fill", .settings: "gearshape.fill", .mixer: "slider.vertical.3",
-        .shortcut: "square.stack.3d.up.fill"
+        .shortcut: "square.stack.3d.up.fill", .automations: AutomationMenu.symbol
     ]
 
     /// The text a HUD announcement writes after a shortcut (spec HA-2).

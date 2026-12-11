@@ -120,7 +120,7 @@ struct SwipeDirectionsSection: View {
 
     var body: some View {
         Section {
-            ForEach(SwipeDial.Slot.allCases.filter { $0 != .down }) { slot in
+            ForEach(SwipeDial.Slot.settingsOrder) { slot in
                 Picker(slot.title, selection: module(slot)) {
                     Text("None").tag(FeatureID?.none)
                     ForEach(FeatureID.allCases.filter(settings.isEnabled)) { Text($0.title).tag(FeatureID?.some($0)) }
