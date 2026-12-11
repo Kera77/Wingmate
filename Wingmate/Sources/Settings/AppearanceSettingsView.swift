@@ -119,13 +119,13 @@ struct AppearanceSettingsView: View {
     }
 
     private var designNote: String {
-        var note = "For the open notch, notifications and the menu bar panels; the closed notch stays black like the "
+        var note = "For the open notch, notifications and the menu bar panels; the resting notch stays black like the "
             + "hardware notch. On external displays the notch can also float below the top edge as a pill."
         note += " The open panel has a soft rim light and shadow, a black that deepens towards the bottom, glass tinted "
             + "to the wallpaper, and an even black-to-glass fade."
         note += " Liquid glass is the glass of Black to glass all over; Black over glass parts the black top row "
-            + "from the glass with a sharp line. Notifications under the notch keep a black top in every design, "
-            + "or stay all black with Black notifications under the notch."
+            + "from the glass with a sharp line. What drops down or unfolds from the closed notch has the design "
+            + "too; Black notifications under the notch keeps notifications and connected devices there all black."
         note += " Glass pill: with Liquid glass on an external display, the resting pill is clear glass like the menu bar."
         note += " Crisp look (trial): a stronger blur, lighter grey fills, brighter text."
         if #unavailable(macOS 26.0) { note += " Liquid glass needs macOS 26; here a dark blur is used instead." }

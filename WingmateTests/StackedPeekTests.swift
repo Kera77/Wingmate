@@ -36,7 +36,7 @@ struct StackedPeekTests {
     @Test func peekDesignsKeepABlackTopWithTheirOwnFade() {
         #expect(DesignBackground<Rectangle>.topFade(design: .black, isPeek: true) == nil)
         #expect(DesignBackground<Rectangle>.topFade(design: .glass, isPeek: false) == nil)
-        #expect(DesignBackground<Rectangle>.topFade(design: .glass, isPeek: true) == 12)
+        #expect(DesignBackground<Rectangle>.topFade(design: .glass, isPeek: true) == nil)
         #expect(DesignBackground<Rectangle>.topFade(design: .blend, isPeek: false) == 80)
         #expect(DesignBackground<Rectangle>.topFade(design: .blend, isPeek: true) == 20)
         #expect(DesignBackground<Rectangle>.topFade(design: .split, isPeek: false) == 0)

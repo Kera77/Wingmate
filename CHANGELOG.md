@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.49.0] - 2026-12-12
+
+Public release: everything that drops down or unfolds from the closed notch has the chosen design.
+
+### Changed
+
+- Design: AI usage, sessions, meetings, music, stats, battery, tools and the other indicators' drop-downs, and the notices (Wingmate updated, Claude or ChatGPT finished, downloads) have the chosen design under the closed notch, like a badge's list; they were black (D-58).
+- Design: with Liquid glass, the Wings, small notices beside the notch, the volume and brightness display and calls are glass too, and notifications under the notch are glass all over instead of keeping a black top (D-58). User guide updated.
+
 ## [1.48.0] - 2026-12-11
 
 Public release: an account signed in again is listed once in AI usage, and the Dev build no longer renews sign-ins.

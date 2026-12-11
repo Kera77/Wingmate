@@ -73,32 +73,39 @@ extension NotchView {
         )
     }
 
-    /// The chosen design shows on the open panel and on a notification; the closed notch stays
-    /// black like the hardware (spec D-3).
+    /// The chosen design shows on the open panel and on whatever unfolds from the closed notch; at
+    /// rest the notch stays black like the hardware (spec D-3, D-58).
     var showsDesign: Bool {
-        // Only the fully opened notch: notifications, device notices and the preview stay black.
-        // The tasks counter's drop-down is a small panel of its own and takes the design too (spec R-17).
-        // The screenshot chooser and pop-up too (spec SH-16).
-        // A badge's list too (spec B-14).
-        (model.isExpanded && !model.isPreview) || showsTasksDropDown || (!model.isExpanded && showsScreenshotPeek)
-            || (!model.isExpanded && labelIndex == nil && hoveredBadgeHeight != nil) || showsPeekDesign
+        if model.isExpanded { return !model.isPreview || design == .glass }
+        return showsClosedDesign
     }
 
-    /// A notification or a device notice hanging under the closed notch takes the design too, its
-    /// top black like the notch (spec D-25). Beside the notch, the HUD and a call stay black.
-    var showsPeekDesign: Bool {
+    /// In the order the closed notch shows things. What stays one row high (beside the notch, the
+    /// HUD, a call) is glass only in Liquid glass: the others keep their top row black (spec D-58).
+    private var showsClosedDesign: Bool {
+        let isGlass = design == .glass
+        if hud.display != nil { return isGlass }
+        if calls.call != nil { return isGlass || calls.isComposing }
+        if wingsPeek != nil { return isGlass || wingsTaskHeight > 0 }
         // Black notifications: the old look, whatever the design (spec D-28).
-        guard !model.isExpanded, !settings.noticesBeside, !NotificationLook.shared.black,
-              hud.display == nil, calls.call == nil
-        else { return false }
-        return notifications.peek != nil || devices.current != nil
+        if notifications.peek != nil || devices.current != nil { return !NotificationLook.shared.black }
+        if showsScreenshotPeek || hoveredBadgeHeight != nil || shownNotice != nil { return true }
+        return labelIndex.map { isGlass || labelHeight(of: $0) > 0 } ?? false
     }
 
-    /// The tasks counter's drop-down is open under the closed notch (spec R-17).
-    private var showsTasksDropDown: Bool {
-        guard !model.isExpanded, let index = labelIndex, indicatorItems.indices.contains(index) else { return false }
-        if case .tasks = indicatorItems[index] { return true }
-        return false
+    /// Something that came by itself hangs under the closed notch: outside Liquid glass only its
+    /// top row is black, with a short fade (spec D-25).
+    private var isPeekDesign: Bool {
+        !model.isExpanded
+            && (notifications.peek != nil || devices.current != nil || shownNotice != nil || calls.call != nil)
+    }
+
+    /// Where the black top row ends and the rim light starts; one row of glass has its rim all
+    /// round (spec D-57, D-58).
+    private var designTopRow: CGFloat {
+        if design == .glass, model.isExpanded ? model.isPreview : !isTall { return 0 }
+        if isPeekDesign { return geometry.notchSize.height }
+        return design == .split ? splitRow : geometry.menuBarHeight
     }
 
     /// A pill one row high, with or without the rounded-notch setting.
@@ -168,14 +175,12 @@ extension NotchView {
         DesignBackground(
             design: design, shape: shape, isOpen: showsDesign || isGlassPill, layer: layer,
             // The panel's opacity is for the open panel only (spec D-25): a drop-down under the
-            // closed notch (a badge's list, a counter's) keeps full glass, readable (spec B-20).
-            openOpacity: showsPeekDesign || !model.isExpanded ? 1 : settings.panelOpacity,
-            // The glass pill's rim goes all round, like the open panel's below its top row (spec D-57).
-            topRow: isGlassPill ? 0 : showsPeekDesign ? geometry.notchSize.height
-                : design == .split ? splitRow : geometry.menuBarHeight,
+            // closed notch (a badge's list, a counter's) and the Wings keep full glass, readable (spec B-20).
+            openOpacity: model.isExpanded && !model.isPreview ? settings.panelOpacity : 1,
+            topRow: designTopRow,
             glassTint: wallpaperTone.tint(for: geometry.screenFrame),
             glassAccent: settings.glassAccent, accentStrength: settings.glassAccentStrength, refined: true,
-            isPeek: showsPeekDesign
+            isPeek: isPeekDesign
         )
     }
 
