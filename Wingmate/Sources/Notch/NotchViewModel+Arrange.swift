@@ -4,7 +4,8 @@ import SwiftUI
 // MARK: - Arranging the Home in the notch (spec HT-60…HT-68)
 
 extension NotchViewModel {
-    /// Taller for an opened conversation (spec E-39) and for the tile drawer (spec HT-61).
+    /// Taller for an opened conversation (spec E-39), the tile drawer (spec HT-61) and New task's
+    /// pickers (spec R-47).
     func fitted(_ base: CGSize) -> CGSize {
         var size = base
         if currentFeature == .notifications, !isShowingNotifications, !isShowingSettings, let needed = ChatFit.shared.neededHeight {
@@ -14,6 +15,10 @@ extension NotchViewModel {
         // Arranging: one row more than the Home's size, for the free row to drop into (spec HT-79).
         if showsHome, isArrangingHome {
             size.height = min(size.height + arrangeRowHeight(width: size.width), geometry.maxModuleSize.height)
+        }
+        // New task's open day and time pickers fit without scrolling, until Enter (spec R-47).
+        if currentFeature == .reminders, !isShowingSettings, !isEditingReminder, reminderPickerHeight > 0 {
+            size.height = min(size.height + reminderPickerHeight, geometry.maxModuleSize.height)
         }
         if showsHome, isTileDrawerOpen {
             size.height = min(size.height + tileDrawerHeight, geometry.maxModuleSize.height)

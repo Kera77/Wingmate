@@ -1,6 +1,5 @@
 import AppKit
 import SwiftUI
-
 /// Owns the notch panel of one display and turns pointer/trackpad input into panel state.
 @MainActor
 final class NotchController {
@@ -203,7 +202,8 @@ final class NotchController {
             || OpenMenus.isOpen || hasOpenPopup
         // The window is larger than the visible panel: let clicks around the panel through.
         panel.ignoresMouseEvents = !isInside
-        isHeldOpen = model.isExpanded && CleanerService.shared.isAuthorizing || isHeldOpen && !isInside // password dialog (spec TT-34)
+        let asks = CleanerService.shared.isAuthorizing || TrayUnzip.isAsking // password dialog (spec TT-34, FT-47)
+        isHeldOpen = model.isExpanded && asks || isHeldOpen && !isInside
         if model.isHeldByClick || model.holdsForReply { watchClicksOutsideSettings() }
         if isInside || isHeldOpen || model.keepsOpen {
             graceUntil = nil

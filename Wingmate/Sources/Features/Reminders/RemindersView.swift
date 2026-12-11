@@ -21,7 +21,13 @@ struct RemindersView: View {
         Group {
             switch store.access {
             case .granted:
-                content
+                ScrollViewReader { proxy in
+                    content
+                        // A part opened in New task's pickers (month, time): scrolled to, the notch stays (spec R-47).
+                        .onChange(of: store.newTaskPickerGrew) {
+                            reveal(NewTaskRow.pickerID(store.newTaskPickerSide), proxy)
+                        }
+                }
                     // In the notch the details take the whole notch, the lists step aside (spec R-31).
                     .opacity(layout == .split && store.editingID != nil ? 0 : 1)
                     // The info panel over the module (spec R-14).
@@ -85,6 +91,14 @@ struct RemindersView: View {
                 }
                 bottomBar
             }
+        }
+    }
+
+    /// Once the opened part has its size, in one smooth move.
+    private func reveal(_ id: String, _ proxy: ScrollViewProxy) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(60))
+            withAnimation(Motion.spring) { proxy.scrollTo(id, anchor: .bottom) }
         }
     }
 

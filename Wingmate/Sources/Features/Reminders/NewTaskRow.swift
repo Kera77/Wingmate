@@ -20,6 +20,8 @@ struct NewTaskRow: View {
     @State private var due: Date?
     @State private var hasTime = false
     @State private var showsDate = false
+    /// The pickers' last height, to tell a part opening in them (spec R-47).
+    @State private var pickerHeight: CGFloat = 0
 
     private var color: Color {
         (listID.flatMap { id in store.lists.first { $0.id == id } } ?? store.selectedList)?.color.color ?? RemindersView.blue
@@ -54,6 +56,19 @@ struct NewTaskRow: View {
                 }
                 .padding(.leading, 25)
                 .transition(.opacity)
+                .id(Self.pickerID(side))
+                // The notch grows once by the pickers; a part opening later is scrolled to (spec R-47).
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                    defer { pickerHeight = height }
+                    guard showsDate else { return }
+                    if store.newTaskPickerHeight == 0 {
+                        store.newTaskPickerSide = side
+                        store.newTaskPickerHeight = height
+                    } else if height > pickerHeight + 0.5 {
+                        store.newTaskPickerGrew += 1
+                    }
+                }
+                .onDisappear { if store.newTaskPickerSide == side { store.newTaskPickerHeight = 0 } }
             }
         }
         .padding(.vertical, 3)
@@ -70,7 +85,8 @@ struct NewTaskRow: View {
     private var dateButton: some View {
         Button {
             if due == nil { due = Self.defaultDue() }
-            withAnimation(Motion.quick) { showsDate.toggle() }
+            if showsDate { store.newTaskPickerHeight = 0 }
+            withAnimation(Motion.spring) { showsDate.toggle() }
         } label: {
             if let due {
                 DuePill(text: due.formatted(hasTime
@@ -93,7 +109,8 @@ struct NewTaskRow: View {
         text = ""
         due = nil
         hasTime = false
-        withAnimation(Motion.quick) { showsDate = false }
+        if showsDate { store.newTaskPickerHeight = 0 }
+        withAnimation(Motion.spring) { showsDate = false }
         isFocused = true
     }
 
@@ -148,6 +165,8 @@ struct NewTaskRow: View {
         }
         view.subviews.forEach { collectFields(in: $0, into: &fields) }
     }
+
+    static func pickerID(_ side: RemindersStore.Side) -> String { "new-task-picker-\(side)" }
 
     /// Today, at the next whole hour.
     static func defaultDue(now: Date = Date()) -> Date {

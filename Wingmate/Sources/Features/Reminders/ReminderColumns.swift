@@ -156,15 +156,12 @@ struct ReminderColumn: View {
                     .foregroundStyle(Color.white.level(0.75))
                     .padding(.vertical, 4)
             }
-            // From the drop-down the field leads the list; a task added there takes its sorted place (spec R-42).
-            if store.newTaskOnTop, case .list(let id) = source {
+            // The field always leads the list, seen without scrolling; a task added takes its sorted place (spec R-48).
+            if case .list(let id) = source {
                 NewTaskRow(store: store, listID: id, side: side)
             }
             ForEach(items) { item in
                 ReminderRow(store: store, item: item, showsList: !isList(source))
-            }
-            if !store.newTaskOnTop, case .list(let id) = source {
-                NewTaskRow(store: store, listID: id, side: side)
             }
             completed(source)
         }

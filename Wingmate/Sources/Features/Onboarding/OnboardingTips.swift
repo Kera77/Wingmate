@@ -78,7 +78,7 @@ enum OnboardingTips {
         "notes": "Your Apple Notes: All iCloud on top lists every note, "
             + "or pick a folder and a note on the left, or write a draft and save it to Notes. "
             + "Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.",
-        "reminders": "Click New task at the end of a list and type: “tomorrow 9” sets the date, or click the calendar "
+        "reminders": "Click New task at the top of a list and type: “tomorrow 9” sets the date, or click the calendar "
             + "button beside it to pick a day and time. Click the "
             + "circle to complete a task, the i for its details; each column's header picks what it shows and its sort, "
             + "and Completed at its bottom reopens recent tasks. "

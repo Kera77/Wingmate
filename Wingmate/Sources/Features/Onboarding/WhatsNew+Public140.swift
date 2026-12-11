@@ -3,6 +3,7 @@ import Foundation
 extension WhatsNew {
     /// The 1.40 line onwards, newest first: kept here so the main list stays short.
     static let publicReleases140: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.45.0", sections: publicSections1450),
         WhatsNewRelease(version: "1.44.0", sections: publicSections1440),
         WhatsNewRelease(version: "1.43.0", sections: publicSections1430),
         WhatsNewRelease(version: "1.42.0", sections: publicSections1420),
@@ -45,6 +46,22 @@ extension WhatsNew {
                          text: "A running session you swipe away stays away until you give it a new prompt."),
             WhatsNewItem(symbol: "ellipsis", title: "Sessions working again",
                          text: "A session that goes on working by itself shows the working dots instead of a green tick.")
+        ])
+    ]
+
+    /// The public 1.45.0 release (spec WN-4).
+    static let publicSections1450: [WhatsNewSection] = [
+        WhatsNewSection(title: "New", symbol: "sparkles", items: [
+            WhatsNewItem(symbol: "doc.zipper", title: "Zips in the Tray",
+                         text: "Double-click a zip: it is unzipped beside it, no Finder window, and the Tray steps into it."),
+            WhatsNewItem(symbol: "lock", title: "Password zips",
+                         text: "A zip with a password asks for it in the usual macOS password window.")
+        ]),
+        WhatsNewSection(title: "Changes", symbol: "paintbrush", items: [
+            WhatsNewItem(symbol: "plus.circle", title: "New task on top",
+                         text: "New task is always a list's first row; its day and time pickers fit smoothly."),
+            WhatsNewItem(symbol: "folder", title: "Folders in the large Tray",
+                         text: "A folder double-clicked in the small Tray opens in the large view, not the Finder.")
         ])
     ]
 

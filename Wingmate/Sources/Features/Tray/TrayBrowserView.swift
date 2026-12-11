@@ -105,14 +105,14 @@ struct TrayBrowserView: View {
 
     private func cell(_ url: URL) -> some View {
         let trayItem = browser.location == nil ? store.trayItemByURL[url] : nil
-        let isFolder = (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
+        // A folder opens in place, a zip is unzipped and stepped into (spec FT-38, FT-44, FT-45).
+        let opener = TrayUnzip.opener(for: url, store: store, inTray: trayItem != nil) { browser.go(to: $0) }
         let editable = ScreenshotFiles.isEditable(url) && url.deletingLastPathComponent() == ScreenshotFiles.folder
         return TrayFileCell(
             url: url, isChosen: chosen == url, isRow: browser.showsList, gridWidth: gridWidth, move: trayItem != nil,
             actions: store.fileActions, renameSpace: renameSpace,
             moved: { if let trayItem { store.remove(trayItem) } },
-            // A folder opens in place (spec FT-38).
-            open: isFolder ? { browser.go(to: url) } : editable ? { edit(url) } : nil,
+            open: editable ? { edit(url) } : opener,
             choose: {
                 chosen = url
                 isFocused = true
@@ -124,7 +124,7 @@ struct TrayBrowserView: View {
             }
         )
         .contextMenu {
-            TrayFeatureView.fileMenu(url, store: store, edit: editable ? edit : nil)
+            TrayFeatureView.fileMenu(url, store: store, edit: editable ? edit : nil, open: opener)
             Divider()
             if let trayItem {
                 Button("Remove from Tray") { store.remove(trayItem) }

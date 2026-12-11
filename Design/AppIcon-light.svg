@@ -7,12 +7,14 @@
     <linearGradient id="art" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A3D"/><stop offset="1" stop-color="#FF3D7F"/></linearGradient>
     <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5CC8FF"/><stop offset="1" stop-color="#3D7BFF"/></linearGradient>
   </defs>
+  <g>
   <rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
   <circle cx="270" cy="760" r="330" fill="url(#blobA)"/>
   <circle cx="800" cy="820" r="300" fill="url(#blobB)"/>
-  <path d="M250 100 Q282 100 282 132 V318 Q282 392 356 392 H668 Q742 392 742 318 V132 Q742 100 774 100 Z" fill="#000"/>
+  <path d="M100 100 V312 Q100 512 300 512 H724 Q924 512 924 312 V100 Z" fill="#000"/>
   <circle cx="512" cy="150" r="11" fill="#1C2230"/>
   <circle cx="512" cy="150" r="5" fill="#2E4A7A"/>
+  <g transform="translate(512 340) scale(1.3) translate(-509 -290)">
   <rect x="318" y="238" width="104" height="104" rx="26" fill="url(#art)"/>
   <rect x="446" y="258" width="128" height="24" rx="12" fill="#fff" fill-opacity=".9"/>
   <rect x="446" y="300" width="86" height="20" rx="10" fill="#fff" fill-opacity=".4"/>
@@ -22,6 +24,8 @@
     <rect x="654" y="264" width="18" height="52" rx="9"/>
     <rect x="682" y="242" width="18" height="96" rx="9"/>
   </g>
-  <rect x="292" y="488" width="200" height="68" rx="34" fill="#fff" fill-opacity=".78"/>
-  <rect x="532" y="488" width="200" height="68" rx="34" fill="#fff" fill-opacity=".78"/>
+  </g>
+  <rect x="192" y="600" width="300" height="76" rx="38" fill="#fff" fill-opacity=".78"/>
+  <rect x="532" y="600" width="300" height="76" rx="38" fill="#fff" fill-opacity=".78"/>
+  </g>
 </svg>
