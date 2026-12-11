@@ -16,6 +16,18 @@ struct AutomationSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            // Its own design on displays without a notch (spec D-56).
+            Section {
+                Picker("Design on external displays", selection: Bindable(DisplayLook.shared).externalDesign) {
+                    Text("Same as the Mac").tag(NotchDesign?.none)
+                    ForEach(NotchDesign.allCases, id: \.self) { Text($0.title).tag(NotchDesign?.some($0)) }
+                }
+            } footer: {
+                Text("The notch on a display without a notch takes this design; the Mac's own display keeps the one "
+                    + "set in Appearance. It switches by itself as the notch opens on the other display.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             ForEach($service.rules) { $rule in
                 Section {
                     whenRows($rule).disabled(!service.isEnabled)

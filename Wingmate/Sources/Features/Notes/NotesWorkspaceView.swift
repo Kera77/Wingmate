@@ -198,7 +198,7 @@ struct NotesWorkspaceView: View {
         if let reason = store.readOnlyReason { return reason }
         switch store.saveState {
         case .idle:
-            return store.selection == .draft ? "Draft, only stored here" : "Changes are saved to Notes automatically"
+            return store.selection == .draft ? "Draft, only stored here" : ""
         case .pending:
             return "Edited…"
         case .saving:

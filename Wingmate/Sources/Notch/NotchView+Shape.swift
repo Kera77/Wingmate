@@ -49,6 +49,15 @@ extension NotchView {
         return model.isShowingStrip
     }
 
+    /// This display's design: notchless displays may have their own (spec D-56).
+    var design: NotchDesign { DisplayLook.shared.design(settings.design, hasNotch: geometry.hasPhysicalNotch) }
+
+    /// Black over glass: the black reaches the menu bar's line; a pill's panel starts a gap lower (spec D-55).
+    var splitRow: CGFloat { geometry.blackRowHeight - (isPill ? Self.pillGap : 0) }
+
+    /// The resting pill in the open panel's liquid glass instead of black (spec D-57).
+    var isGlassPill: Bool { isPill && isRestingPill && design == .glass && DisplayLook.shared.glassPill }
+
     /// The gap between a pill and the top edge, and between it and the menu bar's bottom.
     static var pillGap: CGFloat { 3 }
 
@@ -93,7 +102,7 @@ extension NotchView {
     }
 
     /// A pill one row high, with or without the rounded-notch setting.
-    private var isRestingPill: Bool {
+    var isRestingPill: Bool {
         !model.isExpanded && !isTall
     }
 
@@ -109,7 +118,7 @@ extension NotchView {
     var shape: NotchPanelShape {
         NotchPanelShape(
             base: baseShape, sideInset: model.traySideInset,
-            topRow: settings.design == .split ? geometry.blackRowHeight : geometry.menuBarHeight, radius: cornerRadius
+            topRow: design == .split ? splitRow : geometry.menuBarHeight, radius: cornerRadius
         )
     }
 
@@ -157,12 +166,13 @@ extension NotchView {
 
     private var designFill: some View {
         DesignBackground(
-            design: settings.design, shape: shape, isOpen: showsDesign, layer: layer,
+            design: design, shape: shape, isOpen: showsDesign || isGlassPill, layer: layer,
             // The panel's opacity is for the open panel only (spec D-25): a drop-down under the
             // closed notch (a badge's list, a counter's) keeps full glass, readable (spec B-20).
             openOpacity: showsPeekDesign || !model.isExpanded ? 1 : settings.panelOpacity,
-            topRow: showsPeekDesign ? geometry.notchSize.height
-                : settings.design == .split ? geometry.blackRowHeight : geometry.menuBarHeight,
+            // The glass pill's rim goes all round, like the open panel's below its top row (spec D-57).
+            topRow: isGlassPill ? 0 : showsPeekDesign ? geometry.notchSize.height
+                : design == .split ? splitRow : geometry.menuBarHeight,
             glassTint: wallpaperTone.tint(for: geometry.screenFrame),
             glassAccent: settings.glassAccent, accentStrength: settings.glassAccentStrength, refined: true,
             isPeek: showsPeekDesign

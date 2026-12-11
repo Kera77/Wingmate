@@ -62,7 +62,9 @@ numbers. A test checks this.
   colour; under Accent colour, Choose… lets you pick the notch's own colour on a colour field or type
   it in the Hex field (for example #1E90FF), and Reset to Default goes back to the Mac's colour.
   A very light colour is dimmed in the glass, so the white text stays readable.
-- Displays without a notch get a notch-like panel at the top too (Settings › Appearance).
+- Displays without a notch get a notch-like panel at the top too (Settings › Appearance), joined to the
+  top edge or as a pill. With the Liquid glass design there, Glass pill gives the resting pill the open panel's
+  glass with its soft rim instead of black.
 - Haptic feedback on the trackpad can be turned off in Settings › General. The trackpad only taps
   for what you did on it: with a mouse or a Magic Mouse it stays still.
 
@@ -543,6 +545,8 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   times or meetings already passed when Wingmate starts do not count, and a time missed by more than
   5 minutes while the Mac slept is skipped. A rule with nothing chosen ("Choose …") does not run.
   Automations on, at the top of the page, switches all rules at once; each keeps its own switch.
+  Design on external displays, also there, gives displays without a notch their own design (or the same
+  as the Mac); the Mac's own display keeps the one set in Appearance, so the look switches by itself.
 - Volume and brightness: Wingmate shows them beside the notch instead of the macOS overlay
   (Settings › General; needs Accessibility). Option-Shift gives finer steps.
 - Trackpad edge sliders: slide along the trackpad's edges for volume, display brightness or the

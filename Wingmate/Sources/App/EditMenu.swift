@@ -21,7 +21,22 @@ enum EditMenu {
         let editItem = NSMenuItem()
         editItem.submenu = edit
         main.addItem(editItem)
+        if AppInfo.isDevWindow { main.addItem(displayMenu()) }
         return main
+    }
+
+    /// The Dev window: notched or external display (spec U-23).
+    private static func displayMenu() -> NSMenuItem {
+        let window = DevNotchWindow.shared
+        let toggle = item("External Display (No Notch)", #selector(DevNotchWindow.toggleExternal(_:)), "e", [.command, .option])
+        toggle.target = window
+        toggle.state = window.isExternal ? .on : .off
+        let menu = NSMenu(title: "Display")
+        menu.addItem(toggle)
+        // A main menu item shows only with a title.
+        let display = NSMenuItem(title: "Display", action: nil, keyEquivalent: "")
+        display.submenu = menu
+        return display
     }
 
     private static func item(
