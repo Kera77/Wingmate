@@ -13,7 +13,7 @@ numbers. A test checks this.
 - With the swipe opening on, the swipe's direction can pick the module (Settings › Modules › Swipe directions):
   down opens the last module, down-left and down-right one module each, and left or right a short, a long
   and a longest swipe one module each (the longest falls back to the long one when it has none). With Down (long) set,
-  a short swipe down still opens the last module and a longer one shows that module's icon under the notch and opens it.
+  a short swipe down still opens the last module and a much longer one shows that module's icon under the notch and opens it.
   When a direction has only one module, no icons show and it opens as soon as the direction is set. Once you have swiped a little, the direction is set: the swipe then only picks among that
   direction's modules. Their icons show grey, without a background, right beside the notch (sideways) or on its bottom edge near the corner
   (diagonally); the picked one turns white. Pull back against the direction and the pick steps back, from the long
@@ -414,8 +414,11 @@ a download the next opening of the notch shows the Tray first, with the file on 
 Smart opening).
 The enlarge button at the right end of the Tray's tabs turns the Tray into a small Finder on the large
 panel (the same button there brings the small Tray back, and the choice is kept). On the left are the
-Tray, Screenshots and your attached folders, then Favourites: Desktop, Documents, Downloads, Home and
-iCloud Drive. Drag a folder onto that list to attach it. Double-click a folder to open it, a file to
+Tray, Screenshots and your attached folders, then Favourites, the same list as the Finder's sidebar
+(a change in either shows in the other), and Locations: iCloud Drive, your home folder and the Trash.
+Click the + at the right of Favourites to pick folders to add, or right-click a folder › Add to
+Favourites; right-click a favourite › Remove from Favourites. The first time the Trash is listed,
+macOS may ask to let Wingmate use the Finder. Drag a folder onto that list to attach it. Double-click a folder to open it, a file to
 open the file. Double-click a folder in the small Tray and it opens here too, never in a Finder window.
 Double-click a zip (in either view, or right-click › Open) and Wingmate unzips it next to the zip, like
 the Finder but without opening any window: a single item comes out as it is, several in a folder named
@@ -424,7 +427,10 @@ large view steps into it. A zip with a password asks for it in the usual macOS p
 again if it was wrong; the password is not kept. Other archives (tar, 7z, rar, dmg) open in their app. Back and forward (⌘[ and ⌘]), the enclosing folder (⌘↑) and the path at the top take you
 around; click any folder of the path to jump there. Search finds names in the folder and the folders
 inside it. The arrows button sorts by name, date, size or kind (folders first), and Tiles | List
-changes the layout. Files drag in and out as in the small Tray; right-click a file for the usual menu
+changes the layout. The list shows Name, Size, Kind and Date Added: click a column's title to sort by it
+going up, again for going down, a third time to go back to the usual order; drag the right edge of a
+title to make the column wider or narrower. The arrow left of a folder opens its contents beneath it,
+one step in, and closes them again. Files drag in and out as in the small Tray; right-click a file for the usual menu
 plus Move to Trash, or the empty space for New Folder. The large view can be resized from its corner.
 While you drag a file out of the Tray, the open notch grows a little on both sides: Convert on the
 left, AirDrop on the right. Drag onto either and both open wider: let go on AirDrop to send the file

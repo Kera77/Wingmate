@@ -22,4 +22,29 @@ struct TrayBrowserTests {
         let crumbs = TrayBrowser.crumbs(of: URL(fileURLWithPath: "/Users/me/Documents/Work"))
         #expect(crumbs.map(\.lastPathComponent) == ["me", "Documents", "Work"])
     }
+
+    @Test func aColumnSortsUpThenDownThenClears() {
+        let rising = TrayColumnSort.clicked(.size, from: nil)
+        #expect(rising == TrayColumnSort(column: .size, ascending: true))
+        let down = TrayColumnSort.clicked(.size, from: rising)
+        #expect(down == TrayColumnSort(column: .size, ascending: false))
+        #expect(TrayColumnSort.clicked(.size, from: down) == nil)
+        #expect(TrayColumnSort.clicked(.name, from: down) == TrayColumnSort(column: .name, ascending: true))
+        let entries = [entry("b", size: 1), entry("a", size: 3), entry("dir", folder: true)]
+        #expect(TrayBrowser.sorted(entries, by: .size, ascending: true).map(\.url.lastPathComponent) == ["dir", "b", "a"])
+        #expect(TrayBrowser.sorted(entries, by: .name, ascending: false).map(\.url.lastPathComponent) == ["dir", "b", "a"])
+    }
+
+    @Test func anOpenedFolderListsItsFilesOneLevelDeeper() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let inner = root.appendingPathComponent("inner")
+        try FileManager.default.createDirectory(at: inner, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data().write(to: inner.appendingPathComponent("file.txt"))
+        let top = TrayBrowser.entries(in: root, matching: "")
+        #expect(TrayBrowser.tree(top, expanded: [], sort: .name, ascending: nil).count == 1)
+        let open = TrayBrowser.tree(top, expanded: [inner.standardizedFileURL], sort: .name, ascending: nil)
+        #expect(open.map(\.url.lastPathComponent) == ["inner", "file.txt"])
+        #expect(open.map(\.depth) == [0, 1])
+    }
 }

@@ -35,8 +35,10 @@ struct SwipeDialTests {
     }
 
     @Test func aLongSwipeDownPicksItsModule() {
-        #expect(run([(0, 30), (0, 70)], lift: true, has: all) == [.aim(.down), .aim(.downLong), .open(.downLong)])
-        #expect(run([(0, 30), (0, 70), (0, -40)], lift: true, has: all) == [.aim(.down), .aim(.downLong), .aim(.down), .open(.down)])
+        // Sideways long is not long enough down (spec N-59).
+        #expect(run([(0, 30), (0, 70)], lift: true, has: all) == [.aim(.down), .open(.down)])
+        #expect(run([(0, 30), (0, 140)], lift: true, has: all) == [.aim(.down), .aim(.downLong), .open(.downLong)])
+        #expect(run([(0, 30), (0, 140), (0, -40)], lift: true, has: all) == [.aim(.down), .aim(.downLong), .aim(.down), .open(.down)])
     }
 
     @Test func theLockedDirectionNeverWandersToAnother() {

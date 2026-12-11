@@ -28,6 +28,7 @@ struct TrayBrowserView: View {
     private var width: CGFloat { max(panelWidth - 32, 0) }
     private var sidebarWidth: CGFloat { Responsive.share(0.2, of: width, in: 130...220) }
     private var gridWidth: CGFloat { max(width - sidebarWidth - 12, 0) }
+    private var columns: TrayColumns { TrayColumns(widths: browser.columnWidths, in: gridWidth) }
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -35,7 +36,10 @@ struct TrayBrowserView: View {
                 .frame(width: sidebarWidth)
             VStack(alignment: .leading, spacing: 10) {
                 TrayBrowserHeader(browser: browser, collapse: collapse)
-                grid
+                VStack(spacing: 2) {
+                    if browser.showsList { TrayListHeader(browser: browser, columns: columns) }
+                    grid
+                }
                     .blur(radius: store.fileActions.renamingURL == nil ? 0 : 8)
                     .allowsHitTesting(store.fileActions.renamingURL == nil)
                     .overlay {
@@ -52,6 +56,7 @@ struct TrayBrowserView: View {
         .padding(.top, 6)
         .padding(.bottom, 10)
         .animation(Motion.spring, value: store.fileActions.renamingURL)
+        .onChange(of: store.shownFiles, initial: true) { browser.trayFiles = store.shownFiles }
         .onAppear {
             if browser.location == nil { store.selectedFolder = nil }
             browser.appeared()
@@ -62,7 +67,7 @@ struct TrayBrowserView: View {
         ScrollView(.vertical) {
             Group {
                 if browser.showsList {
-                    LazyVStack(alignment: .leading, spacing: 2) { ForEach(files, id: \.self) { cell($0) } }
+                    LazyVStack(alignment: .leading, spacing: 0) { ForEach(browser.rows, id: \.url) { row($0) } }
                 } else {
                     LazyVGrid(columns: SharpGrid.columns(minimum: 98, spacing: 8, in: gridWidth), spacing: 10) {
                         ForEach(files, id: \.self) { cell($0) }
@@ -103,13 +108,41 @@ struct TrayBrowserView: View {
         }
     }
 
-    private func cell(_ url: URL) -> some View {
+    /// A list row: indented by its depth, a folder's arrow before the icon (spec FT-53).
+    private func row(_ entry: TrayBrowserEntry) -> some View {
+        let lead = CGFloat(entry.depth) * TrayColumns.indent + TrayColumns.arrow
+        let isOpen = browser.expanded.contains(entry.url.standardizedFileURL)
+        return HStack(spacing: 0) {
+            Color.clear.frame(width: lead - TrayColumns.arrow)
+            Group {
+                if entry.isFolder {
+                    Button { browser.toggle(entry.url) } label: {
+                        Image(systemName: "chevron.right")
+                            .font(.notch(size: 9, weight: .bold))
+                            .foregroundStyle(Color.white.level(0.6))
+                            .rotationEffect(.degrees(isOpen ? 90 : 0))
+                            .frame(width: TrayColumns.arrow, height: 20)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(isOpen ? "Collapse" : "Expand")
+                } else {
+                    Color.clear
+                }
+            }
+            .frame(width: TrayColumns.arrow)
+            cell(entry.url, details: entry, lead: lead)
+        }
+    }
+
+    private func cell(_ url: URL, details: TrayBrowserEntry? = nil, lead: CGFloat = 0) -> some View {
         let trayItem = browser.location == nil ? store.trayItemByURL[url] : nil
         // A folder opens in place, a zip is unzipped and stepped into (spec FT-38, FT-44, FT-45).
         let opener = TrayUnzip.opener(for: url, store: store, inTray: trayItem != nil) { browser.go(to: $0) }
         let editable = ScreenshotFiles.isEditable(url) && url.deletingLastPathComponent() == ScreenshotFiles.folder
         return TrayFileCell(
-            url: url, isChosen: chosen == url, isRow: browser.showsList, gridWidth: gridWidth, move: trayItem != nil,
+            url: url, isChosen: chosen == url, isRow: browser.showsList,
+            columns: details == nil ? nil : columns, details: details, lead: lead, gridWidth: gridWidth, move: trayItem != nil,
             actions: store.fileActions, renameSpace: renameSpace,
             moved: { if let trayItem { store.remove(trayItem) } },
             open: editable ? { edit(url) } : opener,
@@ -125,6 +158,11 @@ struct TrayBrowserView: View {
         )
         .contextMenu {
             TrayFeatureView.fileMenu(url, store: store, edit: editable ? edit : nil, open: opener)
+            if TrayUnzip.isFolder(url) {
+                Button(browser.isFavourite(url) ? "Remove from Favourites" : "Add to Favourites") {
+                    browser.isFavourite(url) ? browser.removeFavourite(url) : browser.addFavourite(url)
+                }
+            }
             Divider()
             if let trayItem {
                 Button("Remove from Tray") { store.remove(trayItem) }

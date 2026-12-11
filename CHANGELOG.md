@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Notch: after a module opened by a swipe direction is closed with a swipe up, the direction icons no longer show while the pointer stays on the notch (N-58).
+
+### Changed
+
+- Notch: the long swipe down (Down (long)) needs a much longer swipe, about 160 pt instead of 90 (N-59). User guide updated.
+- Tray: the large view's Favourites are the Finder sidebar's, kept the same both ways; the + at the right of Favourites picks folders to add, right-click adds or removes one. A Locations group holds iCloud Drive, the home folder and the Trash, read through the Finder when macOS keeps it closed (FT-54, FT-55). User guide updated.
+
+### Added
+
+- Tray: the large view's list has Name, Size, Kind and Date Added columns with adjustable widths, sorting by a click on a column title (up, down, back to the usual order), and folders that open beneath themselves with an arrow (FT-50…FT-53). User guide updated; the tour and the Tray tip did not need a change.
+
 ## [1.46.0] - 2026-12-11
 
 Public release: sessions drop down on their own on the first hover, stronger dots and a little room between session frames, Teams read behind other windows, notifications wait for an open drop-down.

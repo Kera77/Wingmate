@@ -64,6 +64,8 @@ struct SwipeDial {
 
     static let decide: CGFloat = 20
     static let long: CGFloat = 90
+    /// Down needs a much longer swipe for its long module (spec N-59).
+    static let longDown: CGFloat = 160
     /// The third module sideways (spec N-55).
     static let far: CGFloat = 170
     /// Back near the start sideways, nothing is picked this far either way (spec N-54).
@@ -73,7 +75,8 @@ struct SwipeDial {
 
     private var right: CGFloat = 0
     private var down: CGFloat = 0
-    private var done = false
+    /// The swipe has opened, been cancelled or been pulled up: its later events change nothing (spec N-58).
+    private(set) var done = false
     /// Set once the swipe has gone far enough (spec N-48).
     private(set) var direction: Direction?
     private var aimed: Slot?
@@ -182,7 +185,7 @@ struct SwipeDial {
         case .left: progress >= far ? [.leftFar, .leftLong, .leftShort] : progress >= long ? [.leftLong, .leftShort] : [.leftShort]
         case .right: progress >= far ? [.rightFar, .rightLong, .rightShort] : progress >= long ? [.rightLong, .rightShort] : [.rightShort]
         case .downLeft: [.downLeft]
-        case .down: progress >= long ? [.downLong, .down] : [.down]
+        case .down: progress >= longDown ? [.downLong, .down] : [.down]
         case .downRight: [.downRight]
         }
         return slots.first(where: has)
