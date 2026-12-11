@@ -561,6 +561,7 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-50 | (v1.46.0, hiba, CL-40 javítása) **Első hoverre is csak a saját munkamenetek:** ha több projekt karikája áll a notch mellett, az elsőre ráhúzott egér is csak annak a projektnek a munkameneteit nyitja le; a másik projekt munkamenete egy pillanatra sem jelenik meg. |
 | CL-51 | (v1.46.0, hiba, CL-49 javítása) **Erősebb pöttyök a usage és a munkamenetek között:** a pöttyök tényleg erősebb szürkék, mint a teli vonal (a vonal szürkéjének kb. kétszerese, a megnövelt kontraszt beállítást is követve), így ugyanolyan erősnek látszanak, mint a munkamenet-keretek közti teli vonalak. (A CL-49 világosabb szürkéje ugyanarra a fokozatra kerekedett, mint a vonalé.) |
 | CL-52 | (v1.46.0, CL-33 módosítása) **Kis rés a munkamenet-keretek között:** két egymás melletti munkamenet keretei között 2 ponttal nagyobb a rés (4 pont), a köztük futó felső és alsó teli vonal átíveli; a karika ikonja a keretében középen marad, a szélességek nem változnak. |
+| CL-53 | (CL-52 módosítása) **Pöttyözött összekötés a munkamenetek között is:** két egymás melletti munkamenet kerete között a felső és alsó összekötő ugyanolyan pöttyözött, mint a usage és az első munkamenet között (CL-46, CL-49 szürkéje, a kerek végekre nem fut rá). Két AI usage-kapszulája között a teli vonal marad. |
 
 ---
 
@@ -634,6 +635,9 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | J-12b | Az Apple Notes a saját (natív) listáit és pipáit más appnak nem adja ki és nem engedi írni, ezért a teendők az Apple Notes-ban ○ / ◉ kezdetű sima sorokként látszanak. A natív listát tartalmazó jegyzet csak olvasható marad, de a **„Make editable”** gombbal a listaelemek nyitott teendővé alakíthatók (a natív pipák állapota nem olvasható ki); az Apple Notes az első módosításkor kapja meg az új formát. |
 | J-13 | (v0.43) **Scratchpad** (a korábbi „New Note” piszkozat): helyben marad, amíg el nem mentjük a Jegyzetekbe. *Paste as Note* a vágólap szövegét hozzáfűzi; bármely appban kijelölt szöveg a *Services › New Wingmate Note* menüből ide kerül, és a notch a jegyzetekkel nyílik meg. |
 | J-14 | (v1.15.1) **All iCloud felül:** a Notes mappaválasztójában minden fiók első eleme az *All <fiók>* (pl. *All iCloud*): a fiók összes jegyzete (a törölteké nélkül), legújabb elöl, mint a Notes appban. Alapból ez van kiválasztva (frissítéskor egyszer erre vált); itt létrehozott jegyzet a fiók alapértelmezett mappájába kerül. |
+| J-15 | (hiba, J-4 javítása) **Notesban törölt jegyzet eltűnik:** ha egy jegyzetet a Notes appban törölnek (a *Recently Deleted*-be kerül), a Wingmate listájából is azonnal eltűnik (a lista, amíg a jegyzetek nézete látszik, 3 másodpercenként frissül, nem csak percenként); ha épp ez volt nyitva, a Scratchpad nyílik meg hibaüzenet nélkül. |
+| J-16 | **Save to Folder:** a Scratchpad alsó sávjában a *Save to Notes* mellett balra egy *Save to Folder* gomb: kattintásra a mappák listája nyílik (fiókonként, mint a mappaválasztó), és a választott mappába menti új jegyzetként. A *Save to Notes* marad, és mindig a bal felül kiválasztott mappába ment (*All <fiók>* esetén a fiók alapértelmezett mappájába, J-14). |
+| J-17 | **Cím a Scratchpadban, mint a Notesban:** az üres Scratchpadba írt első sor nagy, félkövér címként (*Title* stílus) jelenik meg; Enter után a következő sor már normál (*Body*) méretű. Ez lesz mentéskor a jegyzet címe. |
 
 ## 4l. Gyorsbillentyűk (v0.23)
 
@@ -2358,6 +2362,7 @@ A Vorssaint (nyílt forrású menüsor-app, GPL) funkcióiból a notch-koncepci�
 | CB-21 | (v1.38.0) **Adatvédelem:** a naplóba csak annyi kerül, hogy link rögzült; a cím és a másolt tartalom nem. |
 | CB-22 | (v1.38.0) **Tesztek** őrzik: a domain- és útegyezést (aldomain igen, más domain nem, úttal csak az alatta lévők), az „azonos oldal” felismerését (`#` nélkül), a sorrendet (másolat első, link második), a többszöri másolásnál az egyszeri rögzítést és a kivételeket (CB-20). A *Help* (AI-23), a Clipboard modul tippje és a *What's new* (WN-4) is említi. |
 | CB-23 | **Beviteli mező:** a *Copy the page link too* (CB-19) mezője kerettel jelenik meg (mint az *Add Site* gomb mellette), és üresen a *Type a site or paste its link here* szöveget mutatja, hogy egyértelmű legyen, hova kell írni; az *Add Site* addig szürke, amíg nincs benne érvényes oldal. |
+| CB-24 | (hiba, CB-5 javítása) **Képek megmaradnak az előzményekben:** a Wingmate Dev saját mappában tárolja a vágólap előzményeit és képeit, így a mellette futó telepített Wingmate nem törli a képeit (és fordítva): egy másolt kép később, újabb másolatok után is képként látszik, nem csak „Image szélesség×magasság” szövegként. |
 
 ### Közös
 

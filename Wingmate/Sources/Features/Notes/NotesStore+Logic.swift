@@ -32,3 +32,32 @@ extension NotesStore {
         return nil
     }
 }
+
+extension NotesStore {
+    var selectedFolder: NotesFolder? {
+        folders.first { $0.id == selectedFolderID }
+    }
+
+    /// Accounts with their folders, in Notes' order.
+    var foldersByAccount: [(account: String, folders: [NotesFolder])] {
+        var order: [String] = []
+        var grouped: [String: [NotesFolder]] = [:]
+        for folder in folders {
+            if grouped[folder.account] == nil { order.append(folder.account) }
+            grouped[folder.account, default: []].append(folder)
+        }
+        return order.map { ($0, grouped[$0] ?? []) }
+    }
+
+    /// Notes deleted in Notes leave the list right away: called every few seconds while it shows (spec J-15).
+    func refreshList() async {
+        guard access == .ready else { return }
+        let listed = Set(notes.map(\.id))
+        await loadNotes()
+        // The open note left the list: deleted in Notes, so the scratchpad opens instead.
+        if case .note(let id) = selection, listed.contains(id), !notes.contains(where: { $0.id == id }),
+           saveState != .pending, saveState != .saving {
+            await loadNote(id)
+        }
+    }
+}

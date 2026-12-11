@@ -56,9 +56,11 @@ struct SessionGlanceCapsule: View {
                     AIPillOutline(radius: diameter / 2, rightCap: !dots, inset: inset)
                         .stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
                     if index > 0 {
-                        AIPillBridge(radius: diameter / 2, gap: AIPillFrame.ringGap, inset: inset, dotted: false).fill(AIPillFrame.color)
+                        // Dotted like the usage's to the first session (spec CL-53); the gap is in the inset.
+                        AIPillBridge(radius: diameter / 2, gap: 0, inset: inset).fill(AIPillFrame.dotColor)
                     } else if let usageGap {
-                        AIPillBridge(radius: diameter / 2, gap: usageGap).fill(usageGap > 0 ? AIPillFrame.dotColor : AIPillFrame.color)
+                        AIPillBridge(radius: diameter / 2, gap: usageGap, dotted: usageGap > 0)
+                            .fill(usageGap > 0 ? AIPillFrame.dotColor : AIPillFrame.color)
                     }
                 }
             }
@@ -169,7 +171,7 @@ struct AIPillBridge: Shape {
 
     func path(in rect: CGRect) -> Path {
         let end = rect.minX + inset + radius, start = rect.minX - 1 - radius - gap
-        if gap > 0, dotted { return dots(from: start, to: end, in: rect) }
+        if dotted { return dots(from: start, to: end, in: rect) }
         let style = StrokeStyle(lineWidth: AIPillFrame.lineWidth)
         var lines = Path(), ends = Path()
         for y in [rect.midY - radius, rect.midY + radius] {
@@ -207,7 +209,7 @@ struct AIPillBridge: Shape {
 extension AIPillBridge {
     /// Between two AIs' usage capsules, which touch.
     static var betweenUsages: some View {
-        AIPillBridge(radius: IndicatorLayout.capsuleHeight / 2, gap: 0).fill(AIPillFrame.color)
+        AIPillBridge(radius: IndicatorLayout.capsuleHeight / 2, gap: 0, dotted: false).fill(AIPillFrame.color)
     }
 }
 

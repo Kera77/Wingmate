@@ -77,6 +77,8 @@ struct RichNoteEditor: NSViewRepresentable {
     var isEditable = true
     var placeholder: String?
     var caretColor: NSColor = .white
+    /// The first line is typed as a title, the next ones as body text (spec J-17).
+    var titlesFirstLine = false
     let controller: RichNoteController
 
     func makeCoordinator() -> Coordinator {
@@ -101,6 +103,7 @@ struct RichNoteEditor: NSViewRepresentable {
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         context.coordinator.content = $content
+        context.coordinator.titlesFirstLine = titlesFirstLine
         guard let textView = scrollView.documentView as? RichNoteTextView else { return }
         controller.textView = textView
         if textView.isEditable != isEditable { textView.isEditable = isEditable }
@@ -115,14 +118,40 @@ struct RichNoteEditor: NSViewRepresentable {
             textView.setSelectedRange(NSRange(location: min(selection.location, content.length), length: 0))
             textView.needsDisplay = true
         }
+        context.coordinator.setTypingStyle(textView)
     }
 
     @MainActor
     final class Coordinator: NSObject, NSTextViewDelegate {
         var content: Binding<NSAttributedString>
+        var titlesFirstLine = false
 
         init(content: Binding<NSAttributedString>) {
             self.content = content
+        }
+
+        func textViewDidChangeSelection(_ notification: Notification) {
+            guard let textView = notification.object as? NSTextView else { return }
+            setTypingStyle(textView)
+        }
+
+        /// In an empty first line the title is typed; in an empty line after it, body text (spec J-17).
+        func setTypingStyle(_ textView: NSTextView) {
+            guard titlesFirstLine, textView.selectedRange().length == 0 else { return }
+            let string = textView.string as NSString
+            let caret = min(textView.selectedRange().location, string.length)
+            let line = string.paragraphRange(for: NSRange(location: caret, length: 0))
+            let lineIsEmpty = line.length == 0 || string.substring(with: line).trimmingCharacters(in: .newlines).isEmpty
+            guard lineIsEmpty else { return }
+            let isFirst = line.location == 0
+            let size = (textView.typingAttributes[.font] as? NSFont)?.pointSize ?? RichNoteFormat.bodySize
+            if isFirst, size != RichNoteFormat.ParagraphStyle.title.size {
+                let title = RichNoteFormat.ParagraphStyle.title.size
+                textView.typingAttributes[.font] = RichNoteFormat.makeFont(size: title, bold: true, italic: false)
+            } else if !isFirst, string.paragraphRange(for: NSRange(location: line.location - 1, length: 0)).location == 0,
+                      size == RichNoteFormat.ParagraphStyle.title.size {
+                textView.typingAttributes[.font] = RichNoteFormat.makeFont(size: RichNoteFormat.bodySize, bold: false, italic: false)
+            }
         }
 
         func textDidChange(_ notification: Notification) {
@@ -131,8 +160,10 @@ struct RichNoteEditor: NSViewRepresentable {
             if let storage = textView.textStorage {
                 storage.beginEditing()
                 Checklist.restyle(storage)
+                if titlesFirstLine { RichNoteFormat.styleFirstLineAsTitle(storage) }
                 storage.endEditing()
             }
+            setTypingStyle(textView)
             content.wrappedValue = NSAttributedString(attributedString: textView.attributedString())
         }
     }

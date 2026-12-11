@@ -53,6 +53,25 @@ enum RichNoteFormat {
         NSAttributedString(string: text, attributes: baseAttributes)
     }
 
+    /// The text with its first line in the Title style (spec J-17).
+    static func titled(_ text: NSAttributedString) -> NSAttributedString {
+        let result = NSMutableAttributedString(attributedString: text)
+        styleFirstLineAsTitle(result)
+        return result
+    }
+
+    /// The scratchpad's first line is its title, as in Notes (spec J-17); a heading the user chose stays.
+    static func styleFirstLineAsTitle(_ text: NSMutableAttributedString) {
+        let first = (text.string as NSString).paragraphRange(for: NSRange(location: 0, length: 0))
+        guard first.length > 0 else { return }
+        text.enumerateAttribute(.font, in: first) { value, range, _ in
+            let font = value as? NSFont
+            guard (font?.pointSize ?? bodySize) <= bodySize else { return }
+            let italic = font?.fontDescriptor.symbolicTraits.contains(.italic) ?? false
+            text.addAttribute(.font, value: makeFont(size: ParagraphStyle.title.size, bold: true, italic: italic), range: range)
+        }
+    }
+
     // MARK: - HTML → formatted text
 
     /// Keeps bold, italic, underline, strikethrough and larger sizes; everything else becomes the

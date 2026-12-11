@@ -26,6 +26,8 @@ struct NoteDetail: Decodable, Equatable, Sendable {
     let attachments: Int
     let body: String
     let text: String
+    /// The folder it is in; the trash's name when deleted in Notes (spec J-15).
+    var folder: String?
 }
 
 /// The note changed last, in any folder but the trash (spec PV-19).
@@ -185,7 +187,8 @@ enum Scripts {
         locked: locked,
         attachments: locked ? 0 : note.attachments.length,
         body: locked ? '' : note.body(),
-        text: locked ? '' : note.plaintext()
+        text: locked ? '' : note.plaintext(),
+        folder: note.container().name()
       });
     }
     """
