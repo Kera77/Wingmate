@@ -44,4 +44,13 @@ struct RichNoteFormatTests {
     @Test func plainText() {
         #expect(RichNoteFormat.html(from: RichNoteFormat.plain("a\n\nb")) == "<div>a</div><div><br></div><div>b</div>")
     }
+
+    /// The scratchpad's first line is its title; the rest stays body text (spec J-17).
+    @Test func firstLineBecomesTitle() {
+        let text = RichNoteFormat.titled(RichNoteFormat.plain("Groceries\nmilk"))
+        let titleFont = text.attribute(.font, at: 0, effectiveRange: nil) as? NSFont
+        let bodyFont = text.attribute(.font, at: 11, effectiveRange: nil) as? NSFont
+        #expect(titleFont?.pointSize == RichNoteFormat.ParagraphStyle.title.size)
+        #expect(bodyFont?.pointSize == RichNoteFormat.bodySize)
+    }
 }

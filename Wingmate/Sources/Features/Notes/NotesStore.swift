@@ -138,13 +138,14 @@ final class NotesStore {
         }
     }
 
-    private func loadNotes() async {
+    func loadNotes() async {
         guard let folderID = selectedFolderID else {
             notes = []
             return
         }
         do {
-            notes = try await bridge.notes(inFolder: folderID)
+            let loaded = try await bridge.notes(inFolder: folderID)
+            if loaded != notes { notes = loaded }
         } catch {
             handle(error)
         }
@@ -156,6 +157,11 @@ final class NotesStore {
         do {
             let detail = try await bridge.note(id)
             guard selection == .note(id) else { return }
+            // Deleted in Notes: in its trash, so not offered any more (spec J-15).
+            if let folder = detail.folder, NotesBridge.trashFolderNames.contains(folder) {
+                showDraft()
+                return
+            }
             readOnlyReason = Self.readOnlyReason(for: detail)
             let listsOnly = !detail.locked && detail.attachments == 0 && Checklist.hasOnlyLists(html: detail.body)
             convertibleHTML = listsOnly ? detail.body : nil
@@ -165,10 +171,7 @@ final class NotesStore {
             saveState = .idle
         } catch {
             // Deleted or moved in Notes: fall back to the draft.
-            selection = .draft
-            content = Self.draftContent(draftHTML)
-            readOnlyReason = nil
-            defaults.removeObject(forKey: Key.note)
+            showDraft()
             saveState = .failed("Can't open the note: \(error)")
         }
     }
@@ -202,12 +205,7 @@ final class NotesStore {
         guard selection != .draft else { return }
         Task {
             await flush()
-            selection = .draft
-            defaults.removeObject(forKey: Key.note)
-            content = Self.draftContent(draftHTML)
-            readOnlyReason = nil
-            loadedModified = nil
-            saveState = .idle
+            showDraft()
         }
     }
 
@@ -240,7 +238,8 @@ final class NotesStore {
     }
 
     private static func draftContent(_ html: String) -> NSAttributedString {
-        html.isEmpty ? RichNoteFormat.plain("") : RichNoteFormat.attributed(fromHTML: html)
+        // Its first line is the title, as in Notes (spec J-17).
+        html.isEmpty ? RichNoteFormat.plain("") : RichNoteFormat.titled(RichNoteFormat.attributed(fromHTML: html))
     }
 
     /// Text from the clipboard or another app's selection, added to the end of the scratchpad,
@@ -253,9 +252,10 @@ final class NotesStore {
         if selection == .draft { content = Self.draftContent(draftHTML) } else { selectDraft() }
     }
 
-    /// Saves the draft as a new note in the selected folder (spec J-4).
-    func saveDraftToNotes() {
-        guard selection == .draft, let folderID = selectedFolderID,
+    /// Saves the draft as a new note in the selected folder (spec J-4), or in the one chosen
+    /// with Save to Folder (J-16).
+    func saveDraftToNotes(folder: String? = nil) {
+        guard selection == .draft, let folderID = folder ?? selectedFolderID,
               !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         else { return }
         let html = RichNoteFormat.html(from: content)
@@ -320,19 +320,14 @@ final class NotesStore {
 // MARK: - Conflicts, navigation to Notes, helpers
 
 extension NotesStore {
-    var selectedFolder: NotesFolder? {
-        folders.first { $0.id == selectedFolderID }
-    }
-
-    /// Accounts with their folders, in Notes' order.
-    var foldersByAccount: [(account: String, folders: [NotesFolder])] {
-        var order: [String] = []
-        var grouped: [String: [NotesFolder]] = [:]
-        for folder in folders {
-            if grouped[folder.account] == nil { order.append(folder.account) }
-            grouped[folder.account, default: []].append(folder)
-        }
-        return order.map { ($0, grouped[$0] ?? []) }
+    private func showDraft() {
+        selection = .draft
+        defaults.removeObject(forKey: Key.note)
+        content = Self.draftContent(draftHTML)
+        readOnlyReason = nil
+        convertibleHTML = nil
+        loadedModified = nil
+        saveState = .idle
     }
 
     /// After a conflict: discard local edits and load the version in Notes.

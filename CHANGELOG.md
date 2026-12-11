@@ -4,15 +4,20 @@
 
 ### Fixed
 
+- Notes: a note deleted in the Notes app leaves Wingmate's list within seconds while the notes are shown; if it was open, the Scratchpad opens instead (J-15).
+- Clipboard: copied images stay images in the history after newer copies; the Wingmate Dev build keeps its own clipboard folder, so the two apps no longer remove each other's images (CB-24).
 - Notch: after a module opened by a swipe direction is closed with a swipe up, the direction icons no longer show while the pointer stays on the notch (N-58).
 
 ### Changed
 
+- Sessions: the line between two session frames is dotted at the top and bottom, like the one between the usage and the first session (CL-53).
 - Notch: the long swipe down (Down (long)) needs a much longer swipe, about 160 pt instead of 90 (N-59). User guide updated.
 - Tray: the large view's Favourites are the Finder sidebar's, kept the same both ways; the + at the right of Favourites picks folders to add, right-click adds or removes one. A Locations group holds iCloud Drive, the home folder and the Trash, read through the Finder when macOS keeps it closed (FT-54, FT-55). User guide updated.
 
 ### Added
 
+- Notes: Save to Folder left of Save to Notes saves the Scratchpad as a new note in a folder picked from a menu; Save to Notes still saves to the selected folder (J-16). User guide updated.
+- Notes: the Scratchpad's first line is a large title as in Notes; after Enter the text is normal size (J-17). User guide updated.
 - Tray: the large view's list has Name, Size, Kind and Date Added columns with adjustable widths, sorting by a click on a column title (up, down, back to the usual order), and folders that open beneath themselves with an arrow (FT-50…FT-53). User guide updated; the tour and the Tray tip did not need a change.
 
 ## [1.46.0] - 2026-12-11

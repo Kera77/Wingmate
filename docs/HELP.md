@@ -253,8 +253,10 @@ turned off under Settings › Modules › Calculator. With the Liquid glass desi
 sums are lighter so they stay readable.
 
 ### Notes
-Your Apple Notes in the notch: All iCloud, always on top, lists every note like in Notes; or pick a folder and a note on the left, or write a draft and save it to
-Notes. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.
+Your Apple Notes in the notch: All iCloud, always on top, lists every note like in Notes; or pick a folder and a note on the left, or write in the Scratchpad and save it to
+Notes. The Scratchpad's first line is the note's title, written large; after Enter you write normal text.
+Save to Notes puts it in the folder chosen on the left, Save to Folder next to it lets you pick another
+folder. A note you delete in Notes leaves the list too. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.
 
 ### Reminders
 Your Apple Reminders as a to-do list. New task is always the first row of a list, so you never scroll

@@ -91,7 +91,8 @@ final class ClipboardStore {
         showDelay = defaults.object(forKey: Keys.showDelay) as? Double ?? 0.12
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
-        self.folder = folder ?? support.appendingPathComponent("Wingmate/Clipboard")
+        // The Dev build beside the installed one: each removes images its own history lacks (spec CB-24).
+        self.folder = folder ?? support.appendingPathComponent(AppInfo.isDevBuild ? "Wingmate Dev/Clipboard" : "Wingmate/Clipboard")
         limit = min(max(defaults.object(forKey: Keys.limit) as? Int ?? 25, Self.limitRange.lowerBound), Self.limitRange.upperBound)
         historyShortcut = Self.shortcut(defaults, Keys.historyShortcut) ?? KeyShortcut.optionV
         savedShortcut = Self.shortcut(defaults, Keys.savedShortcut) ?? KeyShortcut.optionShiftV

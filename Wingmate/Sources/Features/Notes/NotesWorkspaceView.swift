@@ -46,6 +46,13 @@ struct NotesWorkspaceView: View {
         .onChange(of: isActive) { _, active in
             if active { store.activate() }
         }
+        // Deleted in Notes, gone here at once (spec J-15).
+        .task(id: isActive) {
+            while isActive, !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3))
+                await store.refreshList()
+            }
+        }
     }
 
     private var workspace: some View {
@@ -73,6 +80,7 @@ struct NotesWorkspaceView: View {
                 isEditable: store.isEditable,
                 placeholder: store.selection == .draft ? "New note. The first line becomes its title." : nil,
                 caretColor: NSColor(Self.accent),
+                titlesFirstLine: store.selection == .draft,
                 controller: editorController
             )
             .overlay {
@@ -123,7 +131,8 @@ struct NotesWorkspaceView: View {
 
             switch store.selection {
             case .draft:
-                Button(action: store.saveDraftToNotes) {
+                saveToFolderMenu
+                Button { store.saveDraftToNotes() } label: {
                     Text("Save to Notes")
                         .font(.notch(size: 12, weight: .bold))
                         .foregroundStyle(Color.black.opacity(0.85))
@@ -152,6 +161,37 @@ struct NotesWorkspaceView: View {
             }
         }
         .padding(.top, 8)
+    }
+
+    private var isDraftEmpty: Bool { store.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// The scratchpad as a new note in a folder chosen here (spec J-16).
+    private var saveToFolderMenu: some View {
+        Menu {
+            ForEach(store.foldersByAccount, id: \.account) { group in
+                Section(group.account) {
+                    ForEach(group.folders.filter { !$0.isAll }) { folder in
+                        Button(folder.name) { store.saveDraftToNotes(folder: folder.id) }
+                    }
+                }
+            }
+        } label: {
+            Label("Save to Folder", systemImage: "folder")
+                .font(.notch(size: 12, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .frame(height: 28)
+                .background(RoundedRectangle(cornerRadius: AppleStyle.corner(7), style: .continuous).fill(Color.white.level(0.14)))
+                .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .buttonStyle(.notch)
+        .notchHover(.rounded(AppleStyle.corner(7)))
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .disabled(isDraftEmpty)
+        .opacity(isDraftEmpty ? 0.4 : 1)
+        .help("Save as a new note in a folder you choose")
     }
 
     private var statusText: String {
@@ -289,7 +329,7 @@ private struct NotesSidebar: View {
             .background(RoundedRectangle(cornerRadius: AppleStyle.corner(7), style: .continuous).fill(Color.white.level(0.1)))
             .contentShape(Rectangle())
         }
-        .menuStyle(.button)
+        .menuStyle(.borderlessButton)
         .buttonStyle(.notch)
         .notchHover(.rounded(AppleStyle.corner(7)))
         .menuIndicator(.hidden)
