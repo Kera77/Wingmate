@@ -74,7 +74,7 @@ done
 status step 7 "Verify"
 sleep 30
 pgrep -x Wingmate > /dev/null || fail "Wingmate is not running"
-CRASH="$(find "$HOME/Library/Logs/DiagnosticReports" -name 'Wingmate-*.ips' -newer "$MARK" 2>/dev/null | head -1)"
+CRASH="$(find "$HOME/Library/Logs/DiagnosticReports" -name 'Wingmate-*.ips' -newer "$MARK" 2>/dev/null | head -1 || true)"
 [[ -z "$CRASH" ]] || fail "crash report: $CRASH"
 status "done"
 echo "RELEASE ok: $(installed) installed and running"

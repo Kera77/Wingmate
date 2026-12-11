@@ -169,7 +169,8 @@ struct TrayFeatureView: View {
             renameSpace: renameSpace,
             moved: { if let trayItem { store.remove(trayItem) } },
             // A double click opens a shot in the editor (spec SH-11).
-            open: isScreenshots && ScreenshotFiles.isEditable(url) ? { edit(url) } : nil,
+            // A folder or a zip opens in the large view, never a Finder window (spec FT-44…FT-46).
+            open: isScreenshots && ScreenshotFiles.isEditable(url) ? { edit(url) } : opener(url, inTray: trayItem != nil),
             choose: {
                 chosen = url
                 isFocused = true
@@ -182,7 +183,8 @@ struct TrayFeatureView: View {
             }
         )
         .contextMenu {
-            Self.fileMenu(url, store: store, edit: isScreenshots && ScreenshotFiles.isEditable(url) ? edit : nil)
+            Self.fileMenu(url, store: store, edit: isScreenshots && ScreenshotFiles.isEditable(url) ? edit : nil,
+                          open: opener(url, inTray: trayItem != nil))
             if let trayItem {
                 Button("Remove from Tray") { store.remove(trayItem) }
             }
@@ -190,13 +192,14 @@ struct TrayFeatureView: View {
     }
 
     /// A file's right-click menu, in the small view and the browser (spec FT-5, FT-24…FT-27, FT-41).
+    /// A folder's or a zip's Open stays in the Tray (spec FT-44).
     @ViewBuilder
-    static func fileMenu(_ url: URL, store: TrayStore, edit: ((URL) -> Void)?) -> some View {
+    static func fileMenu(_ url: URL, store: TrayStore, edit: ((URL) -> Void)?, open: (() -> Void)? = nil) -> some View {
         if let edit {
             Button("Edit") { edit(url) }
         }
         Button("Quick Look") { TrayQuickLook.shared.toggle(url) }
-        Button("Open") { NSWorkspace.shared.open(url) }
+        Button("Open") { if let open { open() } else { NSWorkspace.shared.open(url) } }
         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         Divider()
         // spec FT-24, FT-25, FT-27
@@ -289,6 +292,16 @@ struct TrayFeatureView: View {
                 store.add(urls)
             }
             return true
+        }
+    }
+}
+
+extension TrayFeatureView {
+    /// A folder or a zip shown in the large view, not the Finder (spec FT-44…FT-46).
+    fileprivate func opener(_ url: URL, inTray: Bool) -> (() -> Void)? {
+        TrayUnzip.opener(for: url, store: store, inTray: inTray) { folder in
+            expand()
+            TrayBrowser.shared.go(to: folder)
         }
     }
 }

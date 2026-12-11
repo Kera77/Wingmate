@@ -256,9 +256,11 @@ Your Apple Notes in the notch: All iCloud, always on top, lists every note like 
 Notes. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.
 
 ### Reminders
-Your Apple Reminders as a to-do list. Click New task at the end of a list and type; “tomorrow 9” sets
-the date. While you type, the calendar button at the end of the field opens the day and a Time switch
-under it, so the task gets its date and time as you add it. Click the circle to complete a task, the i for its details, which open in the notch, grown just as large as the details need. An overdue task waits under the
+Your Apple Reminders as a to-do list. New task is always the first row of a list, so you never scroll
+to it: click it and type; “tomorrow 9” sets the date. While you type, the calendar button at the end of
+the field opens the day and a Time switch under it, so the task gets its date and time as you add it;
+the notch grows smoothly once to make room, and when you then open the month or the time the list
+scrolls to it instead. Press Enter and the notch goes back to its size. Click the circle to complete a task, the i for its details, which open in the notch, grown just as large as the details need. An overdue task waits under the
 closed notch until you complete it, dismiss it or click Later; swipe it up to hide it for 30 minutes.
 Each column has its own sort. Click Completed at the bottom of a column to show what you completed
 today and the two days before, newest first; click a tick to open the task again.
@@ -413,7 +415,12 @@ The enlarge button at the right end of the Tray's tabs turns the Tray into a sma
 panel (the same button there brings the small Tray back, and the choice is kept). On the left are the
 Tray, Screenshots and your attached folders, then Favourites: Desktop, Documents, Downloads, Home and
 iCloud Drive. Drag a folder onto that list to attach it. Double-click a folder to open it, a file to
-open the file. Back and forward (⌘[ and ⌘]), the enclosing folder (⌘↑) and the path at the top take you
+open the file. Double-click a folder in the small Tray and it opens here too, never in a Finder window.
+Double-click a zip (in either view, or right-click › Open) and Wingmate unzips it next to the zip, like
+the Finder but without opening any window: a single item comes out as it is, several in a folder named
+after the zip. A zip from the Tray's own files puts what came out on top of the Tray as well, and the
+large view steps into it. A zip with a password asks for it in the usual macOS password window, and
+again if it was wrong; the password is not kept. Other archives (tar, 7z, rar, dmg) open in their app. Back and forward (⌘[ and ⌘]), the enclosing folder (⌘↑) and the path at the top take you
 around; click any folder of the path to jump there. Search finds names in the folder and the folders
 inside it. The arrows button sorts by name, date, size or kind (folders first), and Tiles | List
 changes the layout. Files drag in and out as in the small Tray; right-click a file for the usual menu

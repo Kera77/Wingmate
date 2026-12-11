@@ -130,6 +130,12 @@ final class TrayFileActions {
         return own
     }
 
+    /// A message in the bar; an empty one clears the last message.
+    func report(_ text: String) {
+        if !text.isEmpty { return show(text) }
+        if case .message = state { state = .idle }
+    }
+
     private func show(_ text: String) {
         state = .message(text)
         clearLater(after: 3)

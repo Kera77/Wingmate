@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [1.45.0] - 2026-12-11
+
+Public release: zips open in the Tray without a Finder window, password zips, folders from the small Tray in the large view, New task always on top with pickers that fit smoothly, new app icon layout.
+
+### Changed
+
+- Reminders: New task is always the first row of a list, no scrolling to it (R-48). Its day and time pickers fit: the notch grows smoothly once when they open, a month or time opened later is scrolled to, and Enter brings the notch back to its size (R-47). Tour texts, tip and user guide updated.
+
+### Added
+
+- Tray: double-clicking a zip unzips it next to the zip without Archive Utility or a Finder window, puts a tray zip's contents into the Tray and steps into them in the large view; password zips ask in the usual macOS password window (FT-44…FT-49). A folder double-clicked in the small Tray opens in the large view (FT-46). User guide updated.
+- New app icon layout: the black notch is as wide as the icon and reaches its middle, with a large rounded bottom; the two Wings pills sit below it (G-10).
+
 ## [1.44.0] - 2026-12-11
 
 Public release: a long swipe down with its own module, one-module swipe directions without icons, Google Chat cards that stay open after sending.

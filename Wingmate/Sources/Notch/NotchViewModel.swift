@@ -1,6 +1,5 @@
 import AppKit
 import SwiftUI
-
 @MainActor
 @Observable
 final class NotchViewModel {
@@ -197,6 +196,7 @@ final class NotchViewModel {
     var beeperListOpen = true
     var isEditingReminder = false // A task's details fill a larger notch (spec R-31).
     var reminderEditorContentHeight: CGFloat = 0 // As tall as the details need (spec R-32).
+    var reminderPickerHeight: CGFloat = 0 // New task's open day and time pickers (spec R-47).
     /// The screen is shared or recorded: nothing appears by itself (spec N-21).
     var isScreenShared = false
     private(set) var isShowingDropZone = false

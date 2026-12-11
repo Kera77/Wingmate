@@ -44,6 +44,11 @@ final class RemindersStore {
     @ObservationIgnored var newTaskListID: String?
     /// How tall the open details' fields are, so the notch grows only as much as they need (spec R-32).
     var editorContentHeight: CGFloat = 0
+    /// How tall New task's pickers were when they opened: the notch grows by it once, until Enter (spec R-47).
+    var newTaskPickerHeight: CGFloat = 0
+    /// Counts a further part opening in the pickers (month, time): the list scrolls to it (spec R-47).
+    var newTaskPickerGrew = 0
+    @ObservationIgnored var newTaskPickerSide: Side = .right // The column whose pickers are open (spec R-47).
     private(set) var now = Date()
 
     var selectedListID: String? {
