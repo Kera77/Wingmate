@@ -3,6 +3,7 @@ import Foundation
 extension WhatsNew {
     /// The 1.40 line onwards, newest first: kept here so the main list stays short.
     static let publicReleases140: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.42.0", sections: publicSections1420),
         WhatsNewRelease(version: "1.41.0", sections: publicSections1410),
         WhatsNewRelease(version: "1.40.0", sections: publicSections1400)
     ]
@@ -30,6 +31,18 @@ extension WhatsNew {
         WhatsNewSection(title: "Fixes", symbol: "wrench.and.screwdriver", items: [
             WhatsNewItem(symbol: "lock", title: "Uninstall with a password",
                          text: "The Cleaner removes apps that need your password; the notch stays open meanwhile.")
+        ])
+    ]
+
+    /// The public 1.42.0 release (spec WN-4).
+    static let publicSections1420: [WhatsNewSection] = [
+        WhatsNewSection(title: "Fixes", symbol: "wrench.and.screwdriver", items: [
+            WhatsNewItem(symbol: "lock", title: "Cleaner asks for your password",
+                         text: "Apps that need a password are moved to the Trash after the system's password dialog."),
+            WhatsNewItem(symbol: "hand.point.up", title: "Swiped sessions stay away",
+                         text: "A running session you swipe away stays away until you give it a new prompt."),
+            WhatsNewItem(symbol: "ellipsis", title: "Sessions working again",
+                         text: "A session that goes on working by itself shows the working dots instead of a green tick.")
         ])
     ]
 }

@@ -41,6 +41,27 @@ struct ClaudeProcessScanTests {
         #expect(service.sessions.isEmpty)
     }
 
+    /// A running hook session swiped away: its process does not come back, nor do its steps;
+    /// a new prompt does (spec CL-47).
+    @Test func swipedRunningSessionStaysAway() throws {
+        let service = ClaudeSessionService()
+        service.popupEnabled = { false }
+        func event(_ name: String) throws -> ClaudeSessionEvent {
+            try #require(ClaudeSessionEvent(
+                input: ["hook_event_name": name, "session_id": "s1", "cwd": "/Users/x/Wingmate"],
+                app: "com.apple.Terminal", date: Date()
+            ))
+        }
+        service.handle(try event("UserPromptSubmit"))
+        service.merge([found(40, app: "com.apple.Terminal")])
+        service.remove("s1")
+        service.merge([found(40, app: "com.apple.Terminal")])
+        service.handle(try event("Stop"))
+        #expect(service.sessions.isEmpty)
+        service.handle(try event("UserPromptSubmit"))
+        #expect(service.sessions.map(\.id) == ["s1"])
+    }
+
     @Test func helpersCountAsTheirApp() {
         #expect(ClaudeProcessScan.hostBundleID("com.anthropic.claude-code") == "com.anthropic.claudefordesktop")
         #expect(ClaudeProcessScan.hostBundleID("com.anthropic.claudefordesktop.helper.Plugin") == "com.anthropic.claudefordesktop")

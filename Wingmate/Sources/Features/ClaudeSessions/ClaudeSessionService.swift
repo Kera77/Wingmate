@@ -96,7 +96,7 @@ struct ClaudeSession: Equatable, Identifiable, Sendable {
 @MainActor
 @Observable
 final class ClaudeSessionService {
-    private(set) var sessions: [ClaudeSession] = []
+    var sessions: [ClaudeSession] = []
     /// The deploys read from their files (spec CS-16).
     var deploys: [DeployProgress] = []
     @ObservationIgnored var deployTask: Task<Void, Never>?
@@ -109,15 +109,9 @@ final class ClaudeSessionService {
 
     func handle(_ event: ClaudeSessionEvent) {
         forgetQuiet(now: event.date)
+        if staysHidden(event) { return }
         lastWork = event.kind == .start ? lastWork : event.date
-        // A new session drops the usage down with the sessions (spec CS-7), unless turned off (CS-8).
-        // A session found running before is not new: its hook row takes its place (spec CS-9).
-        let isKnown = sessions.contains { $0.id == event.sessionID }
-        let found = isKnown ? nil : sessions.first { $0.pid != nil && $0.app == event.app && $0.project == Self.projectName(event.folder) }
-        if let found { sessions.removeAll { $0.id == found.id } }
-        if [.start, .prompt].contains(event.kind), !isKnown, found == nil, popupEnabled() {
-            showPopup(at: event.date, project: Self.projectName(event.folder))
-        }
+        takeFoundPlace(of: event)
         guard event.kind != .end else {
             sessions.removeAll { $0.id == event.sessionID }
             return
@@ -156,7 +150,7 @@ final class ClaudeSessionService {
     static let activityInterval: Duration = .seconds(3)
 
     /// Reads the working sessions' transcripts every few seconds while any of them works.
-    private func followActivity() {
+    func followActivity() {
         guard activityTask == nil else { return }
         activityTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -195,13 +189,17 @@ final class ClaudeSessionService {
 
     func remove(_ id: String) {
         // A removed running process stays away while it runs (spec CS-9).
-        if let pid = sessions.first(where: { $0.id == id })?.pid { hiddenPIDs.insert(pid) }
+        if let session = sessions.first(where: { $0.id == id }) {
+            if let pid = session.pid { hiddenPIDs.insert(pid) } else { hiddenSessions[id] = Self.key(session.app, session.project) }
+        }
         sessions.removeAll { $0.id == id }
     }
 
     // MARK: - Running on the Mac (spec CS-9)
 
     @ObservationIgnored private var hiddenPIDs: Set<pid_t> = []
+    /// Hook sessions swiped away: their process is not listed again in their place (spec CL-47).
+    @ObservationIgnored var hiddenSessions: [String: String] = [:]
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     static let scanInterval: Duration = .seconds(10)
 
@@ -228,6 +226,9 @@ final class ClaudeSessionService {
         var next = sessions.filter { session in session.pid.map(alive.contains) ?? true }
         var claimed: [String: Int] = [:]
         for session in next where session.pid == nil { claimed[Self.key(session.app, session.project), default: 0] += 1 }
+        let aliveKeys = Set(found.map { Self.key($0.app, Self.projectName($0.folder)) })
+        hiddenSessions = hiddenSessions.filter { aliveKeys.contains($0.value) }
+        for key in hiddenSessions.values { claimed[key, default: 0] += 1 }
         for process in found.sorted(by: { $0.started < $1.started }) where !hiddenPIDs.contains(process.pid) {
             let project = Self.projectName(process.folder)
             let id = ClaudeSession.foundPrefix + String(process.pid)
@@ -243,15 +244,10 @@ final class ClaudeSessionService {
             }
         }
         if next != sessions { sessions = next }
+        wakeStopped()
     }
 
-    private static func key(_ app: String?, _ project: String) -> String { (app ?? "-") + "|" + project }
-
-    func clearFinished() {
-        sessions.removeAll { $0.state == .finished }
-    }
-
-    var hasFinished: Bool { sessions.contains { $0.state == .finished } }
+    static func key(_ app: String?, _ project: String) -> String { (app ?? "-") + "|" + project }
 
     // MARK: - Under the usage ring (spec CS-6, CS-7)
 
@@ -328,7 +324,7 @@ final class ClaudeSessionService {
         if now.timeIntervalSince(popupActivity) >= Self.popupTime { closePopup() }
     }
 
-    private func showPopup(at date: Date, project: String) {
+    func showPopup(at date: Date, project: String) {
         popupShown = true
         popupProject = project
         popupActivity = max(popupActivity, date)
@@ -344,14 +340,14 @@ final class ClaudeSessionService {
 
     // MARK: - Private
 
-    private func update(_ id: String?, _ change: (inout ClaudeSession) -> Void) {
+    func update(_ id: String?, _ change: (inout ClaudeSession) -> Void) {
         guard let id, var session = sessions.first(where: { $0.id == id }) else { return }
         change(&session)
         session.lastEvent = max(session.lastEvent, session.since)
         put(session)
     }
 
-    private func set(_ session: inout ClaudeSession, _ state: ClaudeSession.State, at date: Date) {
+    func set(_ session: inout ClaudeSession, _ state: ClaudeSession.State, at date: Date) {
         guard session.state != state else { return }
         session.state = state
         session.since = date

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.42.0] - 2026-12-11
+
+Public release: the Cleaner's password dialog shows, swiped sessions stay away, sessions working again lose their green tick.
+
+### Fixed
+
+- The Cleaner's password dialog now really shows for apps that need one (e.g. installed by root): the system's administrator dialog moves them to the Trash (TT-35).
+- A running Claude Code session swiped away stays away: its process is no longer listed again in its place, and its next steps do not bring it back; a new prompt does (CL-47). Help mentions it.
+- A stopped session that goes on working without a new prompt (woken by its background task) shows as working again within 10 seconds instead of keeping its green tick (CL-48). Help mentions it.
+
 ## [1.41.0] - 2026-12-11
 
 Public release: the Cleaner removes apps that need a password, a dotted line between the AI usage and the sessions.
