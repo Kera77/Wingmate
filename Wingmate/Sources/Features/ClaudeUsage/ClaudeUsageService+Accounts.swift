@@ -7,7 +7,13 @@ extension ClaudeUsageService {
         if storedTokens[id] == nil {
             storedTokens[id] = await Task.detached { ClaudeAccountKeychain.read(id) }.value
         }
-        guard let token = storedTokens[id] else { return nil }
+        guard var token = storedTokens[id] else { return nil }
+        if AppInfo.isDevBuild, token.expiresAt.timeIntervalSinceNow <= 5 * 60 {
+            // Only the installed Wingmate renews; take what it wrote back (spec CL-55).
+            token = await Task.detached { ClaudeAccountKeychain.read(id) }.value ?? token
+            storedTokens[id] = token
+            return token.expiresAt > Date() ? token.access : nil
+        }
         if token.expiresAt.timeIntervalSinceNow > 5 * 60 { return token.access }
         let renewed: StoredClaudeToken
         do {
@@ -61,13 +67,15 @@ extension ClaudeUsageService {
             defer { isSigningIn = false }
             do {
                 let result = try await ClaudeOAuth.signIn { NSWorkspace.shared.open($0) }
-                let accountID = id ?? UUID().uuidString
+                // The same account signed in again replaces its sign-in (spec CL-54).
+                let accountID = id ?? accounts.first { !$0.isClaudeCode && $0.name == result.suggestedName }?.id
+                    ?? UUID().uuidString
                 guard await Task.detached(operation: { ClaudeAccountKeychain.write(result.token, for: accountID) }).value else {
                     signInMessage = "Couldn't save the sign-in in the keychain."
                     return
                 }
                 storedTokens[accountID] = result.token
-                if id == nil {
+                if !accounts.contains(where: { $0.id == accountID }) {
                     accounts.append(ClaudeAccount(id: accountID, name: uniqueName(result.suggestedName)))
                     saveAccounts()
                 }
@@ -109,6 +117,26 @@ extension ClaudeUsageService {
             number += 1
         }
         return candidate
+    }
+
+    /// Merges "name 2", "name 3"… copies of an added account into the newest, named "name" (spec CL-54).
+    /// shortcut: matched by name only, upgrade to the account's id if two real accounts ever share a name.
+    static func mergedCopies(_ list: [ClaudeAccount]) -> (kept: [ClaudeAccount], removed: [String]) {
+        func base(_ name: String) -> String {
+            let parts = name.split(separator: " ")
+            guard parts.count > 1, let last = parts.last, Int(last).map({ $0 >= 2 }) == true else { return name }
+            let stem = parts.dropLast().joined(separator: " ")
+            return list.contains { !$0.isClaudeCode && $0.name == stem } ? stem : name
+        }
+        var kept: [ClaudeAccount] = []
+        var removed: [String] = []
+        for account in list {
+            guard !account.isClaudeCode, let index = kept.firstIndex(where: { !$0.isClaudeCode && base($0.name) == base(account.name) })
+            else { kept.append(account); continue }
+            removed.append(kept[index].id)
+            kept[index] = ClaudeAccount(id: account.id, name: base(account.name))
+        }
+        return (kept, removed)
     }
 
     func saveAccounts() {

@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.47 elfogadva** · Utolsó módosítás: 2026-12-11 (v1.47.0)
+> Állapot: **v1.48 elfogadva** · Utolsó módosítás: 2026-12-11 (v1.48.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -562,6 +562,8 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-51 | (v1.46.0, hiba, CL-49 javítása) **Erősebb pöttyök a usage és a munkamenetek között:** a pöttyök tényleg erősebb szürkék, mint a teli vonal (a vonal szürkéjének kb. kétszerese, a megnövelt kontraszt beállítást is követve), így ugyanolyan erősnek látszanak, mint a munkamenet-keretek közti teli vonalak. (A CL-49 világosabb szürkéje ugyanarra a fokozatra kerekedett, mint a vonalé.) |
 | CL-52 | (v1.46.0, CL-33 módosítása) **Kis rés a munkamenet-keretek között:** két egymás melletti munkamenet keretei között 2 ponttal nagyobb a rés (4 pont), a köztük futó felső és alsó teli vonal átíveli; a karika ikonja a keretében középen marad, a szélességek nem változnak. |
 | CL-53 | (CL-52 módosítása) **Pöttyözött összekötés a munkamenetek között is:** két egymás melletti munkamenet kerete között a felső és alsó összekötő ugyanolyan pöttyözött, mint a usage és az első munkamenet között (CL-46, CL-49 szürkéje, a kerek végekre nem fut rá). Két AI usage-kapszulája között a teli vonal marad. |
+| CL-54 | (CL-8, CL-19 módosítása) **Egy fiók egyszer:** ha a böngészős bejelentkezés (Add account…, vagy a kijelentkezett Claude Code „Sign in” gombja) olyan fiókot hoz, amelynek javasolt neve már egy hozzáadott fiókhoz tartozik, a Wingmate nem vesz fel új fiókot, hanem a meglévő bejelentkezését cseréli az újra. Induláskor a korábban így keletkezett másolatokat („név 2”, „név 3”… a „név” fiók mellett) egyetlen fiókká vonja össze: a legutóbb hozzáadottat tartja meg az eredeti névvel, a többit és a kulcskarika-elemüket törli. |
+| CL-55 | (CL-9, CL-19 módosítása) **A Dev build nem újít tokent:** a helyi Dev build (U-13) sem a Claude Code bejelentkezését, sem a hozzáadott fiókokét nem újítja meg, mert a refresh token megújításkor lecserélődik, és ha két app (a telepített Wingmate és a Dev build) ugyanazt használja, a szerver visszavonja a bejelentkezést. Lejárt tokennél a Dev build csak újraolvassa a kulcskarika-elemet (a telepített Wingmate újította), addig „Waiting for the installed Wingmate to renew the sign-in.” üzenetet mutat. |
 
 ---
 
@@ -2483,6 +2485,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.48.0** | Publikus kiadás: egy fiók egyszer az AI usage-ben, a másolatok összevonva (CL-54); a Dev build nem újít tokent (CL-55). |
 | **v1.47.0** | Publikus kiadás: üveg pill (D-57) és saját design külső kijelzőn (D-56), Black over glass vonal pillből (D-55), Notes: Save to Folder (J-16), cím a Scratchpadban (J-17), törlés a Notesból (J-15), nincs mentési felirat (J-18), Tray nagy lista oszlopokkal, rendezéssel, helyben nyíló mappákkal (FT-50…FT-53), Finderrel szinkron Favourites és Locations (FT-54, FT-55), pontozott kötés a munkamenet-keretek között (CL-53), vágólap-képek maradnak (CB-24), swipe ikonok felfelé zárás után (N-58), hosszabb hosszú swipe le (N-59), külső kijelző a Dev ablakban (U-23). |
 | **v1.46.0** | Publikus kiadás: első hoverre csak a saját projekt munkamenetei (CL-50), erősebb pöttyök a usage és a munkamenetek között (CL-51), kis rés a munkamenet-keretek között (CL-52), takart Teams ablak is olvasható (MT-21), értesítés vár, amíg egy lenyíló nyitva van (PV-78). |
 | **v1.45.0** | Publikus kiadás: zip kibontása a Tray-ben Finder ablak nélkül, a kibontott mappa a Tray-ben és a nagy nézetben, jelszavas zip a megszokott jelszóablakkal (FT-44…FT-49), mappa a kis nézetből a nagy nézetben (FT-46), New task mindig felül (R-48), a lenyitott dátumválasztó simán kifér (R-47), új app-ikon elrendezés (G-10). |

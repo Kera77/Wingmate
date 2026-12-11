@@ -62,6 +62,7 @@ final class ClaudeUsageService {
     static let alertStateKey = "claudeUsageAlertState"
     private static let dismissedKey = "claudeIndicatorDismissed"
     static let accountsKey = "claudeUsageAccounts"
+    static let devWaitMessage = "Waiting for the installed Wingmate to renew the sign-in."
     private static let selectionKey = "claudeUsageAccount"
     private static let endpoint = URL(string: "https://api.anthropic.com/api/oauth/usage")
 
@@ -74,7 +75,13 @@ final class ClaudeUsageService {
         let saved = settings.defaults.data(forKey: Self.accountsKey)
             .flatMap { try? JSONDecoder().decode([ClaudeAccount].self, from: $0) } ?? []
         let claudeCode = saved.first(where: \.isClaudeCode) ?? .claudeCode
-        accounts = [claudeCode] + saved.filter { !$0.isClaudeCode }
+        let merged = Self.mergedCopies(saved.filter { !$0.isClaudeCode })
+        accounts = [claudeCode] + merged.kept
+        if !merged.removed.isEmpty {
+            settings.defaults.set(try? JSONEncoder().encode(accounts), forKey: Self.accountsKey)
+            merged.removed.forEach { settings.defaults.removeObject(forKey: Self.alertStateKey + "." + $0) }
+            Task.detached { merged.removed.forEach(ClaudeAccountKeychain.delete) }
+        }
         selection = settings.defaults.string(forKey: Self.selectionKey).flatMap { id in
             accounts.contains { $0.id == id } ? id : nil
         }

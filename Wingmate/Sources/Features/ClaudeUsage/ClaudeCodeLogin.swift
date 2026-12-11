@@ -109,6 +109,11 @@ extension ClaudeUsageService {
     /// state set, when it could not.
     func renewClaudeCode(_ login: ClaudeCodeLogin) async -> String? {
         let id = ClaudeAccount.claudeCodeID
+        // The refresh token rotates: only the installed Wingmate renews it (spec CL-55).
+        guard !AppInfo.isDevBuild else {
+            usage[id, default: AccountUsage()].state = .failed(Self.devWaitMessage)
+            return nil
+        }
         guard !login.refresh.isEmpty else {
             DiagnosticsLog.write("claude-usage", "Claude Code login has no refresh token")
             usage[id, default: AccountUsage()].state = .signedOut

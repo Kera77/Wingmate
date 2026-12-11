@@ -351,7 +351,8 @@ Settings › General › AI usage accounts.
 Wingmate uses Claude Code's sign-in and renews it by itself when it runs out, so the usage keeps
 showing even if you have not used Claude Code for days; Claude Code goes on with the renewed sign-in
 too. Only if Claude Code was signed out does the tab say so: press Sign in to sign in from Wingmate,
-or type /login in Claude Code.
+or type /login in Claude Code. Signing in again with an account you already added refreshes that
+account instead of listing it twice.
 
 ### Claude Code sessions
 A tab of the AI module: every Claude Code session, newest on top, with its project, the name the

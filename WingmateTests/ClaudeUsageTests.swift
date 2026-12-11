@@ -285,3 +285,14 @@ struct ClaudeUsageTests {
         #expect(token == StoredClaudeToken(access: "x", refresh: "y", expiresAt: Date(timeIntervalSince1970: 60)))
     }
 }
+
+@MainActor
+struct ClaudeAccountCopiesTests {
+    @Test func copiesMergeIntoTheNewest() {
+        let list = [ClaudeAccount(id: "a", name: "alex"), ClaudeAccount(id: "b", name: "alex 2"),
+                    ClaudeAccount(id: "c", name: "Team 2")]
+        let merged = ClaudeUsageService.mergedCopies(list)
+        #expect(merged.kept == [ClaudeAccount(id: "b", name: "alex"), ClaudeAccount(id: "c", name: "Team 2")])
+        #expect(merged.removed == ["a"])
+    }
+}

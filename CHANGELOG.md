@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.48.0] - 2026-12-11
+
+Public release: an account signed in again is listed once in AI usage, and the Dev build no longer renews sign-ins.
+
+### Fixed
+
+- AI usage: signing in again with an account that is already added replaces its sign-in instead of adding it a second time ("name" and "name 2"); such copies are merged into one at launch (CL-54).
+- AI usage: the Wingmate Dev build no longer renews Claude Code's or an added account's sign-in; with two apps renewing the same rotating refresh token, the sign-in was revoked and Claude Code had to log in again (CL-55).
+
 ## [1.47.0] - 2026-12-11
 
 Public release: a glass pill and its own design on external displays, Black over glass line fixed on the pill, Notes Save to Folder and a Scratchpad title line, a large Tray list with columns and Finder Favourites, deletions in Notes reach Wingmate, dotted joins between session frames.
