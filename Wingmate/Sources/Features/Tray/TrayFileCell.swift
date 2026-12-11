@@ -8,6 +8,10 @@ struct TrayFileCell: View {
     var isChosen = false
     /// One line with a small icon (list), or a tile.
     var isRow = false
+    /// The large list's columns and the row's details; the space before the cell (spec FT-50, FT-53).
+    var columns: TrayColumns?
+    var details: TrayBrowserEntry?
+    var lead: CGFloat = 0
     /// The grid's width; 0 when unknown.
     var gridWidth: CGFloat = 0
     /// Dragged out, the file moves (a tray file) or is copied (an attached folder's).
@@ -98,6 +102,14 @@ struct TrayFileCell: View {
         }
     }
 
+    private func detail(_ text: String) -> some View {
+        Text(text)
+            .font(.notch(size: 11))
+            .foregroundStyle(Color.white.level(0.55))
+            .lineLimit(1)
+            .padding(.horizontal, 6)
+    }
+
     /// How far the name moves sideways so it stays inside the grid at the left and right edges.
     private var nameShift: CGFloat {
         guard gridWidth > Self.nameWidth else { return 0 }
@@ -135,7 +147,18 @@ struct TrayFileCell: View {
     }
 
     @ViewBuilder private var content: some View {
-        if isRow {
+        if isRow, let columns, let details {
+            HStack(spacing: 0) {
+                HStack(spacing: 6) {
+                    iconView(side: 16)
+                    name(size: 12, weight: .regular, lines: 1)
+                }
+                .frame(width: max(columns.name - lead - 4, 0), alignment: .leading)
+                detail(TrayListText.size(details)).frame(width: columns.size, alignment: .trailing)
+                detail(details.kind).frame(width: columns.kind, alignment: .leading)
+                detail(TrayListText.date(details)).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else if isRow {
             HStack(spacing: 8) {
                 iconView(side: 20)
                 name(size: 12, weight: .regular, lines: 1)

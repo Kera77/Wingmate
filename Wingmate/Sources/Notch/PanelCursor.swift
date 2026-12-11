@@ -19,6 +19,8 @@ enum PanelCursor {
     /// The panel the pointer was over at the last look, and the cursor set there.
     private static var owner: ObjectIdentifier?
     private static var lastSet: NSCursor?
+    /// Kept while the mouse button is down, wherever the pointer goes: a column being resized (spec FT-51).
+    static var held: NSCursor?
 
     static func update(in panel: NSWindow) {
         let location = NSEvent.mouseLocation
@@ -35,6 +37,7 @@ enum PanelCursor {
         var wanted = cursor(at: location, in: panel) ?? NSCursor.arrow
         // Selecting text by dragging keeps the text cursor beyond the field's edge.
         if NSEvent.pressedMouseButtons & 1 != 0, lastSet === NSCursor.iBeam { wanted = NSCursor.iBeam }
+        if NSEvent.pressedMouseButtons & 1 != 0, let held { wanted = held }
         if NSCursor.current !== wanted || lastSet !== wanted { wanted.set() }
         lastSet = wanted
     }

@@ -61,7 +61,7 @@ targets:
             CFBundleURLSchemes: [wingmate]
         NSCalendarsFullAccessUsageDescription: "Wingmate shows your upcoming events in the notch and adds the time you block."
         NSBluetoothAlwaysUsageDescription: "Wingmate shows a notice when a Bluetooth device connects or disconnects, with its battery."
-        NSAppleEventsUsageDescription: "Wingmate reads and saves your notes in Notes, sends a text through Messages when you reply to a call, shows and controls what Spotify plays, shows your unread mail from Mail, and reads the unread counts in the titles of your Gmail and Google Chat tabs in Ardia."
+        NSAppleEventsUsageDescription: "Wingmate reads and saves your notes in Notes, sends a text through Messages when you reply to a call, shows and controls what Spotify plays, shows your unread mail from Mail, reads the unread counts in the titles of your Gmail and Google Chat tabs in Ardia, and lists the Trash through the Finder."
         NSAudioCaptureUsageDescription: "Wingmate listens to the sound other apps play to move the bars beside the cover and to set each app's own volume in the Mixer. Nothing is recorded or sent anywhere."
         NSMicrophoneUsageDescription: "Wingmate records your voice with a screen recording when you turn the microphone on, and warns you when you talk while muted in a Teams meeting (it only checks the level, nothing is recorded)."
         NSDesktopFolderUsageDescription: "Wingmate's Cleaner lists files over 500 MB on your Desktop so you can move them to the Trash."

@@ -35,8 +35,10 @@ extension NotchController {
     private func followDial(_ step: SwipeDial.Step?) {
         var aim = model.reveal.dialAim
         if case .aim(let slot) = step { aim = slot }
-        // In the wide middle no side shows its icons (spec N-54).
-        let direction = model.reveal.dial.centred ? nil : model.reveal.dial.direction
+        // In the wide middle no side shows its icons (spec N-54); a finished swipe's leftover events,
+        // such as the swipe up that closed the module it opened, bring none back (spec N-58).
+        let dial = model.reveal.dial
+        let direction = dial.centred || dial.done ? nil : dial.direction
         guard aim != model.reveal.dialAim || direction != model.reveal.dialDirection else { return }
         // A new side swaps its icons at once; only the pick within a side grows smoothly (spec N-53).
         var transaction = Transaction(animation: direction == model.reveal.dialDirection ? NotchView.quickAnimation : nil)

@@ -16,12 +16,26 @@ struct TrayBrowserSidebar: View {
                 ForEach(store.folders) { folder in
                     row(folder.name, dot: folder.colour, url: store.url(of: folder))
                 }
-                Text("Favourites")
-                    .font(.notch(size: 10, weight: .semibold))
-                    .foregroundStyle(Color.white.level(0.45))
+                HStack(spacing: 0) {
+                    heading("Favourites")
+                    // A folder joins the Finder's favourites too (spec FT-54).
+                    Button(action: browser.chooseFavourite) {
+                        Image(systemName: "plus").font(.notch(size: 10, weight: .semibold)).frame(width: 18, height: 16)
+                    }
+                    .buttonStyle(.notch)
+                    .foregroundStyle(Color.white.level(0.6))
                     .padding(.top, 10)
-                    .padding(.leading, 8)
-                ForEach(TrayBrowser.favourites, id: \.url) { place in
+                    .padding(.trailing, 4)
+                    .help("Add a folder to Favourites")
+                }
+                ForEach(browser.favourites, id: \.url) { place in
+                    row(place.title, symbol: place.symbol, url: place.url)
+                        .contextMenu {
+                            Button("Remove from Favourites") { browser.removeFavourite(place.url) }
+                        }
+                }
+                heading("Locations")
+                ForEach(TrayBrowser.locations, id: \.url) { place in
                     row(place.title, symbol: place.symbol, url: place.url)
                 }
             }
@@ -33,6 +47,15 @@ struct TrayBrowserSidebar: View {
             urls.forEach(store.attach)
             return true
         }
+    }
+
+    private func heading(_ title: String) -> some View {
+        Text(title)
+            .font(.notch(size: 10, weight: .semibold))
+            .foregroundStyle(Color.white.level(0.45))
+            .padding(.top, 10)
+            .padding(.leading, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func row(_ title: String, dot: Int? = nil, symbol: String? = nil, url: URL?) -> some View {
