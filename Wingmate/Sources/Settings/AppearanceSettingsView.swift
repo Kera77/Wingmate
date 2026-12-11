@@ -40,6 +40,10 @@ struct AppearanceSettingsView: View {
                     ForEach(ExternalNotchStyle.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                // The resting pill in Apple's liquid glass (spec D-57).
+                Toggle("Glass pill", isOn: Bindable(DisplayLook.shared).glassPill)
+                    .disabled(settings.externalStyle != .pill
+                        || DisplayLook.shared.design(settings.design, hasNotch: false) != .glass)
             } footer: {
                 Text(designNote)
                     .font(.caption)
@@ -122,6 +126,7 @@ struct AppearanceSettingsView: View {
         note += " Liquid glass is the glass of Black to glass all over; Black over glass parts the black top row "
             + "from the glass with a sharp line. Notifications under the notch keep a black top in every design, "
             + "or stay all black with Black notifications under the notch."
+        note += " Glass pill: with Liquid glass on an external display, the resting pill is clear glass like the menu bar."
         note += " Crisp look (trial): a stronger blur, lighter grey fills, brighter text."
         if #unavailable(macOS 26.0) { note += " Liquid glass needs macOS 26; here a dark blur is used instead." }
         return note

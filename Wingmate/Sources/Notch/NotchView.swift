@@ -272,11 +272,11 @@ struct NotchView: View {
         .animation(Self.quickAnimation, value: calls.isComposing)
         .animation(NotchController.animation, value: settings.roundedNotch)
         .animation(NotchController.animation, value: settings.roundOnlyWhereShown)
-        .animation(NotchController.animation, value: settings.design)
+        .animation(NotchController.animation, value: design)
         .animation(Self.quickAnimation, value: settings.panelOpacity)
         .animation(NotchController.animation, value: settings.externalStyle)
         .environment(\.colorScheme, .dark)
-        .environment(\.notchDesign, settings.design)
+        .environment(\.notchDesign, design)
         .notchHolds(model)
         .environment(\.closeNotch) { [model] in model.requestCollapse() }
         .environment(\.openHelpLink) { [model] link in model.requestHelpLink(link) }
@@ -288,8 +288,8 @@ struct NotchView: View {
         VStack(spacing: 0) {
             menuBar
             // Black over glass: the content starts a little under the line (spec D-27).
-            if settings.design == .split {
-                Color.clear.frame(height: max(geometry.blackRowHeight - geometry.menuBarHeight, 0) + 4)
+            if design == .split {
+                Color.clear.frame(height: max(splitRow - geometry.menuBarHeight, 0) + 4)
             }
             if model.isShowingSettings {
                 settingsView

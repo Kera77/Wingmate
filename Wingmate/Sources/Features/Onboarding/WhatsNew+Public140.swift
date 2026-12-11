@@ -3,6 +3,7 @@ import Foundation
 extension WhatsNew {
     /// The 1.40 line onwards, newest first: kept here so the main list stays short.
     static let publicReleases140: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.47.0", sections: publicSections1470),
         WhatsNewRelease(version: "1.46.0", sections: publicSections1460),
         WhatsNewRelease(version: "1.45.0", sections: publicSections1450),
         WhatsNewRelease(version: "1.44.0", sections: publicSections1440),
@@ -116,6 +117,30 @@ extension WhatsNew {
                          text: "The Gmail badge counts unread conversations, as Gmail does."),
             WhatsNewItem(symbol: "circle.dotted", title: "Clearer session dots",
                          text: "The dots between the AI usage and the sessions are as easy to see as the lines.")
+        ])
+    ]
+
+    /// The public 1.47.0 release (spec WN-4).
+    static let publicSections1470: [WhatsNewSection] = [
+        WhatsNewSection(title: "New", symbol: "sparkles", items: [
+            WhatsNewItem(symbol: "capsule", title: "Glass pill",
+                         text: "With Liquid glass on an external display, Glass pill in Appearance turns the resting pill into glass."),
+            WhatsNewItem(symbol: "display", title: "A design for external displays",
+                         text: "Settings › Automations: displays without a notch can have their own design."),
+            WhatsNewItem(symbol: "folder.badge.plus", title: "Save to Folder",
+                         text: "Notes: save the Scratchpad as a new note in a folder you pick; its first line is a title."),
+            WhatsNewItem(symbol: "list.bullet.rectangle", title: "Tray list with columns",
+                         text: "The large Tray sorts by name, size, kind or date, opens folders in place and has your Finder Favourites.")
+        ]),
+        WhatsNewSection(title: "Changes", symbol: "paintbrush", items: [
+            WhatsNewItem(symbol: "circle.dotted", title: "Dotted session frames",
+                         text: "Session frames are joined by dots, and the long swipe down needs a longer swipe.")
+        ]),
+        WhatsNewSection(title: "Fixes", symbol: "wrench.and.screwdriver", items: [
+            WhatsNewItem(symbol: "rectangle.tophalf.filled", title: "Black over glass on the pill",
+                         text: "The line between black and glass sits on the menu bar's line."),
+            WhatsNewItem(symbol: "note.text", title: "Notes stay in step",
+                         text: "A note deleted in Notes leaves Wingmate too; copied images stay in the clipboard history.")
         ])
     ]
 }

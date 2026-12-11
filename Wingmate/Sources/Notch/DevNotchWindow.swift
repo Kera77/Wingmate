@@ -9,6 +9,9 @@ final class DevNotchWindow: NSWindow {
     /// A MacBook-like notch and menu bar.
     private static let notchSize = CGSize(width: 185, height: 32)
 
+    /// Stands in for an external display without a notch, e.g. to try the pill (spec U-23).
+    private(set) var isExternal = UserDefaults.standard.bool(forKey: "WingmateDevExternal")
+
     /// Called once the window was moved or resized, so the notch is built again.
     var onChange: () -> Void = {}
     /// Called when the window takes the keys, so a notch that wants them gets them (spec U-17).
@@ -31,7 +34,7 @@ final class DevNotchWindow: NSWindow {
         title = "Wingmate Dev"
         isReleasedWhenClosed = false
         contentMinSize = CGSize(width: 900, height: 400)
-        contentView = Backdrop(notchSize: Self.notchSize)
+        contentView = Backdrop(notchSize: Self.notchSize, isExternal: isExternal)
         setFrameAutosaveName("WingmateDevNotchWindow")
         for name in [NSWindow.didMoveNotification, NSWindow.didEndLiveResizeNotification] {
             NotificationCenter.default.addObserver(forName: name, object: self, queue: .main) { [weak self] _ in
@@ -39,6 +42,15 @@ final class DevNotchWindow: NSWindow {
             }
         }
         orderFrontRegardless()
+    }
+
+    /// The Display menu's switch between a notched and an external display (spec U-23).
+    @objc func toggleExternal(_ sender: NSMenuItem) {
+        isExternal.toggle()
+        UserDefaults.standard.set(isExternal, forKey: "WingmateDevExternal")
+        sender.state = isExternal ? .on : .off
+        (contentView as? Backdrop)?.isExternal = isExternal
+        onChange()
     }
 
     /// Its close button quits the Dev build (spec U-16).
@@ -53,19 +65,21 @@ final class DevNotchWindow: NSWindow {
         let side = ((screen.width - Self.notchSize.width) / 2).rounded(.down)
         return NotchGeometry.make(
             screenFrame: screen,
-            safeAreaTop: Self.notchSize.height,
+            safeAreaTop: isExternal ? 0 : Self.notchSize.height,
             auxiliaryLeftWidth: side,
             auxiliaryRightWidth: side,
             menuBarHeight: Self.notchSize.height
         )
     }
 
-    /// A dark desktop with a menu bar strip and the black notch in its middle.
+    /// A dark desktop with a menu bar strip and, unless external, the black notch in its middle.
     private final class Backdrop: NSView {
         let notchSize: CGSize
+        var isExternal: Bool { didSet { needsDisplay = true } }
 
-        init(notchSize: CGSize) {
+        init(notchSize: CGSize, isExternal: Bool) {
             self.notchSize = notchSize
+            self.isExternal = isExternal
             super.init(frame: .zero)
         }
 
@@ -77,6 +91,7 @@ final class DevNotchWindow: NSWindow {
             bounds.fill()
             NSColor(white: 0.12, alpha: 1).setFill()
             CGRect(x: 0, y: bounds.maxY - notchSize.height, width: bounds.width, height: notchSize.height).fill()
+            guard !isExternal else { return }
             NSColor.black.setFill()
             let notch = CGRect(
                 x: ((bounds.width - notchSize.width) / 2).rounded(.down), y: bounds.maxY - notchSize.height,
