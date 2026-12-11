@@ -53,7 +53,7 @@ struct SessionGlanceCapsule: View {
                     AIPillOutline(radius: diameter / 2, rightCap: !dots)
                         .stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
                     if let gap = index == 0 ? usageGap : 0 {
-                        AIPillBridge(radius: diameter / 2, gap: gap).fill(AIPillFrame.color)
+                        AIPillBridge(radius: diameter / 2, gap: gap).fill(gap > 0 ? AIPillFrame.dotColor : AIPillFrame.color)
                     }
                 }
             }
@@ -142,6 +142,8 @@ struct SessionGlanceCapsule: View {
 enum AIPillFrame {
     static let lineWidth: CGFloat = 2
     static let color = Color.white.level(0.14)
+    /// Round dots cover less than a line: a lighter grey looks as strong (spec CL-49).
+    static let dotColor = Color.white.level(0.26)
 
     /// The radius the deploy's dots run on, for a circle of the given size: the frame's line (spec CL-31).
     static func ringRadius(inner: CGFloat) -> CGFloat { inner / 2 - lineWidth / 2 }
@@ -181,7 +183,8 @@ struct AIPillBridge: Shape {
         let spacing = count > 1 ? length / CGFloat(count - 1) : 0
         var path = Path()
         for index in 0..<count {
-            let x = count > 1 ? from + CGFloat(index) * spacing : from + length / 2
+            // On whole points, so a 1× display draws them sharp, not smeared faint (spec CL-49).
+            let x = (count > 1 ? from + CGFloat(index) * spacing : from + length / 2).rounded()
             for y in [rect.midY - radius, rect.midY + radius] {
                 path.addEllipse(in: CGRect(x: x - size / 2, y: y - size / 2, width: size, height: size))
             }

@@ -7,7 +7,7 @@ import Testing
 struct MailDatabaseTests {
     private static let schema = """
     CREATE TABLE messages (sender INTEGER, subject INTEGER, date_received INTEGER, mailbox INTEGER,
-        read INTEGER, deleted INTEGER, global_message_id INTEGER);
+        read INTEGER, deleted INTEGER, global_message_id INTEGER, conversation_id INTEGER);
     CREATE TABLE message_global_data (message_id_header TEXT);
     CREATE TABLE addresses (address TEXT, comment TEXT);
     CREATE TABLE subjects (subject TEXT);
@@ -47,6 +47,18 @@ struct MailDatabaseTests {
         INSERT INTO labels VALUES (1, 1), (1, 2), (2, 1);
         """)
         #expect(try unread(path) == 1)
+    }
+
+    /// Gmail counts conversations: two unread in one thread are one; a message's second row counts once (spec GM-20).
+    @Test func countsConversations() throws {
+        let path = try database("""
+        INSERT INTO messages (ROWID, mailbox, read, deleted, global_message_id, conversation_id) VALUES
+            (1, 1, 0, 0, 10, 7), (2, 1, 0, 0, 11, 7), (3, 1, 0, 0, 12, 8), (4, 3, 0, 0, 13, NULL), (5, 3, 0, 0, 13, NULL);
+        INSERT INTO labels VALUES (4, 1), (5, 1);
+        """)
+        #expect(try unread(path) == 3)
+        let info = MailAccountInfo(id: "G", name: "Gmail", isGmail: true)
+        #expect(try MailDatabase.read(accounts: [info], path: path).accounts[0].messages.count == 3)
     }
 
     /// No Inbox mail with the label: the whole Inbox counts (spec GM-17).

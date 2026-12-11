@@ -115,6 +115,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         HelpReturn.shared.closeSettingsWindow = { [weak self] in self?.settingsWindow.close() }
         manager.start()
         notchManager = manager
+        AutomationService.shared.start(calendar: services.calendar, notch: manager)
         startWatchingNotch(manager)
         startOnboarding(manager)
         announceUpdate()

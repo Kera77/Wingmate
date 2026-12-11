@@ -32,6 +32,8 @@ extension SettingsView {
             ClipboardSettingsView(clipboard: clipboard)
         case .tray:
             TraySettingsView(tray: tray)
+        case .automations:
+            AutomationSettingsView(settings: settings)
         default:
             EmptyView()
         }

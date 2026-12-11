@@ -178,6 +178,12 @@ struct TrailingControls: View {
         case .focus:
             // Every Focus, then its length (spec FC-1, FC-2).
             FocusMenu(service: .shared)
+        case .automations:
+            // All rules on or off, each rule, the settings page (spec AU-10).
+            AutomationMenu(service: .shared) {
+                UserDefaults.standard.set(SettingsTab.automations.rawValue, forKey: "settingsLastTab")
+                if !isShowingSettings { toggleSettings() }
+            }
         case .cleaner, .toggles, .help, .settings:
             let page = page(of: control)
             pageButton(control, isShowing: page.isShowing, action: page.action)

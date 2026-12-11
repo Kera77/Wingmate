@@ -42,6 +42,33 @@ struct SwipeDialTests {
         #expect(run([(0, 25), (0, -20), (0, 20)], lift: true, has: all) == [.aim(.down), .aim(nil), .aim(.down), .open(.down)])
     }
 
+    /// Sideways, back through the start to the other side, the other side picks; let go at the start, nothing (spec N-52).
+    @Test func sidewaysCrossesToTheOtherSide() {
+        #expect(run([(-30, 0), (30, 0), (50, 0)], lift: true, has: all)
+            == [.aim(.leftShort), .aim(nil), .aim(.rightShort), .open(.rightShort)])
+        #expect(run([(-30, 0), (30, 0)], lift: true, has: all) == [.aim(.leftShort), .aim(nil), .cancel])
+    }
+
+    /// Back at the start, about 45 pt either way picks nothing (spec N-54).
+    @Test func theMiddleIsWide() {
+        #expect(run([(-30, 0), (30, 0), (40, 0)], lift: true, has: all) == [.aim(.leftShort), .aim(nil), .cancel])
+        #expect(run([(-30, 0), (30, 0), (-40, 0)], lift: true, has: all) == [.aim(.leftShort), .aim(nil), .cancel])
+        #expect(run([(-30, 0), (30, 0), (-50, 0)], lift: true, has: all)
+            == [.aim(.leftShort), .aim(nil), .aim(.leftShort), .open(.leftShort)])
+    }
+
+    /// The settings list every slot but down, left then right, short to longest (spec N-55).
+    @Test func settingsOrderHasEverySlotButDown() {
+        #expect(Set(SwipeDial.Slot.settingsOrder) == Set(SwipeDial.Slot.allCases.filter { $0 != .down }))
+        #expect(SwipeDial.Slot.settingsOrder.prefix(3) == [.leftShort, .leftLong, .leftFar])
+    }
+
+    /// The longest swipe picks the third module, or falls back to the long one (spec N-55).
+    @Test func aThirdModuleSideways() {
+        #expect(run([(30, 0), (80, 0), (80, 0)], has: all) == [.aim(.rightShort), .aim(.rightLong), .aim(.rightFar)])
+        #expect(run([(-200, 0)], has: { $0 != .leftFar }) == [.aim(.leftLong)])
+    }
+
     @Test func pullingUpOrAnEmptySlotOpensNothing() {
         #expect(run([(0, -30)], has: all) == [.cancel])
         #expect(run([(30, 30)], lift: true, has: { $0 == .down }) == [.cancel])

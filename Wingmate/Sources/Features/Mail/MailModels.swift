@@ -29,7 +29,7 @@ struct MailMessage: Identifiable, Equatable, Sendable {
 struct MailAccount: Identifiable, Equatable, Sendable {
     let name: String
     let isGmail: Bool
-    /// The real number of unread messages, more than `messages` may hold.
+    /// The real number of unread conversations (as Gmail counts), more than `messages` may hold.
     let unread: Int
     let messages: [MailMessage]
 

@@ -22,7 +22,8 @@ extension NotchController {
         )
         let step = model.reveal.dial.handle(move, has: slots.contains)
         switch step {
-        case .cancel: hideDial()
+        // Gone at once, so a quick next swipe never shows the old side fading (spec N-50, N-53).
+        case .cancel: hideDial(animated: false)
         case .open(let slot): openFromDial(slot)
         case .aim, nil: followDial(step)
         }
@@ -34,9 +35,13 @@ extension NotchController {
     private func followDial(_ step: SwipeDial.Step?) {
         var aim = model.reveal.dialAim
         if case .aim(let slot) = step { aim = slot }
-        let direction = model.reveal.dial.direction
+        // In the wide middle no side shows its icons (spec N-54).
+        let direction = model.reveal.dial.centred ? nil : model.reveal.dial.direction
         guard aim != model.reveal.dialAim || direction != model.reveal.dialDirection else { return }
-        withAnimation(NotchView.quickAnimation) { (model.reveal.dialAim, model.reveal.dialDirection) = (aim, direction) }
+        // A new side swaps its icons at once; only the pick within a side grows smoothly (spec N-53).
+        var transaction = Transaction(animation: direction == model.reveal.dialDirection ? NotchView.quickAnimation : nil)
+        transaction.disablesAnimations = direction != model.reveal.dialDirection
+        withTransaction(transaction) { (model.reveal.dialAim, model.reveal.dialDirection) = (aim, direction) }
     }
 
     /// The icons go at once and the module opens (spec N-50).
@@ -74,17 +79,15 @@ struct SwipeDialView: View {
                 let center = position(of: slot)
                 Image(symbol: feature.symbolName)
                     .font(.notch(size: 11, weight: .semibold))
-                    .foregroundStyle(.white)
+                    // No backdrop: grey, white once picked (spec N-50).
+                    .foregroundStyle(isAim ? Color.white : Color.gray)
                     .frame(width: Self.icon, height: Self.icon)
-                    .background(Circle().fill(Color.black.opacity(isAim ? 0.6 : 0.4)))
-                    .background(Circle().fill(.ultraThinMaterial))
                     .scaleEffect(isAim ? 1.2 : 1)
-                    .opacity(isAim ? 1 : 0.45)
                     .sharpOffset(x: center.x, y: center.y - Self.icon / 2)
                     .accessibilityLabel(feature.title)
             }
         }
-        .frame(width: notch.width + 4 * (Self.icon + 2 * Self.gap), height: notch.height + 2 * Self.icon, alignment: .top)
+        .frame(width: notch.width + 6 * (Self.icon + 2 * Self.gap), height: notch.height + 2 * Self.icon, alignment: .top)
         .allowsHitTesting(false)
     }
 
@@ -96,6 +99,8 @@ struct SwipeDialView: View {
         switch slot {
         case .leftShort: return CGPoint(x: -side, y: notch.height / 2)
         case .leftLong: return CGPoint(x: -(side + Self.icon + Self.gap), y: notch.height / 2)
+        case .leftFar: return CGPoint(x: -(side + 2 * (Self.icon + Self.gap)), y: notch.height / 2)
+        case .rightFar: return CGPoint(x: side + 2 * (Self.icon + Self.gap), y: notch.height / 2)
         case .rightShort: return CGPoint(x: side, y: notch.height / 2)
         case .rightLong: return CGPoint(x: side + Self.icon + Self.gap, y: notch.height / 2)
         case .downLeft: return CGPoint(x: -corner.x, y: corner.y)

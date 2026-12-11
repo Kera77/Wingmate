@@ -19,7 +19,11 @@ final class QuickToggleService {
     var settings: ToolsSettings { .shared }
 
     func isOn(_ toggle: QuickToggle) -> Bool {
-        toggle == .keepAwake ? KeepAwake.shared.isOn : states[toggle] ?? false
+        switch toggle {
+        case .keepAwake: KeepAwake.shared.isOn
+        case .automations: AutomationService.shared.isEnabled
+        default: states[toggle] ?? false
+        }
     }
 
     func start() {
@@ -69,8 +73,8 @@ final class QuickToggleService {
         case .nightShift:
             NightShift.set(wanted)
             states[.nightShift] = wanted
-        case .hideDock:
-            setDockHiding(wanted)
+        case .hideDock, .automations:
+            setSetting(toggle, wanted)
         case .lockScreen, .displaySleep, .emptyTrash, .ejectDisks, .shortcut:
             break
         case .followMouse, .keyboardLock, .pinNotch, .ipad, .spencer, .cleaner, .focus, .settings, .mixer:
@@ -78,6 +82,11 @@ final class QuickToggleService {
             return false
         }
         return wanted
+    }
+
+    /// Switches kept by a setting: the Dock's hiding, all automations (spec AU-9).
+    private func setSetting(_ toggle: QuickToggle, _ wanted: Bool) {
+        if toggle == .automations { AutomationService.shared.isEnabled = wanted } else { setDockHiding(wanted) }
     }
 
     /// The action tiles (spec QT-2, QT-7); true when it did something.

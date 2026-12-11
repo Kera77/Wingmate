@@ -33,6 +33,7 @@ final class MailDatabase {
     private var hasSubjectPrefix = false
     private var hasLabels = false
     private var hasGlobalIDs = false
+    private var hasConversations = false
 
     init(path: String) throws {
         var connection: OpaquePointer?
@@ -67,6 +68,7 @@ final class MailDatabase {
         let messages = try columns(of: "messages")
         let globalData = try columns(of: "message_global_data")
         hasGlobalIDs = messages.contains("global_message_id")
+        hasConversations = messages.contains("conversation_id")
         hasMessageIDs = hasGlobalIDs && globalData.contains("message_id_header")
         hasSubjectPrefix = messages.contains("subject_prefix")
         hasLabels = try columns(of: "labels").isSuperset(of: ["message_id", "mailbox_id"])
@@ -123,25 +125,36 @@ final class MailDatabase {
         }.first ?? 0
     }
 
-    func unreadCount(inbox: Int64, label: Int64? = nil) throws -> Int {
-        try query("SELECT COUNT(*) FROM messages m WHERE \(unreadWhere(label: label))", arguments: [inbox] + [label].compactMap { $0 }) {
+    /// One per conversation, as Gmail counts unread mail; Mail's copies of one message count once (spec GM-20).
+    private var conversationKey: String {
+        let conversation = hasConversations ? "WHEN m.conversation_id > 0 THEN 'c' || m.conversation_id " : ""
+        let global = hasGlobalIDs ? "WHEN m.global_message_id IS NOT NULL THEN 'g' || m.global_message_id " : ""
+        return "CASE \(conversation)\(global)ELSE 'r' || m.ROWID END"
+    }
+
+    /// Unread conversations; `rows` counts Mail's rows instead, for the log.
+    func unreadCount(inbox: Int64, label: Int64? = nil, rows: Bool = false) throws -> Int {
+        let count = rows ? "COUNT(*)" : "COUNT(DISTINCT \(conversationKey))"
+        let sql = "SELECT \(count) FROM messages m WHERE \(unreadWhere(label: label))"
+        return try query(sql, arguments: [inbox] + [label].compactMap { $0 }) {
             Int(sqlite3_column_int64($0, 0))
         }.first ?? 0
     }
 
-    /// The newest unread headers of the Inbox; never the body (spec GM-2).
+    /// The newest unread headers of the Inbox, one per conversation (its newest); never the body (spec GM-2, GM-20).
     func unreadRows(inbox: Int64, label: Int64? = nil, limit: Int) throws -> [MailRow] {
         let messageID = hasMessageIDs ? "IFNULL(g.message_id_header, '')" : "''"
         let prefix = hasSubjectPrefix ? "IFNULL(m.subject_prefix, '') || " : ""
         let join = hasMessageIDs ? "LEFT JOIN message_global_data g ON g.ROWID = m.global_message_id" : ""
         let sql = """
-        SELECT \(messageID), IFNULL(a.address, ''), IFNULL(a.comment, ''), \(prefix)IFNULL(s.subject, ''), IFNULL(m.date_received, 0)
+        SELECT \(messageID), IFNULL(a.address, ''), IFNULL(a.comment, ''), \(prefix)IFNULL(s.subject, ''), IFNULL(MAX(m.date_received), 0)
         FROM messages m
         LEFT JOIN addresses a ON a.ROWID = m.sender
         LEFT JOIN subjects s ON s.ROWID = m.subject
         \(join)
         WHERE \(unreadWhere(label: label))
-        ORDER BY m.date_received DESC LIMIT \(limit)
+        GROUP BY \(conversationKey)
+        ORDER BY 5 DESC LIMIT \(limit)
         """
         return try query(sql, arguments: [inbox] + [label].compactMap { $0 }) { statement in
             MailRow(
@@ -208,6 +221,10 @@ extension MailDatabase {
                 report.append("#\(index) no label mailbox")
             }
             let unread = try database.unreadCount(inbox: inbox, label: box)
+            if info.isGmail {
+                let rows = try database.unreadCount(inbox: inbox, label: box, rows: true)
+                report.append("#\(index) unread conversations=\(unread) rows=\(rows)")
+            }
             let rows = unread > 0 ? try database.unreadRows(inbox: inbox, label: box, limit: MailParser.messageLimit) : []
             return MailParser.account(info, unread: unread, rows: rows)
         }
