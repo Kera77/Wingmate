@@ -113,7 +113,7 @@ struct DesignBackground<S: Shape>: View {
     /// The notch panel's look (spec D-14, D-14e): rim light and a deepening black. The menu bar
     /// panels leave it off.
     var refined = false
-    /// A small notice hanging under the closed notch: its top stays black (spec D-25).
+    /// A small notice hanging under the closed notch: its black top fades sooner (spec D-25).
     var isPeek = false
     /// The trial crisp look (spec D-18), read here so the panel follows the switch at once.
     @AppStorage(AppleStyle.crispKey) private var crisp = true
@@ -128,11 +128,10 @@ struct DesignBackground<S: Shape>: View {
     }
 
     /// How far below the top row the black fades into the glass; 0: a sharp line; nil: no black
-    /// top. A small notice under the notch keeps its top black in every glass design (spec D-24, D-25).
+    /// top. Liquid glass is glass all over, small notices too (spec D-24, D-25, D-58).
     nonisolated static func topFade(design: NotchDesign, isPeek: Bool) -> CGFloat? {
         switch design {
-        case .black: nil
-        case .glass: isPeek ? 12 : nil
+        case .black, .glass: nil
         case .blend: isPeek ? 20 : 80
         case .split: 0
         }

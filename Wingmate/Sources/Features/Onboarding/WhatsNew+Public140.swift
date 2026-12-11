@@ -3,6 +3,7 @@ import Foundation
 extension WhatsNew {
     /// The 1.40 line onwards, newest first: kept here so the main list stays short.
     static let publicReleases140: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.49.0", sections: publicSections1490),
         WhatsNewRelease(version: "1.48.0", sections: publicSections1480),
         WhatsNewRelease(version: "1.47.0", sections: publicSections1470),
         WhatsNewRelease(version: "1.46.0", sections: publicSections1460),
@@ -49,6 +50,16 @@ extension WhatsNew {
                          text: "A running session you swipe away stays away until you give it a new prompt."),
             WhatsNewItem(symbol: "ellipsis", title: "Sessions working again",
                          text: "A session that goes on working by itself shows the working dots instead of a green tick.")
+        ])
+    ]
+
+    /// The public 1.49.0 release (spec WN-4).
+    static let publicSections1490: [WhatsNewSection] = [
+        WhatsNewSection(title: "Changes", symbol: "paintbrush", items: [
+            WhatsNewItem(symbol: "drop.halffull", title: "Glass drop-downs",
+                         text: "AI usage, sessions, meetings, music and notices under the notch have your chosen design."),
+            WhatsNewItem(symbol: "rectangle.split.3x1", title: "Glass beside the notch",
+                         text: "With Liquid glass, the Wings, small notices, volume and calls are glass too.")
         ])
     ]
 

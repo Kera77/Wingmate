@@ -56,6 +56,9 @@ numbers. A test checks this.
   them; if they still do not fit, the badges nearest the notch stay and the rest wait behind "‹ +N".
   Hover it to see everything.
 - Design: Settings › Appearance › Design picks the look of the open notch (for example Liquid glass).
+  Whatever drops down under the closed notch (AI usage, sessions, meetings, music, notices, badges) has it too.
+  With Liquid glass, so do the Wings, small notices beside the notch, the volume and brightness display
+  and incoming calls; only the resting notch stays black.
   The Black design has a thin, even grey frame around the open panel, like the iPhone's Dynamic Island.
   Rounded notch, Round only the sides with something shown, Hide the notch over full-screen apps,
   Crisp look and the accent colour in the glass are there too. The glass uses your Mac's accent
@@ -187,6 +190,8 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
 - Connected devices (which kinds show when they connect or disconnect) are set in Settings ›
   Notifications too.
 - Black notifications under the notch and small notices beside the notch are in Settings › Appearance.
+  Black notifications keeps app notifications and connected devices under the notch black in every design;
+  turn it off to see them in the glass.
   With notices beside the notch, a notification that comes while the pointer is on the notch waits
   until the pointer leaves it. A drop-down you are looking at (sessions, AI usage, tasks, a badge's list) is
   never covered by a new notification either: it shows once the pointer leaves.
