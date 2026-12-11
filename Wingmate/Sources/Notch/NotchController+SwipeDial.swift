@@ -68,6 +68,8 @@ struct SwipeDialView: View {
     let aim: SwipeDial.Slot?
     /// The closed notch's size.
     let notch: CGSize
+    /// The physical notch's middle from the dial's, which follows the black area (spec N-57).
+    var middle: CGFloat = 0
 
     private static let icon: CGFloat = 24
     private static let gap: CGFloat = 6
@@ -105,6 +107,7 @@ struct SwipeDialView: View {
         case .rightLong: return CGPoint(x: side + Self.icon + Self.gap, y: notch.height / 2)
         case .downLeft: return CGPoint(x: -corner.x, y: corner.y)
         case .downRight: return corner
+        case .downLong: return CGPoint(x: middle, y: notch.height + Self.icon / 2 + 4)
         case .down: return .zero // Never shown.
         }
     }
@@ -112,14 +115,23 @@ struct SwipeDialView: View {
 
 extension NotchView {
     @ViewBuilder var swipeDial: some View {
-        if layer == .content, let direction = model.reveal.dialDirection, direction != .down {
+        // One module in the direction opens at once, without icons (spec N-56).
+        if layer == .content, let direction = model.reveal.dialDirection, showsDial(toward: direction) {
             let notch = CGSize(width: capsule.width, height: size.height - pillTrim)
-            SwipeDialView(modules: dialModules(toward: direction), aim: model.reveal.dialAim, notch: notch)
-                .sharpOffset(x: collapsedOffset + capsule.shift)
+            let shift = collapsedOffset + capsule.shift
+            SwipeDialView(modules: dialModules(toward: direction), aim: model.reveal.dialAim, notch: notch, middle: -shift)
+                .sharpOffset(x: shift)
                 .padding(.top, isPill ? Self.pillGap : 0)
                 .transition(.opacity)
         }
     }
+    /// More than one module that way (down always counts its own, the previous one).
+    func showsDial(toward direction: SwipeDial.Direction) -> Bool {
+        // Down shows its long module's icon only once the swipe is long (spec N-57).
+        if direction == .down { return model.reveal.dialAim == .downLong }
+        return dialModules(toward: direction).count > 1
+    }
+
     /// The icons of the direction the swipe is locked to (spec N-50).
     func dialModules(toward direction: SwipeDial.Direction) -> [(slot: SwipeDial.Slot, feature: FeatureID)] {
         let modules = GestureSettings.shared.dialModules

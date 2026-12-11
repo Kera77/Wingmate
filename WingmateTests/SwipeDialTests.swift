@@ -20,12 +20,23 @@ struct SwipeDialTests {
 
     @Test func eachDirectionOpensItsSlotOnLiftingTheFingers() {
         #expect(run([(0, 10), (0, 12)], lift: true, has: all) == [.aim(.down), .open(.down)])
-        #expect(run([(10, 10), (10, 10)], lift: true, has: all) == [.aim(.downRight), .open(.downRight)])
-        #expect(run([(-10, 10), (-10, 10)], lift: true, has: all) == [.aim(.downLeft), .open(.downLeft)])
+        // A diagonal has one module: it opens at once (spec N-56).
+        #expect(run([(10, 10), (10, 10)], lift: true, has: all) == [.open(.downRight)])
+        #expect(run([(-10, 10), (-10, 10)], lift: true, has: all) == [.open(.downLeft)])
         #expect(run([(-30, 0), (-80, 0)], lift: true, has: all) == [.aim(.leftShort), .aim(.leftLong), .open(.leftLong)])
         #expect(run([(30, 0)], lift: true, has: all) == [.aim(.rightShort), .open(.rightShort)])
         // Nothing opens while the fingers stay on the trackpad.
         #expect(run([(30, 0), (80, 0)], has: all) == [.aim(.rightShort), .aim(.rightLong)])
+    }
+
+    @Test func oneModuleThatWayOpensAtOnce() {
+        #expect(run([(0, 25)], has: { $0 != .downLong }) == [.open(.down)])
+        #expect(run([(30, 0)], has: { $0 == .rightShort || $0 == .down }) == [.open(.rightShort)])
+    }
+
+    @Test func aLongSwipeDownPicksItsModule() {
+        #expect(run([(0, 30), (0, 70)], lift: true, has: all) == [.aim(.down), .aim(.downLong), .open(.downLong)])
+        #expect(run([(0, 30), (0, 70), (0, -40)], lift: true, has: all) == [.aim(.down), .aim(.downLong), .aim(.down), .open(.down)])
     }
 
     @Test func theLockedDirectionNeverWandersToAnother() {
@@ -37,7 +48,7 @@ struct SwipeDialTests {
 
     @Test func pullingBackStepsInAndThenDropsThePick() {
         #expect(run([(100, 0), (-30, 0), (-65, 0)], lift: true, has: all) == [.aim(.rightLong), .aim(.rightShort), .aim(nil), .cancel])
-        #expect(run([(15, 15), (-12, -12)], lift: true, has: all) == [.aim(.downRight), .aim(nil), .cancel])
+        #expect(run([(0, 25), (0, -20)], lift: true, has: all) == [.aim(.down), .aim(nil), .cancel])
         // Pushed forward again, the pick comes back.
         #expect(run([(0, 25), (0, -20), (0, 20)], lift: true, has: all) == [.aim(.down), .aim(nil), .aim(.down), .open(.down)])
     }

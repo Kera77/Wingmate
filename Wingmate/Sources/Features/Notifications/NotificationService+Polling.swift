@@ -31,6 +31,8 @@ extension NotificationService {
             recent: recent.filter { $0.id >= lowest }, now: Date(), stillPresent: { _ in present }
         )
         .subtracting(bannerDismisser.closedIDs)
+        // The card being answered stays, though its chat app cleared the notification (spec E-32, GW-51).
+        .subtracting(recent.filter(isAnswering).map(\.id))
         guard !gone.isEmpty else { return }
         // Identifiers only: which notifications left with Notification Center (spec E-13).
         let apps = recent.filter { gone.contains($0.id) }.map { "#\($0.id) \($0.appIdentifier)" }

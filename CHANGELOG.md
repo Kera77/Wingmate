@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [1.44.0] - 2026-12-11
+
+Public release: a long swipe down with its own module, one-module swipe directions without icons, Google Chat cards that stay open after sending.
+
+### Added
+
+- Settings › Modules › Swipe directions › Down (long): a short swipe down opens the last module, a longer one shows the set module's icon under the notch and opens it (N-57). Help and What's new mention it.
+
+### Changed
+
+- A swipe direction with only one module shows no icons and opens it as soon as the direction is set (N-56).
+
+### Fixed
+
+- A Google Chat card being answered no longer disappears when the web app clears its notification: more messages can be sent, as with Beeper (E-52).
+
 ## [1.43.0] - 2026-12-11
 
 Public release: Automations ("When… do…" rules), a third sideways swipe module with a wide middle, an exact Gmail count, clearer swipe icons and session dots.
