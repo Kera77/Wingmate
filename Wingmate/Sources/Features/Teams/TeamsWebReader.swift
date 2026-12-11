@@ -26,6 +26,8 @@ enum TeamsWebReader {
 
     /// The Microsoft Teams app (spec MT-15).
     nonisolated static let appID = "com.microsoft.teams2"
+    /// The Teams app's WebView helper, which draws its page.
+    nonisolated static let webViewID = "com.microsoft.teams2.helper"
 
     /// The Teams app's window with its page in it, else the first browser window showing Teams.
     /// A Teams web app added to the Dock is found on another Space too, like Google Chat's (spec MT-14).
@@ -56,6 +58,12 @@ enum TeamsWebReader {
         let pid = app.processIdentifier
         let element = AXUIElementCreateApplication(pid)
         AXUIElementSetAttributeValue(element, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+        // The page lives in the WebView (Edge) helper: like Chrome, it hides it behind other windows unless asked (spec MT-21).
+        for helper in NSRunningApplication.runningApplications(withBundleIdentifier: webViewID) {
+            AXUIElementSetAttributeValue(
+                AXUIElementCreateApplication(helper.processIdentifier), "AXManualAccessibility" as CFString, kCFBooleanTrue
+            )
+        }
         let name = app.localizedName ?? "Microsoft Teams"
         let listed = (AXRead.value(element, kAXWindowsAttribute) as? [AXUIElement]) ?? []
         if let window = listed.first(where: hasPage) { return Page(pid: pid, window: window, browser: name) }

@@ -3,6 +3,7 @@ import Foundation
 extension WhatsNew {
     /// The 1.40 line onwards, newest first: kept here so the main list stays short.
     static let publicReleases140: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.46.0", sections: publicSections1460),
         WhatsNewRelease(version: "1.45.0", sections: publicSections1450),
         WhatsNewRelease(version: "1.44.0", sections: publicSections1440),
         WhatsNewRelease(version: "1.43.0", sections: publicSections1430),
@@ -46,6 +47,22 @@ extension WhatsNew {
                          text: "A running session you swipe away stays away until you give it a new prompt."),
             WhatsNewItem(symbol: "ellipsis", title: "Sessions working again",
                          text: "A session that goes on working by itself shows the working dots instead of a green tick.")
+        ])
+    ]
+
+    /// The public 1.46.0 release (spec WN-4).
+    static let publicSections1460: [WhatsNewSection] = [
+        WhatsNewSection(title: "Changes", symbol: "paintbrush", items: [
+            WhatsNewItem(symbol: "bell.badge", title: "Notifications wait for you",
+                         text: "A new notification no longer covers the drop-down under the pointer; it shows once you move away."),
+            WhatsNewItem(symbol: "circle.dotted", title: "Clearer session frames",
+                         text: "Stronger dots between the AI usage and the sessions, and a little room between sessions.")
+        ]),
+        WhatsNewSection(title: "Fixes", symbol: "wrench.and.screwdriver", items: [
+            WhatsNewItem(symbol: "terminal", title: "Only your project's sessions",
+                         text: "The first hover over a project's ring no longer flashes the other project's sessions."),
+            WhatsNewItem(symbol: "bubble.left.and.bubble.right", title: "Teams behind other windows",
+                         text: "The Teams app is read even while another window covers it.")
         ])
     ]
 

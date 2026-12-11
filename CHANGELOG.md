@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.46.0] - 2026-12-11
+
+Public release: sessions drop down on their own on the first hover, stronger dots and a little room between session frames, Teams read behind other windows, notifications wait for an open drop-down.
+
+### Fixed
+
+- Sessions: the first hover over a project's ring drops down only that project's sessions; the other project's no longer flash in first (CL-50).
+- Teams: the Teams app's window is read while another app's window is in front of it, like Google Chat (MT-21).
+- Notifications: a new notification no longer covers a drop-down under the pointer (sessions, AI usage, tasks, a badge's list); it shows once the pointer leaves (PV-78).
+- Sessions: the dots between the AI usage and the sessions are as strong as the lines between sessions (CL-51); a little more room between two sessions' frames (CL-52).
+
 ## [1.45.0] - 2026-12-11
 
 Public release: zips open in the Tray without a Finder window, password zips, folders from the small Tray in the large view, New task always on top with pickers that fit smoothly, new app icon layout.

@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.45 elfogadva** · Utolsó módosítás: 2026-12-11 (v1.45.0)
+> Állapot: **v1.46 elfogadva** · Utolsó módosítás: 2026-12-11 (v1.46.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -556,6 +556,9 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-49 | (hiba, CL-46 módosítása) **Jól látható pöttyök:** a usage és a munkamenetek közti pöttyök ugyanolyan erősnek látszanak, mint a teli vonalak: világosabb szürkék (a kerek pötty kisebb felületet fed, mint a vonal), és egész pontokra kerülnek, hogy 1×-es kijelzőn se mosódjanak halványra. |
 | CL-47 | (hiba, CL-44 és CS-9 javítása) **Elpöccintve elmarad:** egy futó munkamenet felfelé pöccintve akkor is eltűnik, ha a folyamata tovább fut: a futó folyamat nem kerül vissza a helyére „Ready” sorként, és a munkamenet következő lépései (megállás, kérdés) sem hozzák vissza. Csak egy új prompt hozza vissza, vagy a munkamenet vége feledteti. |
 | CL-48 | (hiba, CS-3 javítása) **Háttérből újra dolgozik:** ha egy megállt (zöld pipás vagy háttérben dolgozó) munkamenet új prompt nélkül folytatja a munkát (pl. a háttérfeladata végeztével felébred), a következő keresésnél (10 mp-en belül) újra **dolgozó** állapotú lesz, a lépésével; a következő megállásnál a szokásos módon zöld pipát kap. |
+| CL-50 | (v1.46.0, hiba, CL-40 javítása) **Első hoverre is csak a saját munkamenetek:** ha több projekt karikája áll a notch mellett, az elsőre ráhúzott egér is csak annak a projektnek a munkameneteit nyitja le; a másik projekt munkamenete egy pillanatra sem jelenik meg. |
+| CL-51 | (v1.46.0, hiba, CL-49 javítása) **Erősebb pöttyök a usage és a munkamenetek között:** a pöttyök tényleg erősebb szürkék, mint a teli vonal (a vonal szürkéjének kb. kétszerese, a megnövelt kontraszt beállítást is követve), így ugyanolyan erősnek látszanak, mint a munkamenet-keretek közti teli vonalak. (A CL-49 világosabb szürkéje ugyanarra a fokozatra kerekedett, mint a vonalé.) |
+| CL-52 | (v1.46.0, CL-33 módosítása) **Kis rés a munkamenet-keretek között:** két egymás melletti munkamenet keretei között 2 ponttal nagyobb a rés (4 pont), a köztük futó felső és alsó teli vonal átíveli; a karika ikonja a keretében középen marad, a szélességek nem változnak. |
 
 ---
 
@@ -770,6 +773,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | PV-75 | (v1.2) **Nagy kijelzőn több adat a Wingsben:** ha a kijelző legalább 1800 pt széles (pl. külső monitor), a szárnyak többet mutatnak: Calendar – a következő esemény után még legfeljebb 2 esemény (idő + cím); Notifications – legfeljebb 9 app (5 helyett); Clipboard – oldalanként 5 elem (3 helyett); Tray – 8 fájl (4 helyett); Batteries – 8 eszköz (4 helyett); Stats – 8 eszköz a „+N” előtt (4 helyett); Weather – a jelenlegi idő mellett a következő 6 óra hőmérséklete és a mai max/min. A 2/3-os szélességhatár (PV-4) marad. |
 | PV-76 | (v1.28.1, PV-39 kiterjesztése) **Értesítés vár, amíg az egér a notchon van:** ha a kis értesítések helye *Beside the notch* (PV-66), és az egér a (csukott) notchon áll, a közben érkező értesítés nem ugrik fel; amint az egér elhagyja a notchot, a legfrissebb megjelenik. |
 | PV-77 | (v1.28.1, K-27 kiegészítése) **Join helyhiányban csak kamera:** ha a Join gomb szövege nem fér ki (pl. a notch melletti szárnyon), a gombon csak a kis kamera ikon látszik; hoverre a súgó *Join*. |
+| PV-78 | (v1.46.0, PV-76 kiterjesztése) **Értesítés vár, amíg egy lenyíló nyitva van:** amíg az egér egy notch melletti jelző lenyílóján (munkamenetek, AI-használat, feladatok, naptár…) vagy egy app-jelvény értesítéslistáján áll, az újonnan érkező kis értesítés nem nyílik le és nem takarja el; az egér elvitele után a közben jött legfrissebb jelenik meg. |
 | C-5 | A Beállítások **App badges** és **Notifications** fülén keresőmező szűri az alkalmazások listáját. |
 
 ## 4p. Akkumulátorok (v0.26)
@@ -1820,6 +1824,7 @@ A forrás – mint a Google Chatnél (GW-1…GW-3) – a **bejelentkezett webes 
 | MT-18 | (v1.30.3, MT-3 kiegészítése) **Olvasható ablak nélkül** (az app ablaka bezárva vagy más Space-en nem adja ki a tartalmát): a fülön a Teams app és a webes Teams értesítései állnak (feladó, üzenet, mint eddig), fölöttük: „Open the Teams window to read and answer chats here.” A napló (`teams.log`) a forrást is írja (app vagy böngésző). |
 | MT-19 | (v1.30.4, MT-16 kiegészítése, BP-1c mintájára) **Elrejthető csevegőlista:** a Teams fülön a beszélgetés fejlécében (és a kártyák fölött) a `sidebar.left` gomb elrejti / visszahozza a bal oldali listát; a választás megmarad. Elrejtve csak az **olvasatlan csevegések** látszanak kártyaként (@említések elöl, „Unread” fejléc); egy kártyára kattintva kinyílik az utolsó üzeneteivel és a válaszmezővel (egyszerre egy, mert a Teams egy csevegést mutat; egyetlen kártya magától nyitva), a kártya nyila a listás nézetben nyitja meg. Olvasatlan híján: „No unread Teams chats”. |
 | MT-20 | (v1.31.0, MT-19 kiegészítése, BP-29 mintájára) **Olvasottnak jelölés:** az olvasatlan Teams-kártyán (elrejtett lista) a nyíl előtt ugyanaz a kerek pipa, mint a többi csevegőkártyán (*Mark as read*), a listában az olvasatlan sor jobb kattintásos menüjében *Mark as Read*. A Wingmate a háttérben megnyitja a csevegést a Teamsben (a Teams így jelöli olvasottnak), a kártya azonnal eltűnik, és a következő olvasás megerősíti; visszavonás nincs. A `teams.log` írja a jelölést, vagy ha a csevegés nem nyílt meg. |
+| MT-21 | (v1.46.0, hiba, MT-15 javítása) **Takart Teams ablak is olvasható:** ha a Microsoft Teams app ablaka nyitva van és nincs minimalizálva, a Wingmate akkor is olvassa (csevegések, értesítések), ha egy másik app ablaka előtte áll, mint a Google Chatnél. A Teams oldalát kirajzoló WebView-segédfolyamatnak (`com.microsoft.teams2.helper`) is szól, hogy adja ki a tartalmát. |
 
 ## 4ő++++++++++++++. Spencer-elrendezések és automatikus váltás kijelzők szerint
 
@@ -2460,6 +2465,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.46.0** | Publikus kiadás: első hoverre csak a saját projekt munkamenetei (CL-50), erősebb pöttyök a usage és a munkamenetek között (CL-51), kis rés a munkamenet-keretek között (CL-52), takart Teams ablak is olvasható (MT-21), értesítés vár, amíg egy lenyíló nyitva van (PV-78). |
 | **v1.45.0** | Publikus kiadás: zip kibontása a Tray-ben Finder ablak nélkül, a kibontott mappa a Tray-ben és a nagy nézetben, jelszavas zip a megszokott jelszóablakkal (FT-44…FT-49), mappa a kis nézetből a nagy nézetben (FT-46), New task mindig felül (R-48), a lenyitott dátumválasztó simán kifér (R-47), új app-ikon elrendezés (G-10). |
 | **v1.44.0** | Publikus kiadás: hosszú lefelé húzás saját modullal (N-57), egymodulos swipe-irány választó nélkül, azonnal nyílik (N-56); a megválaszolt Google Chat-kártya nyitva marad (E-52). |
 | **v1.43.0** | Publikus kiadás: Automatizálás „Ha… akkor…” szabályokkal, főkapcsolóval, Quick toggle-lel és jobb oldali gombbal (AU-1…AU-10); harmadik oldalsó swipe-modul (N-55), széles, ikon nélküli nulla-zóna és átmenet a két oldal között (N-52, N-54), villanás nélküli swipe (N-53), háttér nélküli swipe-ikonok (N-50); beszélgetésenként pontos Gmail-szám (GM-20); jól látható pöttyök (CL-49). |

@@ -52,10 +52,13 @@ extension NotchController {
 
 extension NotchController {
     /// Each project's ring drops down its own sessions only (spec CL-37, CL-40).
-    func focusSessionRing(at point: CGPoint, slot: Int, items: [IndicatorItem], layout: IndicatorLayout) {
-        guard case .sessions(let sessions, _, _, _, _) = items[slot] else { return }
+    func sessionRingProject(at point: CGPoint, slot: Int, items: [IndicatorItem], layout: IndicatorLayout) -> String? {
+        guard case .sessions(let sessions, _, _, _, _) = items[slot] else { return nil }
         let start = layout.center(of: slot, notchRect: model.geometry.notchRect) - layout.slotWidths[slot] / 2
-        let id = IndicatorItem.projects(sessions).count > 1 ? IndicatorItem.project(atRingOffset: point.x - start, in: sessions) : nil
+        return IndicatorItem.projects(sessions).count > 1 ? IndicatorItem.project(atRingOffset: point.x - start, in: sessions) : nil
+    }
+
+    func focusSessionRing(_ id: String?) {
         guard model.hoveredSessionProject != id else { return }
         withAnimation(NotchView.quickAnimation) { model.hoveredSessionProject = id }
     }
