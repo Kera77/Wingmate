@@ -329,7 +329,7 @@ of the same project share one frame, so a new conversation in a project does not
 projects, hovering one frame drops down only that project's sessions, with their names and details, and no text
 unfolds beside the frames. To take a session away, hover its row and click the small X at its end, or swipe up
 with two fingers on the drop-down, however many sessions it shows: the session under the pointer goes (the top
-one when the pointer is not on a row), and the next one drops down, so you can swipe several away in a row. A
+one when the pointer is not on a row), and the next one drops down, so you can swipe several away in a row. A session taken away stays away while its Claude Code runs, until you give it a new prompt. A session that goes on working by itself after it stopped (for example when its background task finishes) shows the working dots again within a few seconds. A
 session that has been done (green tick) for ten minutes leaves the list, even if its Claude Code still runs; it comes
 back only when it works again or a new session starts. Sessions waiting for a deploy stay. A new session does not drop the sessions down by itself, only your hover does (turn on
 Drop down when a new session starts in Settings › General › AI usage to have it). A second Claude account can be added in

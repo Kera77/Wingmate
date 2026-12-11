@@ -334,11 +334,23 @@ extension CleanerService {
         }
     }
 
-    /// NSWorkspace's recycle shows the system's password dialog where the Finder would; the
-    /// URLs that reached the Trash come back.
+    /// The system's administrator password dialog moves them to the Trash (NSWorkspace's recycle
+    /// refuses root-owned apps without asking); they come back owned by the user. The URLs that
+    /// left their place come back; Cancel moves none.
     static func recycle(_ urls: [URL]) async -> Set<URL> {
-        await withCheckedContinuation { continuation in
-            NSWorkspace.shared.recycle(urls) { moved, _ in continuation.resume(returning: Set(moved.keys)) }
+        let trash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
+        let stamp = Int(Date().timeIntervalSince1970)
+        let commands = urls.map { url -> String in
+            var dest = trash.appendingPathComponent(url.lastPathComponent)
+            if FileManager.default.fileExists(atPath: dest.path) {
+                let ext = url.pathExtension.isEmpty ? "" : "." + url.pathExtension
+                dest = trash.appendingPathComponent("\(url.deletingPathExtension().lastPathComponent) \(stamp)\(ext)")
+            }
+            let (src, dst) = (AppleScriptRunner.shellQuoted(url.path), AppleScriptRunner.shellQuoted(dest.path))
+            return "mv -n \(src) \(dst) && chown -R \(AppleScriptRunner.shellQuoted(NSUserName())) \(dst)"
         }
+        let source = "do shell script \(AppleScriptRunner.quotedString(commands.joined(separator: "; "))) with administrator privileges"
+        _ = await AppleScriptRunner.run(source, log: "cleaner", what: "password trash") { _ in true }
+        return Set(urls.filter { !FileManager.default.fileExists(atPath: $0.path) })
     }
 }
