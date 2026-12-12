@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.51 elfogadva** · Utolsó módosítás: 2026-12-12 (v1.51.0)
+> Állapot: **v1.52 elfogadva** · Utolsó módosítás: 2026-12-12 (v1.52.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1178,6 +1178,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | GW-44 | (v1.34.1, hiba, GW-41 és GW-43 javítása) **A megnyitott kártya marad, a feladóval:** a Kezdőlapra visszalépett olvasó ablak a megnyitott beszélgetést az újratöltéséig olvasottnak mutatja, pedig a Google nem kapott jelölést; ezért egy kártyát megnyitva az eltűnt a notchból. Az olvasó ablakban jelölés nélkül megnyitott beszélgetés a Wingmate-ben olvasatlan marad, amíg az olvasó ablak újra olvasatlannak nem mutatja (újratöltött), a válaszig vagy a pipáig, legfeljebb 60 mp-ig (utána, ha olvasott, a látható ablakban olvastad). Ha a beolvasott üzenetek közt nincs feladó-fejléc (a csoport kezdete nem látszik), mind az utolsó csoporthoz tartoznak: feladójuk a Kezdőlap-lista utolsó üzenetének feladója (ha nem te vagy). |
 | GW-45 | (v1.36.0, GW-34 módosítása a Google Chat-kártyánál) **Zöld pipa, helyben visszavonható:** a kártya pipájára a kártya a helyén marad, a pipa zöld lesz (folyamatban); újabb kattintás a zöld pipán visszavonja (újra szürke, a Wingmate nem jelöli olvasottnak). Ha a pipa a visszavonási időn (3 mp) át zöld marad, a Wingmate olvasottnak jelöli a beszélgetést és a kártya eltűnik. A *Marked as read* sor a Google Chat-kártyánál megszűnik (a Beeper-kártyán, BP-29, marad). |
 | GW-46 | (v1.36.0, GW-38 kiegészítése) **A Google Chat app letöltése:** *Settings › Chats › Google Chat* első sora a natív Google Chat app telepített és legfrissebb verzióját mutatja (a `Kera77/G-Chat` GitHub-repó legutóbbi release-e), mellette *Download* (nincs telepítve), *Update* (van újabb) vagy kikapcsolt *Up to Date* gomb. A gomb letölti a zipet, ellenőrzi a `SHA256SUMS.txt` szerint és hogy a bundle `local.gchat.GoogleChat`, kilépteti a futó appot, a helyére (vagy az `/Applications` mappába) teszi, és elindítja. Hiba esetén a sor a hibát írja. A G-Chat kiadása: `~/G-Chat/scripts/release.sh <verzió>`. |
+| GW-47 | (v1.52.0, GW-46 javítása) **Friss verzió frissítés után:** a telepített Google Chat app verziója mindig a lemezen lévő `Info.plist`-ből jön, mert a `Bundle` a Wingmate kilépéséig az elsőként olvasott verziót adja vissza; így frissítés után a sor azonnal az új verziót és az *Up to Date* gombot mutatja. |
 
 ## 4ä. AI modul: Claude és ChatGPT (v0.42)
 
@@ -2515,6 +2516,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.52.0** | Publikus kiadás: a Google Chat app frissítése után a beállítások azonnal az új verziót mutatják (GW-47). |
 | **v1.51.0** | Publikus kiadás: üveg a notch két oldalán, minden lenyílón és a menüsor-buborékokon, mindig fekete felső sor (D-62…D-65), Notesban írt jegyzetek szerkesztése parancs nélkül, megnyitáskor live activity nélkül (J-33, J-34), akadás nélküli Switcher (AS-30). |
 | **v1.50.0** | Publikus kiadás: meeting-nézet a Notesban (J-19…J-28), jelölőnégyzetek oda-vissza az Apple Notesszal (J-29…J-32), számváltás húzással és az új szám saját helye (MU-20, MU-21), AI-értesítések a designban (D-60), hosszabb hosszú húzás (N-60), simább nyílás és kevesebb háttérmunka (RF-22, RF-23). |
 | **v1.49.0** | Publikus kiadás: minden lenyíló és a notch mellett álló rész a választott designban (D-58). |

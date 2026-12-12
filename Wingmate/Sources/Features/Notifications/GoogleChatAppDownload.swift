@@ -18,7 +18,12 @@ enum GoogleChatAppDownload {
     }
 
     @MainActor static var installedVersion: String? {
-        installedURL.flatMap { Bundle(url: $0)?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String }
+        installedURL.flatMap(version(ofAppAt:))
+    }
+
+    /// Read from the disk: `Bundle` keeps an app's first version until Wingmate quits (spec GW-47).
+    static func version(ofAppAt app: URL) -> String? {
+        NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist"))?["CFBundleShortVersionString"] as? String
     }
 
     /// The release's version, its zip and its checksums, from GitHub's answer.

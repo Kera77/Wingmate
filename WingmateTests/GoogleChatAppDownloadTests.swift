@@ -15,4 +15,17 @@ struct GoogleChatAppDownloadTests {
         #expect(release.archive.lastPathComponent == "Google-Chat-1.1.zip")
         #expect(GoogleChatAppDownload.release(fromJSON: Data(#"{"tag_name": "v1", "assets": []}"#.utf8)) == nil)
     }
+
+    /// An app replaced while Wingmate runs shows its new version (spec GW-47).
+    @Test func readsTheVersionAgainAfterAnUpdate() throws {
+        let app = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).app")
+        defer { try? FileManager.default.removeItem(at: app) }
+        let contents = app.appendingPathComponent("Contents")
+        for version in ["1.8", "1.10"] {
+            try? FileManager.default.removeItem(at: app)
+            try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
+            try (["CFBundleShortVersionString": version] as NSDictionary).write(to: contents.appendingPathComponent("Info.plist"))
+            #expect(GoogleChatAppDownload.version(ofAppAt: app) == version)
+        }
+    }
 }

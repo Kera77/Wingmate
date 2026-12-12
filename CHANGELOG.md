@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.52.0] - 2026-12-12
+
+Public release: the Google Chat app's version is right after an update.
+
+### Fixed
+
+- Google Chat: after updating the Google Chat app, Settings › Chats shows its new version at once, not the old one with an Update button until Wingmate restarts (GW-47).
+
 ## [1.51.0] - 2026-12-12
 
 Public release: glass everywhere in the glass designs, notes from Apple Notes can be edited, and a smoother window switcher.
