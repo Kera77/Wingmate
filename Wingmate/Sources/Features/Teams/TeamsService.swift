@@ -98,11 +98,11 @@ final class TeamsService {
     }
 
     /// Every 8 s; every 2 s during a meeting, for the microphone (spec MT-6). Not while the Mac is
-    /// locked or its displays sleep, and without a meeting slower on battery (spec RF-9, RF-10).
+    /// locked or its displays sleep (spec RF-9); never slower on battery: it must be quick (spec RF-23).
     private func schedule() {
         timer?.invalidate()
         let interval: TimeInterval = meetingSince == nil ? 8 : 2
-        timer = Poller.start(every: interval, scalesWithPower: meetingSince == nil) { TeamsService.shared.refresh() }
+        timer = Poller.start(every: interval, scalesWithPower: false) { TeamsService.shared.refresh() }
     }
 
     func refresh() {
