@@ -135,6 +135,8 @@ struct BadgePreset: Identifiable, Equatable, Sendable {
 /// An app with unread notifications, as drawn beside the notch (spec B-4).
 struct BadgeItem: Identifiable, Equatable, Sendable {
     static let iconSize: CGFloat = 16
+    /// A system symbol's font size, so it fills the icon's place.
+    static let symbolSize: CGFloat = iconSize * 0.8
     /// Even numbers: the row then sits on whole pixels on non-Retina displays too.
     static let gap: CGFloat = 4
     static let characterWidth: CGFloat = 8

@@ -264,7 +264,9 @@ sums are lighter so they stay readable.
 Your Apple Notes in the notch: All iCloud, always on top, lists every note like in Notes; or pick a folder and a note on the left, or write in the Scratchpad and save it to
 Notes. The Scratchpad's first line is the note's title, written large; after Enter you write normal text.
 Save to Notes puts it in the folder chosen on the left, Save to Folder next to it lets you pick another
-folder. A note you delete in Notes leaves the list too. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.
+folder. Right-click a note and choose Add to Favorites: it then also shows under Favorites at the top of the list, whichever folder is chosen;
+Remove from Favorites takes it away. Favorites are kept in Wingmate only, Apple Notes does not show them. The Favorite notes tile on the Home opens them with one click.
+A note you delete in Notes leaves the list too. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.
 The calendar button at the top right, beside the formatting bar, switches to the meeting view: one low row with the note's name on the
 left and two lines of its text on the right. The same button at the right end of the row brings all notes back, and they stay until the next meeting. Open Notes during a meeting and this view comes
 by itself with a new note named after the meeting; nothing is saved until you write something, and the same meeting always opens the same note. Delete everything you wrote and the note goes to Notes' Recently Deleted when the notch closes. With two meetings at

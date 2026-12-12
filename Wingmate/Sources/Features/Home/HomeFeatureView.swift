@@ -130,6 +130,7 @@ struct HomeFeatureView: View {
         if shown.contains(.claudeUsage) { services.usage.refreshIfStale() }
         if shown.contains(.music) { services.music.refresh() }
         if tiles.contains(.latestNote) || tiles.contains(.quickNote) { services.notes.refreshLatest() }
+        if tiles.contains(.favoriteNotes) { Task { [notes = services.notes] in await notes.refreshFavorites() } }
     }
 
     /// What the grid shows: the saved grid itself while arranging, with a free row below (spec HT-64,

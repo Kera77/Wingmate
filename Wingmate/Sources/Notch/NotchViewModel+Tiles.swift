@@ -18,6 +18,7 @@ extension NotchViewModel {
         if !settings.isSwitchedOn(feature) { settings.visitingFeature = settings.hostFeature(of: feature) }
         tileOpening = TileOpening(tile: tile, feature: feature, anchor: anchor)
         DiagnosticsLog.append("home", "opened tile \(tile.rawValue) → \(feature.rawValue)")
+        if tile == .favoriteNotes { meetingNote.opensWhole = true }
         // Not remembered: the next opening follows the usual rules (spec HT-13).
         select(feature, remember: false, exact: true)
         // The Cleaner tile opens the Cleaner on the Stats (spec TT-10).

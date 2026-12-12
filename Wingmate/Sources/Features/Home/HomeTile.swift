@@ -60,6 +60,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     case upcoming = "reminders.upcoming"
     case remindersToday = "reminders.today"
     case latestNote = "notes.latest"
+    case favoriteNotes = "notes.favorites"
     case todos = "notes.todos"
     case quickNote = "notes.quickNote"
     case lastResult = "calculator.lastResult"
@@ -131,6 +132,7 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
         .upcoming: Info(feature: .reminders, title: "Upcoming", sizes: [.wide, .large], keywords: "tasks due feladat"),
         .remindersToday: Info(feature: .reminders, title: "Today", sizes: [.large, .tall], keywords: "tasks due feladat"),
         .latestNote: Info(feature: .notes, title: "Latest note", sizes: [.wide, .large], keywords: "jegyzet"),
+        .favoriteNotes: Info(feature: .notes, title: "Favorite notes", sizes: [.wide, .tall, .large], keywords: "star kedvenc jegyzet"),
         .todos: Info(feature: .notes, title: "To-dos", sizes: [.tall, .large], keywords: "checklist"),
         .quickNote: Info(feature: .notes, title: "Quick note", sizes: [.wide, .large], keywords: "scratchpad write"),
         .lastResult: Info(feature: .calculator, title: "Last result", sizes: [.small, .wide], keywords: "számológép"),

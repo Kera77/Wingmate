@@ -9,13 +9,14 @@ struct NotesFolder: Decodable, Identifiable, Equatable, Sendable {
     var isAll: Bool { id.hasPrefix("all:") }
 }
 
-struct NoteSummary: Decodable, Identifiable, Equatable, Sendable {
+struct NoteSummary: Codable, Identifiable, Equatable, Sendable {
     let id: String
     let name: String
     /// Milliseconds since 1970.
     let modified: Double
 
     var modifiedDate: Date { Date(timeIntervalSince1970: modified / 1000) }
+    var title: String { name.isEmpty ? "Untitled note" : name }
 }
 
 struct NoteDetail: Decodable, Equatable, Sendable {
@@ -82,6 +83,11 @@ struct NotesBridge: Sendable {
     func notes(inFolder folderID: String) async throws -> [NoteSummary] {
         try await run(Scripts.notes, [folderID] + Array(Self.trashFolderNames), as: [NoteSummary].self)
             .sorted { $0.modified > $1.modified }
+    }
+
+    /// The ones of these notes that are in Notes, outside its trash (spec J-35).
+    func summaries(of ids: [String]) async throws -> [NoteSummary] {
+        try await run(Scripts.summaries, [Self.trashFolderNames.joined(separator: "\n")] + ids, as: [NoteSummary].self)
     }
 
     func latest() async throws -> LatestNote? {
@@ -187,6 +193,24 @@ enum Scripts {
     }
     """
 
+    static let summaries = """
+    function run(argv) {
+      const Notes = Application('Notes');
+      // Fails here without permission; below, a failure only means that one note is gone.
+      Notes.accounts.id();
+      const trash = argv[0].split('\\n');
+      const out = [];
+      argv.slice(1).forEach(function (id) {
+        try {
+          const note = Notes.notes.byId(id);
+          if (trash.indexOf(note.container().name()) >= 0) return;
+          out.push({ id: id, name: note.name(), modified: note.modificationDate().getTime() });
+        } catch (error) {}
+      });
+      return JSON.stringify(out);
+    }
+    """
+
     static let note = """
     function run(argv) {
       const note = Application('Notes').notes.byId(argv[0]);
@@ -278,5 +302,5 @@ enum Scripts {
     }
     """
 
-    static let all = [folders, notes, note, save, create, deleteIfEmpty, show, latest]
+    static let all = [folders, notes, note, save, create, deleteIfEmpty, show, latest, summaries]
 }

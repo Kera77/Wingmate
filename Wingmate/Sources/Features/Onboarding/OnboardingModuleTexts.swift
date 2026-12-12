@@ -19,7 +19,7 @@ enum OnboardingModuleTexts {
         .reminders: "Your Apple Reminders as a quick to-do list. "
             + "Add one with New task at the top of a list; times like “tomorrow 9” set the due date. "
             + "Overdue tasks wait under the closed notch, and the counter turns orange an hour before one is due.",
-        .notes: "Apple Notes in the notch, with formatting and to-do lists. "
+        .notes: "Apple Notes in the notch, with formatting, to-do lists and your favorites on top: right-click a note to add it. "
             + "Jot something down without switching apps; ⇧⌘L turns lines into checkboxes, in Apple Notes too. "
             + "Opened during a meeting, it starts a note named after it.",
         .calculator: "A calculator that is always one hover away. "
