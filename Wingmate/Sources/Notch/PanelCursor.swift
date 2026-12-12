@@ -81,7 +81,7 @@ enum PanelCursor {
     }
 
     /// Hidden or see-through views (a page fading out, a tab kept behind) want nothing.
-    private static func isShown(_ view: NSView) -> Bool {
+    static func isShown(_ view: NSView) -> Bool {
         !view.isHidden && view.alphaValue > 0.01 && (view.layer?.opacity ?? 1) > 0.01
     }
 

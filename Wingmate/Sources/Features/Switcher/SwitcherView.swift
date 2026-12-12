@@ -154,6 +154,43 @@ struct SwitcherView: View {
     }
 }
 
+/// The switcher in the notch, always built and only faded in: the first opening, also after a long
+/// idle time, has nothing left to build while it drops down (spec AS-30).
+struct SwitcherPage: View {
+    var switcher: SwitcherController
+    var model: NotchViewModel
+
+    var body: some View {
+        let isShown = model.showsWindowSwitcher
+        if switcher.settings.isOn || isShown {
+            let size = isShown ? model.openSize : model.fittingSize(of: switcher)
+            SwitcherView(
+                switcher: switcher, settings: switcher.settings, notchHeight: model.geometry.notchSize.height, width: size.width
+            )
+            .frame(width: size.width, height: size.height)
+            .opacity(isShown ? 1 : 0)
+            .allowsHitTesting(isShown)
+            .accessibilityHidden(!isShown)
+            // Unseen it takes no room, so the closed notch's own row stays where it is.
+            .frame(width: isShown ? nil : 0, height: isShown ? nil : 0, alignment: .top)
+        }
+    }
+}
+
+extension NotchViewModel {
+    /// The windows, not the module switcher, and nothing over them.
+    var showsWindowSwitcher: Bool {
+        isShowingSwitcher && !showsModuleSwitcher && !showsTour && whatsNew.isEmpty && editor == nil
+    }
+
+    func fittingSize(of switcher: SwitcherController) -> CGSize {
+        SwitcherLayout.size(
+            count: switcher.items.count, style: switcher.settings.style, scale: switcher.settings.size.scale,
+            notchHeight: geometry.notchSize.height, room: geometry.windowSize
+        )
+    }
+}
+
 /// The switcher's app icons, loaded and drawn once ahead of time, so the list never waits for
 /// them, not even after a long idle time (spec AS-23).
 @MainActor

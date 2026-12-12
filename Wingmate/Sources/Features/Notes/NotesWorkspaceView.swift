@@ -68,7 +68,11 @@ struct NotesWorkspaceView: View {
                 NotesDivider(width: width)
                 editor
             }
-            if store.needsCheckboxHelper { CheckboxHelperStrip(store: store, isActive: isActive) }
+            if store.needsCheckboxHelper {
+                CheckboxHelperStrip(store: store, isActive: isActive)
+            } else if store.readOnlyReason != nil {
+                ReadOnlyStrip(store: store)
+            }
             bottomBar
         }
         .readWidth($width)
@@ -111,8 +115,8 @@ struct NotesWorkspaceView: View {
                 Button("Make editable", action: store.makeListsEditable)
                     .buttonStyle(.bordered)
                     .controlSize(.small)
-                    .help("Turns the list into a to-do list Wingmate can edit (○ / ◉ lines). Apple Notes gets this form "
-                        + "with your first change; its own checkboxes and their ticks are not kept.")
+                    .help("Lets you edit it without real checkboxes: they become circles, or plain bullets when Wingmate "
+                        + "can't tell them apart. Apple Notes gets this form with your first change.")
             }
 
             if store.saveState == .conflict {

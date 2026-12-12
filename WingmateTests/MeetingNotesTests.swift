@@ -78,12 +78,6 @@ struct MeetingNotesTests {
         #expect(!store.canRemoveAsEmpty)
     }
 
-    /// AI apps keep the design with Black notifications on (spec D-60).
-    @Test func aiNotificationsAreNeverBlack() {
-        #expect(!NotificationLook.isAI("com.apple.mail") && !NotificationLook.isAI(nil))
-        #expect(NotificationLook.isAI("com.anthropic.claudefordesktop") && NotificationLook.isAI("com.openai.codex"))
-    }
-
     /// The whole editor, also under a short text, is one text cursor area (spec D-59).
     @Test func theEditorShowsTheTextCursorAllOver() {
         let scroll = RichNoteTextView(usingTextLayoutManager: false).embedInScrollView()

@@ -30,29 +30,6 @@ enum NotchDesign: String, CaseIterable, Sendable {
     }
 }
 
-/// Notifications under the closed notch stay plain black, whatever the design (spec D-28).
-@MainActor
-@Observable
-final class NotificationLook {
-    static let shared = NotificationLook()
-    nonisolated static let blackKey = "blackNotifications"
-
-    var black: Bool {
-        didSet { UserDefaults.standard.set(black, forKey: Self.blackKey) }
-    }
-
-    init() {
-        black = UserDefaults.standard.bool(forKey: Self.blackKey)
-    }
-
-    /// Not the AI apps': their "finished" looks like Wingmate's own notices (spec D-60).
-    func isBlack(app: String?) -> Bool { black && !Self.isAI(app) }
-
-    static func isAI(_ app: String?) -> Bool {
-        AIProvider.allCases.contains { provider in app.map(provider.bundleIdentifiers.contains) ?? false }
-    }
-}
-
 /// The design on displays without a notch (spec D-56) and the glass pill (spec D-57).
 @MainActor
 @Observable
@@ -78,6 +55,16 @@ final class DisplayLook {
     /// The design a display's notch shows.
     func design(_ main: NotchDesign, hasNotch: Bool) -> NotchDesign {
         hasNotch ? main : externalDesign ?? main
+    }
+
+    /// A menu bar panel hangs wholly under the menu bar: with every glass design it is glass all over (spec D-65).
+    func popoverDesign(_ main: NotchDesign, hasNotch: Bool) -> NotchDesign {
+        design(main, hasNotch: hasNotch) == .black ? .black : .glass
+    }
+
+    /// The closed notch may be glass itself: beside the notch, or as a glass pill (spec D-57, D-63).
+    func restsInGlass(_ main: NotchDesign, hasNotch: Bool, style: ExternalNotchStyle) -> Bool {
+        design(main, hasNotch: hasNotch) == .glass && (hasNotch || style == .notch || glassPill)
     }
 }
 

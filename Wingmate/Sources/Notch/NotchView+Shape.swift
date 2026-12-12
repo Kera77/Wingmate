@@ -58,6 +58,12 @@ extension NotchView {
     /// The resting pill in the open panel's liquid glass instead of black (spec D-57).
     var isGlassPill: Bool { isPill && isRestingPill && design == .glass && DisplayLook.shared.glassPill }
 
+    /// Liquid glass: what stands beside the resting notch is glass too, on every display; the bare
+    /// notch stays black (spec D-63). A pill has its own switch (spec D-57).
+    private var hasGlassSides: Bool {
+        !isPill && isRestingPill && design == .glass && collapsedSize.width > geometry.notchSize.width
+    }
+
     /// The gap between a pill and the top edge, and between it and the menu bar's bottom.
     static var pillGap: CGFloat { 3 }
 
@@ -87,11 +93,9 @@ extension NotchView {
         if hud.display != nil { return isGlass }
         if calls.call != nil { return isGlass || calls.isComposing }
         if wingsPeek != nil { return isGlass || wingsTaskHeight > 0 }
-        // Black notifications: the old look, whatever the design (spec D-28).
-        if notifications.peek != nil || devices.current != nil {
-            return !NotificationLook.shared.isBlack(app: notifications.peek?.appIdentifier)
-        }
-        if showsScreenshotPeek || hoveredBadgeHeight != nil || shownNotice != nil { return true }
+        // Whatever hangs under the menu bar's line has the design, with no exception (spec D-62).
+        if notifications.peek != nil || devices.current != nil || showsScreenshotPeek { return true }
+        if hoveredBadgeHeight != nil || shownNotice != nil { return true }
         return labelIndex.map { isGlass || labelHeight(of: $0) > 0 } ?? false
     }
 
@@ -175,7 +179,7 @@ extension NotchView {
 
     private var designFill: some View {
         DesignBackground(
-            design: design, shape: shape, isOpen: showsDesign || isGlassPill, layer: layer,
+            design: design, shape: shape, isOpen: showsDesign || isGlassPill || hasGlassSides, layer: layer,
             // The panel's opacity is for the open panel only (spec D-25): a drop-down under the
             // closed notch (a badge's list, a counter's) and the Wings keep full glass, readable (spec B-20).
             openOpacity: model.isExpanded && !model.isPreview ? settings.panelOpacity : 1,

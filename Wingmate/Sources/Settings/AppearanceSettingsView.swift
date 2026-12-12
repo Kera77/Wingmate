@@ -14,8 +14,6 @@ struct AppearanceSettingsView: View {
                     Text("Design")
                     DesignPicker(selection: $settings.design)
                 }
-                // The old black look for notifications under the notch (spec D-28).
-                Toggle("Black notifications under the notch", isOn: Bindable(NotificationLook.shared).black)
                 SettingsSlider(
                     title: "Open panel opacity", value: $settings.panelOpacity, range: AppSettings.panelOpacityRange, step: 0.05
                 ) { "\(Int(($0 * 100).rounded())) %" }
@@ -125,7 +123,7 @@ struct AppearanceSettingsView: View {
             + "to the wallpaper, and an even black-to-glass fade."
         note += " Liquid glass is the glass of Black to glass all over; Black over glass parts the black top row "
             + "from the glass with a sharp line. What drops down or unfolds from the closed notch has the design "
-            + "too; Black notifications under the notch keeps notifications and connected devices there all black."
+            + "too. With Liquid glass, what stands beside the notch is glass as well."
         note += " Glass pill: with Liquid glass on an external display, the resting pill is clear glass like the menu bar."
         note += " Crisp look (trial): a stronger blur, lighter grey fills, brighter text."
         if #unavailable(macOS 26.0) { note += " Liquid glass needs macOS 26; here a dark blur is used instead." }

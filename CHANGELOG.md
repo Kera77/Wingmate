@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [1.51.0] - 2026-12-12
+
+Public release: glass everywhere in the glass designs, notes from Apple Notes can be edited, and a smoother window switcher.
+
+### Added
+
+- Design: with Liquid glass, what stands beside the resting notch (music, reminders, indicators, badges) is glass too, on every display (D-63). User guide updated.
+
+### Changed
+
+- Design: with Black to glass and Black over glass everything under the menu bar's line is glass; the Black notifications under the notch switch is gone. The open panel's top row is always as black as the closed notch, whatever the panel's opacity (D-62). User guide updated.
+- Design: the menu bar icons' panels (Calculator, Notes, Reminders, AI, Usage) are glass too in the glass designs (D-65). User guide updated.
+- Notes: notes with lists (also indented), links behind words or underlined text can be edited without the Wingmate Checkboxes shortcut and stay real lists and links in Notes; only a table, picture, attachment, a link inside Notes or a password keeps a note read-only. The shortcut runs only to save a note with checkboxes, once after a longer pause or when the note or the notch is left, so its live activity shows far less (J-33). User guide updated.
+
+### Fixed
+
+- Design: after the window or module switcher closes, a closed notch made of glass keeps its glass and frame instead of getting them back half a second later (D-64).
+- Window switcher: the first opening no longer stutters: the list is built ahead, and new previews wait until it has dropped down (AS-30).
+- Notes: opening a note never runs the Wingmate Checkboxes shortcut, so its live activity does not show; under a note that can't be edited a strip says so, with Open in Notes, or Open Settings when only Full Disk Access is missing (J-34). User guide updated.
+
 ## [1.50.0] - 2026-12-12
 
 Public release: notes for your meetings, checkboxes both ways with Apple Notes, track changes with a swipe, and less work in the background.

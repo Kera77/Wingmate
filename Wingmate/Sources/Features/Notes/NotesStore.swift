@@ -50,8 +50,12 @@ final class NotesStore {
     private(set) var convertibleHTML: String?
     /// Its lists are Apple Notes' own and stay that (spec J-31).
     @ObservationIgnored var hasNativeLists = false
+    /// Its checkboxes are written by the helper shortcut, so it is saved less often (spec J-33).
+    @ObservationIgnored var savesByShortcut = false
     /// Read-only only until the helper shortcut is added.
     var needsCheckboxHelper = false
+    /// Read-only only because Notes' file cannot be read (spec J-34).
+    var needsDiskAccess = false
     @ObservationIgnored var checkboxWrite: Task<NoteSaveResult, any Error>?
     private(set) var saveState: SaveState = .idle
     /// The note changed last, for the Wings (spec PV-19).
@@ -165,14 +169,15 @@ final class NotesStore {
                 showDraft()
                 return
             }
-            let native = await checkboxHTML(of: detail)
+            let native = await nativeHTML(of: detail)
             guard selection == .note(id) else { return }
-            hasNativeLists = native != nil
-            readOnlyReason = native == nil ? Self.readOnlyReason(for: detail) : nil
+            hasNativeLists = native != nil && detail.body.contains("<li")
+            savesByShortcut = native?.hasCheckboxes == true && native?.readOnlyReason == nil
+            readOnlyReason = native == nil ? Self.readOnlyReason(for: detail) : native?.readOnlyReason
             let listsOnly = !detail.locked && detail.attachments == 0 && Checklist.hasOnlyLists(html: detail.body)
-            convertibleHTML = listsOnly && native == nil ? detail.body : nil
+            convertibleHTML = native.map { $0.readOnlyReason == nil ? nil : $0.html } ?? (listsOnly ? detail.body : nil)
             // Editable notes keep their formatting; read-only ones are shown as plain text.
-            content = native.map(NativeNote.text(fromHTML:)) ?? (readOnlyReason == nil
+            content = native.map { NativeNote.text(fromHTML: $0.html) } ?? (readOnlyReason == nil
                 ? RichNoteFormat.attributed(fromHTML: detail.body) : RichNoteFormat.plain(detail.text))
             loadedModified = detail.modified
             saveState = .idle
@@ -224,7 +229,10 @@ final class NotesStore {
         guard let html = convertibleHTML, readOnlyReason != nil else { return }
         convertibleHTML = nil
         readOnlyReason = nil
-        content = RichNoteFormat.attributed(fromHTML: Checklist.htmlByConvertingLists(html))
+        needsDiskAccess = false
+        // Its other lists stay lists; the checkboxes keep their ticks when these are known.
+        hasNativeLists = true
+        content = NativeNote.text(fromHTML: Checklist.htmlByConvertingLists(html))
     }
 
     // MARK: - Editing and saving
@@ -239,11 +247,6 @@ final class NotesStore {
         case .note, .meeting:
             scheduleSave()
         }
-    }
-
-    /// Plain text typed in an editor.
-    func edit(_ newText: String) {
-        edit(RichNoteFormat.plain(newText))
     }
 
     private static func draftContent(_ html: String) -> NSAttributedString {
@@ -290,7 +293,7 @@ final class NotesStore {
         saveState = .pending
         saveTask?.cancel()
         saveTask = Task { [weak self] in
-            try? await Task.sleep(for: Self.autosaveDelay)
+            try? await Task.sleep(for: self?.savesByShortcut == true ? Self.shortcutSaveDelay : Self.autosaveDelay)
             guard !Task.isCancelled else { return }
             await self?.save(force: false)
         }
@@ -339,7 +342,9 @@ extension NotesStore {
         readOnlyReason = nil
         convertibleHTML = nil
         hasNativeLists = false
+        savesByShortcut = false
         needsCheckboxHelper = false
+        needsDiskAccess = false
         loadedModified = nil
         saveState = .idle
     }
