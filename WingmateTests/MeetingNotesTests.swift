@@ -109,6 +109,18 @@ struct MeetingNotesTests {
         #expect(!model.isPinned)
     }
 
+    /// A favorite chosen on the Home shows in the whole Notes, only for that opening (spec HT-95).
+    @Test func aFavoriteOpensTheWholeNotesDuringAMeeting() {
+        let model = makeModel(meetings: [event("a", from: 0, to: 2)])
+        model.setExpanded(true)
+        model.select(.home)
+        model.openTile(.favoriteNotes, anchor: .center)
+        #expect(model.currentFeature == .notes && !model.showsMeetingNote)
+        model.select(.home)
+        model.select(.notes)
+        #expect(model.showsMeetingNote)
+    }
+
     /// The unseen neighbours wait until the opening is over, or until the first step (spec RF-22).
     @Test func neighboursAreBuiltAfterTheOpening() {
         let model = makeModel(meetings: [])

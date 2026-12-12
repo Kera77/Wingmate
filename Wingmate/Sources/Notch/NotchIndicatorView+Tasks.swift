@@ -10,7 +10,7 @@ struct TasksCounter: View {
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: "checklist")
-                .font(.notch(size: 11, weight: .semibold))
+                .font(.notch(size: IndicatorLayout.symbolSize, weight: .semibold))
             Text("\(count.count)").numericTransition()
                 .font(.notch(size: 11, weight: .semibold, design: .rounded))
                 .monospacedDigit()

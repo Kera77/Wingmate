@@ -238,6 +238,7 @@ struct TextTileContent: View {
     var body: some View {
         switch tile {
         case .latestNote: latestNote
+        case .favoriteNotes: FavoriteNotesTile(notes: services.notes, size: size)
         case .todos: todos
         case .quickNote:
             VStack(alignment: .leading, spacing: 8) {

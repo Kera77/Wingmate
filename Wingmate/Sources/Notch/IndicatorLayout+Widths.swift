@@ -108,11 +108,11 @@ extension IndicatorLayout {
         if let clock = glance.clock {
             let sample = clock.seconds(at: Date()) >= 3600 ? "0:00:00" : "00:00"
             let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .semibold)
-            width += 13 + 4 + ceil((sample as NSString).size(withAttributes: [.font: font]).width) + 4
+            width += toolsIconWidth + 4 + ceil((sample as NSString).size(withAttributes: [.font: font]).width) + 4
             if glance.more > 0 { width += textWidth("+\(glance.more)", size: 10, weight: .semibold) + 4 }
         }
-        if glance.micMuted { width += 16 }
-        if glance.awake { width += 16 }
+        if glance.micMuted { width += toolsIconWidth + 4 }
+        if glance.awake { width += toolsIconWidth + 4 }
         if glance.awake, glance.awakeUntil != nil { width += awakeLeftWidth + 3 }
         return width + 2
     }
@@ -125,7 +125,11 @@ extension IndicatorLayout {
         return buttons + 4 + textWidth(length, size: 11, weight: .regular) + toolsControlSpacing + 4
     }
 
+    /// The right side's icons: as large as a badge's symbol, in the notch and in a pill (spec CL-56).
+    static let symbolSize: CGFloat = BadgeItem.symbolSize
     static let toolsControlSize: CGFloat = 20
+    /// The countdown's, microphone's and Keep Awake's icon (spec CL-56).
+    static let toolsIconWidth: CGFloat = 18
     static let toolsControlSpacing: CGFloat = 4
 }
 

@@ -12,7 +12,7 @@ struct FocusSlot: View {
     var body: some View {
         Button { FocusModeService.shared.turnOff() } label: {
             Image(systemName: active.mode.symbol)
-                .font(.notch(size: 12, weight: .semibold))
+                .font(.notch(size: IndicatorLayout.symbolSize, weight: .semibold))
                 .foregroundStyle(active.mode.color)
                 .frame(width: IndicatorLayout.focusSlotWidth, height: IndicatorLayout.capsuleHeight)
                 .contentShape(Rectangle())

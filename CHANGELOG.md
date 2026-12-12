@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- Notes: favorite notes: right-click a note › Add to Favorites, and it also shows under Favorites at the top of the list, whichever folder is chosen (J-35). User guide and module description updated.
+- Home: the Favorite notes tile opens a favorite with one click, also during a meeting (HT-95).
+
+### Changed
+
+- Indicators: the icons right of the notch (AI sessions, tasks, Focus, countdown, muted microphone, Keep Awake) are as large as the badges' symbols on the left, in the notch and in a pill (CL-56).
+
 ## [1.52.0] - 2026-12-12
 
 Public release: the Google Chat app's version is right after an update.

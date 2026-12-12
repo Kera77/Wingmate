@@ -11,6 +11,8 @@ struct MeetingNoteState {
     var dismissed: Set<String> = []
     /// Notes shows in the open panel; the view is decided anew each time it comes up.
     var isNotesOpen = false
+    /// Opened from the favorites' tile: the whole Notes with the chosen note, also during a meeting (spec HT-95).
+    var opensWhole = false
     /// The meeting the note is for.
     var event: CalendarEvent?
     /// Resized only until the pointer leaves or the notch closes (spec J-20).
@@ -38,7 +40,9 @@ extension NotchViewModel {
         guard isOpen != meetingNote.isNotesOpen else { return }
         meetingNote.isNotesOpen = isOpen
         if isOpen {
-            setMeetingNote(meetingNote.isManual || ongoingMeetings().contains { !meetingNote.dismissed.contains($0.id) })
+            let whole = meetingNote.opensWhole
+            meetingNote.opensWhole = false
+            setMeetingNote(!whole && (meetingNote.isManual || ongoingMeetings().contains { !meetingNote.dismissed.contains($0.id) }))
         } else {
             // Only the Wings opened: they close when the pointer leaves.
             if isPreview, pinnedBy == .notes { isPinned = false }

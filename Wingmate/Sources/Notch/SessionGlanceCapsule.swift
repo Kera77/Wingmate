@@ -105,10 +105,10 @@ struct SessionGlanceCapsule: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         } else if symbol == "ellipsis" {
-            let dot = (diameter >= 18 ? 3 : 2) as CGFloat
-            HStack(spacing: dot / 1.5) { ForEach(0..<3, id: \.self) { _ in Circle().frame(width: dot, height: dot) } }
+            // 16 points wide, like a badge's icon (spec CL-56).
+            HStack(spacing: 2) { ForEach(0..<3, id: \.self) { _ in Circle().frame(width: 4, height: 4) } }
         } else {
-            Image(systemName: symbol).font(.notch(size: 10, weight: .bold))
+            Image(systemName: symbol).font(.notch(size: IndicatorLayout.symbolSize, weight: .semibold))
         }
     }
 

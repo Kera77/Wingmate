@@ -248,21 +248,44 @@ private struct NotesSidebar: View {
                         action: store.selectDraft
                     )
                     clipboardButton
-                    ForEach(store.notes) { note in
-                        row(
-                            title: note.name.isEmpty ? "Untitled note" : note.name,
-                            subtitle: note.modifiedDate.formatted(.relative(presentation: .named)),
-                            symbol: nil,
-                            isSelected: store.selection == .note(note.id)
-                        ) {
-                            store.selectNote(note.id)
-                        }
+                    if !store.favorites.notes.isEmpty {
+                        header("Favorites")
+                        ForEach(store.favorites.notes) { noteRow($0, symbol: "star.fill") }
+                        header("Notes")
                     }
+                    ForEach(store.notes) { noteRow($0, symbol: nil) }
                 }
             }
             .scrollIndicators(.never)
         }
         .padding(.trailing, 8)
+    }
+
+    private func header(_ title: String) -> some View {
+        Text(title)
+            .font(.notch(size: 10, weight: .semibold))
+            .foregroundStyle(Color.white.level(0.45))
+            .padding(.horizontal, 8)
+            .padding(.top, 6)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// A right click adds it to the favorites on top, or takes it away (spec J-35).
+    private func noteRow(_ note: NoteSummary, symbol: String?) -> some View {
+        let isFavorite = store.favorites.contains(note.id)
+        return row(
+            title: note.title,
+            subtitle: note.modifiedDate.formatted(.relative(presentation: .named)),
+            symbol: symbol,
+            isSelected: store.selection == .note(note.id)
+        ) {
+            store.selectNote(note.id)
+        }
+        .contextMenu {
+            Button(isFavorite ? "Remove from Favorites" : "Add to Favorites", systemImage: isFavorite ? "star.slash" : "star") {
+                withAnimation(Motion.quick) { store.favorites.toggle(note) }
+            }
+        }
     }
 
     /// The clipboard's text into the scratchpad (spec J-13).

@@ -76,6 +76,7 @@ final class NotesStore {
     }
 
     let bridge = NotesBridge()
+    let favorites: NoteFavorites
     private let defaults: UserDefaults
     /// The local draft as HTML (formatting included).
     @ObservationIgnored private var draftHTML: String {
@@ -91,6 +92,7 @@ final class NotesStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        favorites = NoteFavorites(defaults: defaults)
         // Older versions kept the draft as plain text.
         let draft = defaults.string(forKey: Key.draftHTML)
             ?? defaults.string(forKey: Key.draft).map { NoteHTML.html(fromPlainText: $0) } ?? ""
@@ -223,18 +225,6 @@ final class NotesStore {
         }
     }
 
-    /// Makes a note with Apple Notes lists editable: the list items become to-do items. Notes
-    /// gets the new form with the first edit.
-    func makeListsEditable() {
-        guard let html = convertibleHTML, readOnlyReason != nil else { return }
-        convertibleHTML = nil
-        readOnlyReason = nil
-        needsDiskAccess = false
-        // Its other lists stay lists; the checkboxes keep their ticks when these are known.
-        hasNativeLists = true
-        content = NativeNote.text(fromHTML: Checklist.htmlByConvertingLists(html))
-    }
-
     // MARK: - Editing and saving
 
     /// Text typed or formatted in an editor.
@@ -329,6 +319,18 @@ extension NotesStore {
     func retry() {
         access = .unknown
         Task { await reload() }
+    }
+
+    /// Makes a note with Apple Notes lists editable: the list items become to-do items. Notes
+    /// gets the new form with the first edit.
+    func makeListsEditable() {
+        guard let html = convertibleHTML, readOnlyReason != nil else { return }
+        convertibleHTML = nil
+        readOnlyReason = nil
+        needsDiskAccess = false
+        // Its other lists stay lists; the checkboxes keep their ticks when these are known.
+        hasNativeLists = true
+        content = NativeNote.text(fromHTML: Checklist.htmlByConvertingLists(html))
     }
 
     func showDraft() {

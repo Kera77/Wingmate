@@ -58,6 +58,7 @@ extension NotesStore {
         guard access == .ready else { return }
         let listed = Set(notes.map(\.id))
         await loadNotes()
+        await refreshFavorites(listed: true)
         // The open note left the list: deleted in Notes, so the scratchpad opens instead.
         if case .note(let id) = selection, listed.contains(id), !notes.contains(where: { $0.id == id }),
            saveState != .pending, saveState != .saving {

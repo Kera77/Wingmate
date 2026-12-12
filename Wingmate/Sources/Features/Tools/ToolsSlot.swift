@@ -10,9 +10,9 @@ struct ToolsSlot: View {
         HStack(spacing: 4) {
             if let clock = glance.clock {
                 Image(systemName: clock.symbol)
-                    .font(.notch(size: 11, weight: .semibold))
+                    .font(.notch(size: IndicatorLayout.symbolSize, weight: .semibold))
                     .foregroundStyle(color(clock.tint))
-                    .frame(width: 13)
+                    .frame(width: IndicatorLayout.toolsIconWidth)
                 Text(ClockText.text(clock.seconds(at: now), tenths: false))
                     .font(.notch(size: 11, weight: .semibold))
                     .monospacedDigit()
@@ -27,15 +27,15 @@ struct ToolsSlot: View {
             }
             if glance.micMuted {
                 Image(systemName: "mic.slash.fill")
-                    .font(.notch(size: 11, weight: .semibold))
+                    .font(.notch(size: IndicatorLayout.symbolSize, weight: .semibold))
                     .foregroundStyle(Theme.red)
-                    .frame(width: 12)
+                    .frame(width: IndicatorLayout.toolsIconWidth)
             }
             if glance.awake {
                 Image(systemName: "cup.and.saucer.fill")
-                    .font(.notch(size: 10, weight: .semibold))
+                    .font(.notch(size: IndicatorLayout.symbolSize, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.85))
-                    .frame(width: 12)
+                    .frame(width: IndicatorLayout.toolsIconWidth)
                 if let until = glance.awakeUntil {
                     // What is left, at least every 15 seconds (spec KA-5).
                     TimelineView(.periodic(from: .now, by: 15)) { context in
