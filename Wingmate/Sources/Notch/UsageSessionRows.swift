@@ -245,12 +245,13 @@ extension NotchIndicatorView {
         case .sessions(let sessions, let unfolded, let codex, let limit, _):
             let all = IndicatorItem.sessionRings(sessions, codex: codex, now: now)
             let rings = IndicatorItem.shownRings(all, limit: limit)
+            let joined = IndicatorItem.sessionsJoinedToUsage(items)
             SessionGlanceCapsule(
                 rings: rings, hidden: all.count - rings.count,
                 text: IndicatorLayout.sessionsGlanceText(sessions, codex: codex, now: now), unfolded: unfolded,
-                now: now, usageGap: followsFoldedUsage ? IndicatorLayout.spacing : nil
+                now: now, joinsUsage: joined != nil
             )
-            .frame(width: item.slotWidth, height: ringDiameter, alignment: .leading)
+            .frame(width: joined.map { IndicatorLayout.slotWidths(items)[$0] } ?? item.slotWidth, height: ringDiameter, alignment: .leading)
         default:
             EmptyView()
         }
@@ -260,16 +261,8 @@ extension NotchIndicatorView {
     var sessionInPill: Bool {
         let shown = items.filter { $0.slotWidth > 0 }
         guard let usage = shown.firstIndex(where: { if case .usage = $0 { true } else { false } }),
-              shown.indices.contains(usage + 1) else { return false }
-        return IndicatorLayout.claudePillWidth(shown[usage + 1]) > 0
-    }
-
-    /// The usage stands right before the sessions, not unfolded: their capsules are joined (spec CL-34).
-    var followsFoldedUsage: Bool {
-        let shown = items.filter { $0.slotWidth > 0 }
-        guard let index = shown.firstIndex(where: { if case .sessions = $0 { true } else { false } }), index > 0,
-              case .usage(_, let unfolded) = shown[index - 1] else { return false }
-        return !unfolded
+              shown.indices.contains(usage + 1), case .sessions(let sessions, _, _, _, _) = shown[usage + 1] else { return false }
+        return !sessions.isEmpty
     }
 
     /// Hovering the ring shows only the usage, hovering the state beside it the sessions (spec CS-28).
