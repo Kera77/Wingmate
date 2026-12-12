@@ -344,13 +344,13 @@ session and comes back with the next one. In Wings, the AI tab shows the session
 percentage on the left and the weekly limit on the right.
 Beside the closed notch the AI looks like a meeting countdown: the usage number sits in a small capsule
 whose outline fills clockwise from the top as the usage grows. Right after it, every running Claude Code
-session (in Terminal, VS Code or the Claude app) has a frame of its own, the sessions with a deploy first, one after the other with its icon in its colour (dots while working, a question mark when it
+session (in Terminal, VS Code or the Claude app) has a half circle of its own that comes out from behind the one before it, the sessions with a deploy first, one after the other with its icon in its colour (dots while working, a question mark when it
 asks, a raised hand when it needs you, a green tick for two minutes once the work is done). If the session
 changed files and no deploy of that project has finished since, it shows a white box instead of the green
 tick ("Ready · not deployed") until the session is closed or a deploy finishes; while such a session is open
 the pill stays. When the frames do not fit before the menu bar's icons, the last ones wait behind a "+"
-with their number; hover it to see them all. When two AIs are in use, each number has its own capsule, Claude's right before its session.
-The capsules side by side are joined by the same thin grey line at the top and bottom; between the usage and the sessions it is a dotted grey line, like a deploy's dots. Hover the number to see
+with their number, the last half circle; hover it to see them all. When two AIs are in use, each number has its own capsule, Claude's right before its session.
+The usage and the sessions share the same thin grey line; dots show only the steps of a deploy. Hover the number to see
 your limits: the session and the weekly limit, how much is used and when it resets; in Wings it widens to
 the right instead, with the session's and the week's usage and the reset time. While a deploy runs, the
 icon becomes the step it is on (for example 5/7) with one mark per step on the right half of its frame,

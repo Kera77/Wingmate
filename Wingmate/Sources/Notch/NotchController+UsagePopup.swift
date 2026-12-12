@@ -55,7 +55,10 @@ extension NotchController {
     func sessionRingProject(at point: CGPoint, slot: Int, items: [IndicatorItem], layout: IndicatorLayout) -> String? {
         guard case .sessions(let sessions, _, _, _, _) = items[slot] else { return nil }
         let start = layout.center(of: slot, notchRect: model.geometry.notchRect) - layout.slotWidths[slot] / 2
-        return IndicatorItem.projects(sessions).count > 1 ? IndicatorItem.project(atRingOffset: point.x - start, in: sessions) : nil
+        guard IndicatorItem.projects(sessions).count > 1 else { return nil }
+        return IndicatorItem.project(
+            atRingOffset: point.x - start, in: sessions, joined: IndicatorItem.sessionsJoinedToUsage(items) == slot
+        )
     }
 
     func focusSessionRing(_ id: String?) {

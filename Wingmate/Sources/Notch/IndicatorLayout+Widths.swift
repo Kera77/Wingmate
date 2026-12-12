@@ -236,13 +236,6 @@ extension IndicatorLayout {
         return codex.map { "ChatGPT · " + deployGlanceText($0, now: now, counted: false) } ?? ""
     }
 
-    /// The Claude session's part of the AI pill: its icon and unfolded text, not a Codex pill (spec CL-29).
-    static func claudePillWidth(_ item: IndicatorItem) -> CGFloat {
-        guard case .sessions(let sessions, let unfolded, let codex, let limit, _) = item,
-              IndicatorItem.currentSession(sessions) != nil else { return 0 }
-        return sessionGlanceWidth(sessions, unfolded: unfolded, codex: codex, limit: limit) - (codex == nil ? 0 : extraRingWidth)
-    }
-
     /// The rings, and the text while unfolded (spec CL-25, CS-32).
     static func sessionGlanceWidth(
         _ sessions: [ClaudeSession], unfolded: Bool = false, codex: DeployProgress? = nil, limit: Int? = nil, now: Date = Date()
@@ -250,17 +243,50 @@ extension IndicatorLayout {
         let all = IndicatorItem.sessionRings(sessions, codex: codex, now: now)
         let rings = IndicatorItem.shownRings(all, limit: limit)
         guard !rings.isEmpty else { return 0 }
-        let chip = rings.count < all.count ? sessionChipGap + overflowChipWidth : 0
         // With several rings nothing unfolds beside them: each ring drops its own session down (spec CL-37).
         let text = unfolded && all.count == 1
             ? textWidth(sessionsGlanceText(sessions, codex: codex, now: now), size: SessionGlanceCapsule.textSize, weight: .semibold)
-                + 2 + SessionGlanceCapsule.textEnd
+                + SessionGlanceCapsule.textEnd
             : 0
-        return ringsWidth(rings.count) + text + chip
+        let more = rings.count < all.count ? moreSegmentWidth(all.count - rings.count) : 0
+        // A point on each side, as around the usage's capsule.
+        return rings.reduce(0) { $0 + segmentWidth($1, now: now) } + text + more + 2
     }
 
-    /// The gap before the sessions' "+" (spec CL-36).
-    static let sessionChipGap: CGFloat = 4
+    /// From the neighbour's line to its own: what it holds, 4 points on each side and the line (spec CL-57).
+    /// A deploy has room for its longest count from the start, so the row stands still while it runs.
+    static func segmentWidth(_ ring: SessionGlanceCapsule.Ring, now: Date = Date()) -> CGFloat {
+        guard let deploy = ring.deploy, SessionGlanceCapsule.steps(deploy, now: now) != nil else { return iconSegmentWidth }
+        let digits = String(repeating: "0", count: String(deploy.stepCount).count)
+        return max(textWidth("\(digits)/\(digits)", size: 11, weight: .semibold) + segmentMargins, iconSegmentWidth)
+    }
+
+    /// "+2 ›" (spec CL-36).
+    static func moreSegmentWidth(_ count: Int) -> CGFloat {
+        textWidth("+\(count)", size: 11, weight: .semibold) + 8 + segmentMargins
+    }
+
+    static let iconSegmentWidth: CGFloat = 24
+    private static let segmentMargins: CGFloat = 2 * 4 + AIPillFrame.lineWidth
+    /// From the sessions' place back to the line of the usage's capsule before it: the gap and a point (spec CL-57).
+    static let usageJoin: CGFloat = spacing + 1
+
+    /// Each item's width; the sessions start at the usage's line, not at their own place (spec CL-57).
+    static func slotWidths(_ items: [IndicatorItem]) -> [CGFloat] {
+        var widths = items.map(\.slotWidth)
+        if let index = IndicatorItem.sessionsJoinedToUsage(items) { widths[index] -= usageJoin + 1 }
+        return widths
+    }
+}
+
+extension IndicatorItem {
+    /// The sessions' index when the usage stands right before them, not unfolded (spec CL-34, CL-57).
+    static func sessionsJoinedToUsage(_ items: [IndicatorItem]) -> Int? {
+        let shown = items.indices.filter { items[$0].slotWidth > 0 }
+        guard let place = shown.firstIndex(where: { if case .sessions = items[$0] { true } else { false } }), place > 0,
+              case .usage(_, false) = items[shown[place - 1]] else { return nil }
+        return shown[place]
+    }
 }
 
 extension IndicatorItem {
@@ -293,13 +319,14 @@ extension IndicatorItem {
     }
 
     /// The project of the ring `offset` points into the sessions' slot, all rings shown; nil past
-    /// the Claude rings (a Codex ring) (spec CL-37, CL-40).
-    static func project(atRingOffset offset: CGFloat, in sessions: [ClaudeSession]) -> String? {
-        guard offset >= 0 else { return nil }
-        let ring = offset < IndicatorLayout.ringSlotWidth
-            ? 0 : 1 + Int((offset - IndicatorLayout.ringSlotWidth) / IndicatorLayout.extraRingWidth)
-        let projects = projects(sessions)
-        return projects.indices.contains(ring) ? projects[ring] : nil
+    /// the Claude rings (a Codex ring) (spec CL-37, CL-40). `joined`: the first one starts at the usage's line.
+    static func project(atRingOffset offset: CGFloat, in sessions: [ClaudeSession], joined: Bool = false, now: Date = Date()) -> String? {
+        var end = joined ? -IndicatorLayout.usageJoin : 1
+        for (project, ring) in zip(projects(sessions), sessionRings(sessions, codex: nil, now: now)) {
+            end += IndicatorLayout.segmentWidth(ring, now: now)
+            if offset <= end { return project }
+        }
+        return nil
     }
 
     /// The drop-down a new session opened shows only that session's project (spec CL-41).
