@@ -29,6 +29,23 @@ struct NotesCursorTests {
         #expect(cursor(at: line + 40) === NSCursor.iBeam)
     }
 
+    /// Arrow over a circle and everywhere over a read-only note (spec J-29, J-30).
+    @Test func theCircleAndAReadOnlyNoteHaveTheArrow() throws {
+        let view = RichNoteTextView(usingTextLayoutManager: false)
+        view.frame = NSRect(x: 0, y: 0, width: 300, height: 100)
+        view.textStorage?.setAttributedString(RichNoteFormat.plain("○ milk and bread"))
+        let layout = try #require(view.layoutManager)
+        let container = try #require(view.textContainer)
+        let circle = layout.boundingRect(forGlyphRange: NSRange(location: 0, length: 1), in: container)
+        let onCircle = NSPoint(x: circle.midX + view.textContainerOrigin.x, y: circle.midY + view.textContainerOrigin.y)
+        let onText = NSPoint(x: onCircle.x + 60, y: onCircle.y)
+        #expect(view.panelCursor(at: onCircle) === NSCursor.arrow)
+        #expect(view.panelCursor(at: onText) === NSCursor.iBeam)
+        view.isReadOnly = true
+        #expect(view.panelCursor(at: onText) === NSCursor.arrow)
+        #expect(!PanelCursor.isEditableText(view.embedInScrollView()))
+    }
+
     /// A container that does not clip never hides the zone in it, one that clips does (spec D-61).
     @Test func onlyClippingContainersCutTheZone() {
         let panel = NotchPanel(contentRect: NSRect(x: 0, y: 0, width: 100, height: 100))

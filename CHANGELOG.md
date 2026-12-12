@@ -2,9 +2,14 @@
 
 ## [Unreleased]
 
+## [1.50.0] - 2026-12-12
+
+Public release: notes for your meetings, checkboxes both ways with Apple Notes, track changes with a swipe, and less work in the background.
+
 ### Added
 
 - Notes: a meeting view, one low row with the note's name and two lines of its text, from a button beside the formatting bar. Opened during a meeting, Notes shows it by itself with a new note named after the meeting, saved only once something is written, and removed again when it is emptied (J-26); with several meetings at once the name is a menu to choose from. It keeps the notch open, and an enlarged view goes back to its low size when the pointer leaves (J-19…J-22). Tour text and user guide updated.
+- Notes: the checkboxes and lists of Apple Notes can be edited and ticked in Wingmate, and Wingmate's to-dos become real checkboxes in Notes, through a shortcut added once (J-31). Settings › Modules › Notes checkboxes adds it, and a thin strip offers it on a note that needs it (J-32). User guide updated.
 - Settings › Calendar › Meeting notes: the Notes folder for each calendar's meetings (J-23).
 - Music: over the player that drops down from the cover a sideways swipe changes the track, left the next, right the previous (MU-20). User guide updated.
 - Music: New track can stand beside the notch on its own: Pop up, Beside the notch or Off (MU-21). User guide updated.
@@ -19,6 +24,7 @@
 
 ### Fixed
 
+- Notes: a note with an emoji is not loaded into the editor again at every refresh; over a read-only note the pointer is steadily the arrow (J-29), also over the circles of to-do items (J-30).
 - Notes: the pointer over the text is steadily the text cursor, without flicking to the arrow (D-59); the resize cursor shows over the line between the list and the text (D-61).
 - Notch: opening is smooth again, most of all for Notes: only the shown module is built while the notch opens, its unseen neighbours after it (RF-22).
 - Performance: much less work in the background while a Claude Code session runs and the mouse moves; sessions' transcripts, sound apps, free disk space and Teams are looked at only when needed (RF-23).

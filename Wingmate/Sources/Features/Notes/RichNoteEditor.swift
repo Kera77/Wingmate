@@ -28,7 +28,7 @@ final class RichNoteController {
 }
 
 /// Text view with Apple Notes' formatting shortcuts (spec J-11).
-final class RichNoteTextView: EditingTextView {
+final class RichNoteTextView: EditingTextView, PanelCursorProviding {
     /// ⇧⌘ with these keys sets the paragraph style.
     private static let paragraphKeys: [String: RichNoteFormat.ParagraphStyle] = [
         "t": .title, "h": .heading, "j": .subheading, "b": .body
@@ -55,6 +55,18 @@ final class RichNoteTextView: EditingTextView {
         return true
     }
 
+    /// The arrow over a circle to click and over a read-only note (spec J-29, J-30).
+    func panelCursor(at point: NSPoint) -> NSCursor? {
+        isReadOnly || isEditable && Checklist.markerLine(at: point, in: self) != nil ? .arrow : .iBeam
+    }
+
+    /// Outside the notch (the menu bar's panel) the text view sets its own cursor first.
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        guard !(window is NotchPanel), panelCursor(at: convert(event.locationInWindow, from: nil)) === NSCursor.arrow else { return }
+        NSCursor.arrow.set()
+    }
+
     /// A click on an item's circle checks or unchecks it (spec J-12).
     override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
@@ -75,6 +87,7 @@ final class RichNoteTextView: EditingTextView {
 struct RichNoteEditor: NSViewRepresentable {
     @Binding var content: NSAttributedString
     var isEditable = true
+    var isReadOnly = false
     var placeholder: String?
     var caretColor: NSColor = .white
     /// The first line is typed as a title, the next ones as body text (spec J-17).
@@ -95,7 +108,9 @@ struct RichNoteEditor: NSViewRepresentable {
         textView.textContainer?.widthTracksTextView = true
         textView.placeholder = placeholder
         textView.isEditable = isEditable
+        textView.isReadOnly = isReadOnly
         textView.textStorage?.setAttributedString(content)
+        context.coordinator.shown = content
         textView.typingAttributes = RichNoteFormat.baseAttributes
         textView.delegate = context.coordinator
         controller.textView = textView
@@ -108,12 +123,15 @@ struct RichNoteEditor: NSViewRepresentable {
         guard let textView = scrollView.documentView as? RichNoteTextView else { return }
         controller.textView = textView
         if textView.isEditable != isEditable { textView.isEditable = isEditable }
+        textView.isReadOnly = isReadOnly
         if textView.placeholder != placeholder {
             textView.placeholder = placeholder
             textView.needsDisplay = true
         }
-        // Another editor or a reload changed the text.
-        if !textView.attributedString().isEqual(to: content) {
+        // Another editor or a reload changed the text. Not compared with the text view's own text: it swaps
+        // the font of emoji, so that never equals the note and the text was put back all the time (spec J-29).
+        if context.coordinator.shown?.isEqual(to: content) != true {
+            context.coordinator.shown = content
             let selection = textView.selectedRange()
             textView.textStorage?.setAttributedString(content)
             // An empty text has no style of its own: not the previous note's title (spec J-24).
@@ -128,6 +146,8 @@ struct RichNoteEditor: NSViewRepresentable {
     final class Coordinator: NSObject, NSTextViewDelegate {
         var content: Binding<NSAttributedString>
         var titlesFirstLine = false
+        /// What the text view shows, as it was given or typed.
+        var shown: NSAttributedString?
 
         init(content: Binding<NSAttributedString>) {
             self.content = content
@@ -167,7 +187,9 @@ struct RichNoteEditor: NSViewRepresentable {
                 storage.endEditing()
             }
             setTypingStyle(textView)
-            content.wrappedValue = NSAttributedString(attributedString: textView.attributedString())
+            let typed = NSAttributedString(attributedString: textView.attributedString())
+            shown = typed
+            content.wrappedValue = typed
         }
     }
 }

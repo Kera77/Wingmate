@@ -99,4 +99,14 @@ extension NotesStore {
             NSWorkspace.shared.open(url)
         }
     }
+
+    /// Text from the clipboard or another app's selection, added to the end of the scratchpad,
+    /// which is then shown (spec J-13).
+    func addToScratchpad(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        keepInScratchpad(trimmed)
+        // Showing the scratchpad loads the new text with it.
+        selectDraft()
+    }
 }

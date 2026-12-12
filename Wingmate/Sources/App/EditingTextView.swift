@@ -5,6 +5,8 @@ import SwiftUI
 /// focus on appearance.
 class EditingTextView: NSTextView {
     var placeholder: String?
+    /// Never takes typing (not just while it loads): the pointer over it stays the arrow (spec J-29).
+    var isReadOnly = false
     var placeholderFont: NSFont = .systemFont(ofSize: 14)
 
     /// Wingmate has no main menu, so the usual Edit shortcuts would not reach the text view.

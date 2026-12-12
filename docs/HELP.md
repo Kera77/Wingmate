@@ -272,6 +272,10 @@ once, click the name on the left to choose which one the note is for. The view k
 from its bottom right corner; it goes back to its low size when the pointer leaves it. In Settings › Calendar › Meeting notes
 you choose the Notes folder for each calendar's meetings; without a choice they go to the default Notes folder.
 Drag the line between the names and the text to show more of either side.
+Checkboxes work both ways with Apple Notes. This needs the free Wingmate Checkboxes shortcut and macOS 26 or later: add it in
+Settings › Modules › Notes checkboxes, or with Add Shortcut… in the strip shown under a note that needs it. In the Shortcuts app press Add Shortcut, then Always Allow when macOS asks; this is needed once. From then on you can edit such notes and tick their boxes here, and
+what you make with ⇧⌘L is a real checkbox in Notes. Boxes show as circles here. A note with indented lists, links behind words,
+tables, pictures or attachments, or with underlined text next to a list, can only be read here. If you underline text in a note with checkboxes, Notes gets circles instead of boxes.
 
 ### Reminders
 Your Apple Reminders as a to-do list. New task is always the first row of a list, so you never scroll
