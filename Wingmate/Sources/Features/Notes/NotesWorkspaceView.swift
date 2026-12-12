@@ -234,6 +234,8 @@ struct NotesWorkspaceView: View {
 /// Folder picker, the draft, and the notes of the selected folder.
 private struct NotesSidebar: View {
     var store: NotesStore
+    @AppStorage("folded.notes.favorites") private var foldsFavorites = false
+    @AppStorage("folded.notes.list") private var foldsNotes = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -247,27 +249,28 @@ private struct NotesSidebar: View {
                         isSelected: store.selection == .draft,
                         action: store.selectDraft
                     )
-                    clipboardButton
                     if !store.favorites.notes.isEmpty {
-                        header("Favorites")
-                        ForEach(store.favorites.notes) { noteRow($0, symbol: "star.fill") }
-                        header("Notes")
+                        FoldingHeader(title: "Favorites", isFolded: $foldsFavorites)
+                            .padding(.horizontal, 8)
+                            .padding(.top, 6)
+                        if !foldsFavorites {
+                            // Its own identity: the same note is also in the list below, and a lazy
+                            // stack leaves one of two rows with the same one empty (spec J-35).
+                            ForEach(store.favorites.notes, id: \.favoriteRowID) { noteRow($0, symbol: "star.fill") }
+                        }
+                        FoldingHeader(title: "Notes", isFolded: $foldsNotes)
+                            .padding(.horizontal, 8)
+                            .padding(.top, 6)
                     }
-                    ForEach(store.notes) { noteRow($0, symbol: nil) }
+                    // Without favorites there is no title to unfold it with.
+                    if !foldsNotes || store.favorites.notes.isEmpty {
+                        ForEach(store.notes) { noteRow($0, symbol: nil) }
+                    }
                 }
             }
             .scrollIndicators(.never)
         }
         .padding(.trailing, 8)
-    }
-
-    private func header(_ title: String) -> some View {
-        Text(title)
-            .font(.notch(size: 10, weight: .semibold))
-            .foregroundStyle(Color.white.level(0.45))
-            .padding(.horizontal, 8)
-            .padding(.top, 6)
-            .accessibilityAddTraits(.isHeader)
     }
 
     /// A right click adds it to the favorites on top, or takes it away (spec J-35).
@@ -286,22 +289,6 @@ private struct NotesSidebar: View {
                 withAnimation(Motion.quick) { store.favorites.toggle(note) }
             }
         }
-    }
-
-    /// The clipboard's text into the scratchpad (spec J-13).
-    private var clipboardButton: some View {
-        Button {
-            if let text = NSPasteboard.general.string(forType: .string) { store.addToScratchpad(text) }
-        } label: {
-            Label("Paste as Note", systemImage: "doc.on.clipboard")
-                .font(.notch(size: 11, weight: .medium))
-                .foregroundStyle(Color.white.level(0.7))
-                .padding(.horizontal, 8)
-                .frame(height: 22)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.notch)
-        .help("Add the clipboard's text to the scratchpad")
     }
 
     private var folderMenu: some View {

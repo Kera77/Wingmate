@@ -41,6 +41,11 @@ final class NoteFavorites {
     }
 }
 
+extension NoteSummary {
+    /// Its row under Favorites, told apart from its row in the folder's list (spec J-35).
+    var favoriteRowID: String { "favorite." + id }
+}
+
 extension NotesStore {
     /// Renamed or deleted in Notes, also in a folder not listed now. A failed look-up changes nothing.
     /// - Parameter listed: the loaded list is fresh, so only the favorites outside it are asked for.

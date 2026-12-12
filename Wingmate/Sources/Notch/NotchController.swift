@@ -78,8 +78,8 @@ final class NotchController {
     /// A notice beside the notch was just put away: the icons under it wait (spec PV-59).
     var indicatorHoverPausedUntil: Date?
     var wasExpanded = false, keyboardBackPending = false
-    /// Openings, and a keyboard hand-over on its way (dropped if the panel opened again, spec N-32).
-    var openings = 0, keyboardBackInFlight = false
+    /// Openings, a keyboard hand-over on its way (dropped if the panel opened again, spec N-32), and where typing stood (F-22).
+    var openings = 0, keyboardBackInFlight = false, typingPlace: TypingPlace?
     /// The pointer is on the notice under the notch: its X can be clicked (spec CN-5b).
     var isOverNotice = false
     /// The pointer is on a small notice beside the closed notch in Wings mode (spec PV-38).

@@ -53,4 +53,11 @@ struct FocusTests {
         #expect(!FocusRules.isCoveredByFocused(target: beside, focusedWindow: 1, in: windows))
         #expect(!FocusRules.isCoveredByFocused(target: behind, focusedWindow: nil, in: windows))
     }
+
+    /// Spec F-22, N-32: a typing module left open lets go; one opened again meanwhile keeps the keys.
+    @Test func onlyAPanelThatAskedAgainKeepsTheKeys() {
+        #expect(!NotchController.reclaimsKeys(wantedBefore: true, wantsNow: true))
+        #expect(NotchController.reclaimsKeys(wantedBefore: false, wantsNow: true))
+        #expect(!NotchController.reclaimsKeys(wantedBefore: false, wantsNow: false))
+    }
 }

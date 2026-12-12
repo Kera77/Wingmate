@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [1.54.0] - 2026-12-12
+
+Public release: lists in modules fold, the keyboard follows the mouse off an open notch, and a smoother notch after new messages.
+
+### Added
+
+- Lists in modules fold: a click on Favorites or Notes (Notes), Favorites (AI), Favourites or Locations (large Tray), Recent or All shortcuts (Shortcuts) hides or shows that part, and it stays so (D-66). User guide and module description updated.
+
+### Fixed
+
+- Notes: a favorite note shows both under Favorites and in its folder's list; its second row was empty (J-35).
+- Keyboard: with a typing module open (e.g. Notes, pinned), the window under the pointer, or the one clicked, gets the keyboard; back on the notch, typing goes on where it stood (F-22).
+
+- Notch: opening Notes, scrolling its list and everything else in the notch no longer stutters for five minutes after a new message: the pulsing badge redrew the whole notch on every frame (B-21).
+- Badges: when the Dock does not answer for a moment, the badges shown no longer pulse as new (B-21).
+- Notes: opening it again leaves an unchanged note as it is, without loading it during the opening (J-36).
+
+### Removed
+
+- Notes: Paste as Note (J-13).
+
 ## [1.53.0] - 2026-12-12
 
 Public release: favorite notes, calmer and evenly sized AI sessions and icons beside the notch, no keychain password after updates.

@@ -265,7 +265,7 @@ Your Apple Notes in the notch: All iCloud, always on top, lists every note like 
 Notes. The Scratchpad's first line is the note's title, written large; after Enter you write normal text.
 Save to Notes puts it in the folder chosen on the left, Save to Folder next to it lets you pick another
 folder. Right-click a note and choose Add to Favorites: it then also shows under Favorites at the top of the list, whichever folder is chosen;
-Remove from Favorites takes it away. Favorites are kept in Wingmate only, Apple Notes does not show them. The Favorite notes tile on the Home opens them with one click.
+Remove from Favorites takes it away. Favorites are kept in Wingmate only, Apple Notes does not show them. Click the title Favorites or Notes to fold that part of the list, again to unfold it. The Favorite notes tile on the Home opens them with one click.
 A note you delete in Notes leaves the list too. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.
 The calendar button at the top right, beside the formatting bar, switches to the meeting view: one low row with the note's name on the
 left and two lines of its text on the right. The same button at the right end of the row brings all notes back, and they stay until the next meeting. Open Notes during a meeting and this view comes
@@ -315,7 +315,7 @@ the list moves on to your other open tasks, or closes if none are left.
   field too). The microphone starts dictation.
 - Under each answer: Copy, Insert (pastes it into the front app) and a star for Favorites.
 - ⌃⌥A opens the AI from anywhere, ready to type.
-- The list on the left: search, pin (right-click), favorites. The terminal button continues a chat
+- The list on the left: search, pin (right-click), favorites (click the title Favorites to fold them). The terminal button continues a chat
   in Claude Code or Codex in Terminal.
 - Wingmate Help (the i on the right of the header, before the templates, which unfolds to the left
   with "Ask how Wingmate works" when you point at it, the i before the gear in the top row, or Ask about Wingmate in the templates) answers
@@ -444,7 +444,7 @@ The enlarge button at the right end of the Tray's tabs turns the Tray into a sma
 panel (the same button there brings the small Tray back, and the choice is kept). On the left are the
 Tray, Screenshots and your attached folders, then Favourites, the same list as the Finder's sidebar
 (a change in either shows in the other), and Locations: iCloud Drive, your home folder and the Trash.
-Click the + at the right of Favourites to pick folders to add, or right-click a folder › Add to
+Click the title Favourites or Locations to fold that part. Click the + at the right of Favourites to pick folders to add, or right-click a folder › Add to
 Favourites; right-click a favourite › Remove from Favourites. The first time the Trash is listed,
 macOS may ask to let Wingmate use the Finder. Drag a folder onto that list to attach it. Double-click a folder to open it, a file to
 open the file. Double-click a folder in the small Tray and it opens here too, never in a Finder window.
@@ -587,6 +587,8 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   (Settings › Focus). A window that lies behind the one you are typing in and overlaps it does not
   take the keyboard; click it to switch. While a password AutoFill pop-up is open, the keyboard stays
   where it is, so the pop-up does not close; click to move elsewhere.
+  An open notch takes part too, also pinned: point at another window and it gets the keyboard, point at
+  the notch again and you go on typing where you were.
 - Window snapping (Settings › Switcher › Window snapping, off by default; needs Accessibility):
   drag a window by its title to the left or right edge for half the screen, to a corner for a
   quarter, to the top to fill it; a preview shows where it lands. Dragged away it gets its size back.

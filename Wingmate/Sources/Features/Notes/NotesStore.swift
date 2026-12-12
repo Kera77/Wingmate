@@ -139,7 +139,7 @@ final class NotesStore {
             await loadNotes()
             // Refresh the open note unless it has unsaved edits.
             if case .note(let id) = selection, saveState != .pending, saveState != .saving {
-                await loadNote(id)
+                await loadNote(id, refreshing: true)
             }
         } catch {
             handle(error)
@@ -159,20 +159,24 @@ final class NotesStore {
         }
     }
 
-    func loadNote(_ id: String) async {
-        isLoadingNote = true
+    /// - Parameter refreshing: the note shows already and is only looked at again: it stays as it is,
+    ///   editable and without a spinner, unless it changed in Notes (spec J-36).
+    func loadNote(_ id: String, refreshing: Bool = false) async {
+        let refreshing = refreshing && loadedModified != nil
+        isLoadingNote = !refreshing
         defer { isLoadingNote = false }
         await checkboxWriteEnded()
         do {
             let detail = try await bridge.note(id)
-            guard selection == .note(id) else { return }
+            guard selection == .note(id), !refreshing || !hasUnsavedEdits else { return }
             // Deleted in Notes: in its trash, so not offered any more (spec J-15).
             if let folder = detail.folder, NotesBridge.trashFolderNames.contains(folder) {
                 showDraft()
                 return
             }
+            if refreshing, isUnchanged(detail) { return }
             let native = await nativeHTML(of: detail)
-            guard selection == .note(id) else { return }
+            guard selection == .note(id), !refreshing || !hasUnsavedEdits else { return }
             hasNativeLists = native != nil && detail.body.contains("<li")
             savesByShortcut = native?.hasCheckboxes == true && native?.readOnlyReason == nil
             readOnlyReason = native == nil ? Self.readOnlyReason(for: detail) : native?.readOnlyReason
@@ -184,7 +188,7 @@ final class NotesStore {
             loadedModified = detail.modified
             saveState = .idle
         } catch {
-            guard selection == .note(id) else { return }
+            guard selection == .note(id), !refreshing || !hasUnsavedEdits else { return }
             // Deleted or moved in Notes: fall back to the draft.
             showDraft()
             saveState = .failed("Can't open the note: \(error)")
@@ -361,12 +365,6 @@ extension NotesStore {
         guard case .note(let id) = selection else { return }
         saveTask?.cancel()
         Task { await loadNote(id) }
-    }
-
-    /// After a conflict: replace the version in Notes with the text here.
-    func overwriteNotes() {
-        saveTask?.cancel()
-        Task { await save(force: true) }
     }
 
     /// Puts the store into a loaded state without talking to Notes (tests, previews).
