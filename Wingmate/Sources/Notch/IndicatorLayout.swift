@@ -285,7 +285,7 @@ struct IndicatorLayout: Equatable {
     init(items: [IndicatorItem], badges: [BadgeItem] = [], overflow: Bool = false, hidesIcons: Bool = false) {
         let slots = hidesIcons ? [] : IndicatorItem.iconSlots(for: items)
         self.init(
-            slotWidths: items.map(\.slotWidth), iconSlots: slots, iconWidths: slots.map { items[$0].iconWidth },
+            slotWidths: Self.slotWidths(items), iconSlots: slots, iconWidths: slots.map { items[$0].iconWidth },
             badgeWidths: badges.map(\.width), overflow: overflow
         )
     }

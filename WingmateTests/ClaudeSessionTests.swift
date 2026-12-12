@@ -162,8 +162,9 @@ struct ClaudeSessionTests {
         // Each ring drops down only its own project's sessions (spec CL-37, CL-40).
         let ids = [idle, other, busy]
         #expect(IndicatorItem.project(atRingOffset: 1, in: ids) == "A")
-        #expect(IndicatorItem.project(atRingOffset: IndicatorLayout.ringSlotWidth + 1, in: ids) == "B")
-        #expect(IndicatorItem.project(atRingOffset: IndicatorLayout.ringSlotWidth + IndicatorLayout.extraRingWidth + 1, in: ids) == "C")
+        #expect(IndicatorItem.project(atRingOffset: IndicatorLayout.iconSegmentWidth + 3, in: ids) == "B")
+        #expect(IndicatorItem.project(atRingOffset: 2 * IndicatorLayout.iconSegmentWidth + 3, in: ids) == "C")
+        #expect(IndicatorItem.project(atRingOffset: 2 * IndicatorLayout.iconSegmentWidth, in: ids, joined: true) == "C")
         #expect(IndicatorItem.project(atRingOffset: 500, in: ids) == nil)
         #expect(IndicatorItem.focused(ids, on: "B").map(\.id) == ["b"])
         #expect(IndicatorItem.focused(ids, on: nil).count == 3)

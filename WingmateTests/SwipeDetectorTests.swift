@@ -181,23 +181,14 @@ struct SpaceSwipeAndSessionGlanceTests {
         let now = Date()
         let session = ClaudeSession(id: "a", project: "Wingmate", state: .working, since: now, lastEvent: now)
         let folded = IndicatorLayout.sessionGlanceWidth([session], now: now)
-        #expect(folded == IndicatorLayout.ringSlotWidth)
+        #expect(folded == IndicatorLayout.iconSegmentWidth + 2)
         #expect(IndicatorLayout.sessionGlanceWidth([session], unfolded: true, now: now) > folded + 20)
         let items = IndicatorItem.unfoldingUsage([.sessions([session])], hovered: 0, wings: false)
         #expect(items == [.sessions([session], unfolded: true)])
         // A Codex deploy gets its own ring after the session's (spec CL-27).
         let codex = DeployProgress(project: "Other", started: now, updated: now)
-        #expect(IndicatorLayout.sessionGlanceWidth([session], codex: codex, now: now) == IndicatorLayout.ringsWidth(2))
+        #expect(IndicatorLayout.sessionGlanceWidth([session], codex: codex, now: now) == folded + IndicatorLayout.iconSegmentWidth)
         #expect(IndicatorItem.items(meetings: [], usage: nil, codexDeploy: codex) == [.sessions([], codex: codex)])
-    }
-
-    @Test func theAIPillHoldsOnlyClaudesPart() {
-        let now = Date()
-        let session = ClaudeSession(id: "a", project: "Wingmate", state: .working, since: now, lastEvent: now)
-        let codex = DeployProgress(project: "Other", started: now, updated: now)
-        // The Codex deploy has its own small pill (spec CL-29); without a Claude session nothing is in the shared one.
-        #expect(IndicatorLayout.claudePillWidth(.sessions([session], codex: codex)) == IndicatorLayout.ringSlotWidth)
-        #expect(IndicatorLayout.claudePillWidth(.sessions([], codex: codex)) == 0)
     }
 
     @Test func theSessionsTextStaysInsideItsFrame() {
@@ -206,11 +197,37 @@ struct SpaceSwipeAndSessionGlanceTests {
         let session = ClaudeSession(id: "a", project: "Wingmate", state: .working, since: now, lastEvent: now)
         let text = IndicatorLayout.textWidth(session.state.title, size: SessionGlanceCapsule.textSize, weight: .semibold)
         let width = IndicatorLayout.sessionGlanceWidth([session], unfolded: true, now: now)
-        #expect(width >= IndicatorLayout.ringSlotWidth + 2 + text + SessionGlanceCapsule.textEnd)
+        #expect(width >= IndicatorLayout.iconSegmentWidth + 2 + text + SessionGlanceCapsule.textEnd)
         // The usage unfolds beside a session too.
         let limits = [UsageLimit(id: "five_hour", title: "Session", utilization: 82, resetsAt: nil)]
         let items = IndicatorItem.unfoldingUsage([.usage(limits), .sessions([session])], hovered: 0, wings: true)
         #expect(items[0] == .usage(limits, unfolded: true))
+    }
+
+    @Test func theSessionsComeOutFromBehindTheUsage() {
+        // The first session starts at the usage's line, its frame as wide as what it holds (spec CL-57).
+        let now = Date()
+        let session = ClaudeSession(id: "a", project: "Wingmate", state: .working, since: now, lastEvent: now)
+        let usage = IndicatorItem.usage([UsageLimit(id: "five_hour", title: "Session", utilization: 42, resetsAt: nil)])
+        let alone = IndicatorLayout.slotWidths([.sessions([session])])[0]
+        let joined = IndicatorLayout.slotWidths([usage, .sessions([session])])
+        #expect(joined == [IndicatorLayout.ringSlotWidth, alone - IndicatorLayout.usageJoin - 1])
+        // The usage unfolded: the sessions stand apart, closed on the left.
+        guard case .usage(let limits, _) = usage else { return #expect(Bool(false)) }
+        #expect(IndicatorLayout.slotWidths([.usage(limits, unfolded: true), .sessions([session])])[1] == alone)
+        // A long deploy is wider, and as wide at step 9 as at step 10.
+        var deploy = DeployProgress(project: "W", started: now, updated: now)
+        deploy.stepNames = (1...3).map { "Step \($0)" }
+        deploy.step = 2
+        let short = IndicatorLayout.segmentWidth(.init(deploy: deploy), now: now)
+        deploy.stepNames = (1...12).map { "Step \($0)" }
+        deploy.step = 9
+        let nine = IndicatorLayout.segmentWidth(.init(deploy: deploy), now: now)
+        deploy.step = 10
+        #expect(short > IndicatorLayout.iconSegmentWidth && nine > short)
+        #expect(IndicatorLayout.segmentWidth(.init(deploy: deploy), now: now) == nine)
+        // Many steps' arc reaches past the half circle; few stay on it.
+        #expect(DeployDots.overhang(count: 3, radius: 10) == 0 && DeployDots.overhang(count: 12, radius: 10) > 0)
     }
 
     @Test func deployDotsRunDownTheRightHalfApart() {

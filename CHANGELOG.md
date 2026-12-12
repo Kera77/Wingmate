@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- AI usage: each session beside the notch is a half circle coming out from behind the usage capsule or the session before it, in the same solid grey line; dots show only a deploy's steps. Every frame is as wide as what it holds, so a long step count is never shrunk (CL-57). User guide updated.
+
 ## [1.52.0] - 2026-12-12
 
 Public release: the Google Chat app's version is right after an update.
