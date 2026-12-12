@@ -13,7 +13,7 @@ extension ClaudeSessionService {
     func wakeStopped() {
         for session in sessions where [.finished, .background].contains(session.state) {
             guard let path = session.transcript,
-                  let written = (try? FileManager.default.attributesOfItem(atPath: path))?[.modificationDate] as? Date,
+                  let written = ClaudeSessionActivity.lastWritten(path),
                   written > session.lastEvent.addingTimeInterval(5)
             else { continue }
             Task { [weak self] in

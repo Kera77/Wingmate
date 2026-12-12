@@ -117,8 +117,8 @@ extension NotchController {
     private func isOnRowBeside(_ point: CGPoint) -> Bool {
         if model.hoveredBadge != nil || model.hoveredIndicator != nil { return true }
         let notch = model.geometry.notchRect
-        // Far below the notch there is no row: no need to lay it out.
-        guard point.y >= notch.minY - IndicatorLayout.labelHeight else { return false }
+        // Far from the notch there is no row: no need to lay it out.
+        guard isNearRow(point) else { return false }
         let row = collapsedRow().layout.rect(notchRect: notch, labelHeight: nil)
         return row.contains(point) && !notch.contains(point)
     }

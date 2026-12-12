@@ -24,6 +24,8 @@ extension WhatsNew {
         WhatsNewSection(title: "Fixes", symbol: "wrench.and.screwdriver", items: [
             WhatsNewItem(symbol: "speedometer", title: "Smoother opening",
                          text: "The notch opens without stuttering, most of all on Notes."),
+            WhatsNewItem(symbol: "leaf", title: "Lighter on your Mac",
+                         text: "Wingmate uses less processor power while Claude Code works and the mouse moves."),
             WhatsNewItem(symbol: "character.cursor.ibeam", title: "Steady pointer in Notes",
                          text: "The text cursor no longer flickers over a note.")
         ])

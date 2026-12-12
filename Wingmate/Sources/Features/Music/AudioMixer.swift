@@ -37,6 +37,8 @@ final class AudioMixer {
     @ObservationIgnored private var taps: [String: Running] = [:]
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var viewers = 0
+    /// The sound clients, the devices and the output at the last look.
+    @ObservationIgnored private var lastLists: [AudioObjectID] = []
     /// Tap keys that failed, so a missing permission is not retried every second.
     @ObservationIgnored private var failed: Set<String> = []
 
@@ -96,7 +98,17 @@ final class AudioMixer {
     private func reschedule() {
         let interval: TimeInterval? = viewers > 0 ? 1 : settings.isEmpty ? nil : 3
         timer?.invalidate()
-        timer = interval.map { RepeatingTimer.start(every: $0) { [weak self] in self?.refresh() } }
+        timer = interval.map { RepeatingTimer.start(every: $0) { [weak self] in self?.look() } }
+    }
+
+    /// Unseen, only new sound clients or devices matter: their names are not asked for while the lists are the same (spec RF-23).
+    private func look() {
+        let system = AudioObjectID(kAudioObjectSystemObject)
+        let lists = AudioProperty.objects(system, kAudioHardwarePropertyProcessObjectList)
+            + AudioProperty.objects(system, kAudioHardwarePropertyDevices) + [SoundOutputs.current ?? 0]
+        guard viewers > 0 || lists != lastLists else { return }
+        lastLists = lists
+        refresh()
     }
 
     func refresh() {

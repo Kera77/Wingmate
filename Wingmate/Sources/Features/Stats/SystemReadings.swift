@@ -105,18 +105,10 @@ enum SystemReadings {
         var written: UInt64
     }
 
-    static func disk() -> Disk {
-        let keys: Set<URLResourceKey> = [
-            .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey, .volumeTotalCapacityKey
-        ]
-        let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: keys)
-        // Some volumes (e.g. virtual machines) give 0 for "important usage": the plain free space then.
-        let important = values?.volumeAvailableCapacityForImportantUsage ?? 0
-        var disk = Disk(
-            free: important > 0 ? important : Int64(values?.volumeAvailableCapacity ?? 0),
-            total: Int64(values?.volumeTotalCapacity ?? 0),
-            read: 0, written: 0
-        )
+    /// - Parameter known: an earlier reading whose free space is kept: macOS takes long to work it out.
+    static func disk(keepingSpaceOf known: Disk? = nil) -> Disk {
+        var disk = known ?? space()
+        (disk.read, disk.written) = (0, 0)
         var iterator = io_iterator_t()
         guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOBlockStorageDriver"), &iterator) == KERN_SUCCESS
         else { return disk }
@@ -129,5 +121,19 @@ enum SystemReadings {
             disk.written += (statistics?["Bytes (Write)"] as? NSNumber)?.uint64Value ?? 0
         }
         return disk
+    }
+
+    private static func space() -> Disk {
+        let keys: Set<URLResourceKey> = [
+            .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey, .volumeTotalCapacityKey
+        ]
+        let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: keys)
+        // Some volumes (e.g. virtual machines) give 0 for "important usage": the plain free space then.
+        let important = values?.volumeAvailableCapacityForImportantUsage ?? 0
+        return Disk(
+            free: important > 0 ? important : Int64(values?.volumeAvailableCapacity ?? 0),
+            total: Int64(values?.volumeTotalCapacity ?? 0),
+            read: 0, written: 0
+        )
     }
 }
