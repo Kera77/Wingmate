@@ -55,15 +55,13 @@ struct LevelRing: View {
 /// (spec CL-31): done green, running blue and pulsing, waiting grey, failed red. They are the AI
 /// pill's right end; with many steps the arc reaches past the half, and only then do they shrink.
 /// Once deployed all green for two seconds, then they fade into a grey end; a failure's red stays a
-/// minute or until the session is hovered.
+/// minute or until the session is hovered. Hidden, the frame's own line takes their place (spec CL-57).
 struct DeployDots: View {
     let deploy: DeployProgress
     /// The circle the dots sit on.
     let diameter: CGFloat
     /// Hovered: a failure's dots are taken away.
     var seen = false
-    /// A grey half circle in their place while they are hidden: the pill's end (spec CL-31).
-    var cap = true
 
     @State private var pulse = false
 
@@ -84,16 +82,9 @@ struct DeployDots: View {
             let phase = deploy.phase(now: context.date)
             let states = deploy.lines(now: context.date).filter { !$0.isRun }.map(\.state)
             let shown = Self.isShown(deploy, now: context.date, seen: seen)
-            ZStack {
-                if cap {
-                    HalfRing(right: true)
-                        .stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth)
-                        .frame(width: 2 * radius, height: 2 * radius)
-                        .opacity(shown ? 0 : 1)
-                }
-                dots(states, phase: phase).opacity(shown ? 1 : 0)
-            }
-            .animation(.easeOut(duration: 0.8), value: shown)
+            dots(states, phase: phase)
+                .opacity(shown ? 1 : 0)
+                .animation(.easeOut(duration: 0.8), value: shown)
         }
         .frame(width: diameter, height: diameter)
         .onAppear {
@@ -147,22 +138,15 @@ struct DeployDots: View {
         }
     }
 
+    /// How far left of the half circle many steps' arc reaches; the frame's lines stop there (spec CL-57).
+    static func overhang(count: Int, radius: CGFloat) -> CGFloat {
+        guard let first = marks(count: count, radius: radius, thickness: 3).first else { return 0 }
+        let past = -(first.middle - first.length / 2) - .pi / 2
+        return past > 0 ? radius * CGFloat(sin(min(past, .pi / 2))) : 0
+    }
+
     static func color(_ state: DeployProgress.StepState, phase: DeployProgress.Phase) -> Color {
         if phase == .stalled, state == .running { return Color.white.level(0.45) }
         return DeployStepBar.color(state)
-    }
-}
-
-/// The right or the left half of a circle, drawn from the top (spec CL-31).
-struct HalfRing: Shape {
-    var right: Bool
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.addArc(
-            center: CGPoint(x: rect.midX, y: rect.midY), radius: min(rect.width, rect.height) / 2,
-            startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: !right
-        )
-        return path
     }
 }
