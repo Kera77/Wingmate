@@ -207,11 +207,9 @@ extension NotchView {
             )
         } else if model.showsModuleSwitcher, let switcher {
             ModuleSwitcherView(switcher: switcher.modules, notchHeight: geometry.notchSize.height, width: model.openSize.width)
-        } else if model.isShowingSwitcher, let switcher {
-            SwitcherView(
-                switcher: switcher, settings: switcher.settings, notchHeight: geometry.notchSize.height,
-                width: model.openSize.width
-            )
+        } else if model.isShowingSwitcher {
+            // `SwitcherPage` stands here, built ahead (spec AS-30).
+            Color.clear
         } else if model.isShowingClipboardPicker {
             ClipboardPickerView(picker: clipboardPicker, store: clipboard, notchHeight: geometry.notchSize.height)
         } else if model.isPreview {

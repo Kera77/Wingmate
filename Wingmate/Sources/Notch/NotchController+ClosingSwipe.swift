@@ -35,6 +35,8 @@ extension NotchController {
     }
 
     private static func scrollsDown(in view: NSView, at point: NSPoint) -> Bool {
+        // Not the switcher kept ready unseen (spec AS-30).
+        guard PanelCursor.isShown(view) else { return false }
         if let scroll = view as? NSScrollView, !scroll.isHiddenOrHasHiddenAncestor, !scroll.isAtEnd,
            scroll.convert(scroll.bounds, to: nil).contains(point) { return true }
         return view.subviews.contains { scrollsDown(in: $0, at: point) }

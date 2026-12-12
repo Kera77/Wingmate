@@ -71,4 +71,30 @@ struct DesignTests {
         let blue = NSColor(srgbRed: 0, green: 0.478, blue: 1, alpha: 1)
         #expect(AccentContrast.readable(blue) == blue)
     }
+
+    /// Glass at rest only where the closed notch is glass itself (spec D-57, D-63, D-64).
+    @MainActor @Test func theNotchRestsInGlassOnlyWithLiquidGlass() {
+        let look = DisplayLook.shared
+        let kept = (look.externalDesign, look.glassPill)
+        defer { (look.externalDesign, look.glassPill) = kept }
+        look.externalDesign = nil
+        look.glassPill = false
+        #expect(look.restsInGlass(.glass, hasNotch: true, style: .notch))
+        #expect(!look.restsInGlass(.split, hasNotch: true, style: .notch))
+        #expect(!look.restsInGlass(.glass, hasNotch: false, style: .pill))
+        look.glassPill = true
+        #expect(look.restsInGlass(.glass, hasNotch: false, style: .pill))
+        #expect(look.restsInGlass(.glass, hasNotch: false, style: .notch))
+    }
+
+    /// The menu bar panels are glass with every glass design, as their display has it (spec D-65).
+    @MainActor @Test func menuBarPanelsAreGlassInTheGlassDesigns() {
+        let look = DisplayLook.shared
+        let kept = look.externalDesign
+        defer { look.externalDesign = kept }
+        look.externalDesign = .black
+        #expect([.glass, .blend, .split].allSatisfy { look.popoverDesign($0, hasNotch: true) == .glass })
+        #expect(look.popoverDesign(.black, hasNotch: true) == .black)
+        #expect(look.popoverDesign(.glass, hasNotch: false) == .black)
+    }
 }

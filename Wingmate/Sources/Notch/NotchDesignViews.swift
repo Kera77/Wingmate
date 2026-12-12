@@ -198,10 +198,10 @@ struct DesignBackground<S: Shape>: View {
                     shape.fill(LinearGradient(colors: [.clear, .white.level(0.045)], startPoint: .top, endPoint: .bottom))
                         .opacity(isOpen ? open : 0)
                 }
+                // As black as the closed notch, also while it opens and whatever the panel's opacity (spec D-62).
                 if let fade = Self.topFade(design: design, isPeek: isPeek) {
                     shape.fill(solid)
                         .mask { blackTopMask(fade: fade) }
-                        .opacity(glass ? open : 0)
                 }
                 if design == .split {
                     SplitLine(topRow: topRow)
@@ -295,11 +295,26 @@ struct RimLight<S: Shape>: View {
 /// The glass behind a menu bar panel, in the window under it (spec D-4, D-6).
 struct PopoverGlassLayer: View {
     var state: MenuBarPanelState
-    @Environment(\.notchDesign) private var design
+    var settings: AppSettings
 
     var body: some View {
-        DesignBackground(design: design, shape: PopoverShape(arrowX: state.arrowX), layer: .glass)
-            .padding(1)
+        DesignBackground(
+            design: DisplayLook.shared.popoverDesign(settings.design, hasNotch: state.hasNotch),
+            shape: PopoverShape(arrowX: state.arrowX), layer: .glass,
+            glassTint: WallpaperTone.shared.tint(for: state.screenFrame),
+            glassAccent: settings.glassAccent, accentStrength: settings.glassAccentStrength
+        )
+        .padding(1)
+    }
+}
+
+/// Gives a menu bar panel's content the design of the display it stands on, followed live (spec D-65).
+struct PopoverDesign: ViewModifier {
+    var state: MenuBarPanelState
+    var settings: AppSettings
+
+    func body(content: Content) -> some View {
+        content.environment(\.notchDesign, DisplayLook.shared.popoverDesign(settings.design, hasNotch: state.hasNotch))
     }
 }
 

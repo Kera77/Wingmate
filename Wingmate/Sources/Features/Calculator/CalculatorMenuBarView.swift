@@ -10,6 +10,9 @@ final class MenuBarPanelState {
     var didCopy = false
     /// Horizontal position of the arrow tip inside the panel.
     var arrowX: CGFloat = 0
+    /// The display the panel stands on: its design and wallpaper (spec D-65).
+    var screenFrame = CGRect.zero
+    var hasNotch = false
 }
 
 /// Popover outline: rounded rectangle with an arrow on its top edge.

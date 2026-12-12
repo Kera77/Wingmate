@@ -67,6 +67,11 @@ extension NotesStore {
 }
 
 extension NotesStore {
+    /// Plain text typed in an editor.
+    func edit(_ newText: String) {
+        edit(RichNoteFormat.plain(newText))
+    }
+
     /// What is wrong with the open note, or why it cannot be edited; nil when all is well (spec J-27).
     var notice: (text: String, isProblem: Bool)? {
         if let readOnlyReason { return (readOnlyReason, false) }

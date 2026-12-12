@@ -294,12 +294,7 @@ extension NotchController {
     func showSwitcher(_ switcher: SwitcherController) {
         guard !callIsShown else { return }
         hideStrip()
-        let settings = switcher.settings
-        let room = CGSize(width: model.geometry.windowSize.width, height: model.geometry.windowSize.height)
-        let size = SwitcherLayout.size(
-            count: switcher.items.count, style: settings.style, scale: settings.size.scale,
-            notchHeight: model.geometry.notchSize.height, room: room
-        )
+        let size = model.fittingSize(of: switcher)
         let wasShown = model.isShowingSwitcher
         if !model.isExpanded { expand(animation: Self.switcherAnimation) }
         isHeldOpen = true
@@ -354,8 +349,13 @@ extension NotchController {
     }
 
     func hideSwitcher() {
-        // The glass goes at once, before the panel draws in (spec AS-18).
-        withAnimation(.easeOut(duration: 0.06)) { model.hidesGlass = true }
+        // The glass goes at once, before the panel draws in (spec AS-18); not when the closed notch is
+        // glass itself: it stood there without its frame until the glass came back (spec D-64).
+        let geometry = model.geometry
+        let staysGlass = DisplayLook.shared.restsInGlass(
+            settings.design, hasNotch: geometry.hasPhysicalNotch, style: settings.externalStyle
+        )
+        withAnimation(.easeOut(duration: 0.06)) { model.hidesGlass = !staysGlass }
         withAnimation(Self.animation) { model.setSwitcher(false) }
         collapse()
         // Hidden only while the switcher moves: left hidden, a badge's list under the closed notch

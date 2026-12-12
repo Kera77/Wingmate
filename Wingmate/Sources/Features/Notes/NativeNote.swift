@@ -1,35 +1,12 @@
 import AppKit
 
-/// A note with Apple Notes' own checkboxes and lists, both ways (spec J-31): its HTML plus the body
-/// text of Shortcuts, which shows the boxes, becomes the editor's lines; those become Markdown,
+/// A note with Apple Notes' own checkboxes and lists, both ways (spec J-31): its HTML, with the
+/// ticks from Notes' own file, becomes the editor's lines; those become Markdown,
 /// which Notes turns into real checkboxes again.
 enum NativeNote {
-    static let separator = "=====WINGMATE====="
-    private static let marker = #"(?m)^\t*(◦|✓|•|⁃|\d+\.)(?:\t|$)"#
     private static let numbered = #"^\d+\. "#
 
     // MARK: - From Notes
-
-    /// The note's HTML with each list item as a line starting with its marker; nil when it has
-    /// something that could not be written back.
-    /// - Parameter answer: what the helper shortcut read: the bodies of the notes with this title.
-    static func html(of detail: NoteDetail, answer: String) -> String? {
-        let body = detail.text.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false).dropFirst().joined()
-        let found = answer.components(separatedBy: separator).first {
-            comparable($0.replacingOccurrences(of: marker, with: "", options: .regularExpression)) == comparable(body)
-        }
-        guard let found else { return nil }
-        let prefixes = matches(marker, in: found).map { text in
-            switch text.trimmingCharacters(in: .whitespacesAndNewlines) {
-            case "◦": Checklist.openPrefix
-            case "✓": Checklist.donePrefix
-            case "•": "• "
-            case "⁃": "- "
-            case let number: number + " "
-            }
-        }
-        return html(detail.body, prefixes: prefixes)
-    }
 
     /// The editor's text of that HTML. Its hard spaces kept the indents and the space after an empty box.
     @MainActor
@@ -39,11 +16,8 @@ enum NativeNote {
         return text
     }
 
-    /// Nothing in it but what the helper can write back.
-    static func canBeEdited(html body: String) -> Bool {
-        html(body, prefixes: matches(#"(?i)<li[\s>]"#, in: body).map { _ in "- " }) != nil
-    }
-
+    /// The note's HTML with each list item as a line starting with its marker; nil when it has
+    /// something the helper shortcut could not write back.
     static func html(_ html: String, prefixes: [String]) -> String? {
         guard !html.contains(/<u[ >]/) else { return nil }
         // A list in a list has no line form here.
@@ -52,6 +26,11 @@ enum NativeNote {
             depth += tag.hasPrefix("</") ? -1 : 1
             if depth > 1 { return nil }
         }
+        return lined(html, prefixes: prefixes).flatMap { NoteHTML.isRich(html: $0) ? nil : $0 }
+    }
+
+    /// Each list item as a line starting with its prefix; nil when there are not as many of them.
+    static func lined(_ html: String, prefixes: [String]) -> String? {
         let pieces = replacing(#"(?i)<li[^>]*>\s*"#, in: html, with: "\u{0}").components(separatedBy: "\u{0}")
         guard pieces.count == prefixes.count + 1 else { return nil }
         var result = pieces[0]
@@ -67,8 +46,7 @@ enum NativeNote {
         // The importer would show a subheading as small bold text.
         result = replacing(#"(?i)<h3[^>]*>"#, in: result, with: #"<div><b><span style="font-size: 16px">"#)
         result = replacing(#"(?i)</h3>"#, in: result, with: "</span></b></div>")
-        result = result.replacingOccurrences(of: "\u{200B}", with: "")
-        return NoteHTML.isRich(html: result) ? nil : result
+        return result.replacingOccurrences(of: "\u{200B}", with: "")
     }
 
     /// The same words, whatever Notes did to the spaces and list markers.
@@ -92,7 +70,7 @@ enum NativeNote {
         return (all.prefix(1) + all.dropFirst().map { String($0.dropFirst(prefix(of: $0).count)) }).joined()
     }
 
-    private static func comparable(_ text: String) -> String {
+    static func comparable(_ text: String) -> String {
         String(String.UnicodeScalarView(text.unicodeScalars.filter { !$0.properties.isWhitespace && $0 != "\u{200B}" }))
     }
 
@@ -104,7 +82,7 @@ enum NativeNote {
     }
 
     /// The marker a list line starts with, or "".
-    private static func prefix(of line: String) -> String {
+    static func prefix(of line: String) -> String {
         let signs = [Checklist.openPrefix, Checklist.donePrefix, "• ", "- "]
         if let found = signs.first(where: { line.hasPrefix($0) || line == $0.dropLast() }) {
             return line.count < found.count ? String(found.dropLast()) : found
@@ -134,7 +112,7 @@ enum NativeNote {
         text.enumerateAttribute(.underlineStyle, in: NSRange(location: 0, length: text.length)) { value, _, _ in
             if (value as? Int ?? 0) != 0 { isUnderlined = true }
         }
-        guard !isUnderlined else { return nil }
+        guard !isUnderlined, !hasNamedLink(text) else { return nil }
         var parts: [String] = []
         var piece: [String] = []
         /// The kind of list the line before is in; nil after text or an empty line.
@@ -165,6 +143,16 @@ enum NativeNote {
         }
         if !piece.isEmpty { parts.append(piece.joined(separator: "\n")) }
         return parts
+    }
+
+    /// A link under words of its own: Markdown written here would lose its address.
+    private static func hasNamedLink(_ text: NSAttributedString) -> Bool {
+        var found = false
+        text.enumerateAttribute(.link, in: NSRange(location: 0, length: text.length)) { value, range, _ in
+            guard let url = value as? URL else { return }
+            if address(url.absoluteString[...]) != address((text.string as NSString).substring(with: range)[...]) { found = true }
+        }
+        return found
     }
 
     /// One line's text with bold, strikethrough and italic, every sign of Markdown escaped.

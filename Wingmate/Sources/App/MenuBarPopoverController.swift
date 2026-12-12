@@ -27,7 +27,7 @@ final class MenuBarPopoverController: NSObject {
     /// The glass behind the panel, in a window that never takes the keyboard (spec D-6).
     private lazy var glassPanel: GlassPanel = {
         let glass = GlassPanel(level: .statusBar)
-        glass.contentView = NSHostingView(rootView: PopoverGlassLayer(state: state).environment(\.notchDesign, .black))
+        glass.contentView = NSHostingView(rootView: PopoverGlassLayer(state: state, settings: settings))
         return glass
     }()
     private let badge: Badge?
@@ -160,6 +160,12 @@ final class MenuBarPopoverController: NSObject {
         // The arrow on the panel's top edge points at the icon.
         state.arrowX = buttonFrame.midX - originX
         state.didCopy = false
+        if let screen = buttonWindow.screen {
+            state.screenFrame = screen.frame
+            state.hasNotch = screen.safeAreaInsets.top > 0
+        }
+        // Over glass the content is see-through: the window's shadow would stand around every letter (spec D-65).
+        panel.hasShadow = DisplayLook.shared.popoverDesign(settings.design, hasNotch: state.hasNotch) == .black
         let originY = buttonFrame.minY - size.height - 2
         panel.setFrame(NSRect(x: originX, y: originY, width: size.width, height: size.height), display: true)
         glassPanel.setFrame(panel.frame, display: true)
@@ -205,10 +211,9 @@ final class MenuBarPopoverController: NSObject {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         panel.backgroundColor = .clear
         panel.isOpaque = false
-        panel.hasShadow = true
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
-        panel.contentView = FirstMouseHostingView(rootView: makeContent(state).environment(\.notchDesign, .black))
+        panel.contentView = FirstMouseHostingView(rootView: makeContent(state).modifier(PopoverDesign(state: state, settings: settings)))
         return panel
     }
 }

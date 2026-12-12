@@ -74,7 +74,7 @@ enum RichNoteFormat {
 
     // MARK: - HTML → formatted text
 
-    /// Keeps bold, italic, underline, strikethrough and larger sizes; everything else becomes the
+    /// Keeps bold, italic, underline, strikethrough, links and larger sizes; everything else becomes the
     /// editor's base style (white system font).
     static func attributed(fromHTML html: String) -> NSAttributedString {
         guard let data = html.data(using: .utf8),
@@ -98,6 +98,7 @@ enum RichNoteFormat {
             if let underline = attributes[.underlineStyle] as? Int, underline != 0 {
                 result.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: range)
             }
+            if let link = attributes[.link] { result.addAttribute(.link, value: link, range: range) }
             if let strike = attributes[.strikethroughStyle] as? Int, strike != 0 {
                 result.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: range)
             }
@@ -116,7 +117,7 @@ enum RichNoteFormat {
 
     // MARK: - Formatted text → HTML
 
-    /// One `<div>` per line; inline `<b>`, `<i>`, `<u>`, `<strike>` and a font size for headings.
+    /// One `<div>` per line; inline `<a>`, `<b>`, `<i>`, `<u>`, `<strike>` and a font size for headings.
     static func html(from text: NSAttributedString) -> String {
         let string = text.string as NSString
         var html = ""
@@ -141,6 +142,9 @@ enum RichNoteFormat {
             var run = NoteHTML.escape((text.string as NSString).substring(with: runRange))
             let font = attributes[.font] as? NSFont
             let traits = font?.fontDescriptor.symbolicTraits ?? []
+            if let link = (attributes[.link] as? URL)?.absoluteString ?? attributes[.link] as? String {
+                run = "<a href=\"\(NoteHTML.escape(link))\">\(run)</a>"
+            }
             if (attributes[.strikethroughStyle] as? Int ?? 0) != 0 { run = "<strike>\(run)</strike>" }
             if (attributes[.underlineStyle] as? Int ?? 0) != 0 { run = "<u>\(run)</u>" }
             if traits.contains(.italic) { run = "<i>\(run)</i>" }

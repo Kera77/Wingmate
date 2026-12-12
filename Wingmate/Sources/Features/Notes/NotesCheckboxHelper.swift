@@ -12,7 +12,7 @@ private struct CheckboxRequest: Encodable {
     }
 }
 
-/// The shortcut that reads and writes Apple Notes' own checkboxes, which Notes gives to no other app
+/// The shortcut that writes Apple Notes' own checkboxes, which Notes takes from no other app
 /// but Shortcuts (spec J-31). It comes with the app (scripts/checkbox-shortcut.py builds it); the user
 /// adds it once.
 enum NotesCheckboxHelper {
@@ -31,15 +31,10 @@ enum NotesCheckboxHelper {
         NSWorkspace.shared.open(file)
     }
 
-    /// Blocking, as the two below: on the bridge's queue only.
+    /// Blocking, as the one below: on the bridge's queue only.
     static func isInstalled() -> Bool {
         guard isSupported, let result = ProcessRunner.run(tool, ["list"], timeout: 10), result.succeeded else { return false }
         return (String(bytes: result.output, encoding: .utf8) ?? "").components(separatedBy: "\n").contains(name)
-    }
-
-    /// The bodies of the notes with exactly this title.
-    static func read(title: String) throws -> String {
-        try run(CheckboxRequest(operation: "read", name: title))
     }
 
     /// Adds the Markdown to the note with this title, and only if it has nothing but its title.
@@ -71,12 +66,6 @@ extension NotesBridge {
         (try? await onQueue { NotesCheckboxHelper.isInstalled() }) ?? false
     }
 
-    /// The note's HTML with its lists as marked lines, or nil when it cannot be edited here.
-    func editableHTML(of detail: NoteDetail) async throws -> String? {
-        let answer = try await onQueue { try NotesCheckboxHelper.read(title: detail.name) }
-        return NativeNote.html(of: detail, answer: answer)
-    }
-
     /// Writes the note with real checkboxes: first its title alone, then the rest through the helper.
     /// When anything goes wrong the whole text goes back with ○ and ◉ lines, so nothing is lost.
     func saveWithCheckboxes(
@@ -103,17 +92,50 @@ extension NotesBridge {
 /// Reading and writing notes with checkboxes (spec J-31).
 extension NotesStore {
     private static let unfinishedKey = "notesUnfinishedWrite"
+    /// macOS shows a live activity for each run of the shortcut: one run after a longer pause, or when
+    /// the note or the notch is left (spec J-33).
+    static let shortcutSaveDelay: Duration = .seconds(20)
 
-    /// The note's HTML when its lists can be edited here as they are.
-    func checkboxHTML(of detail: NoteDetail) async -> String? {
-        let isRich = NoteHTML.isRich(html: detail.body)
-        let wanted = !detail.locked && detail.attachments == 0
-            && (isRich ? NativeNote.canBeEdited(html: detail.body) : NativeNote.hasCheckboxes(detail.text))
-        let isInstalled = wanted ? await bridge.hasCheckboxHelper() : false
-        guard selection == .note(detail.id) else { return nil }
-        needsCheckboxHelper = wanted && !isInstalled && NotesCheckboxHelper.isSupported
-        guard wanted, isRich, isInstalled else { return nil }
-        return try? await bridge.editableHTML(of: detail)
+    /// A note with lists, links or checkboxes as the editor's lines.
+    struct NativeHTML {
+        let html: String
+        /// Why it cannot be edited as it is; nil when it can.
+        var readOnlyReason: String?
+        var hasCheckboxes = false
+    }
+
+    /// Nil for a note without them, and for one that cannot be written back. The shortcut never runs
+    /// here: opening a note would show its live activity (spec J-33, J-34).
+    func nativeHTML(of detail: NoteDetail) async -> NativeHTML? {
+        guard !detail.locked, detail.attachments == 0 else { return nil }
+        let body = detail.body
+        guard NoteHTML.isRich(html: body) else {
+            if NativeNote.hasCheckboxes(detail.text) { _ = await offerHelper(for: detail.id) }
+            return nil
+        }
+        guard NativeNote.isWritable(html: body) else { return nil }
+        guard let checks = NativeNote.mayHaveCheckboxes(html: body) ? await bridge.checks(of: detail) : [] else {
+            let canRead = await bridge.canReadNotesFile()
+            if selection == .note(detail.id) { needsDiskAccess = !canRead }
+            return NativeNote.linedHTML(body).map { NativeHTML(html: $0, readOnlyReason: "Read-only: its lists may be checkboxes") }
+        }
+        if checks.allSatisfy({ $0 == nil }) { return NativeNote.linedHTML(body).map { NativeHTML(html: $0) } }
+        guard let prefixes = NativeNote.prefixes(in: body, checks: checks) else { return nil }
+        guard let html = NativeNote.html(body, prefixes: prefixes) else {
+            let reason = "Read-only: checkboxes with indented lists, links or underline"
+            return NativeNote.lined(body, prefixes: prefixes).map { NativeHTML(html: $0, readOnlyReason: reason) }
+        }
+        let isInstalled = await offerHelper(for: detail.id)
+        return NativeHTML(
+            html: html, readOnlyReason: isInstalled ? nil : "Read-only: contains Apple Notes checkboxes", hasCheckboxes: true
+        )
+    }
+
+    /// Whether the helper shortcut is there; when not, the note shows the offer to add it (spec J-32).
+    private func offerHelper(for id: String) async -> Bool {
+        let isInstalled = await bridge.hasCheckboxHelper()
+        if selection == .note(id) { needsCheckboxHelper = !isInstalled && NotesCheckboxHelper.isSupported }
+        return isInstalled
     }
 
     /// Waits until the write under way ended: the note is without its text meanwhile.
@@ -122,16 +144,16 @@ extension NotesStore {
     }
 
     func write(_ snapshot: NSAttributedString, to id: String, expectedModified: Double?) async throws -> NoteSaveResult {
-        let html = RichNoteFormat.html(from: snapshot)
+        let html = hasNativeLists ? NativeNote.listHTML(from: snapshot) : RichNoteFormat.html(from: snapshot)
         let text = snapshot.string
-        var isNative = hasNativeLists
-        if !isNative, NativeNote.hasCheckboxes(text) {
-            isNative = await bridge.hasCheckboxHelper()
-            if selection == .note(id) { needsCheckboxHelper = !isNative && NotesCheckboxHelper.isSupported }
-        }
-        guard isNative, let parts = NativeNote.markdown(from: snapshot) else {
+        // Only checkboxes need the shortcut: macOS shows a live activity for each run of it (spec J-33).
+        let hasCheckboxes = NativeNote.hasCheckboxes(text)
+        var isInstalled = hasCheckboxes && savesByShortcut
+        if hasCheckboxes, !isInstalled { isInstalled = await bridge.hasCheckboxHelper() }
+        if hasCheckboxes, selection == .note(id) { needsCheckboxHelper = !isInstalled && NotesCheckboxHelper.isSupported }
+        guard isInstalled, let parts = NativeNote.markdown(from: snapshot) else {
             // What Markdown cannot carry is saved with circles, so no text or formatting is lost.
-            if selection == .note(id) { hasNativeLists = false }
+            if selection == .note(id) { savesByShortcut = false }
             return try await bridge.save(id, html: html, expectedModified: expectedModified)
         }
         // Kept until it is done: Wingmate may quit while the note is without its text.
@@ -145,7 +167,10 @@ extension NotesStore {
         switch result {
         case .success(let saved):
             UserDefaults.standard.removeObject(forKey: Self.unfinishedKey)
-            if !saved.conflict, selection == .note(id) { hasNativeLists = true }
+            if !saved.conflict, selection == .note(id) {
+                hasNativeLists = true
+                savesByShortcut = true
+            }
         case .failure:
             await finishInterruptedWrite()
             // The text went back by Wingmate's own hand: no change made elsewhere.

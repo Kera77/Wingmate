@@ -58,7 +58,9 @@ numbers. A test checks this.
 - Design: Settings › Appearance › Design picks the look of the open notch (for example Liquid glass).
   Whatever drops down under the closed notch (AI usage, sessions, meetings, music, notices, badges) has it too.
   With Liquid glass, so do the Wings, small notices beside the notch, the volume and brightness display
-  and incoming calls; only the resting notch stays black.
+  and incoming calls, and what stands beside the resting notch (music, reminders, badges); the notch with nothing beside it stays black.
+  With Black to glass and Black over glass the row in the menu bar is always fully black and everything under it is glass.
+  In all three glass designs the panels that open from the menu bar icons (for example Calculator) are glass as well.
   The Black design has a thin, even grey frame around the open panel, like the iPhone's Dynamic Island.
   Rounded notch, Round only the sides with something shown, Hide the notch over full-screen apps,
   Crisp look and the accent colour in the glass are there too. The glass uses your Mac's accent
@@ -190,9 +192,7 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   questions and errors always pop up.
 - Connected devices (which kinds show when they connect or disconnect) are set in Settings ›
   Notifications too.
-- Black notifications under the notch and small notices beside the notch are in Settings › Appearance.
-  Black notifications keeps app notifications and connected devices under the notch black in every design;
-  turn it off to see them in the glass.
+- Small notices beside the notch are in Settings › Appearance.
   With notices beside the notch, a notification that comes while the pointer is on the notch waits
   until the pointer leaves it. A drop-down you are looking at (sessions, AI usage, tasks, a badge's list) is
   never covered by a new notification either: it shows once the pointer leaves.
@@ -272,10 +272,14 @@ once, click the name on the left to choose which one the note is for. The view k
 from its bottom right corner; it goes back to its low size when the pointer leaves it. In Settings › Calendar › Meeting notes
 you choose the Notes folder for each calendar's meetings; without a choice they go to the default Notes folder.
 Drag the line between the names and the text to show more of either side.
-Checkboxes work both ways with Apple Notes. This needs the free Wingmate Checkboxes shortcut and macOS 26 or later: add it in
+Notes written in Apple Notes can be edited here with their lists, links and underlined text, and these stay real ones in Notes.
+Notes with bullets need Full Disk Access for this (System Settings › Privacy & Security), so Wingmate can tell bullets from checkboxes; without it Make editable still lets you edit them, as bullets.
+Under a note that can't be edited here a strip says so, with Open in Notes.
+Checkboxes work both ways with Apple Notes too. This needs the free Wingmate Checkboxes shortcut and macOS 26 or later: add it in
 Settings › Modules › Notes checkboxes, or with Add Shortcut… in the strip shown under a note that needs it. In the Shortcuts app press Add Shortcut, then Always Allow when macOS asks; this is needed once. From then on you can edit such notes and tick their boxes here, and
-what you make with ⇧⌘L is a real checkbox in Notes. Boxes show as circles here. A note with indented lists, links behind words,
-tables, pictures or attachments, or with underlined text next to a list, can only be read here. If you underline text in a note with checkboxes, Notes gets circles instead of boxes.
+what you make with ⇧⌘L is a real checkbox in Notes. Boxes show as circles here. macOS shows the shortcut in the menu bar for a moment each time it saves, so a note with checkboxes
+is saved after a longer pause, or when you leave the note or close the notch. Without the shortcut, Make editable turns the boxes into circles you can edit. A note with a table, picture, attachment or a link to another note
+can only be read here, and so can a note with checkboxes that also has indented lists, links behind words or underlined text. If you underline text in a note with checkboxes, Notes gets circles instead of boxes.
 
 ### Reminders
 Your Apple Reminders as a to-do list. New task is always the first row of a list, so you never scroll

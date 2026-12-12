@@ -38,6 +38,7 @@ final class SwitcherController {
     @ObservationIgnored private var showTimer: Timer?
     /// The last previews taken, shown at once on the next opening until fresh ones come (spec AS-24).
     @ObservationIgnored private var previewCache: [CGWindowID: NSImage] = [:]
+    @ObservationIgnored private var shownAt = Date.distantPast
     /// When the list was readied on touch.
     @ObservationIgnored private var lastWarm = Date.distantPast
     @ObservationIgnored private var lastSwipe = Date.distantPast
@@ -60,6 +61,11 @@ final class SwitcherController {
         registerShortcut()
         AppIconCache.startWarming()
         AppWaker.start { [settings] in settings.isOn }
+        // The unseen list is filled once after the launch, so not even the first opening builds it (spec AS-30).
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            self?.warmUp()
+        }
     }
 
     // MARK: - Opening and moving
@@ -76,21 +82,10 @@ final class SwitcherController {
         guard settings.isOn, !isShown, !isPending else { return false }
         let started = Date()
         defer { Self.noteIfSlow(since: started) }
-        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        var options = settings.windowOptions(display: settings.currentDisplayOnly ? displayFrame() : nil, focusedPID: front)
-        items = SwitcherWindows.list(options)
-        if items.isEmpty, options.onlyCovered {
-            // Nothing covered enough (e.g. the front app has no window over the others after a
-            // pause): every window instead, so a swipe always switches (spec AS-27).
-            options.onlyCovered = false
-            items = SwitcherWindows.list(options)
-            DiagnosticsLog.append("spaces", "switcher: nothing covered, all windows listed")
-        }
-        guard !items.isEmpty else { return false }
-        // Covered windows only: the front one is not listed, so the first is the way back (spec AS-14).
-        selection = items.count > 1 && !options.onlyCovered && items[0].pid == front ? 1 : 0
-        previews = [:]
-        return true
+        // Nothing covered enough (e.g. the front app has no window over the others after a
+        // pause): every window instead, so a swipe always switches (spec AS-27).
+        if load() { DiagnosticsLog.append("spaces", "switcher: nothing covered, all windows listed") }
+        return !items.isEmpty
     }
 
     private func show() {
@@ -98,9 +93,7 @@ final class SwitcherController {
         showTimer?.invalidate()
         showTimer = nil
         isShown = true
-        let ids = Set(items.map(\.id))
-        // The earlier previews at once; fresh ones replace them as they come (spec AS-24).
-        previews = previewCache.filter { ids.contains($0.key) }
+        shownAt = Date()
         present(true)
         if settings.showsPreviews { capturePreviews(items) }
     }
@@ -350,11 +343,32 @@ extension SwitcherController {
 // MARK: - Ready before the swipe (spec AS-24)
 
 extension SwitcherController {
+    /// The windows, the way back chosen and their last previews at once; fresh ones replace them
+    /// as they come (spec AS-24).
+    /// - Returns: true when no window was covered, so every window is listed.
+    fileprivate func load() -> Bool {
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        var options = settings.windowOptions(display: settings.currentDisplayOnly ? displayFrame() : nil, focusedPID: front)
+        items = SwitcherWindows.list(options)
+        let listsAll = items.isEmpty && options.onlyCovered
+        if listsAll {
+            options.onlyCovered = false
+            items = SwitcherWindows.list(options)
+        }
+        // Covered windows only: the front one is not listed, so the first is the way back (spec AS-14).
+        selection = items.count > 1 && !options.onlyCovered && items[0].pid == front ? 1 : 0
+        let ids = Set(items.map(\.id))
+        previews = previewCache.filter { ids.contains($0.key) }
+        return listsAll
+    }
+
     /// Takes the windows' previews into the cache, and into the open switcher.
     fileprivate func capturePreviews(_ wanted: [SwitcherItem]) {
         Task { [weak self] in
             let captured = await SwitcherPreviews.capture(wanted)
             guard let self else { return }
+            // New pictures never come in while the list drops down: that is what stuttered (spec AS-30).
+            try? await Task.sleep(for: .seconds(max(0, 0.25 - Date().timeIntervalSince(self.shownAt))))
             self.previewCache.merge(captured) { $1 }
             if self.previewCache.count > 80 { self.previewCache = captured }
             if self.isShown { self.previews.merge(captured) { $1 } }
@@ -366,11 +380,9 @@ extension SwitcherController {
     func warmUp() {
         guard settings.isOn, !isShown, !isPending, Date().timeIntervalSince(lastWarm) > 0.5 else { return }
         lastWarm = Date()
-        let options = settings.windowOptions(
-            display: settings.currentDisplayOnly ? displayFrame() : nil,
-            focusedPID: NSWorkspace.shared.frontmostApplication?.processIdentifier
-        )
-        let listed = SwitcherWindows.list(options)
+        // Into the unseen list in the notch too: it is drawn before it drops down (spec AS-30).
+        _ = load()
+        let listed = items
         AppIconCache.warm(listed.map(\.pid))
         // The likely targets wake while the fingers still move (spec AS-26).
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier

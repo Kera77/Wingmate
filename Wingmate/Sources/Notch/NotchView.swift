@@ -219,6 +219,7 @@ struct NotchView: View {
                         }
                         .transition(Self.contentTransition)
                 }
+                if let switcher { SwitcherPage(switcher: switcher, model: model) }
             }
         }
         // The closed row is gone the moment the opening starts from the notch (spec N-43).

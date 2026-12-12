@@ -12,7 +12,7 @@ struct CheckboxHelperStrip: View {
                 .accessibilityHidden(true)
             Text(store.readOnlyReason == nil
                 ? "Real checkboxes in Apple Notes need a free shortcut."
-                : "Editing this note's lists and checkboxes needs a free shortcut.")
+                : "Editing this note's checkboxes needs a free shortcut.")
                 .foregroundStyle(Color.white.level(0.7))
                 .lineLimit(1)
             Spacer(minLength: 0)
@@ -26,6 +26,40 @@ struct CheckboxHelperStrip: View {
         .background(RoundedRectangle(cornerRadius: AppleStyle.corner(7), style: .continuous).fill(Color.white.level(0.08)))
         .padding(.top, 4)
         .task(id: isActive) { if isActive { await store.waitForCheckboxHelper() } }
+    }
+}
+
+/// Under a note that cannot be edited here: says so, and what helps (spec J-34).
+struct ReadOnlyStrip: View {
+    var store: NotesStore
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "pencil.slash")
+                .foregroundStyle(NotesWorkspaceView.accent)
+                .accessibilityHidden(true)
+            Text(store.needsDiskAccess
+                ? "Editing this note needs Full Disk Access for Wingmate."
+                : "This note can't be edited in Wingmate as it is.")
+                .foregroundStyle(Color.white.level(0.7))
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            if store.needsDiskAccess {
+                Button("Open Settings…") {
+                    if let url = Permission.fullDiskAccess.settingsURL { NSWorkspace.shared.open(url) }
+                }
+                .controlSize(.small)
+                .help("Turn Wingmate on in the list, then let macOS reopen it. Wingmate reads there which lists are checkboxes.")
+            } else {
+                Button("Open in Notes", action: store.openInNotes)
+                    .controlSize(.small)
+            }
+        }
+        .font(.notch(size: 11))
+        .padding(.horizontal, 8)
+        .frame(height: 26)
+        .background(RoundedRectangle(cornerRadius: AppleStyle.corner(7), style: .continuous).fill(Color.white.level(0.08)))
+        .padding(.top, 4)
     }
 }
 
@@ -52,7 +86,7 @@ struct CheckboxHelperSection: View {
             } header: {
                 Text("Notes checkboxes")
             } footer: {
-                Text("Lets you edit and tick the checkboxes and lists of Apple Notes in the notch, and makes the ones you write "
+                Text("Lets you edit and tick the checkboxes of Apple Notes in the notch, and makes the ones you write "
                     + "here real checkboxes in Notes. Press Add Shortcut in the Shortcuts app, then Always Allow when macOS asks.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
