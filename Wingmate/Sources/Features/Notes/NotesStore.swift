@@ -48,6 +48,11 @@ final class NotesStore {
     private(set) var readOnlyReason: String?
     /// The body of a note that is read-only only because of its lists (spec J-12b).
     private(set) var convertibleHTML: String?
+    /// Its lists are Apple Notes' own and stay that (spec J-31).
+    @ObservationIgnored var hasNativeLists = false
+    /// Read-only only until the helper shortcut is added.
+    var needsCheckboxHelper = false
+    @ObservationIgnored var checkboxWrite: Task<NoteSaveResult, any Error>?
     private(set) var saveState: SaveState = .idle
     /// The note changed last, for the Wings (spec PV-19).
     /// Set only by `NotesStore+Latest.swift`.
@@ -73,7 +78,7 @@ final class NotesStore {
         didSet { defaults.set(draftHTML, forKey: Key.draftHTML) }
     }
     /// Modification time of the selected note as loaded, for conflict detection.
-    private(set) var loadedModified: Double?
+    var loadedModified: Double?
     /// What `NotesStore+Meeting.swift` keeps: the folder, and the note being created.
     @ObservationIgnored var meetingFolder: String?
     @ObservationIgnored var meetingCreation: Task<Void, Never>?
@@ -107,11 +112,6 @@ final class NotesStore {
         Task { await reload() }
     }
 
-    func retry() {
-        access = .unknown
-        Task { await reload() }
-    }
-
     private func reload() async {
         if access != .ready { access = .loading }
         do {
@@ -119,6 +119,7 @@ final class NotesStore {
             folders = loaded
             lastRefresh = Date()
             access = .ready
+            await finishInterruptedWrite()
             // Once, on the update that brings it: All iCloud instead of the Notes folder (spec J-14).
             let movedToAll = defaults.bool(forKey: Key.allFolderShown)
             if !movedToAll, loaded.contains(where: \.isAll) {
@@ -155,6 +156,7 @@ final class NotesStore {
     func loadNote(_ id: String) async {
         isLoadingNote = true
         defer { isLoadingNote = false }
+        await checkboxWriteEnded()
         do {
             let detail = try await bridge.note(id)
             guard selection == .note(id) else { return }
@@ -163,11 +165,15 @@ final class NotesStore {
                 showDraft()
                 return
             }
-            readOnlyReason = Self.readOnlyReason(for: detail)
+            let native = await checkboxHTML(of: detail)
+            guard selection == .note(id) else { return }
+            hasNativeLists = native != nil
+            readOnlyReason = native == nil ? Self.readOnlyReason(for: detail) : nil
             let listsOnly = !detail.locked && detail.attachments == 0 && Checklist.hasOnlyLists(html: detail.body)
-            convertibleHTML = listsOnly ? detail.body : nil
+            convertibleHTML = listsOnly && native == nil ? detail.body : nil
             // Editable notes keep their formatting; read-only ones are shown as plain text.
-            content = readOnlyReason == nil ? RichNoteFormat.attributed(fromHTML: detail.body) : RichNoteFormat.plain(detail.text)
+            content = native.map(NativeNote.text(fromHTML:)) ?? (readOnlyReason == nil
+                ? RichNoteFormat.attributed(fromHTML: detail.body) : RichNoteFormat.plain(detail.text))
             loadedModified = detail.modified
             saveState = .idle
         } catch {
@@ -245,16 +251,6 @@ final class NotesStore {
         html.isEmpty ? RichNoteFormat.plain("") : RichNoteFormat.titled(RichNoteFormat.attributed(fromHTML: html))
     }
 
-    /// Text from the clipboard or another app's selection, added to the end of the scratchpad,
-    /// which is then shown (spec J-13).
-    func addToScratchpad(_ text: String) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        keepInScratchpad(trimmed)
-        // Showing the scratchpad loads the new text with it.
-        selectDraft()
-    }
-
     func keepInScratchpad(_ text: String) {
         draftHTML = Self.appending(text, to: draftHTML)
         if selection == .draft { content = Self.draftContent(draftHTML) }
@@ -286,6 +282,8 @@ final class NotesStore {
         defaults.set(note.id, forKey: Key.note)
         loadedModified = note.modified
         saveState = content.isEqual(to: snapshot) ? .saved(Date()) : .pending
+        // Its circles become checkboxes with a save of their own (spec J-31).
+        if NativeNote.hasCheckboxes(text) { scheduleSave() }
     }
 
     private func scheduleSave() {
@@ -300,14 +298,12 @@ final class NotesStore {
 
     func save(force: Bool) async {
         if case .meeting(let event) = selection { return await createMeetingNote(event) }
+        await checkboxWriteEnded()
         guard case .note(let id) = selection, readOnlyReason == nil else { return }
         let snapshot = content
         saveState = .saving
         do {
-            let result = try await bridge.save(
-                id, html: RichNoteFormat.html(from: snapshot),
-                expectedModified: force ? nil : loadedModified
-            )
+            let result = try await write(snapshot, to: id, expectedModified: force ? nil : loadedModified)
             if result.conflict {
                 saveState = .conflict
                 return
@@ -327,6 +323,11 @@ final class NotesStore {
 // MARK: - Conflicts, navigation to Notes, helpers
 
 extension NotesStore {
+    func retry() {
+        access = .unknown
+        Task { await reload() }
+    }
+
     func showDraft() {
         defaults.removeObject(forKey: Key.note)
         show(.draft, content: Self.draftContent(draftHTML))
@@ -337,6 +338,8 @@ extension NotesStore {
         self.content = content
         readOnlyReason = nil
         convertibleHTML = nil
+        hasNativeLists = false
+        needsCheckboxHelper = false
         loadedModified = nil
         saveState = .idle
     }

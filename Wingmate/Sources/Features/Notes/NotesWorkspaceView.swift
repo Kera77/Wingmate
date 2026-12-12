@@ -68,6 +68,7 @@ struct NotesWorkspaceView: View {
                 NotesDivider(width: width)
                 editor
             }
+            if store.needsCheckboxHelper { CheckboxHelperStrip(store: store, isActive: isActive) }
             bottomBar
         }
         .readWidth($width)
@@ -84,6 +85,7 @@ struct NotesWorkspaceView: View {
             RichNoteEditor(
                 content: Binding(get: { store.content }, set: { store.edit($0) }),
                 isEditable: store.isEditable,
+                isReadOnly: store.readOnlyReason != nil,
                 placeholder: store.selection == .draft ? "New note. The first line becomes its title." : nil,
                 caretColor: NSColor(Self.accent),
                 titlesFirstLine: store.titlesFirstLine,

@@ -74,6 +74,7 @@ struct MeetingNoteView: View {
                 set: { store.edit(isDraft ? $0 : MeetingNotes.replacingBody(of: store.content, with: $0)) }
             ),
             isEditable: store.isEditable,
+            isReadOnly: store.readOnlyReason != nil,
             placeholder: "Write here…",
             caretColor: NSColor(NotesWorkspaceView.accent),
             titlesFirstLine: isDraft,

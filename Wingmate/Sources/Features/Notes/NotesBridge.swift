@@ -114,11 +114,17 @@ struct NotesBridge: Sendable {
     // MARK: - Running scripts
 
     private func run<Value: Decodable & Sendable>(_ script: String, _ arguments: [String], as type: Value.Type) async throws -> Value {
+        try await onQueue {
+            let output = try Self.runSync(script: script, arguments: arguments)
+            return try JSONDecoder().decode(Value.self, from: output)
+        }
+    }
+
+    func onQueue<Value: Sendable>(_ work: @escaping @Sendable () throws -> Value) async throws -> Value {
         try await withCheckedThrowingContinuation { continuation in
             Self.queue.async {
                 do {
-                    let output = try Self.runSync(script: script, arguments: arguments)
-                    continuation.resume(returning: try JSONDecoder().decode(Value.self, from: output))
+                    continuation.resume(returning: try work())
                 } catch let error as NotesBridgeError {
                     continuation.resume(throwing: error)
                 } catch {

@@ -20,7 +20,7 @@ enum OnboardingModuleTexts {
             + "Add one with New task at the top of a list; times like “tomorrow 9” set the due date. "
             + "Overdue tasks wait under the closed notch, and the counter turns orange an hour before one is due.",
         .notes: "Apple Notes in the notch, with formatting and to-do lists. "
-            + "Jot something down without switching apps; ⇧⌘L turns lines into a checklist. "
+            + "Jot something down without switching apps; ⇧⌘L turns lines into checkboxes, in Apple Notes too. "
             + "Opened during a meeting, it starts a note named after it.",
         .calculator: "A calculator that is always one hover away. "
             + "Copy a number anywhere and the notch opens here with it, ready to work with.",

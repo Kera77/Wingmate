@@ -71,6 +71,7 @@ struct FeatureSettingsView: View {
             } header: {
                 Text("Pin")
             }
+            CheckboxHelperSection()
             QuickShortcutsSection(shortcuts: shortcuts, settings: settings)
             if let switcher { ModuleSwitcherSections(settings: switcher, modules: settings) }
             ModuleStripSection(settings: settings)

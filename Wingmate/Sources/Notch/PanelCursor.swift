@@ -89,7 +89,7 @@ enum PanelCursor {
         if let field = view as? NSTextField { return field.isEditable || field.isSelectable && field.currentEditor() != nil }
         if let text = view as? NSTextView { return text.isEditable }
         // The room under a short note is the editor too, also while the note loads (spec D-59).
-        if let scroll = view as? NSScrollView { return scroll.documentView is EditingTextView }
+        if let scroll = view as? NSScrollView { return (scroll.documentView as? EditingTextView)?.isReadOnly == false }
         return false
     }
 }

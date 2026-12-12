@@ -6,6 +6,8 @@ extension WhatsNew {
         WhatsNewSection(title: "New", symbol: "sparkles", items: [
             WhatsNewItem(symbol: "calendar.badge.clock", title: "Notes for your meeting",
                          text: "Open Notes during a meeting and a low row waits with a new note named after it."),
+            WhatsNewItem(symbol: "checklist", title: "Checkboxes with Apple Notes",
+                         text: "Edit and tick them here or in Notes. Set up once: Settings › Modules › Notes checkboxes."),
             WhatsNewItem(symbol: "folder", title: "A folder for each calendar",
                          text: "Settings › Calendar › Meeting notes sets where each calendar's meeting notes go."),
             WhatsNewItem(symbol: "forward.end", title: "Swipe to change the track",

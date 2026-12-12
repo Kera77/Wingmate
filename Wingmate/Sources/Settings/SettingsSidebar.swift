@@ -73,7 +73,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
                 + "launch login hud volume brightness calls phone haptic ai claude chatgpt usage devices bluetooth drive close delay "
                 + "tasks reminders counter backup export import restore settings file"
         case .appearance: "design glass liquid pill notch rounded full screen preview wings hover smart opening"
-        case .features: "modules order shortcuts menu bar pin strip swipe switcher"
+        case .features: "modules order shortcuts menu bar pin strip swipe switcher notes checkboxes checklist"
         case .calendar: "meetings countdown lead time notes folder"
         case .notifications: "banner sources websites apps pop-up small notices"
         case .chats: "beeper token google chat gmail mail reply unread networks highlighted"
