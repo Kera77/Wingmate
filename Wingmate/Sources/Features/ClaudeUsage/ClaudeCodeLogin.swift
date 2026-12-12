@@ -19,14 +19,13 @@ enum ClaudeCredential: Sendable {
     case missing
 
     static let service = "Claude Code-credentials"
-    private static let security = "/usr/bin/security"
 
     /// Read with `/usr/bin/security`, the tool Claude Code itself stores the item with, so the
     /// item's access list allows it and macOS does not ask for the password. (Reading it through
     /// the keychain API asked again every time Claude Code renewed its token.)
     nonisolated static func read() -> ClaudeCredential {
         // A long limit: macOS may ask the owner about the keychain item first.
-        guard let result = ProcessRunner.run(security, ["find-generic-password", "-s", service, "-w"], timeout: 120),
+        guard let result = ProcessRunner.run(SecurityTool.path, ["find-generic-password", "-s", service, "-w"], timeout: 120),
               result.succeeded
         else { return .missing }
         let trimmed = String(bytes: result.output, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -60,21 +59,14 @@ enum ClaudeCredential: Sendable {
     }
 
     /// Writes the renewed item back with `/usr/bin/security` (as Claude Code does), keeping the
-    /// item's account and access list. The data goes in as hex on stdin, never in the arguments.
+    /// item's account and access list.
     @discardableResult
     nonisolated static func save(_ item: Data) -> Bool {
-        guard let attributes = ProcessRunner.run(security, ["find-generic-password", "-s", service], timeout: 120),
+        guard let attributes = ProcessRunner.run(SecurityTool.path, ["find-generic-password", "-s", service], timeout: 120),
               attributes.succeeded,
               let account = account(in: String(bytes: attributes.output, encoding: .utf8) ?? "")
         else { return false }
-        let hex = item.map { String(format: "%02x", $0) }.joined()
-        let command = "add-generic-password -U -a \"\(account)\" -s \"\(service)\" -X \(hex)\n"
-        // `security -i` reads lines of up to 4 KB; a longer item (MCP sign-ins) goes in the arguments.
-        let result = command.utf8.count < 4000
-            ? ProcessRunner.run(security, ["-i"], timeout: 120, input: Data(command.utf8))
-            : ProcessRunner.run(security, ["add-generic-password", "-U", "-a", account, "-s", service, "-X", hex], timeout: 120)
-        guard let result else { return false }
-        return result.succeeded && result.errorText.isEmpty
+        return SecurityTool.write(item, service: service, account: account)
     }
 
     /// The account name from `security find-generic-password`'s attribute list (`"acct"<blob>="name"`).
@@ -87,6 +79,24 @@ enum ClaudeCredential: Sendable {
             return name.isEmpty || name.contains("\"") || name.contains("\\") ? nil : name
         }
         return nil
+    }
+}
+
+/// Keychain items kept through `/usr/bin/security`. macOS ties an item an app makes itself to that very
+/// build when the app is self-signed, and asks for the password after every update; the tool stays the same.
+enum SecurityTool {
+    static let path = "/usr/bin/security"
+
+    /// Adds or replaces the item. The data goes in as hex on stdin, not in the arguments.
+    nonisolated static func write(_ data: Data, service: String, account: String) -> Bool {
+        let hex = data.map { String(format: "%02x", $0) }.joined()
+        let command = "add-generic-password -U -a \"\(account)\" -s \"\(service)\" -X \(hex)\n"
+        // `security -i` reads lines of up to 4 KB; a longer item (MCP sign-ins) goes in the arguments.
+        let result = command.utf8.count < 4000
+            ? ProcessRunner.run(path, ["-i"], timeout: 120, input: Data(command.utf8))
+            : ProcessRunner.run(path, ["add-generic-password", "-U", "-a", account, "-s", service, "-X", hex], timeout: 120)
+        guard let result else { return false }
+        return result.succeeded && result.errorText.isEmpty
     }
 }
 

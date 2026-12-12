@@ -33,37 +33,54 @@ struct StoredClaudeToken: Codable, Equatable, Sendable {
 }
 
 /// Wingmate's own keychain item per added account. Never Claude Code's or the desktop app's item.
+/// Kept with `/usr/bin/security`, so macOS does not ask for the password after an update (spec CL-58).
 enum ClaudeAccountKeychain {
-    static let service = "Wingmate Claude account"
+    static let service = "Wingmate Claude sign-in"
+    /// Up to 1.52 the app made the items itself, each tied to one build.
+    static let legacyService = "Wingmate Claude account"
 
     nonisolated static func read(_ id: String) -> StoredClaudeToken? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
-            kSecAttrAccount as String: id, kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne
-        ]
+        if let token = stored(id) { return token }
+        // The installed Wingmate still needs the old item until its own update.
+        guard !AppInfo.isDevBuild, let token = legacy(id) else { return nil }
+        let moved = write(token, for: id)
+        DiagnosticsLog.write("claude-usage", "Added account's sign-in moved to the new keychain item: \(moved)")
+        return token
+    }
+
+    private nonisolated static func stored(_ id: String) -> StoredClaudeToken? {
+        guard let result = ProcessRunner.run(SecurityTool.path, ["find-generic-password", "-s", service, "-a", id, "-w"], timeout: 120),
+              result.succeeded
+        else { return nil }
+        return try? JSONDecoder().decode(StoredClaudeToken.self, from: result.output)
+    }
+
+    private nonisolated static func legacy(_ id: String) -> StoredClaudeToken? {
+        var query = legacyMatch(id)
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: AnyObject?
         guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return nil }
         return try? JSONDecoder().decode(StoredClaudeToken.self, from: data)
     }
 
+    private nonisolated static func legacyMatch(_ id: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: legacyService, kSecAttrAccount as String: id]
+    }
+
     @discardableResult
     nonisolated static func write(_ token: StoredClaudeToken, for id: String) -> Bool {
-        guard let data = try? JSONEncoder().encode(token) else { return false }
-        let match: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: id
-        ]
-        if SecItemUpdate(match as CFDictionary, [kSecValueData as String: data] as CFDictionary) == errSecSuccess { return true }
-        var add = match
-        add[kSecValueData as String] = data
-        add[kSecAttrLabel as String] = service
-        return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
+        guard let data = try? JSONEncoder().encode(token),
+              SecurityTool.write(data, service: service, account: id), stored(id)?.access == token.access
+        else { return false }
+        // Only once the new item is there.
+        if !AppInfo.isDevBuild { SecItemDelete(legacyMatch(id) as CFDictionary) }
+        return true
     }
 
     nonisolated static func delete(_ id: String) {
-        let match: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: id
-        ]
-        SecItemDelete(match as CFDictionary)
+        _ = ProcessRunner.run(SecurityTool.path, ["delete-generic-password", "-s", service, "-a", id])
+        SecItemDelete(legacyMatch(id) as CFDictionary)
     }
 }
 

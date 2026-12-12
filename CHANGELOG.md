@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.53.0] - 2026-12-12
+
+Public release: favorite notes, calmer and evenly sized AI sessions and icons beside the notch, no keychain password after updates.
+
 ### Added
 
 - Notes: favorite notes: right-click a note › Add to Favorites, and it also shows under Favorites at the top of the list, whichever folder is chosen (J-35). User guide and module description updated.
@@ -11,6 +15,10 @@
 
 - Indicators: the icons right of the notch (AI sessions, tasks, Focus, countdown, muted microphone, Keep Awake) are as large as the badges' symbols on the left, in the notch and in a pill (CL-56).
 - AI usage: each session beside the notch is a half circle coming out from behind the usage capsule or the session before it, in the same solid grey line; dots show only a deploy's steps. Every frame is as wide as what it holds, so a long step count is never shrunk (CL-57). User guide updated.
+
+### Fixed
+
+- AI usage: macOS no longer asks for the keychain password for an added Claude account after every update, even with Always Allow; it may ask one last time when this version takes the sign-in over (CL-58).
 
 ## [1.52.0] - 2026-12-12
 
