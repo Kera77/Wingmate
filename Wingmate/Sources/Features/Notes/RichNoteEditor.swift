@@ -79,6 +79,7 @@ struct RichNoteEditor: NSViewRepresentable {
     var caretColor: NSColor = .white
     /// The first line is typed as a title, the next ones as body text (spec J-17).
     var titlesFirstLine = false
+    var verticalInset: CGFloat = 8
     let controller: RichNoteController
 
     func makeCoordinator() -> Coordinator {
@@ -90,7 +91,7 @@ struct RichNoteEditor: NSViewRepresentable {
         textView.configurePlainText(font: .systemFont(ofSize: RichNoteFormat.bodySize), caretColor: caretColor, lineSpacing: 4)
         textView.isRichText = true
         textView.importsGraphics = false
-        textView.textContainerInset = NSSize(width: 6, height: 8)
+        textView.textContainerInset = NSSize(width: 6, height: verticalInset)
         textView.textContainer?.widthTracksTextView = true
         textView.placeholder = placeholder
         textView.isEditable = isEditable
@@ -115,6 +116,8 @@ struct RichNoteEditor: NSViewRepresentable {
         if !textView.attributedString().isEqual(to: content) {
             let selection = textView.selectedRange()
             textView.textStorage?.setAttributedString(content)
+            // An empty text has no style of its own: not the previous note's title (spec J-24).
+            if content.length == 0 { textView.typingAttributes = RichNoteFormat.baseAttributes }
             textView.setSelectedRange(NSRange(location: min(selection.location, content.length), length: 0))
             textView.needsDisplay = true
         }
@@ -173,48 +176,40 @@ struct RichNoteEditor: NSViewRepresentable {
 struct RichNoteToolbar: View {
     let controller: RichNoteController
     let isEnabled: Bool
+    @State private var anchor = MenuAnchor()
 
     var body: some View {
         HStack(spacing: 2) {
-            Menu {
-                ForEach(RichNoteFormat.ParagraphStyle.allCases) { style in
-                    Button(style.name) { controller.apply(style) }
-                }
-            } label: {
-                Text("Aa")
-                    .font(.notch(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 32, height: 24)
-                    .contentShape(Rectangle())
+            // The same button as the others: a Menu draws a larger, squarer highlight of its own (spec J-28).
+            button("Aa", font: .notch(size: 13, weight: .semibold), help: "Title ⇧⌘T · Heading ⇧⌘H · Subheading ⇧⌘J · Body ⇧⌘B") {
+                let menu = ClosureMenu()
+                for style in RichNoteFormat.ParagraphStyle.allCases { menu.add(style.name) { controller.apply(style) } }
+                menu.popUp(below: anchor.view)
             }
-            .menuStyle(.button)
-            .buttonStyle(.notch)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .help("Title ⇧⌘T · Heading ⇧⌘H · Subheading ⇧⌘J · Body ⇧⌘B")
-            .accessibilityLabel("Title ⇧⌘T · Heading ⇧⌘H · Subheading ⇧⌘J · Body ⇧⌘B")
+            .background(MenuAnchorView(anchor: anchor))
 
-            Rectangle().fill(Color.white.level(0.15)).frame(width: 1, height: 16)
+            Rectangle().fill(Color.white.level(0.15)).frame(width: 1, height: 12)
             button("B", font: .notch(size: 13, weight: .bold), help: "Bold ⌘B") { controller.toggle(.bold) }
             button("I", font: .notch(size: 13).italic(), help: "Italic ⌘I") { controller.toggle(.italic) }
             button("U", font: .notch(size: 13), underline: true, help: "Underline ⌘U") { controller.toggle(.underline) }
             button("S", font: .notch(size: 13), strikethrough: true, help: "Strikethrough ⇧⌘X") { controller.toggle(.strikethrough) }
-            Rectangle().fill(Color.white.level(0.15)).frame(width: 1, height: 16)
+            Rectangle().fill(Color.white.level(0.15)).frame(width: 1, height: 12)
             Button {
                 controller.toggleChecklist()
             } label: {
                 Image(systemName: "checklist")
                     .font(.notch(size: 12, weight: .semibold))
                     .foregroundStyle(.white)
-                    .frame(width: 28, height: 24)
+                    .frame(width: 28, height: 18)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.notch)
             .help("To-do list ⇧⌘L · click a circle to check it off")
             .accessibilityLabel("To-do list ⇧⌘L · click a circle to check it off")
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 3)
+        // As round as the bar itself, two points inside it (spec J-27).
+        .notchHover(.capsule)
+        .padding(2)
         .background(Capsule(style: .continuous).fill(Color.white.level(0.1)))
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.4)
@@ -230,7 +225,7 @@ struct RichNoteToolbar: View {
                 .underline(underline)
                 .strikethrough(strikethrough)
                 .foregroundStyle(.white)
-                .frame(width: 28, height: 24)
+                .frame(width: 28, height: 18)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.notch)

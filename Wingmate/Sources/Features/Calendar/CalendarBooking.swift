@@ -47,11 +47,12 @@ final class CalendarBooking {
 }
 
 extension CalendarService {
-    var writableCalendars: [EKCalendar] {
+    var calendars: [EKCalendar] {
         guard access == .granted else { return [] }
-        return store.calendars(for: .event).filter(\.allowsContentModifications)
-            .sorted { ($0.source.title, $0.title) < ($1.source.title, $1.title) }
+        return store.calendars(for: .event).sorted { ($0.source.title, $0.title) < ($1.source.title, $1.title) }
     }
+
+    var writableCalendars: [EKCalendar] { calendars.filter(\.allowsContentModifications) }
 
     /// The chosen calendar, while it still exists and can be written (spec K-35).
     var bookingCalendar: EKCalendar? {

@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+### Added
+
+- Notes: a meeting view, one low row with the note's name and two lines of its text, from a button beside the formatting bar. Opened during a meeting, Notes shows it by itself with a new note named after the meeting, saved only once something is written, and removed again when it is emptied (J-26); with several meetings at once the name is a menu to choose from. It keeps the notch open, and an enlarged view goes back to its low size when the pointer leaves (J-19…J-22). Tour text and user guide updated.
+- Settings › Calendar › Meeting notes: the Notes folder for each calendar's meetings (J-23).
+- Music: over the player that drops down from the cover a sideways swipe changes the track, left the next, right the previous (MU-20). User guide updated.
+- Music: New track can stand beside the notch on its own: Pop up, Beside the notch or Off (MU-21). User guide updated.
+
+### Changed
+
+- Notes: as wide as the other modules by default, with a narrower list; the line between the list and the text can be dragged, and its place is kept (J-25). User guide updated.
+- Notes: no messages in the bottom corner (a problem stands under the note's name), a lower formatting bar with rounded highlights, the selected note in the neutral colour of the other modules (J-27, J-28).
+- Notes: the meeting view switched off stays off until the next meeting (J-28).
+- Design: notifications of the AI apps (Claude, ChatGPT, Gemini) have the chosen design also with Black notifications under the notch on (D-60).
+- Notch: the long swipe down (Down (long)) needs twice the swipe, about 320 pt instead of 160 (N-60). User guide updated.
+
+### Fixed
+
+- Notes: the pointer over the text is steadily the text cursor, without flicking to the arrow (D-59); the resize cursor shows over the line between the list and the text (D-61).
+- Notch: opening is smooth again, most of all for Notes: only the shown module is built while the notch opens, its unseen neighbours after it (RF-22).
+
 ## [1.49.0] - 2026-12-12
 
 Public release: everything that drops down or unfolds from the closed notch has the chosen design.

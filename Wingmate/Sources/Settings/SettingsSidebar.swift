@@ -74,7 +74,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
                 + "tasks reminders counter backup export import restore settings file"
         case .appearance: "design glass liquid pill notch rounded full screen preview wings hover smart opening"
         case .features: "modules order shortcuts menu bar pin strip swipe switcher"
-        case .calendar: "meetings countdown lead time"
+        case .calendar: "meetings countdown lead time notes folder"
         case .notifications: "banner sources websites apps pop-up small notices"
         case .chats: "beeper token google chat gmail mail reply unread networks highlighted"
         case .badges: "dock badge unread apps icons"

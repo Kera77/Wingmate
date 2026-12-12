@@ -297,5 +297,11 @@ struct WingmateAlertTests {
         // Batteries is a tab of System: its pop-up is in System's options (spec E-48).
         #expect(WingmateAlert.batteries.belongs(to: .stats))
         #expect(!WingmateAlert.track.levels.contains(.quiet))
+        // A new track may stand beside the notch (spec MU-21).
+        preferences.set(.track, level: .beside)
+        #expect(NotificationPreferences(defaults: defaults).level(.track) == .beside)
+        preferences.set(.track, level: .popUp)
+        #expect(NotificationPreferences(defaults: defaults).level(.track) == .popUp)
+        #expect(WingmateAlert.allCases.filter { $0.levels.contains(.beside) } == [.track])
     }
 }

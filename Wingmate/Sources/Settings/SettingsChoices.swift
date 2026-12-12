@@ -44,6 +44,13 @@ final class NotificationLook {
     init() {
         black = UserDefaults.standard.bool(forKey: Self.blackKey)
     }
+
+    /// Not the AI apps': their "finished" looks like Wingmate's own notices (spec D-60).
+    func isBlack(app: String?) -> Bool { black && !Self.isAI(app) }
+
+    static func isAI(_ app: String?) -> Bool {
+        AIProvider.allCases.contains { provider in app.map(provider.bundleIdentifiers.contains) ?? false }
+    }
 }
 
 /// The design on displays without a notch (spec D-56) and the glass pill (spec D-57).

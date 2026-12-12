@@ -9,6 +9,8 @@ struct CalendarEvent: Identifiable, Equatable, Sendable {
     let isAllDay: Bool
     let color: CalendarColor
     let meetingURL: URL?
+    /// EventKit's identifier of its calendar (spec J-23).
+    var calendarID = ""
 
     func isOngoing(at now: Date) -> Bool {
         start <= now && now < end

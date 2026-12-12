@@ -162,7 +162,7 @@ final class NotchController {
     func pointerMoved() {
         // One owner of the cursor over the panel (spec D-35…D-37).
         PanelCursor.update(in: panel)
-        settleOpeningHint()
+        settleOpeningHint(); shrinkMeetingNote()
         guard !model.isHiddenForMissionControl else { return }
         // The tour covers the notch, except while practising on it (spec OB-10).
         if OnboardingController.blocksNotch, !model.isExpanded { return }

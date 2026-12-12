@@ -243,6 +243,9 @@ struct NotchGeometry: Equatable, Sendable {
     /// The details' header (34) and the page's bottom margin (12), with a little air (spec R-32).
     static let reminderEditorChrome: CGFloat = 50
 
+    /// Notes: as wide as a usual module, taller (spec J-25).
+    var notesSize: CGSize { CGSize(width: expandedSize.width, height: Self.largeHeight) }
+
     var mediumSize: CGSize {
         let width = min(max(720, expandedSize.width), largeSize.width)
         return CGSize(width: width, height: Self.largeHeight)

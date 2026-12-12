@@ -49,14 +49,34 @@ extension NotchController {
         let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
             .insetBy(dx: 0, dy: -NotchGeometry.topEdgeTolerance)
         guard area.contains(NSEvent.mouseLocation) else { return nil }
+        // Vertical scrolling stays with the list of tasks.
+        return handleSidewaysSwipe(event) { direction in
+            withAnimation(Self.animation) { _ = tasks.stepList(by: direction == .next ? 1 : -1) }
+        }
+    }
+
+    /// Over the player dropped down from the cover a sideways swipe changes the track: fingers left
+    /// the next, right the previous (spec MU-20); nil when the pointer is not on it.
+    func handleMusicSwipe(_ event: NSEvent, items: [IndicatorItem], layout: IndicatorLayout) -> Bool? {
+        guard let index = model.hoveredIndicator, items.indices.contains(index), case .music = items[index] else { return nil }
+        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
+            .insetBy(dx: 0, dy: -NotchGeometry.topEdgeTolerance)
+        guard area.contains(NSEvent.mouseLocation) else { return nil }
+        return handleSidewaysSwipe(event) { direction in
+            Haptics.perform(.featureSwitch, settings: settings)
+            if direction == .next { music.next() } else { music.previous() }
+        }
+    }
+
+    /// One step per sideways swipe over a drop-down. Returns: whether the event belongs to such a swipe.
+    private func handleSidewaysSwipe(_ event: NSEvent, step: (NavigationDirection) -> Void) -> Bool {
         let fingerDeltaX = event.isDirectionInvertedFromDevice ? event.scrollingDeltaX : -event.scrollingDeltaX
         let phase = Self.phase(of: event)
         if let direction = taskListSwipe.handle(
             phase: phase, isMomentum: !event.momentumPhase.isEmpty, fingerDeltaX: fingerDeltaX, deltaY: event.scrollingDeltaY
         ) {
-            withAnimation(Self.animation) { _ = tasks.stepList(by: direction == .next ? 1 : -1) }
+            step(direction)
         }
-        // Vertical scrolling stays with the list of tasks.
         return taskListSwipe.isHorizontalGesture && (phase != .none || !event.momentumPhase.isEmpty)
     }
 }

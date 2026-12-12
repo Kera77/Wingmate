@@ -18,6 +18,8 @@ final class NotesStore {
         /// The local draft, not yet in Notes.
         case draft
         case note(String)
+        /// A meeting's note nothing was saved of yet, by the event's id (spec J-21).
+        case meeting(String)
     }
 
     enum SaveState: Equatable {
@@ -71,7 +73,10 @@ final class NotesStore {
         didSet { defaults.set(draftHTML, forKey: Key.draftHTML) }
     }
     /// Modification time of the selected note as loaded, for conflict detection.
-    @ObservationIgnored private var loadedModified: Double?
+    private(set) var loadedModified: Double?
+    /// What `NotesStore+Meeting.swift` keeps: the folder, and the note being created.
+    @ObservationIgnored var meetingFolder: String?
+    @ObservationIgnored var meetingCreation: Task<Void, Never>?
     @ObservationIgnored var saveTask: Task<Void, Never>?
     @ObservationIgnored var lastRefresh = Date.distantPast
 
@@ -89,10 +94,6 @@ final class NotesStore {
             selection = .draft
             content = Self.draftContent(draft)
         }
-    }
-
-    var isEditable: Bool {
-        access == .ready && !isLoadingNote && readOnlyReason == nil
     }
 
     // MARK: - Loading
@@ -170,6 +171,7 @@ final class NotesStore {
             loadedModified = detail.modified
             saveState = .idle
         } catch {
+            guard selection == .note(id) else { return }
             // Deleted or moved in Notes: fall back to the draft.
             showDraft()
             saveState = .failed("Can't open the note: \(error)")
@@ -192,13 +194,14 @@ final class NotesStore {
         guard selection != .note(id) else { return }
         Task {
             await flush()
-            selection = .note(id)
-            defaults.set(id, forKey: Key.note)
-            content = RichNoteFormat.plain("")
-            readOnlyReason = nil
-            saveState = .idle
-            await loadNote(id)
+            await openNote(id)
         }
+    }
+
+    func openNote(_ id: String) async {
+        defaults.set(id, forKey: Key.note)
+        show(.note(id), content: RichNoteFormat.plain(""))
+        await loadNote(id)
     }
 
     func selectDraft() {
@@ -227,7 +230,7 @@ final class NotesStore {
         switch selection {
         case .draft:
             draftHTML = RichNoteFormat.html(from: newContent)
-        case .note:
+        case .note, .meeting:
             scheduleSave()
         }
     }
@@ -247,9 +250,14 @@ final class NotesStore {
     func addToScratchpad(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        draftHTML = Self.appending(trimmed, to: draftHTML)
+        keepInScratchpad(trimmed)
         // Showing the scratchpad loads the new text with it.
-        if selection == .draft { content = Self.draftContent(draftHTML) } else { selectDraft() }
+        selectDraft()
+    }
+
+    func keepInScratchpad(_ text: String) {
+        draftHTML = Self.appending(text, to: draftHTML)
+        if selection == .draft { content = Self.draftContent(draftHTML) }
     }
 
     /// Saves the draft as a new note in the selected folder (spec J-4), or in the one chosen
@@ -264,15 +272,20 @@ final class NotesStore {
             do {
                 let created = try await bridge.create(inFolder: folderID, html: html)
                 draftHTML = ""
-                selection = .note(created.id)
-                defaults.set(created.id, forKey: Key.note)
-                loadedModified = created.modified
-                saveState = .saved(Date())
+                didCreate(created, saving: content)
                 await loadNotes()
             } catch {
                 saveState = .failed("\(error)")
             }
         }
+    }
+
+    /// The text shown is now this note in Notes; typed on meanwhile, the next autosave is already scheduled.
+    func didCreate(_ note: NoteSummary, saving snapshot: NSAttributedString) {
+        selection = .note(note.id)
+        defaults.set(note.id, forKey: Key.note)
+        loadedModified = note.modified
+        saveState = content.isEqual(to: snapshot) ? .saved(Date()) : .pending
     }
 
     private func scheduleSave() {
@@ -285,14 +298,8 @@ final class NotesStore {
         }
     }
 
-    /// Saves pending edits right away (before switching notes).
-    func flush() async {
-        guard saveState == .pending else { return }
-        saveTask?.cancel()
-        await save(force: false)
-    }
-
     func save(force: Bool) async {
+        if case .meeting(let event) = selection { return await createMeetingNote(event) }
         guard case .note(let id) = selection, readOnlyReason == nil else { return }
         let snapshot = content
         saveState = .saving
@@ -320,15 +327,24 @@ final class NotesStore {
 // MARK: - Conflicts, navigation to Notes, helpers
 
 extension NotesStore {
-    private func showDraft() {
-        selection = .draft
+    func showDraft() {
         defaults.removeObject(forKey: Key.note)
-        content = Self.draftContent(draftHTML)
+        show(.draft, content: Self.draftContent(draftHTML))
+    }
+
+    func show(_ selection: Selection, content: NSAttributedString) {
+        self.selection = selection
+        self.content = content
         readOnlyReason = nil
         convertibleHTML = nil
         loadedModified = nil
         saveState = .idle
     }
+
+    func setSaveState(_ state: SaveState) { saveState = state }
+
+    /// The note opened last, also while an unsaved meeting note shows.
+    var rememberedNote: String? { defaults.string(forKey: Key.note) }
 
     /// After a conflict: discard local edits and load the version in Notes.
     func reloadFromNotes() {
@@ -341,20 +357,6 @@ extension NotesStore {
     func overwriteNotes() {
         saveTask?.cancel()
         Task { await save(force: true) }
-    }
-
-    func openInNotes() {
-        guard case .note(let id) = selection else { return }
-        Task {
-            await flush()
-            try? await bridge.show(id)
-        }
-    }
-
-    func openAutomationSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
-            NSWorkspace.shared.open(url)
-        }
     }
 
     /// Puts the store into a loaded state without talking to Notes (tests, previews).

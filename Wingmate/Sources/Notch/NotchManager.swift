@@ -32,10 +32,11 @@ final class NotchManager {
         let preferences = services.notifications.preferences
         services.music.holdsAnnouncement = { [weak self] in
             // A new track set to Off is not announced (spec E-46).
-            preferences.level(.track) != .popUp || self?.controllers.contains {
+            preferences.level(.track) == .off || self?.controllers.contains {
                 ($0.model.isExpanded && $0.model.currentFeature == .music) || $0.showsMusicDropdown
             } ?? false
         }
+        services.music.announcesBeside = { preferences.level(.track) == .beside }
         // The new track's name folds into the notch before the closed notch unfolds again (spec MU-16).
         services.music.foldsAnnouncement = { [weak self] end in
             guard let controllers = self?.controllers, let first = controllers.first else { return end() }

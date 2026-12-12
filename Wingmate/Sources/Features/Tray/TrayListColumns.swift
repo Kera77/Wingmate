@@ -89,11 +89,24 @@ struct TrayListHeader: View {
     }
 }
 
-/// Where the column-resize cursor shows (spec FT-51).
-private struct ResizeCursorZone: NSViewRepresentable {
+/// Where the column-resize cursor shows (spec FT-51, J-25).
+struct ResizeCursorZone: NSViewRepresentable {
     final class Zone: NSView, PanelCursorProviding {
         func panelCursor(at point: NSPoint) -> NSCursor? { .resizeLeftRight }
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        /// Told of the pointer itself, also while the panel does not have the keys (spec J-25).
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            trackingAreas.forEach(removeTrackingArea)
+            let options: NSTrackingArea.Options = [.mouseEnteredAndExited, .mouseMoved, .cursorUpdate, .activeAlways, .inVisibleRect]
+            addTrackingArea(NSTrackingArea(rect: .zero, options: options, owner: self))
+        }
+
+        override func cursorUpdate(with event: NSEvent) { _ = leavesCursorToPanel() }
+        override func mouseEntered(with event: NSEvent) { _ = leavesCursorToPanel() }
+        override func mouseMoved(with event: NSEvent) { _ = leavesCursorToPanel() }
+        override func mouseExited(with event: NSEvent) { _ = leavesCursorToPanel() }
     }
 
     func makeNSView(context: Context) -> Zone { Zone() }

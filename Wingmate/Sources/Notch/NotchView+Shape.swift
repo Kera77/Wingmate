@@ -88,7 +88,9 @@ extension NotchView {
         if calls.call != nil { return isGlass || calls.isComposing }
         if wingsPeek != nil { return isGlass || wingsTaskHeight > 0 }
         // Black notifications: the old look, whatever the design (spec D-28).
-        if notifications.peek != nil || devices.current != nil { return !NotificationLook.shared.black }
+        if notifications.peek != nil || devices.current != nil {
+            return !NotificationLook.shared.isBlack(app: notifications.peek?.appIdentifier)
+        }
         if showsScreenshotPeek || hoveredBadgeHeight != nil || shownNotice != nil { return true }
         return labelIndex.map { isGlass || labelHeight(of: $0) > 0 } ?? false
     }

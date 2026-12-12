@@ -340,6 +340,7 @@ struct CalendarSettingsView: View {
             Section {
                 BookingCalendarPicker(service: calendar, title: "Default calendar for blocked time")
             }
+            MeetingNotesSection(calendar: calendar)
             WeatherSettingsSection()
         }
         .formStyle(.grouped)

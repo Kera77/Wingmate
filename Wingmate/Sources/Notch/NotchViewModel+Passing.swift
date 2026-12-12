@@ -9,15 +9,35 @@ final class PagePassing {
     /// Takes a picture of the current page; set by the controller.
     var capture: () -> NSImage? = { nil }
     var settle: Task<Void, Never>?
+    /// When the notch opened: a page left at once was never seen, so no picture is taken of it (spec RF-22).
+    var openedAt = Date.distantPast
+    var neighbours: Task<Void, Never>?
+    /// The opening animation is over by then.
+    static let neighboursDelay: Duration = .milliseconds(500)
     /// How long the swipe rests before the module it stopped on is built.
     static let settleDelay: Duration = .milliseconds(200)
 }
 
 extension NotchViewModel {
+    /// The notch opens on the shown module alone; its unseen neighbours (for the swipe) are built once
+    /// the opening is over: a heavy one, e.g. the Tray beside the Notes, made it stutter (spec RF-22).
+    func openPages() {
+        passing.openedAt = Date()
+        reveal.buildsNeighbours = false
+        passing.neighbours?.cancel()
+        passing.neighbours = Task { [weak self] in
+            try? await Task.sleep(for: PagePassing.neighboursDelay)
+            guard !Task.isCancelled else { return }
+            self?.reveal.buildsNeighbours = true
+        }
+    }
+
     /// Keeps the current module's look before it is left; a pick by click or shortcut builds the
     /// new module at once (spec M-20).
     func leavePage(passing isPassing: Bool = false) {
-        if liveCenter == nil, isExpanded, !isShowingSettings, !isShowingToggles, let image = passing.capture() {
+        if !reveal.buildsNeighbours { reveal.buildsNeighbours = true }
+        if liveCenter == nil, isExpanded, !isShowingSettings, !isShowingToggles,
+           Date().timeIntervalSince(passing.openedAt) > 0.5, let image = passing.capture() {
             passing.snapshots[currentFeature] = image
         }
         if !isPassing, liveCenter != nil {

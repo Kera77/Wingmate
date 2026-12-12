@@ -41,7 +41,8 @@ extension NotchController {
             notifications.clearPeek()
             setHoveredIndicator(nil)
             setHoveredBadge(nil)
-            expand()
+            // The module at once, not the last one first (spec RF-22).
+            expand(into: feature)
         }
         openFully()
         withAnimation(Self.animation) { model.select(feature, remember: false, exact: true) }
@@ -100,7 +101,7 @@ extension NotchController {
     /// Where the notice is written: under the indicators, or under the bare notch.
     func noticeArea(for layout: IndicatorLayout) -> CGRect {
         // Beside the notch in Wings mode (spec PV-37).
-        if settings.noticesBeside { return wingsPeekZone }
+        if settings.noticesBeside || isTrackBeside { return wingsPeekZone }
         let geometry = model.geometry
         // With the earlier notice's row under it (spec E-30).
         let label = IndicatorLayout.labelHeight + (notices.second == nil ? 0 : NotificationService.secondRowHeight)

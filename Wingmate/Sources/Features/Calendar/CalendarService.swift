@@ -296,7 +296,8 @@ final class CalendarService {
             end: event.endDate,
             isAllDay: event.isAllDay,
             color: color(of: event.calendar),
-            meetingURL: MeetingLink.find(url: event.url, texts: [event.location, event.notes])
+            meetingURL: MeetingLink.find(url: event.url, texts: [event.location, event.notes]),
+            calendarID: event.calendar?.calendarIdentifier ?? ""
         )
     }
 

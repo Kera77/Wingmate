@@ -38,7 +38,8 @@ enum PanelCursor {
         // Selecting text by dragging keeps the text cursor beyond the field's edge.
         if NSEvent.pressedMouseButtons & 1 != 0, lastSet === NSCursor.iBeam { wanted = NSCursor.iBeam }
         if NSEvent.pressedMouseButtons & 1 != 0, let held { wanted = held }
-        if NSCursor.current !== wanted || lastSet !== wanted { wanted.set() }
+        // Every time: one set while another app had the pointer was lost, though it counts as current (spec D-59).
+        wanted.set()
         lastSet = wanted
     }
 
@@ -65,12 +66,15 @@ enum PanelCursor {
     }
 
     /// The part of the view really on screen (window coordinates): its bounds cut by every
-    /// ancestor's bounds, as a text view may reach far past the field showing it.
+    /// ancestor that clips, as a text view may reach far past the field showing it. The others are
+    /// left out: SwiftUI's containers may be smaller than what they show (spec D-61).
     private static func clippedFrame(of view: NSView) -> NSRect {
         var frame = view.convert(view.bounds, to: nil)
         var ancestor = view.superview
         while let current = ancestor, !frame.isEmpty {
-            frame = frame.intersection(current.convert(current.bounds, to: nil))
+            if current is NSClipView || current is NSTextField || current.clipsToBounds || current.layer?.masksToBounds == true {
+                frame = frame.intersection(current.convert(current.bounds, to: nil))
+            }
             ancestor = current.superview
         }
         return frame
@@ -84,6 +88,19 @@ enum PanelCursor {
     static func isEditableText(_ view: NSView) -> Bool {
         if let field = view as? NSTextField { return field.isEditable || field.isSelectable && field.currentEditor() != nil }
         if let text = view as? NSTextView { return text.isEditable }
+        // The room under a short note is the editor too, also while the note loads (spec D-59).
+        if let scroll = view as? NSScrollView { return scroll.documentView is EditingTextView }
         return false
+    }
+}
+
+extension NSView {
+    /// In the notch panel the cursor stays with `PanelCursor`: macOS also hands cursor updates and
+    /// mouse moves straight to the views, past the panel (spec D-59).
+    /// - Returns: false outside the panel, where the view sets its own cursor.
+    func leavesCursorToPanel() -> Bool {
+        guard let panel = window as? NotchPanel else { return false }
+        PanelCursor.update(in: panel)
+        return true
     }
 }

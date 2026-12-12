@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 extension NotchController {
     /// The current module's page as a picture, at 1× to keep it small (spec M-20).
@@ -34,6 +35,23 @@ extension NotchController {
     func startHoverTimer() {
         guard hoverTimer == nil else { return }
         hoverTimer = RepeatingTimer.start(every: 0.05) { [weak self] in self?.pointerMoved() }
+    }
+
+    /// The enlarged meeting view, left by the pointer (spec J-20).
+    func shrinkMeetingNote() {
+        guard model.isExpanded, model.showsMeetingNote, NSEvent.pressedMouseButtons == 0 else { return }
+        // A drag let go outside the panel may never report its end: the size would stay for good.
+        if model.resizingSize != nil, !keepOpenZone.contains(NSEvent.mouseLocation) { model.endResize() }
+        let wasInside = model.meetingNote.leftAt == nil
+        let isInside = keepOpenZone.contains(NSEvent.mouseLocation) || OpenMenus.isOpen
+        let shrinks = model.meetingNoteShrinks(pointerInside: isInside)
+        if wasInside, model.meetingNote.leftAt != nil {
+            // Looked at again even if neither the timer nor the mouse asks.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) { [weak self] in self?.shrinkMeetingNote() }
+        }
+        guard shrinks else { return }
+        DiagnosticsLog.append("notch", "meeting view back to its low size")
+        withAnimation(Self.animation) { model.setMeetingNoteSize(nil) }
     }
 
     func stopHoverTimer() {

@@ -26,7 +26,7 @@ extension NotchController {
         guard !model.isExpanded, !callIsShown, !model.isShowingStrip else { return }
         let onRow = model.hoveredIndicator != nil || model.hoveredBadge != nil || model.badgesUnfolded
             || model.rightUnfolded || isOverNotice
-        let onPeek = settings.noticesBeside && showsWingsPeek && wingsPeekZone.contains(point)
+        let onPeek = (settings.noticesBeside && showsWingsPeek || isTrackBeside) && wingsPeekZone.contains(point)
         if onRow || onPeek {
             panel.ignoresMouseEvents = false
             startHoverTimer()

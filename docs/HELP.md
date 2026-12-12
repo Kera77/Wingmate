@@ -13,7 +13,7 @@ numbers. A test checks this.
 - With the swipe opening on, the swipe's direction can pick the module (Settings › Modules › Swipe directions):
   down opens the last module, down-left and down-right one module each, and left or right a short, a long
   and a longest swipe one module each (the longest falls back to the long one when it has none). With Down (long) set,
-  a short swipe down still opens the last module and a much longer one shows that module's icon under the notch and opens it.
+  a short swipe down still opens the last module and a very long one shows that module's icon under the notch and opens it.
   When a direction has only one module, no icons show and it opens as soon as the direction is set. Once you have swiped a little, the direction is set: the swipe then only picks among that
   direction's modules. Their icons show grey, without a background, right beside the notch (sideways) or on its bottom edge near the corner
   (diagonally); the picked one turns white. Pull back against the direction and the pick steps back, from the long
@@ -184,7 +184,8 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
 - Wingmate's own pop-ups are set per module in Settings › Notifications › Pop-ups (and in each
   module's options in Settings › Modules): low memory, swap, disk; AI usage; batteries charged; AI
   answer ready; Claude or Codex finished; new track; meeting soon; download finished; timer and
-  Pomodoro; Spencer's layout switch; Wingmate updated. Pop up drops down at the notch, Quiet only
+  Pomodoro; Spencer's layout switch; Wingmate updated. Pop up drops down at the notch, Beside the notch (new track
+  only) stands in the notch's line, Quiet only
   lists it in Notifications (a meeting keeps its mark beside the notch), Off shows nothing. Claude's
   questions and errors always pop up.
 - Connected devices (which kinds show when they connect or disconnect) are set in Settings ›
@@ -264,6 +265,13 @@ Your Apple Notes in the notch: All iCloud, always on top, lists every note like 
 Notes. The Scratchpad's first line is the note's title, written large; after Enter you write normal text.
 Save to Notes puts it in the folder chosen on the left, Save to Folder next to it lets you pick another
 folder. A note you delete in Notes leaves the list too. Edits save by themselves; ⌘B, ⌘I and the Aa menu format text, ⇧⌘L makes a checklist.
+The calendar button at the top right, beside the formatting bar, switches to the meeting view: one low row with the note's name on the
+left and two lines of its text on the right. The same button at the right end of the row brings all notes back, and they stay until the next meeting. Open Notes during a meeting and this view comes
+by itself with a new note named after the meeting; nothing is saved until you write something, and the same meeting always opens the same note. Delete everything you wrote and the note goes to Notes' Recently Deleted when the notch closes. With two meetings at
+once, click the name on the left to choose which one the note is for. The view keeps the notch open (the lock at the top right lets it go). You can drag it larger
+from its bottom right corner; it goes back to its low size when the pointer leaves it. In Settings › Calendar › Meeting notes
+you choose the Notes folder for each calendar's meetings; without a choice they go to the default Notes folder.
+Drag the line between the names and the text to show more of either side.
 
 ### Reminders
 Your Apple Reminders as a to-do list. New task is always the first row of a list, so you never scroll
@@ -509,7 +517,9 @@ shuffle, repeat and the volume slider only with Spotify; the volume changes as y
 track also shows beside the closed notch, its cover with a ring for how far the song is; the eye menu
 hides the cover while paused. When the track changes, its name shows for a moment, then folds back
 into the notch before the notch's usual look opens again; swipe up on it with two fingers to hide it
-at once. Settings › Modules › Music picks the source
+at once. New track in Settings › Modules › Music sets where that name shows: Pop up (under the notch),
+Beside the notch (in the notch's line) or Off. Point at the cover and the player drops down; over it swipe
+left with two fingers for the next track, right for the previous one. Settings › Modules › Music picks the source
 (Automatic or Spotify only) and the player that opens when nothing plays.
 The Mixer tab at the top of the Music module (Player | Mixer, macOS 14.2 or later) lists the apps playing sound: each gets its own volume from 0 to
 150%, a mute button and its own output, such as music on the speakers and a call on headphones.

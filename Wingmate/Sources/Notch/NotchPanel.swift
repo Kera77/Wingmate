@@ -69,6 +69,10 @@ final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
 
     override func scrollToVisible(_ rect: NSRect) -> Bool { false }
 
+    override func cursorUpdate(with event: NSEvent) {
+        if !leavesCursorToPanel() { super.cursorUpdate(with: event) }
+    }
+
     override func setBoundsOrigin(_ newOrigin: NSPoint) {
         if newOrigin != .zero {
             DiagnosticsLog.append("notch-layout", "content shift undone: \(newOrigin)")

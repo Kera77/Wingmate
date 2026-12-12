@@ -53,6 +53,14 @@ class EditingTextView: NSTextView {
 
     private var wasEmpty = true
 
+    override func cursorUpdate(with event: NSEvent) {
+        if !leavesCursorToPanel() { super.cursorUpdate(with: event) }
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        if !leavesCursorToPanel() { super.mouseMoved(with: event) }
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         guard string.isEmpty, let placeholder else { return }
@@ -109,6 +117,10 @@ class EditingTextView: NSTextView {
 /// A scroll view whose "make this visible" stops at itself: the caret scrolls the editor, never
 /// the notch around it, so the top row stays in view (spec SZ-18).
 final class ContainedScrollView: NSScrollView {
+    override func cursorUpdate(with event: NSEvent) {
+        if !leavesCursorToPanel() { super.cursorUpdate(with: event) }
+    }
+
     override func scrollToVisible(_ rect: NSRect) -> Bool {
         // The clip view already scrolled the editor; nothing above it moves.
         true

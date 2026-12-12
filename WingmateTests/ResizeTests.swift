@@ -86,6 +86,10 @@ struct ResizeTests {
         #expect(Responsive.share(0.3, of: 500, in: 240...360) == 240)
         #expect(Responsive.share(0.3, of: 1000, in: 240...360) == 300)
         #expect(NotesWorkspaceView.sidebarWidth(for: 2000) == 320)
+        // Dragged: that share, never nothing and never all (spec J-25).
+        #expect(NotesWorkspaceView.sidebarWidth(for: 500, share: 0.4) == 200)
+        #expect(NotesWorkspaceView.sidebarWidth(for: 500, share: 0.01) == 90)
+        #expect(NotesWorkspaceView.sidebarWidth(for: 500, share: 0.9) == 300)
         #expect(CalendarFullView.monthWidth(for: 960) == 288)
         #expect(BeeperStyle.listWidth(for: 700) == 240)
     }
