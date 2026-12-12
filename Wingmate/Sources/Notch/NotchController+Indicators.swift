@@ -55,10 +55,10 @@ extension NotchController {
             || opensAnswer(at: point, layout: layout) || bringsAskerForward(at: point, layout: layout) {
             return
         }
-        let besideMeeting = settings.noticesBeside && (calendar.announcement != nil || isAnnouncingTrack)
+        let besideMeeting = settings.noticesBeside && calendar.announcement != nil || isTrackBeside
         setOverNotice((notices.notice != nil || besideMeeting) && notifications.peek == nil && model.hoveredIndicator == nil
             && noticeArea(for: layout).contains(point))
-        if settings.noticesBeside, notifications.peek != nil || notices.notice != nil || besideMeeting {
+        if besideMeeting || settings.noticesBeside && (notifications.peek != nil || notices.notice != nil) {
             // The notice beside the notch covers the row (spec PV-13, PV-37).
             setHoveredIndicator(nil)
             setHoveredBadge(nil)
@@ -287,7 +287,7 @@ extension NotchController {
         let (items, layout) = (row.items, row.layout)
         if let handled = handleDevicePeekScroll(event) ?? handleTrackAnnouncementScroll(event, items: items, layout: layout)
             ?? handleOverdueScroll(event, items: items, layout: layout)
-            ?? handleTaskListScroll(event, items: items, layout: layout)
+            ?? handleTaskListScroll(event, items: items, layout: layout) ?? handleMusicSwipe(event, items: items, layout: layout)
             ?? handleMeetingCountdownScroll(event, items: items, layout: layout) {
             return handled
         }

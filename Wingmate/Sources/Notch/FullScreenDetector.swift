@@ -95,7 +95,7 @@ extension NotchController {
         // Come straight from a badge or counter beside the notch: open only after a rest (spec N-24).
         if arrivesFromSide() { return false }
         // A small notice beside the notch: hovering leaves it, a swipe up puts it away first (spec PV-47).
-        if settings.noticesBeside, showsWingsPeek { return false }
+        if settings.noticesBeside && showsWingsPeek || isTrackBeside { return false }
         // A small notice under the notch: the Wings wait for the pointer to rest a moment (spec PV-71).
         if holdsWingsForDropDown() { return false }
         guard notifications.peek != nil else { return true }

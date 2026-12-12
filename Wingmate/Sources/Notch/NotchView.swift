@@ -135,7 +135,7 @@ struct NotchView: View {
         if let usagePopupIndex { return usagePopupIndex }
         // A new track's name, for a moment (spec MU-4).
         // Beside the notch it is a small notice of its own (spec PV-68).
-        if musicIndicator.isAnnouncing, !settings.noticesBeside,
+        if musicIndicator.isAnnouncing, !musicIndicator.isBeside, !settings.noticesBeside,
            let music = indicatorItems.firstIndex(where: { if case .music = $0 { true } else { false } }) {
             return music
         }
@@ -310,7 +310,7 @@ struct NotchView: View {
                     .overlay(alignment: .bottom) {
                         FirstUseTipView(
                             feature: model.currentFeature, notificationsTab: model.notificationsTab,
-                            trayFolder: tray.selectedFolder, active: model.isExpanded && !model.isPreview
+                            trayFolder: tray.selectedFolder, active: model.isExpanded && !model.isPreview && !model.showsMeetingNote
                         )
                     }
                     .offset(x: model.bounceOffset)

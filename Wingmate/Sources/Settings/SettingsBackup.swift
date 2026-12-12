@@ -30,7 +30,7 @@ enum SettingsBackup {
         "claudeSessionPinned", "gptSessionPinned", "gemSessionPinned",
         "claudeUsageAccounts", "claudeUsageAlertState", "claudeUsageNotified",
         "dismissedCountdowns", "keepAwakeLast", "keepAwakeResume", "lastFeature", "lastRunVersion", "moduleHistory",
-        "notesNote", "settingsLastTab", "taskIndicatorDismissedOverdue", "taskIndicatorHiddenIDs",
+        "meetingNotes", "notesNote", "settingsLastTab", "taskIndicatorDismissedOverdue", "taskIndicatorHiddenIDs",
         "taskIndicatorLater", "taskIndicatorSnooze", "testPlanAnnounced", "weatherForecast",
         "weatherLastMorning", "appleShortcuts.lastRuns", "batteryKnownDevices", "renameWelcomePending",
         "screenshotEditorFrame",

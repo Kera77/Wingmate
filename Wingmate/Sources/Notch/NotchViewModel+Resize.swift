@@ -31,6 +31,7 @@ extension NotchViewModel {
     /// tabs kept their own: the larger of those stands in until the module is resized again.
     var savedModuleSize: CGSize? {
         access(keyPath: \.savedModuleSize)
+        if showsMeetingNote { return meetingNote.size.map(clampedModuleSize) }
         if let size = moduleSizes.size(of: sizedFeature, variant: moduleVariant, on: screenName) { return clampedModuleSize(size) }
         let tabs = settings.mergedTabs(for: currentFeature) ?? []
         let older = tabs.compactMap { moduleSizes.size(of: $0, variant: moduleVariant, on: screenName) }
@@ -64,6 +65,12 @@ extension NotchViewModel {
     func endResize() {
         guard let size = resizingSize else { return }
         let saved = size == normalOpenSize ? nil : size
+        // Not kept (spec J-20).
+        if showsMeetingNote {
+            setMeetingNoteSize(saved)
+            resizingSize = nil
+            return
+        }
         withMutation(keyPath: \.savedModuleSize) {
             moduleSizes.set(saved, of: sizedFeature, variant: moduleVariant, on: screenName)
             for tab in settings.mergedTabs(for: currentFeature) ?? [] where tab != sizedFeature {
@@ -76,6 +83,7 @@ extension NotchViewModel {
     /// Back to the module's normal size (spec RS-1).
     func resetModuleSize() {
         resizingSize = nil
+        if showsMeetingNote { return setMeetingNoteSize(nil) }
         withMutation(keyPath: \.savedModuleSize) {
             for feature in Set([sizedFeature] + (settings.mergedTabs(for: currentFeature) ?? [])) {
                 moduleSizes.set(nil, of: feature, variant: moduleVariant, on: screenName)
@@ -84,6 +92,17 @@ extension NotchViewModel {
     }
 
     // MARK: - Normal sizes (spec RS-1, RS-7)
+
+    /// Size of the panel while it is open: the module's resized size, or its normal one.
+    var openSize: CGSize {
+        var size = fitted(resizeBase)
+        // Even whole points, so the centred panel's text is sharp on 1× displays (spec E-42, D-40).
+        size.width = geometry.sharp(size.width)
+        size.height = size.height.rounded()
+        // A tray file dragged out: Convert and AirDrop beside the module (spec FT-29).
+        size.width = min(size.width + 2 * traySideWidth, geometry.windowSize.width)
+        return isClipboardInline ? CGSize(width: size.width, height: size.height + Self.inlinePickerHeight) : size
+    }
 
     /// Size of the panel while it is open, without a resized module (spec RS-1).
     var normalOpenSize: CGSize {
@@ -116,6 +135,7 @@ extension NotchViewModel {
         if isShowingSettings { return geometry.settingsSize }
         // The quick toggles alone: the usual module size (spec QT-6).
         if isShowingToggles { return geometry.expandedSize }
+        if showsMeetingNote { return meetingNoteSize }
         // One size for the whole module: the largest its tabs need (spec RS-7).
         let tabs = settings.mergedTabs(for: currentFeature) ?? [currentFeature]
         return tabs.map(tabSize).reduce(CGSize.zero) { CGSize(width: max($0.width, $1.width), height: max($0.height, $1.height)) }
@@ -134,7 +154,7 @@ extension NotchViewModel {
         case .claudeChat: return isChatTall ? geometry.chatSize : mergedAIWidth(geometry.expandedSize)
         // A task's details fill the whole, larger notch (spec R-31).
         case .reminders where isEditingReminder: return geometry.reminderEditorSize(content: reminderEditorContentHeight)
-        case .notes where isLarge, .reminders where isLarge: return geometry.mediumSize
+        case .notes where isLarge, .reminders where isLarge: return feature == .notes ? geometry.notesSize : geometry.mediumSize
         // The stats' tiles and process list need the room (spec SY-1).
         case .stats: return geometry.mediumSize
         case .tools: return geometry.toolsSize

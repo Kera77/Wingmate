@@ -3,12 +3,15 @@ import SwiftUI
 /// What one kind of Wingmate's own pop-up does (spec E-44, E-45).
 enum AlertLevel: String, CaseIterable, Sendable {
     case popUp
+    /// In the notch's line, only for a new track (spec MU-21).
+    case beside
     case quiet
     case off
 
     var title: String {
         switch self {
         case .popUp: "Pop up"
+        case .beside: "Beside the notch"
         case .quiet: "Quiet"
         case .off: "Off"
         }
@@ -85,7 +88,13 @@ enum WingmateAlert: String, CaseIterable, Sendable {
     }
 
     /// A new track has nothing to list: it pops up or not (spec E-45).
-    var levels: [AlertLevel] { self == .track || self == .downloadProgress ? [.popUp, .off] : AlertLevel.allCases }
+    var levels: [AlertLevel] {
+        switch self {
+        case .track: [.popUp, .beside, .off]
+        case .downloadProgress: [.popUp, .off]
+        default: [.popUp, .quiet, .off]
+        }
+    }
 
     /// Shown in this module's options (spec E-48); Batteries and AI Usage are tabs of their host.
     func belongs(to feature: FeatureID) -> Bool {
@@ -124,7 +133,8 @@ struct WingmateAlertsSection: View {
         } header: {
             Text("Pop-ups")
         } footer: {
-            Text("Pop up: drops down at the notch. Quiet: no pop-up, only listed in Notifications (a meeting keeps its "
+            Text("Pop up: drops down at the notch. Beside the notch: the new track stands in the notch's line. "
+                + "Quiet: no pop-up, only listed in Notifications (a meeting keeps its "
                 + "mark beside the notch). Off: nothing; for the system warnings neither the red dot beside the notch. "
                 + "Claude's questions and errors always pop up.")
                 .font(.caption)

@@ -19,6 +19,8 @@ final class MusicIndicator {
     fileprivate(set) var glance: Glance?
     /// A new track's name is written under the notch for a moment (spec MU-4).
     fileprivate(set) var isAnnouncing = false
+    /// That name stands beside the notch, by its own setting (spec MU-21).
+    fileprivate(set) var isBeside = false
 }
 
 /// Spotify in the notch (spec MU-1…MU-7): reads what plays when Spotify says it changed, and
@@ -195,6 +197,7 @@ final class MusicService {
 
     /// True while a notch is open on the Music module: the track is in view there (spec MU-10).
     @ObservationIgnored var holdsAnnouncement: () -> Bool = { false }
+    @ObservationIgnored var announcesBeside: () -> Bool = { false }
     /// Ends the announcement inside the notch's fold animation (spec MU-16).
     @ObservationIgnored var foldsAnnouncement: (_ end: () -> Void) -> Void = { $0() }
 
@@ -206,6 +209,7 @@ final class MusicService {
 
     private func announce() {
         guard !holdsAnnouncement() else { return }
+        indicator.isBeside = announcesBeside()
         indicator.isAnnouncing = true
         endAnnouncement(after: Self.announceDuration)
     }

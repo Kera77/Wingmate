@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 /// The notes store's pure helpers.
 extension NotesStore {
@@ -34,6 +34,10 @@ extension NotesStore {
 }
 
 extension NotesStore {
+    var isEditable: Bool {
+        access == .ready && !isLoadingNote && readOnlyReason == nil
+    }
+
     var selectedFolder: NotesFolder? {
         folders.first { $0.id == selectedFolderID }
     }
@@ -58,6 +62,41 @@ extension NotesStore {
         if case .note(let id) = selection, listed.contains(id), !notes.contains(where: { $0.id == id }),
            saveState != .pending, saveState != .saving {
             await loadNote(id)
+        }
+    }
+}
+
+extension NotesStore {
+    /// What is wrong with the open note, or why it cannot be edited; nil when all is well (spec J-27).
+    var notice: (text: String, isProblem: Bool)? {
+        if let readOnlyReason { return (readOnlyReason, false) }
+        switch saveState {
+        case .conflict: return ("Changed in Notes meanwhile", true)
+        case .failed(let error): return ("Error: \(error)", true)
+        case .idle, .pending, .saving, .saved: return nil
+        }
+    }
+
+    /// Saves pending edits right away (before switching notes).
+    func flush() async {
+        if saveState == .pending {
+            saveTask?.cancel()
+            await save(force: false)
+        }
+        keepFailedMeetingText()
+    }
+
+    func openInNotes() {
+        guard case .note(let id) = selection else { return }
+        Task {
+            await flush()
+            try? await bridge.show(id)
+        }
+    }
+
+    func openAutomationSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
+            NSWorkspace.shared.open(url)
         }
     }
 }

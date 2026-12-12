@@ -64,8 +64,8 @@ struct SwipeDial {
 
     static let decide: CGFloat = 20
     static let long: CGFloat = 90
-    /// Down needs a much longer swipe for its long module (spec N-59).
-    static let longDown: CGFloat = 160
+    /// Down needs a much longer swipe for its long module (spec N-60).
+    static let longDown: CGFloat = 320
     /// The third module sideways (spec N-55).
     static let far: CGFloat = 170
     /// Back near the start sideways, nothing is picked this far either way (spec N-54).

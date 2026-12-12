@@ -85,7 +85,7 @@ extension NotchView {
                 store: calculator, isActive: model.isExpanded && !model.isPreview && model.currentFeature == .calculator
             )
         case .notes:
-            NotesFeatureView(store: notes, isActive: model.isExpanded && model.currentFeature == .notes)
+            NotesFeatureView(store: notes, isActive: model.isExpanded && model.currentFeature == .notes, model: model)
         case .reminders:
             RemindersFeatureView(store: reminders, isActive: model.isExpanded && model.currentFeature == .reminders)
         case .claudeUsage:
@@ -285,7 +285,7 @@ extension NotchView {
             ForEach(Array(features.map { (settings.hostFeature(of: $0), $0) }.enumerated()), id: \.element.0) { position, entry in
                 let feature = entry.1
                 // Only the module shown and its neighbours (for the swipe) are built (spec N-16).
-                if abs(position - center) <= 1 {
+                if abs(position - center) <= (model.reveal.buildsNeighbours ? 1 : 0) {
                     page(for: feature)
                         .environment(\.openCleaner, cleanerOpener)
                         .padding(.horizontal, 20)

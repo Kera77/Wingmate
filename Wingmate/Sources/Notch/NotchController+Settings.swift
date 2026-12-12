@@ -318,6 +318,8 @@ extension NotchController {
         observeBeeperList(services.beeper)
         observeReminderEditing(services.reminders)
         model.requestHelpLink = { [weak self] in self?.openHelpLink($0) }
+        model.ongoingMeetings = { [calendar = services.calendar] in MeetingNotes.ongoing(in: calendar.events, now: Date()) }
+        model.meetingNote.notesClosed = { [notes = services.notes] in Task { await notes.removeEmptyMeetingNote() } }
     }
 }
 

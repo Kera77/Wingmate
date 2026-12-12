@@ -57,6 +57,8 @@ final class DropdownReveal {
     var opensFromNotch = false
     /// The hovered drop-down's module is built unseen, so a pinch or click opens it at once (spec N-40).
     var prebuilds = false
+    /// The modules either side of the shown one are built too (spec N-16, RF-22).
+    var buildsNeighbours = false
     /// A swipe up closed the notch under the pointer: no opening by itself until it leaves (spec N-36).
     @ObservationIgnored var closedBySwipe = false
     /// The current swipe up may close the notch, and when a list last took the scrolling (spec N-36).

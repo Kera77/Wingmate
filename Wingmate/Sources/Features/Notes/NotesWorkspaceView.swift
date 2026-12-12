@@ -13,15 +13,20 @@ struct NotesWorkspaceView: View {
     /// Only the visible view talks to Notes, so hidden pages don't trigger the permission prompt.
     let isActive: Bool
     var pin: PinControl?
+    /// Switches to the meeting view; only in the notch (spec J-19).
+    var showMeeting: (() -> Void)?
 
     @State private var editorController = RichNoteController()
 
     static var accent: Color { Color.yellow }
     /// The notes list grows with a resized module (spec RS-5).
     @State private var width: CGFloat = 0
+    @AppStorage(NotesDivider.shareKey) private var share = 0.0
 
-    nonisolated static func sidebarWidth(for width: CGFloat) -> CGFloat {
-        Responsive.share(0.26, of: width, in: 210...320)
+    /// - Parameter share: the part dragged with the line between the two sides; 0: none yet (spec J-25).
+    nonisolated static func sidebarWidth(for width: CGFloat, share: Double = 0) -> CGFloat {
+        guard share > 0 else { return Responsive.share(0.26, of: width, in: 140...320) }
+        return Responsive.share(share, of: width, in: 90...max(90, width * 0.6))
     }
 
     var body: some View {
@@ -59,10 +64,8 @@ struct NotesWorkspaceView: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 NotesSidebar(store: store)
-                    .frame(width: Self.sidebarWidth(for: width))
-                Rectangle()
-                    .fill(Color.white.level(0.1))
-                    .frame(width: 1)
+                    .frame(width: Self.sidebarWidth(for: width, share: share))
+                NotesDivider(width: width)
                 editor
             }
             bottomBar
@@ -72,15 +75,18 @@ struct NotesWorkspaceView: View {
 
     private var editor: some View {
         VStack(alignment: .trailing, spacing: 4) {
-            RichNoteToolbar(controller: editorController, isEnabled: store.isEditable)
-                .padding(.trailing, 4)
-                .padding(.top, 2)
+            HStack(spacing: 10) {
+                RichNoteToolbar(controller: editorController, isEnabled: store.isEditable)
+                if let showMeeting { MeetingViewButton(isOn: false, action: showMeeting) }
+            }
+            .padding(.trailing, 4)
+            .padding(.top, 2)
             RichNoteEditor(
                 content: Binding(get: { store.content }, set: { store.edit($0) }),
                 isEditable: store.isEditable,
                 placeholder: store.selection == .draft ? "New note. The first line becomes its title." : nil,
                 caretColor: NSColor(Self.accent),
-                titlesFirstLine: store.selection == .draft,
+                titlesFirstLine: store.titlesFirstLine,
                 controller: editorController
             )
             .overlay {
@@ -96,11 +102,7 @@ struct NotesWorkspaceView: View {
 
     private var bottomBar: some View {
         HStack(spacing: 10) {
-            Text(statusText)
-                .font(.notch(size: 11, weight: .medium))
-                .foregroundStyle(statusColor)
-                .lineLimit(1)
-                .help(statusText)
+            // No messages here: a problem stands under the note's name (spec J-27).
             Spacer(minLength: 8)
 
             if store.readOnlyReason != nil, store.convertibleHTML != nil {
@@ -115,9 +117,11 @@ struct NotesWorkspaceView: View {
                 Button("Reload", action: store.reloadFromNotes)
                     .buttonStyle(.bordered)
                     .controlSize(.small)
+                    .help("The note was changed in Notes meanwhile: show that version")
                 Button("Overwrite", action: store.overwriteNotes)
                     .buttonStyle(.bordered)
                     .controlSize(.small)
+                    .help("The note was changed in Notes meanwhile: replace it with the text here")
             }
 
             if let pin {
@@ -146,6 +150,8 @@ struct NotesWorkspaceView: View {
                 .disabled(store.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.selectedFolder == nil)
                 .opacity(store.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.4 : 1)
                 .help("New note in \"\(store.selectedFolder?.name ?? "")\"")
+            case .meeting:
+                EmptyView()
             case .note:
                 Button(action: store.openInNotes) {
                     Label("Open in Notes", systemImage: "arrow.up.forward.app")
@@ -192,31 +198,6 @@ struct NotesWorkspaceView: View {
         .disabled(isDraftEmpty)
         .opacity(isDraftEmpty ? 0.4 : 1)
         .help("Save as a new note in a folder you choose")
-    }
-
-    private var statusText: String {
-        if let reason = store.readOnlyReason { return reason }
-        switch store.saveState {
-        case .idle:
-            return store.selection == .draft ? "Draft, only stored here" : ""
-        case .pending:
-            return "Edited…"
-        case .saving:
-            return "Saving…"
-        case .saved(let date):
-            return "Saved to Notes · \(date.formatted(date: .omitted, time: .shortened))"
-        case .conflict:
-            return "The note was changed in Notes meanwhile"
-        case .failed(let error):
-            return "Error: \(error)"
-        }
-    }
-
-    private var statusColor: Color {
-        switch store.saveState {
-        case .conflict, .failed: Color.red
-        default: Color.white.level(store.readOnlyReason == nil ? 0.6 : 0.8)
-        }
     }
 
     // MARK: - States
@@ -337,7 +318,8 @@ private struct NotesSidebar: View {
     }
 
     private func row(title: String, subtitle: String, symbol: String?, isSelected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        let notice = isSelected ? store.notice : nil
+        return Button(action: action) {
             HStack(spacing: 6) {
                 if let symbol {
                     Image(systemName: symbol)
@@ -349,10 +331,11 @@ private struct NotesSidebar: View {
                         .font(.notch(size: 12, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                    Text(subtitle)
+                    Text(notice?.text ?? subtitle)
                         .font(.notch(size: 10))
-                        .foregroundStyle(Color.white.level(0.45))
+                        .foregroundStyle(notice?.isProblem == true ? Color.red : Color.white.level(0.45))
                         .lineLimit(1)
+                        .help(notice?.text ?? "")
                 }
                 Spacer(minLength: 0)
             }
@@ -360,40 +343,11 @@ private struct NotesSidebar: View {
             .padding(.vertical, 5)
             .background(
                 RoundedRectangle(cornerRadius: AppleStyle.corner(7), style: .continuous)
-                    .fill(isSelected ? NotesWorkspaceView.accent.opacity(0.28) : .clear)
+                    .fill(isSelected ? Theme.selectedFill : .clear)
             )
             .contentShape(Rectangle())
         }
         .buttonStyle(.notch)
         .notchHover(.rounded(AppleStyle.corner(7)))
-    }
-}
-
-/// Notes feature in the notch.
-struct NotesFeatureView: View {
-    var store: NotesStore
-    let isActive: Bool
-
-    var body: some View {
-        NotesWorkspaceView(store: store, isActive: isActive)
-            .padding(.top, 4)
-    }
-}
-
-/// Content of the notes menu bar panel.
-struct NotesMenuBarView: View {
-    var store: NotesStore
-    var state: MenuBarPanelState
-
-    var body: some View {
-        NotesWorkspaceView(
-            store: store,
-            isActive: true,
-            pin: PinControl(isPinned: state.isPinned) { state.isPinned.toggle() }
-        )
-        .padding(.horizontal, 14)
-        .padding(.top, 10)
-        .padding(.bottom, 14)
-        .popoverChrome(arrowX: state.arrowX)
     }
 }

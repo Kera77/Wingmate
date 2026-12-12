@@ -20,7 +20,8 @@ enum OnboardingModuleTexts {
             + "Add one with New task at the top of a list; times like “tomorrow 9” set the due date. "
             + "Overdue tasks wait under the closed notch, and the counter turns orange an hour before one is due.",
         .notes: "Apple Notes in the notch, with formatting and to-do lists. "
-            + "Jot something down without switching apps; ⇧⌘L turns lines into a checklist.",
+            + "Jot something down without switching apps; ⇧⌘L turns lines into a checklist. "
+            + "Opened during a meeting, it starts a note named after it.",
         .calculator: "A calculator that is always one hover away. "
             + "Copy a number anywhere and the notch opens here with it, ready to work with.",
         .clipboard: "A history of everything you copy, text and images, kept across restarts. "
@@ -47,7 +48,8 @@ enum OnboardingModuleTexts {
         .battery: "Batteries of your Mac, AirPods, mouse and other connected devices. "
             + "It lives as a tab of System, and warns beside the notch when one runs low.",
         .music: "Play, pause and skip what any player plays, with the cover and the track. "
-            + "The current track also shows beside the closed notch; the Mixer sets each app's own volume.",
+            + "Point at the cover beside the closed notch for the player, swipe sideways on it to change the track; "
+            + "the Mixer sets each app's own volume.",
         .home: "Tiles with what matters from your modules: the next event, the clock, CPU and more. "
             + "Click a tile to open its module, drag it to move it; right-click the Home › Add Tiles to add more and resize them. "
             + "Some tiles work on their own, like the Notepad calculator."

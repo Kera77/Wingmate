@@ -102,6 +102,11 @@ struct NotesBridge: Sendable {
         try await run(Scripts.create, [folderID, html], as: NoteSummary.self)
     }
 
+    /// Moves the note to Recently Deleted unless it has anything but its title (spec J-26).
+    func deleteIfEmpty(_ id: String) async throws -> Bool {
+        try await run(Scripts.deleteIfEmpty, [id], as: Bool.self)
+    }
+
     func show(_ id: String) async throws {
         _ = try await run(Scripts.show, [id], as: Bool.self)
     }
@@ -218,6 +223,17 @@ enum Scripts {
     }
     """
 
+    static let deleteIfEmpty = """
+    function run(argv) {
+      const Notes = Application('Notes');
+      const note = Notes.notes.byId(argv[0]);
+      const isEmpty = !note.passwordProtected() && note.attachments.length === 0
+        && note.plaintext().trim().split('\\n').length <= 1;
+      if (isEmpty) Notes.delete(note);
+      return JSON.stringify(isEmpty);
+    }
+    """
+
     static let show = """
     function run(argv) {
       const Notes = Application('Notes');
@@ -256,5 +272,5 @@ enum Scripts {
     }
     """
 
-    static let all = [folders, notes, note, save, create, show, latest]
+    static let all = [folders, notes, note, save, create, deleteIfEmpty, show, latest]
 }

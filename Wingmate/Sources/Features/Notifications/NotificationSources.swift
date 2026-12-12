@@ -57,15 +57,22 @@ final class NotificationPreferences {
         didSet { defaults.set(Array(alertsQuiet).sorted(), forKey: "wingmateAlertsQuiet") }
     }
 
+    /// Kinds that stand beside the notch instead of dropping down (spec MU-21).
+    private(set) var alertsBeside: Set<String> {
+        didSet { defaults.set(Array(alertsBeside).sorted(), forKey: "wingmateAlertsBeside") }
+    }
+
     func isOn(_ alert: WingmateAlert) -> Bool { !alertsOff.contains(alert.rawValue) }
 
     func level(_ alert: WingmateAlert) -> AlertLevel {
         if alertsOff.contains(alert.rawValue) { return .off }
+        if alertsBeside.contains(alert.rawValue) { return .beside }
         return alertsQuiet.contains(alert.rawValue) ? .quiet : .popUp
     }
 
     func set(_ alert: WingmateAlert, level: AlertLevel) {
         if level == .off { alertsOff.insert(alert.rawValue) } else { alertsOff.remove(alert.rawValue) }
+        if level == .beside { alertsBeside.insert(alert.rawValue) } else { alertsBeside.remove(alert.rawValue) }
         if level == .quiet { alertsQuiet.insert(alert.rawValue) } else { alertsQuiet.remove(alert.rawValue) }
     }
 
@@ -92,6 +99,7 @@ final class NotificationPreferences {
     init(defaults: UserDefaults) {
         self.defaults = defaults
         alertsOff = Self.splitSystemAlert(Set(defaults.stringArray(forKey: "wingmateAlertsOff") ?? []), defaults: defaults)
+        alertsBeside = Set(defaults.stringArray(forKey: "wingmateAlertsBeside") ?? [])
         alertsQuiet = Set(defaults.stringArray(forKey: "wingmateAlertsQuiet") ?? [])
         peekLines = defaults.object(forKey: "notificationPeekLines") as? Int ?? 4
         sites = defaults.dictionary(forKey: Self.sitesKey) as? [String: String] ?? [:]

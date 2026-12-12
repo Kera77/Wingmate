@@ -153,6 +153,9 @@ final class NotchViewModel {
     let geometry: NotchGeometry
     let screenName: String
     let moduleSizes: ModuleSizes
+    /// The low meeting view of Notes, and the meetings in progress (spec J-19, J-21).
+    var meetingNote = MeetingNoteState()
+    @ObservationIgnored var ongoingMeetings: () -> [CalendarEvent] = { [] }
     /// The size while the resize handle is dragged; saved when the drag ends (spec RS-1).
     var resizingSize: CGSize?
 
@@ -241,17 +244,6 @@ final class NotchViewModel {
         if shown != isShowingDropZone { isShowingDropZone = shown }
     }
 
-    /// Size of the panel while it is open: the module's resized size, or its normal one.
-    var openSize: CGSize {
-        var size = fitted(resizeBase)
-        // Even whole points, so the centred panel's text is sharp on 1× displays (spec E-42, D-40).
-        size.width = geometry.sharp(size.width)
-        size.height = size.height.rounded()
-        // A tray file dragged out: Convert and AirDrop beside the module (spec FT-29).
-        size.width = min(size.width + 2 * traySideWidth, geometry.windowSize.width)
-        return isClipboardInline ? CGSize(width: size.width, height: size.height + Self.inlinePickerHeight) : size
-    }
-
     /// - Parameters:
     ///   - presenting: new notifications to list instead of the features (opened from a
     ///     notification peek); the remembered feature is not changed.
@@ -266,6 +258,7 @@ final class NotchViewModel {
             // Re-check in case the remembered feature was disabled meanwhile (spec L-2).
             // A merged module opens on its picked tab (MG-10); a pinched indicator's module at once (N-34).
             currentFeature = feature ?? openingFeature
+            openPages()
         }
         notifications = expanded ? presented : []
         notificationsCanReply = expanded && !presented.isEmpty && canReply
@@ -305,6 +298,7 @@ final class NotchViewModel {
     func setPreview(_ preview: Bool) {
         guard isExpanded, !isShowingNotifications, preview != isPreview else { return }
         isPreview = preview
+        updateLarge()
     }
 
     func setChatTall(_ tall: Bool) {
@@ -373,6 +367,7 @@ final class NotchViewModel {
     }
 
     func updateLarge() {
+        followNotes()
         let large = isExpanded && !isShowingNotifications && !isShowingSettings && !isShowingToggles
             && wantsLarge
         if large != isLarge { isLarge = large }

@@ -123,6 +123,14 @@ extension NotchController {
     /// A new track's name stands beside the notch for a moment (spec PV-68).
     var isAnnouncingTrack: Bool { music.indicator.isAnnouncing && music.indicator.glance != nil }
 
+    /// It stands beside the notch: as every small notice, or by its own setting while nothing drops down
+    /// (spec MU-21; the same as `NotchView.trackPeek`).
+    var isTrackBeside: Bool {
+        guard isAnnouncingTrack, !settings.noticesBeside else { return isAnnouncingTrack }
+        return music.indicator.isBeside && notifications.peek == nil && devices.current == nil && screenshots.peek == nil
+            && calendar.announcement == nil && notices.notice == nil && model.hoveredIndicator == nil && model.hoveredBadge == nil
+    }
+
     /// The notice swims into the notch and the shape draws in to the notch; only then do the
     /// module's wings (pointer on the notch) or the closed notch's own items swim out (spec PV-48).
     /// The notification beside the notch goes from Wingmate's lists too (spec PV-55).
@@ -147,7 +155,7 @@ extension NotchController {
         pauseIndicatorHover()
         // Every flick away upwards is felt (spec H-8).
         Haptics.perform(.open, settings: settings)
-        guard settings.noticesBeside else { return withAnimation(NotchView.quickAnimation, dismiss) }
+        guard settings.noticesBeside || isTrackBeside else { return withAnimation(NotchView.quickAnimation, dismiss) }
         foldIntoNotch(dismiss)
     }
 
@@ -242,9 +250,9 @@ extension NotchController {
 extension NotchController {
     /// The new track's announcement is flicked away upwards (spec MU-18); nil when it is not there.
     func handleTrackAnnouncementScroll(_ event: NSEvent, items: [IndicatorItem], layout: IndicatorLayout) -> Bool? {
-        guard isAnnouncingTrack else { return nil }
+        guard isAnnouncingTrack, isTrackBeside || !music.indicator.isBeside else { return nil }
         var zone = wingsPeekZone
-        if !settings.noticesBeside {
+        if !isTrackBeside {
             guard let index = items.firstIndex(where: { if case .music = $0 { true } else { false } }) else { return nil }
             zone = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
                 .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)

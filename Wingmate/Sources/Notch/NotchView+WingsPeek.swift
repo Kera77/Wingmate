@@ -16,8 +16,8 @@ enum WingsPeek {
 extension NotchView {
     /// The small notice shown beside the closed notch, in the order the closed notch shows them.
     var wingsPeek: WingsPeek? {
-        guard settings.noticesBeside, !model.isExpanded, hud.display == nil, calls.call == nil
-        else { return nil }
+        guard !model.isExpanded, hud.display == nil, calls.call == nil else { return nil }
+        guard settings.noticesBeside else { return trackPeek }
         if let peek = notifications.peek { return .notification(peek) }
         if let event = devices.current { return .device(event) }
         if showsScreenshotPeek { return nil }
@@ -26,6 +26,15 @@ extension NotchView {
         // A new track, for a moment (spec PV-68).
         if musicIndicator.isAnnouncing, let glance = musicIndicator.glance { return .music(glance) }
         return shownNotice.map(WingsPeek.notice)
+    }
+
+    /// Only new tracks are set to stand beside the notch: while nothing drops down under it (spec MU-21).
+    private var trackPeek: WingsPeek? {
+        guard musicIndicator.isAnnouncing, musicIndicator.isBeside, let glance = musicIndicator.glance,
+              notifications.peek == nil, devices.current == nil, !showsScreenshotPeek, calendarIndicator.announcement == nil,
+              notices.notice == nil, model.hoveredIndicator == nil, model.hoveredBadge == nil
+        else { return nil }
+        return .music(glance)
     }
 
     /// A sticky notice or the announced meeting beside the notch, in place of the closed notch's row.
@@ -276,7 +285,7 @@ extension NotchController {
         updatePeekHover(at: point)
         let shows = notifications.peek != nil || devices.current != nil || notices.notice != nil
             || calendar.announcement != nil || isAnnouncingTrack
-        let inside = settings.noticesBeside && shows && !model.isExpanded && wingsPeekZone.contains(point)
+        let inside = (settings.noticesBeside && shows || isTrackBeside) && !model.isExpanded && wingsPeekZone.contains(point)
         // On the notch itself a new notification waits until the pointer leaves (spec PV-76).
         let onNotch = settings.noticesBeside && !model.isExpanded && model.geometry.hoverZone.contains(point)
         // A drop-down under the pointer is not covered either: the notification waits (spec PV-78).

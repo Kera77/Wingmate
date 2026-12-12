@@ -154,7 +154,7 @@ struct NotchViewModelTests {
         model.select(.notes)
         #expect(model.isLarge)
         #expect(model.wantsKeyboard)
-        #expect(model.openSize == model.geometry.mediumSize)
+        #expect(model.openSize == model.geometry.notesSize)
         model.select(.reminders)
         #expect(model.isLarge)
         #expect(model.wantsKeyboard)
