@@ -150,7 +150,9 @@ final class StatsService {
     }
 
     private func readDisk(into next: inout StatsSnapshot, now: Date) {
-        let disk = SystemReadings.disk()
+        // The free space moves slowly: every fifth time is enough, but always at the rare looks (spec RF-23).
+        let asksSpace = interval >= 30 || readings.isMultiple(of: 5)
+        let disk = SystemReadings.disk(keepingSpaceOf: asksSpace ? nil : next.disk)
         if let (old, date) = diskCounters, disk.read >= old.read, disk.written >= old.written {
             let seconds = max(now.timeIntervalSince(date), 0.001)
             next.diskRead = Double(disk.read - old.read) / seconds

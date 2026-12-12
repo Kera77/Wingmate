@@ -59,7 +59,7 @@ final class TeamsService {
     }
 
     @ObservationIgnored private let defaults = UserDefaults.standard
-    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var timer: Poller?
     @ObservationIgnored private var isReading = false
     @ObservationIgnored private var lastLogged: String?
     @ObservationIgnored private var hud: HUDService?
@@ -97,13 +97,12 @@ final class TeamsService {
         refresh()
     }
 
-    /// Every 8 s; every 2 s during a meeting, for the microphone (spec MT-6).
+    /// Every 8 s; every 2 s during a meeting, for the microphone (spec MT-6). Not while the Mac is
+    /// locked or its displays sleep, and without a meeting slower on battery (spec RF-9, RF-10).
     private func schedule() {
         timer?.invalidate()
         let interval: TimeInterval = meetingSince == nil ? 8 : 2
-        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { _ in
-            MainActor.assumeIsolated { TeamsService.shared.refresh() }
-        }
+        timer = Poller.start(every: interval, scalesWithPower: meetingSince == nil) { TeamsService.shared.refresh() }
     }
 
     func refresh() {

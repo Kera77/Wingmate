@@ -153,6 +153,8 @@ final class ClaudeSessionService {
     func followActivity() {
         guard activityTask == nil else { return }
         activityTask = Task { [weak self] in
+            // A transcript not written since the last look is not read again (spec RF-23).
+            var lastRead: [String: Date] = [:]
             while !Task.isCancelled {
                 guard let self else { return }
                 let working = self.sessions.filter { $0.state == .working }.compactMap { session in
@@ -160,6 +162,9 @@ final class ClaudeSessionService {
                 }
                 if working.isEmpty { break }
                 for (id, path) in working {
+                    let written = ClaudeSessionActivity.lastWritten(path)
+                    if let written, lastRead[id] == written { continue }
+                    lastRead[id] = written
                     let reading = await Task.detached(priority: .utility) { ClaudeSessionActivity.read(fileAt: path) }.value
                     guard let index = self.sessions.firstIndex(where: { $0.id == id }), self.sessions[index].state == .working,
                           self.sessions[index].activity != reading.activity

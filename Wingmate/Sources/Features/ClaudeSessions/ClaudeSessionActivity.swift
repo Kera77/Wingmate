@@ -17,6 +17,14 @@ enum ClaudeSessionActivity {
 
     static let editTools: Set<String> = ["Edit", "MultiEdit", "Write", "NotebookEdit"]
 
+    /// When the file was last written; stat() reads no extended attributes, unlike attributesOfItem (spec RF-23).
+    static func lastWritten(_ path: String) -> Date? {
+        var info = stat()
+        guard stat(path, &info) == 0 else { return nil }
+        let time = info.st_mtimespec
+        return Date(timeIntervalSince1970: TimeInterval(time.tv_sec) + TimeInterval(time.tv_nsec) / 1_000_000_000)
+    }
+
     static func read(fileAt path: String) -> Reading {
         guard let handle = FileHandle(forReadingAtPath: path) else { return Reading() }
         defer { try? handle.close() }
@@ -125,9 +133,9 @@ extension ClaudeSession {
         case .asks, .needsYou, .background: quietLimit = 2 * 3600
         case .ready, .finished: return false
         }
-        let attributes = transcript.flatMap { try? FileManager.default.attributesOfItem(atPath: $0) }
-        let written = attributes?[.modificationDate] as? Date ?? lastEvent
-        return now.timeIntervalSince(max(lastEvent, written)) < quietLimit
+        if now.timeIntervalSince(lastEvent) < quietLimit { return true }
+        guard let written = transcript.flatMap(ClaudeSessionActivity.lastWritten) else { return false }
+        return now.timeIntervalSince(written) < quietLimit
     }
 }
 

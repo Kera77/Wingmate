@@ -165,6 +165,24 @@ struct DeployProgressTests {
         #expect(KeepAwake.sessionsEnded(lastWork: stop, now: stop.addingTimeInterval(180)))
     }
 
+    /// Spec CL-24: a quiet session still counts while its transcript is written.
+    @Test func aQuietSessionIsAtWorkWhileItsTranscriptGrows() throws {
+        let now = Date()
+        let old = now.addingTimeInterval(-16 * 60)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("transcript-\(UUID().uuidString).jsonl")
+        defer { try? FileManager.default.removeItem(at: file) }
+        func isAtWork(lastEvent: Date) -> Bool {
+            ClaudeSession(id: "a", project: "x", state: .working, since: old, lastEvent: lastEvent, transcript: file.path)
+                .isAtWork(now: now)
+        }
+        #expect(isAtWork(lastEvent: now))
+        #expect(!isAtWork(lastEvent: old))
+        try Data().write(to: file)
+        #expect(isAtWork(lastEvent: old))
+        try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: file.path)
+        #expect(!isAtWork(lastEvent: old))
+    }
+
     @Test func theSkillNamesTheCommand() {
         let text = DeployCommandInstaller.skillText(command: "/x/wingmate-deploy")
         #expect(text.hasPrefix("---\nname: wingmate-deploy"))

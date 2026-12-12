@@ -281,7 +281,7 @@ extension NotchController {
         if handleWingsPeekScroll(event) || handlePeekSwipe(event) { return true }
         guard notifications.peek == nil, !callIsShown, !model.isExpanded else { return false }
         if handleOpeningSwipe(event) { return true }
-        if let handled = handleBadgeChatSwipe(event) { return handled }
+        if let handled = handleBadgeChatSwipe(event) ?? (isFarFromBareRow(NSEvent.mouseLocation) ? false : nil) { return handled }
         // The same row as the hover's, so the places match (spec CS-29).
         let row = collapsedRow()
         let (items, layout) = (row.items, row.layout)

@@ -22,6 +22,7 @@
 - Notes: the pointer over the text is steadily the text cursor, without flicking to the arrow (D-59); the resize cursor shows over the line between the list and the text (D-61).
 - Notch: opening is smooth again, most of all for Notes: only the shown module is built while the notch opens, its unseen neighbours after it (RF-22).
 
+- Performance: much less work in the background while a Claude Code session runs and the mouse moves; sessions' transcripts, sound apps, free disk space and Teams are looked at only when needed (RF-23).
 ## [1.49.0] - 2026-12-12
 
 Public release: everything that drops down or unfolds from the closed notch has the chosen design.

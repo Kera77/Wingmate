@@ -1534,6 +1534,7 @@ Az alkalmazásváltó (4ö) mintájára, de a gyorsbillentyűs modulok között.
 | RF-22 | (hiba, N-16, M-20 javítása) **Akadás nélküli lenyitás:** a notch nyitásakor csak a megjelenő modul épül fel, a két láthatatlan szomszédja (a swipe-hoz) csak a nyitó animáció után (0,5 s) vagy az első lapozáskor; gyorsbillentyűvel vagy iránnyal nyitva rögtön a kért modul nyílik, nem előbb a legutóbbi; az épp csak megnyílt, még nem látott oldalról nem készül pillanatkép. Eddig a Notes nyitása ~0,2 s-ra megfogta az appot (mellette a Tray is felépült). |
 
 ## 4ő++++++++. Eszközök: időzítő, stopper, pomodoro, gyorskapcsolók, HUD-bejelentések (v0.112)
+| RF-23 | (hiba javítása) **Kevesebb háttérmunka, változatlan működéssel:** az egérmozgás és a görgetés csak akkor számoltatja újra a notch sorát, ha a mutató a sor közelében van, vagy valami lelóg, ki van nyitva vagy hover alatt áll; a Claude Code-munkamenet transcriptje csak akkor olvasódik újra, ha azóta írtak bele, és a módosítási ideje `stat()`-tal jön (CL-24); a háttérben futó hangkeverő (AV-4) csak új hangkliensnél, eszköznél vagy kimenetnél néz utána az appoknak; a szabad lemezhelyet a gyakori statisztika-olvasás csak minden ötödik alkalommal kérdezi le; a Teams-figyelés (MT-6) zárolt gépnél és alvó kijelzőnél áll, megbeszélésen kívül akkumulátoron ritkább (RF-9, RF-10). |
 
 Négy kis funkció egy helyen: egy új **Tools** modul (*Timer | Stopwatch | Pomodoro | Toggles* fülek) és egy közös *Settings › Tools* fül, amelyen a HUD-bejelentések is vannak.
 

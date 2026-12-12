@@ -10,8 +10,26 @@ extension NotchController {
     /// closed notch that takes clicks, it lets every click through to the apps below. Before, a
     /// notice or drop-down that went away could leave it catching clicks (spec F-16).
     func settleAfterHover() {
-        if !model.isHiddenForFullScreen { updateHoveredIndicator() }
-        settleCollapsedMouse(at: NSEvent.mouseLocation)
+        let point = NSEvent.mouseLocation
+        if !model.isHiddenForFullScreen, !isFarFromBareRow(point) { updateHoveredIndicator() }
+        settleCollapsedMouse(at: point)
+    }
+
+    /// On this display, in the notch's row or just under it.
+    func isNearRow(_ point: CGPoint) -> Bool {
+        let screen = model.geometry.screenFrame, notch = model.geometry.notchRect
+        return point.x >= screen.minX && point.x <= screen.maxX
+            && point.y >= notch.minY - IndicatorLayout.labelHeight && point.y <= notch.maxY + NotchGeometry.topEdgeTolerance
+    }
+
+    /// Away from the notch's row, with nothing hovered, unfolded or hanging under it: no need to lay the
+    /// row out for every mouse move and scroll anywhere on the Mac (spec RF-23).
+    func isFarFromBareRow(_ point: CGPoint) -> Bool {
+        !isNearRow(point) && devices.current == nil
+            && model.hoveredIndicator == nil && model.hoveredBadge == nil && !model.badgesUnfolded && !model.rightUnfolded
+            && !isOverNotice && !suppressIndicatorHover && !isTrackBeside && !notices.sessions.popupShown
+            && notices.notice == nil && notifications.peek == nil && calendar.announcement == nil
+            && tasks.shown?.overdue.isEmpty != false
     }
 
     /// The pointer is on the visible notch: the open panel, or a drop-down, notice or
