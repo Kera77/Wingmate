@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.52 elfogadva** · Utolsó módosítás: 2026-12-12 (v1.52.0)
+> Állapot: **v1.53 elfogadva** · Utolsó módosítás: 2026-12-12 (v1.53.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -567,6 +567,7 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-55 | (CL-9, CL-19 módosítása) **A Dev build nem újít tokent:** a helyi Dev build (U-13) sem a Claude Code bejelentkezését, sem a hozzáadott fiókokét nem újítja meg, mert a refresh token megújításkor lecserélődik, és ha két app (a telepített Wingmate és a Dev build) ugyanazt használja, a szerver visszavonja a bejelentkezést. Lejárt tokennél a Dev build csak újraolvassa a kulcskarika-elemet (a telepített Wingmate újította), addig „Waiting for the installed Wingmate to renew the sign-in.” üzenetet mutat. |
 | CL-56 | (B-4, CL-29, R-10, TM-3, FC-4 módosítása) **Egyforma ikonok a notch két oldalán:** a jobb oldal ikonjai (AI munkamenet állapota és a Working három pöttye, teendők, Focus, visszaszámláló, némított mikrofon, Keep Awake) ugyanakkorák, mint a bal oldali jelvények jelei. A számok mindkét oldalon 11 pontosak maradnak. Notch és Pill módban ugyanaz a méret. |
 | CL-57 | (CL-33, CL-34, CL-36, CL-46, CL-49, CL-51…CL-53 módosítása) **Félkörös munkamenetek:** a usage kapszulája változatlan; utána minden munkamenet (és a Codex-deploy) **félkörként bújik ki a bal oldali szomszédja mögül**: bal széle a szomszéd íve, jobb széle a saját félköre, rés és külön összekötő nélkül. A keret ugyanaz a folytonos szürke vonal, mint a usage alapja (2 pt, azonos szín), sehol sem rajzolódik kétszer; a pöttyözött összekötők megszűnnek. **Pötty csak deploynál van**, a munkamenet jobb ívén, lépésenként egy (CL-32); ha eltűnnek, szürke ív zárja. **Szélesség a tartalom szerint:** tartalom, két oldalt 4 pt és a vonal: ikon (CL-56) 26 pt, a lépésszám (pl. „3/7”, „10/12”) annyival szélesebb, hogy a leghosszabb számláló is kiférjen, kicsinyítés nélkül, és deploy közben nem ugrik. A „+N” (CL-36) az utolsó félkör: „+2 ›”. Usage nélkül, vagy amíg a usage jobbra kinyílik (PV-58), az első munkamenet bal oldalt is félkörrel zárul. A működés (hover, lenyíló, elpöccintés, sorrend) nem változik. |
+| CL-58 | (hiba, CL-8, CL-19 javítása) **Nincs kulcskarika-kérés minden frissítés után:** a hozzáadott Claude-fiókok bejelentkezését is a `/usr/bin/security` eszköz tárolja és olvassa („Wingmate Claude sign-in” elem), mint a Claude Code-ét (CL-1). Az app által létrehozott elemet a macOS a saját aláírású app egyetlen buildjéhez köti, ezért az „Always Allow” ellenére minden új verziónál jelszót kért. A régi („Wingmate Claude account”) elemet az első olvasáskor átveszi, ekkor a macOS **utoljára egyszer** kérdezhet; a régit csak akkor törli, ha az új elem visszaolvasható. A Dev build a régi elemhez nem nyúl. |
 
 ---
 
@@ -2520,6 +2521,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.53.0** | Publikus kiadás: kedvenc jegyzetek a Notes tetején és egy Home csempén (J-35, HT-95), félkörös munkamenetek (CL-57), a notch két oldalán egyforma ikonok (CL-56), nincs kulcskarika-kérés minden frissítés után (CL-58). |
 | **v1.52.0** | Publikus kiadás: a Google Chat app frissítése után a beállítások azonnal az új verziót mutatják (GW-47). |
 | **v1.51.0** | Publikus kiadás: üveg a notch két oldalán, minden lenyílón és a menüsor-buborékokon, mindig fekete felső sor (D-62…D-65), Notesban írt jegyzetek szerkesztése parancs nélkül, megnyitáskor live activity nélkül (J-33, J-34), akadás nélküli Switcher (AS-30). |
 | **v1.50.0** | Publikus kiadás: meeting-nézet a Notesban (J-19…J-28), jelölőnégyzetek oda-vissza az Apple Notesszal (J-29…J-32), számváltás húzással és az új szám saját helye (MU-20, MU-21), AI-értesítések a designban (D-60), hosszabb hosszú húzás (N-60), simább nyílás és kevesebb háttérmunka (RF-22, RF-23). |
