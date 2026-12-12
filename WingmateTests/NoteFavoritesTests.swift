@@ -38,6 +38,11 @@ struct NoteFavoritesTests {
         #expect(favorites.notes == [renamed, second, third])
     }
 
+    /// Spec J-35: a lazy list leaves one of two rows with the same identity empty.
+    @Test func aFavoritesTwoRowsAreToldApart() {
+        #expect(first.favoriteRowID != first.id && first.favoriteRowID != second.favoriteRowID)
+    }
+
     @Test func favoritesStayOutOfTheBackup() {
         #expect(SettingsBackup.excludedKeys.contains(NoteFavorites.key))
     }

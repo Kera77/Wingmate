@@ -9,6 +9,8 @@ struct AppleShortcutsFeatureView: View {
     let close: () -> Void
 
     @State private var search = ""
+    @AppStorage("folded.shortcuts.recent") private var foldsRecent = false
+    @AppStorage("folded.shortcuts.all") private var foldsAll = false
     @FocusState private var searchFocused: Bool
 
     /// The grid's width, for whole-point columns (spec D-54).
@@ -91,8 +93,8 @@ struct AppleShortcutsFeatureView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     if showsRecent {
-                        section("Recent", store.recent())
-                        section("All shortcuts", shown)
+                        section("Recent", store.recent(), isFolded: $foldsRecent)
+                        section("All shortcuts", shown, isFolded: $foldsAll)
                     } else if shown.isEmpty, store.isLoaded {
                         Text(search.isEmpty ? "Nothing here" : "No shortcut matches “\(search)”")
                             .font(.notch(size: 12))
@@ -112,12 +114,10 @@ struct AppleShortcutsFeatureView: View {
         }
     }
 
-    private func section(_ title: String, _ shortcuts: [AppleShortcut]) -> some View {
+    private func section(_ title: String, _ shortcuts: [AppleShortcut], isFolded: Binding<Bool>) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(title)
-                .font(.notch(size: 10, weight: .semibold))
-                .foregroundStyle(Color.white.level(0.45))
-            grid(shortcuts)
+            FoldingHeader(title: title, isFolded: isFolded)
+            if !isFolded.wrappedValue { grid(shortcuts) }
         }
     }
 

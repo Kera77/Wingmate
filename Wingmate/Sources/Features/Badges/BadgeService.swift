@@ -127,6 +127,9 @@ final class BadgeService {
             guard let self else { return }
             self.isReading = false
             self.log(entries)
+            // The Dock did not answer (it always has the Finder): taken for no badges, all of them
+            // counted as new at the next reading and pulsed for five minutes (spec B-21).
+            guard !entries.isEmpty else { return }
             self.apply(self.labels(from: entries), now: Date())
         }
     }

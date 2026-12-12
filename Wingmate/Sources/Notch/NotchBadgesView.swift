@@ -86,18 +86,11 @@ private struct BadgeChip: View {
     let now: Date
 
     private static let period: TimeInterval = 1.8
-    @State private var dimmed = false
 
-    /// The pulse is a repeating animation the system runs on its own, not a redraw 20 times a
-    /// second for five minutes.
+    /// The window server runs the pulse, without a redraw for its five minutes (spec B-21).
     var body: some View {
         if BadgeTracker.isPulsing(since: badge.pulseStart, now: now) {
-            content
-                .opacity(dimmed ? 0.62 : 1)
-                .scaleEffect(dimmed ? 0.96 : 1.04)
-                .animation(.easeInOut(duration: Self.period / 2).repeatForever(autoreverses: true), value: dimmed)
-                .onAppear { dimmed = true }
-                .onDisappear { dimmed = false }
+            PulsingLayer(duration: Self.period / 2, content: content)
         } else {
             content
         }

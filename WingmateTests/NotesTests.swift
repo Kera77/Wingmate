@@ -68,6 +68,18 @@ struct NoteHTMLTests {
 
 @MainActor
 struct NotesStoreTests {
+    /// Spec J-36: opening Notes again leaves an unchanged note alone, but never a changed or failed one.
+    @Test func onlyAChangedNoteIsShownAgain() {
+        let store = makeStore()
+        store.setLoadedState(folders: [], notes: [], selection: .note("a"), text: "A")
+        store.loadedModified = 5
+        let same = NoteDetail(id: "a", name: "A", modified: 5, locked: false, attachments: 0, body: "", text: "A")
+        let changed = NoteDetail(id: "a", name: "A", modified: 6, locked: false, attachments: 0, body: "", text: "A")
+        #expect(store.isUnchanged(same) && !store.isUnchanged(changed))
+        store.setSaveState(.failed("x"))
+        #expect(!store.isUnchanged(same))
+    }
+
     private func makeStore() -> NotesStore {
         let suite = "WingmateTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite) ?? .standard

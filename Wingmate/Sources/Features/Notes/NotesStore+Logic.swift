@@ -38,6 +38,18 @@ extension NotesStore {
         access == .ready && !isLoadingNote && readOnlyReason == nil
     }
 
+    var hasUnsavedEdits: Bool { saveState == .pending || saveState == .saving }
+
+    /// Already shown as it is in Notes. A read-only note is read again: what kept it so may be gone
+    /// (the helper shortcut added, Full Disk Access given).
+    func isUnchanged(_ detail: NoteDetail) -> Bool {
+        guard detail.modified == loadedModified, readOnlyReason == nil, !needsCheckboxHelper else { return false }
+        switch saveState {
+        case .idle, .saved: return true
+        default: return false
+        }
+    }
+
     var selectedFolder: NotesFolder? {
         folders.first { $0.id == selectedFolderID }
     }
@@ -90,6 +102,12 @@ extension NotesStore {
             await save(force: false)
         }
         keepFailedMeetingText()
+    }
+
+    /// After a conflict: replace the version in Notes with the text here.
+    func overwriteNotes() {
+        saveTask?.cancel()
+        Task { await save(force: true) }
     }
 
     func openInNotes() {

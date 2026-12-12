@@ -38,17 +38,15 @@ extension ClaudeChatService {
 /// The starred answers in the chat list; a click opens the chat (spec AI-15).
 struct AIFavoritesSection: View {
     var service: ClaudeChatService
+    @AppStorage("folded.ai.favorites") private var isFolded = false
 
     var body: some View {
         let favorites = service.favorites(of: service.shownProvider)
         if !favorites.isEmpty {
-            Text("FAVORITES")
-                .font(.notch(size: 9, weight: .bold))
-                .foregroundStyle(Color.white.level(0.4))
-                .frame(maxWidth: .infinity, alignment: .leading)
+            FoldingHeader(title: "Favorites", isFolded: $isFolded)
                 .padding(.horizontal, 8)
                 .padding(.top, 8)
-            ForEach(favorites) { favorite in
+            ForEach(isFolded ? [] : favorites) { favorite in
                 Button {
                     service.select(favorite.chatID)
                 } label: {

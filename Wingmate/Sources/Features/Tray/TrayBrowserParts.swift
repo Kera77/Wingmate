@@ -5,6 +5,8 @@ import SwiftUI
 struct TrayBrowserSidebar: View {
     @Bindable var store: TrayStore
     @Bindable var browser: TrayBrowser
+    @AppStorage("folded.tray.favourites") private var foldsFavourites = false
+    @AppStorage("folded.tray.locations") private var foldsLocations = false
 
     var body: some View {
         ScrollView(.vertical) {
@@ -17,7 +19,7 @@ struct TrayBrowserSidebar: View {
                     row(folder.name, dot: folder.colour, url: store.url(of: folder))
                 }
                 HStack(spacing: 0) {
-                    heading("Favourites")
+                    heading("Favourites", isFolded: $foldsFavourites)
                     // A folder joins the Finder's favourites too (spec FT-54).
                     Button(action: browser.chooseFavourite) {
                         Image(systemName: "plus").font(.notch(size: 10, weight: .semibold)).frame(width: 18, height: 16)
@@ -28,14 +30,14 @@ struct TrayBrowserSidebar: View {
                     .padding(.trailing, 4)
                     .help("Add a folder to Favourites")
                 }
-                ForEach(browser.favourites, id: \.url) { place in
+                ForEach(foldsFavourites ? [] : browser.favourites, id: \.url) { place in
                     row(place.title, symbol: place.symbol, url: place.url)
                         .contextMenu {
                             Button("Remove from Favourites") { browser.removeFavourite(place.url) }
                         }
                 }
-                heading("Locations")
-                ForEach(TrayBrowser.locations, id: \.url) { place in
+                heading("Locations", isFolded: $foldsLocations)
+                ForEach(foldsLocations ? [] : TrayBrowser.locations, id: \.url) { place in
                     row(place.title, symbol: place.symbol, url: place.url)
                 }
             }
@@ -49,13 +51,10 @@ struct TrayBrowserSidebar: View {
         }
     }
 
-    private func heading(_ title: String) -> some View {
-        Text(title)
-            .font(.notch(size: 10, weight: .semibold))
-            .foregroundStyle(Color.white.level(0.45))
+    private func heading(_ title: String, isFolded: Binding<Bool>) -> some View {
+        FoldingHeader(title: title, isFolded: isFolded)
             .padding(.top, 10)
             .padding(.leading, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func row(_ title: String, dot: Int? = nil, symbol: String? = nil, url: URL?) -> some View {

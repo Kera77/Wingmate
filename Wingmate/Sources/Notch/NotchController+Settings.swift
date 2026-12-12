@@ -108,6 +108,7 @@ extension NotchController {
         guard panel.isKeyWindow || evenIfNotKey else { return }
         // Switching a Focus through Control Center: an app switch would close it (spec FC-7).
         guard !ControlCenterFocus.isWorking else { return }
+        rememberTypingPlace()
         panel.makeFirstResponder(nil)
         guard let front = NSWorkspace.shared.frontmostApplication, front.processIdentifier != getpid() else {
             NSApp.deactivate()
@@ -120,13 +121,17 @@ extension NotchController {
         guard !keyboardBackInFlight else { return }
         keyboardBackInFlight = true
         let openingsBefore = openings
+        let wantedKeys = model.isExpanded && model.wantsKeyboard
         if !NSApp.isActive { NSApp.activate() }
         DispatchQueue.main.async { [weak self] in
             self?.keyboardBackInFlight = false
             // Opened again on a typing module meanwhile (a shortcut pressed quickly twice): it
             // keeps the keys, and the panel is not taken off the screen under it (spec AI-20).
             // Not the screenshot editor: it stays open while you type elsewhere (spec SH-42).
-            if let self, self.model.isExpanded, self.model.wantsKeyboard, self.model.editor == nil { return }
+            // Nor a typing module that had the keys already and is left by the pointer or a click:
+            // it stays open, pinned, and the other window gets them (spec F-22).
+            if let self, self.model.editor == nil,
+               Self.reclaimsKeys(wantedBefore: wantedKeys, wantsNow: self.model.isExpanded && self.model.wantsKeyboard) { return }
             // Closed and opened again meanwhile (quick hover or shortcut): the panel is not taken
             // off the screen while it opens, or it stayed an empty grey glass; the next close
             // hands the keys over (spec N-32).
@@ -201,6 +206,7 @@ extension NotchController {
               NSEvent.pressedMouseButtons == 0, keepOpenZone.contains(NSEvent.mouseLocation)
         else { return }
         panel.makeKey()
+        returnToTypingPlace()
     }
 }
 
