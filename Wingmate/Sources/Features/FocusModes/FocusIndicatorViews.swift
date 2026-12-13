@@ -2,7 +2,7 @@ import SwiftUI
 
 extension IndicatorLayout {
     /// The active Focus's icon (spec FC-4).
-    static let focusSlotWidth: CGFloat = 26
+    static let focusSlotWidth: CGFloat = 20
 }
 
 /// The active Focus's icon beside the closed notch; a click turns the Focus off (spec FC-4).

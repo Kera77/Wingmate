@@ -346,15 +346,7 @@ struct PillLift<S: Shape>: View {
     let shape: S
 
     /// The edge, as strong as the open panel's rim light (spec D-14a), laid over the pill.
-    var relief: some View {
-        // Twice the width: the clip keeps the inner half.
-        shape.stroke(
-            LinearGradient(colors: [.white.level(0.16), .white.level(0.05)], startPoint: .top, endPoint: .bottom),
-            lineWidth: 1.5
-        )
-        .clipShape(shape)
-        .allowsHitTesting(false)
-    }
+    var relief: some View { PillRelief(shape: shape) }
 
     /// A faint shadow, only outside the pill: a glass pill stays see-through.
     var shadow: some View {
@@ -371,4 +363,26 @@ struct PillLift<S: Shape>: View {
     }
 
     var body: some View { relief }
+}
+
+/// The raised pill's edge. On a 1× display a whole pixel, as much light in all: a thinner line
+/// steps along the curve (spec D-68).
+struct PillRelief<S: Shape>: View {
+    let shape: S
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        let onePixel = displayScale < 2
+        let strength = onePixel ? 0.75 : 1
+        // Twice the width: the clip keeps the inner half.
+        shape.stroke(
+            LinearGradient(
+                colors: [.white.opacity(AppleStyle.level(0.16) * strength), .white.opacity(AppleStyle.level(0.05) * strength)],
+                startPoint: .top, endPoint: .bottom
+            ),
+            lineWidth: onePixel ? 2 : 1.5
+        )
+        .clipShape(shape)
+        .allowsHitTesting(false)
+    }
 }

@@ -6,7 +6,7 @@ extension IndicatorLayout {
     static func teamsWidth(since: Date, now: Date = Date()) -> CGFloat {
         let sample = now.timeIntervalSince(since) >= 3600 ? "0:00:00" : "00:00"
         let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .semibold)
-        return 4 + 14 + 4 + ceil((sample as NSString).size(withAttributes: [.font: font]).width) + 6
+        return 1 + 14 + 4 + ceil((sample as NSString).size(withAttributes: [.font: font]).width) + 1
     }
 }
 
@@ -56,7 +56,8 @@ struct TeamsMeetingSlot: View {
                 .lineLimit(1)
                 .fixedSize()
         }
-        .padding(.leading, 4)
+        // A point on either side, like a ring's (spec N-61).
+        .padding(.horizontal, 1)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(meeting.isMuted == true ? "Teams meeting, muted" : "Teams meeting")
     }

@@ -5,7 +5,7 @@ extension IndicatorLayout {
     static func watchWidth(_ glance: ScreenWatchService.Glance) -> CGFloat {
         let font = NSFont.systemFont(ofSize: 11, weight: .semibold)
         let text = ceil((glance.text as NSString).size(withAttributes: [.font: font]).width)
-        return 6 + 16 + (glance.text.isEmpty ? 0 : 4 + text) + 6
+        return 1 + 16 + (glance.text.isEmpty ? 0 : 4 + text) + 1
     }
 }
 
@@ -42,7 +42,8 @@ struct WatchSlot: View {
                     .fixedSize()
             }
         }
-        .padding(.leading, 6)
+        // A point on either side, like a ring's (spec N-61).
+        .padding(.horizontal, 1)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Watching an area of the screen")
     }

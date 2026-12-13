@@ -59,7 +59,7 @@ extension NotchView {
     var isGlassPill: Bool { isPill && isRestingPill && design == .glass && DisplayLook.shared.glassPill }
 
     /// The resting pill looks raised off the menu bar; drawn by the content's window only (spec D-67).
-    var isRaisedPill: Bool { layer == .content && isPill && isRestingPill }
+    var isRaisedPill: Bool { layer == .content && isPill && isRestingPill && DisplayLook.shared.raisedPill }
 
     /// Liquid glass: what stands beside the resting notch is glass too, on every display; the bare
     /// notch stays black (spec D-63). A pill has its own switch (spec D-57).

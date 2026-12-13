@@ -42,6 +42,9 @@ struct AppearanceSettingsView: View {
                 Toggle("Glass pill", isOn: Bindable(DisplayLook.shared).glassPill)
                     .disabled(settings.externalStyle != .pill
                         || DisplayLook.shared.design(settings.design, hasNotch: false) != .glass)
+                // The resting pill raised off the menu bar, or flat as before (spec D-69).
+                Toggle("Raised pill", isOn: Bindable(DisplayLook.shared).raisedPill)
+                    .disabled(settings.externalStyle != .pill)
             } footer: {
                 Text(designNote)
                     .font(.caption)

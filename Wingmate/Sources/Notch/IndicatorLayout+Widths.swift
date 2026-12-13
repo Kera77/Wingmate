@@ -102,7 +102,8 @@ extension IndicatorItem {
 // MARK: - The Tools (spec TM-3, QT-5)
 
 extension IndicatorLayout {
-    /// The icon and the time ("4:59" or "1:04:59"), "+N", and the microphone and cup icons.
+    /// The icon and the time ("4:59" or "1:04:59"), "+N", and the microphone and cup icons, with
+    /// a point on either side like a ring's (spec N-61).
     static func toolsWidth(_ glance: ToolsGlance) -> CGFloat {
         var width: CGFloat = 4
         if let clock = glance.clock {
@@ -113,8 +114,9 @@ extension IndicatorLayout {
         }
         if glance.micMuted { width += toolsIconWidth + 4 }
         if glance.awake { width += toolsIconWidth + 4 }
-        if glance.awake, glance.awakeUntil != nil { width += awakeLeftWidth + 3 }
-        return width + 2
+        if glance.awake, glance.awakeUntil != nil { width += awakeLeftWidth + 4 }
+        // The parts' spacing counted one too many, and the point on either side.
+        return max(width - 6, 0)
     }
 
     /// The hover controls right of the time, and the arrow that opens the module (spec TM-19).
