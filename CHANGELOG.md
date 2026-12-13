@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [1.57.0] - 2026-12-13
+
+Public release: a Raised pill switch, a smoother pill on displays that are not Retina, and even spacing beside the notch.
+
+### Added
+
+- Appearance: Raised pill switch (on by default): off, the resting pill is flat again, without the rim light and the shadow (D-69). User guide updated.
+
+### Fixed
+
+- Notch: on a display that is not Retina, the raised pill's rim light is one whole pixel at three quarters of the strength, so its rounded ends no longer look jagged (D-68).
+- Notch: the same space between every item beside the notch, as between the badges: the Tools (timer, muted microphone, Keep Awake), Teams meeting, screen watch, Focus and battery items no longer carry empty space, e.g. 10 points more before the AI usage (N-61).
+
 ## [1.56.0] - 2026-12-13
 
 Public release: no more stalls in the notch with a customised pointer, and a raised pill.

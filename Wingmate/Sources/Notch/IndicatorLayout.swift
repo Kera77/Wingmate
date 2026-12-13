@@ -186,7 +186,7 @@ struct IndicatorLayout: Equatable {
     /// Gaps, the X and a little slack around the reset text.
     static let usageUnfoldExtras: CGFloat = 4 + 6 + 15 + 6
     /// "18%" in red (spec BT-3).
-    static let batterySlotWidth: CGFloat = 34
+    static let batterySlotWidth: CGFloat = 30
     /// The checklist icon and a one-digit count, like the menu bar's (spec R-10).
     static let tasksSlotWidth: CGFloat = 34
     /// "↓12M" or "100%", with room for a warning dot (spec SY-7).

@@ -48,7 +48,7 @@ struct ToolsSlot: View {
                 }
             }
         }
-        .frame(width: IndicatorLayout.toolsWidth(glance), height: IndicatorLayout.capsuleHeight, alignment: .leading)
+        .frame(width: IndicatorLayout.toolsWidth(glance), height: IndicatorLayout.capsuleHeight)
     }
 
     func color(_ tint: ToolsGlance.Tint) -> Color { Self.color(tint) }

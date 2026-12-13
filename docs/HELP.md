@@ -70,7 +70,7 @@ numbers. A test checks this.
 - Displays without a notch get a notch-like panel at the top too (Settings › Appearance), joined to the
   top edge or as a pill. With the Liquid glass design there, Glass pill gives the resting pill the open panel's
   glass with its soft rim instead of black. The resting pill looks raised a little off the menu bar, with the
-  same soft rim as an open module and a faint shadow under it.
+  same soft rim as an open module and a faint shadow under it; turn Raised pill off for the flat pill.
 - Haptic feedback on the trackpad can be turned off in Settings › General. The trackpad only taps
   for what you did on it: with a mouse or a Magic Mouse it stays still.
 

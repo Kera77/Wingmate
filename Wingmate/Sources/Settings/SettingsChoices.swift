@@ -37,6 +37,7 @@ final class DisplayLook {
     static let shared = DisplayLook()
     nonisolated static let externalDesignKey = "externalDesign"
     nonisolated static let glassPillKey = "glassPill"
+    nonisolated static let raisedPillKey = "raisedPill"
 
     /// nil: the same design as the Mac's own display.
     var externalDesign: NotchDesign? {
@@ -47,9 +48,15 @@ final class DisplayLook {
         didSet { UserDefaults.standard.set(glassPill, forKey: Self.glassPillKey) }
     }
 
+    /// The resting pill raised off the menu bar (spec D-67); off, the flat pill of before (spec D-69).
+    var raisedPill: Bool {
+        didSet { UserDefaults.standard.set(raisedPill, forKey: Self.raisedPillKey) }
+    }
+
     init() {
         externalDesign = UserDefaults.standard.string(forKey: Self.externalDesignKey).flatMap(NotchDesign.init(rawValue:))
         glassPill = UserDefaults.standard.bool(forKey: Self.glassPillKey)
+        raisedPill = UserDefaults.standard.object(forKey: Self.raisedPillKey) as? Bool ?? true
     }
 
     /// The design a display's notch shows.
