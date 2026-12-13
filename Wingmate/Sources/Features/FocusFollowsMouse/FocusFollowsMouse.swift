@@ -46,8 +46,10 @@ final class FocusFollowsMouse {
         let delay = settings.focusDelay
         pending = Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))
-            guard !Task.isCancelled else { return }
-            self?.focusWindowUnderPointer()
+            guard !Task.isCancelled, let self else { return }
+            // Before the window list, which is slow: over the notch nothing switches anyway (spec F-19, RF-24).
+            if isOverNotch() { return logSkip("the pointer is on the notch") }
+            focusWindowUnderPointer()
         }
     }
 

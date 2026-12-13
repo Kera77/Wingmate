@@ -231,6 +231,10 @@ struct NotchView: View {
         .frame(width: capsule.width, height: size.height - pillTrim)
         .background(designBackground)
         .clipShape(shape)
+        // Raised off the menu bar (spec D-67).
+        .overlay { if isRaisedPill { PillLift(shape: shape).relief.transition(.opacity) } }
+        .background { if isRaisedPill { PillLift(shape: shape).shadow.transition(.opacity) } }
+        .animation(Self.quickAnimation, value: isRaisedPill)
         .sharpOffset(x: collapsedOffset + capsule.shift)
         .opacity(isHiddenForFullScreen ? 0 : 1)
         .animation(NotchController.animation, value: isHiddenForFullScreen)

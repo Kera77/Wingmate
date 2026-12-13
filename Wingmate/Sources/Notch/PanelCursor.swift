@@ -19,6 +19,7 @@ enum PanelCursor {
     /// The panel the pointer was over at the last look, and the cursor set there.
     private static var owner: ObjectIdentifier?
     private static var lastSet: NSCursor?
+    private static var lastSetAt = Date.distantPast
     /// Kept while the mouse button is down, wherever the pointer goes: a column being resized (spec FT-51).
     static var held: NSCursor?
 
@@ -33,14 +34,20 @@ enum PanelCursor {
             lastSet = nil
             return
         }
+        let arrived = owner != id
         owner = id
         var wanted = cursor(at: location, in: panel) ?? NSCursor.arrow
         // Selecting text by dragging keeps the text cursor beyond the field's edge.
         if NSEvent.pressedMouseButtons & 1 != 0, lastSet === NSCursor.iBeam { wanted = NSCursor.iBeam }
         if NSEvent.pressedMouseButtons & 1 != 0, let held { wanted = held }
-        // Every time: one set while another app had the pointer was lost, though it counts as current (spec D-59).
+        // A set while another app had the pointer may be lost, though it counts as current (spec D-59): so
+        // again every half second, but not on every event: with a customised pointer (Accessibility) each
+        // set redraws it, which took a third of the main thread and stalled the notch (spec RF-24).
+        let now = Date()
+        guard arrived || wanted !== lastSet || now.timeIntervalSince(lastSetAt) > 0.5 else { return }
         wanted.set()
         lastSet = wanted
+        lastSetAt = now
     }
 
     /// The cursor the panel's content wants at a screen point; nil for the arrow.

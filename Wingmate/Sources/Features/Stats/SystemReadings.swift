@@ -123,7 +123,7 @@ enum SystemReadings {
         return disk
     }
 
-    private static func space() -> Disk {
+    nonisolated static func space() -> Disk {
         let keys: Set<URLResourceKey> = [
             .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey, .volumeTotalCapacityKey
         ]
