@@ -49,7 +49,8 @@ struct NotesWorkspaceView: View {
         }
         .onAppear { if isActive { store.activate() } }
         .onChange(of: isActive) { _, active in
-            if active { store.activate() }
+            // Leaving the notch saves at once, a note with checkboxes too (spec J-33).
+            if active { store.activate() } else { Task { await store.flush() } }
         }
         // Deleted in Notes, gone here at once (spec J-15).
         .task(id: isActive) {

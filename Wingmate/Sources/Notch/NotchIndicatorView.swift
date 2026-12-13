@@ -75,6 +75,7 @@ struct NotchIndicatorView: View {
 
     /// The usage ring's size: smaller in a pill, so it stays inside it (spec D-31).
     var ringDiameter: CGFloat = LevelRing.size
+    var endPadding = IndicatorLayout.padding
 
     static let lineWidth: CGFloat = 2
 
@@ -84,6 +85,7 @@ struct NotchIndicatorView: View {
     private var layout: IndicatorLayout {
         var layout = IndicatorLayout(items: items, badges: badges, overflow: hiddenBadges > 0, hidesIcons: hidesIcons)
         layout.folds = folds
+        layout.endPadding = endPadding
         return layout
     }
 

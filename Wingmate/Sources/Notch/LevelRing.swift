@@ -63,8 +63,6 @@ struct DeployDots: View {
     /// Hovered: a failure's dots are taken away.
     var seen = false
 
-    @State private var pulse = false
-
     static let greenFor: TimeInterval = 2
     static let failedFor: TimeInterval = 60
     /// The clear space between two steps, in points.
@@ -87,9 +85,6 @@ struct DeployDots: View {
                 .animation(.easeOut(duration: 0.8), value: shown)
         }
         .frame(width: diameter, height: diameter)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
-        }
     }
 
     /// On the pill outline's circle (spec CL-31).
@@ -102,12 +97,19 @@ struct DeployDots: View {
                 let (state, mark) = pair
                 // The round caps add half a thickness at each end.
                 let stroke = max(mark.length - Double(mark.thickness / radius), 0.0001)
-                Circle()
+                let dot = Circle()
                     .trim(from: 0, to: stroke / (2 * .pi))
                     .stroke(Self.color(state, phase: phase), style: StrokeStyle(lineWidth: mark.thickness, lineCap: .round))
                     .frame(width: 2 * radius, height: 2 * radius)
                     .rotationEffect(.radians(mark.middle - stroke / 2))
-                    .opacity(state == .running && phase != .stalled && pulse ? 0.35 : 1)
+                if state == .running, phase != .stalled {
+                    // Room for the line's outer half, taken back outside.
+                    PulsingLayer(duration: 0.8, dim: 0.35, swell: 0, content: dot.padding(mark.thickness))
+                        .frame(width: 2 * (radius + mark.thickness), height: 2 * (radius + mark.thickness))
+                        .padding(-mark.thickness)
+                } else {
+                    dot
+                }
             }
         }
     }

@@ -169,7 +169,7 @@ struct NotesFeatureView: View {
             if isOn {
                 MeetingNoteView(store: store, model: model)
                     .onAppear { if isActive { store.activate() } }
-                    .onChange(of: isActive) { _, active in if active { store.activate() } }
+                    .onChange(of: isActive) { _, active in if active { store.activate() } else { Task { await store.flush() } } }
             } else {
                 NotesWorkspaceView(store: store, isActive: isActive) {
                     withAnimation(NotchController.animation) { model.toggleMeetingNote() }

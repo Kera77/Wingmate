@@ -280,7 +280,8 @@ Under a note that can't be edited here a strip says so, with Open in Notes.
 Checkboxes work both ways with Apple Notes too. This needs the free Wingmate Checkboxes shortcut and macOS 26 or later: add it in
 Settings › Modules › Notes checkboxes, or with Add Shortcut… in the strip shown under a note that needs it. In the Shortcuts app press Add Shortcut, then Always Allow when macOS asks; this is needed once. From then on you can edit such notes and tick their boxes here, and
 what you make with ⇧⌘L is a real checkbox in Notes. Boxes show as circles here. macOS shows the shortcut in the menu bar for a moment each time it saves, so a note with checkboxes
-is saved after a longer pause, or when you leave the note or close the notch. Without the shortcut, Make editable turns the boxes into circles you can edit. A note with a table, picture, attachment or a link to another note
+is saved after a longer pause, or right away when you leave the note or close the notch. While it saves, the note in Notes holds only its title for a moment.
+What you write in Notes shows in the open note here within a few seconds; text you typed here that is not saved yet is never replaced. Without the shortcut, Make editable turns the boxes into circles you can edit. A note with a table, picture, attachment or a link to another note
 can only be read here, and so can a note with checkboxes that also has indented lists, links behind words or underlined text. If you underline text in a note with checkboxes, Notes gets circles instead of boxes.
 
 ### Reminders
@@ -351,7 +352,7 @@ asks, a raised hand when it needs you, a green tick for two minutes once the wor
 changed files and no deploy of that project has finished since, it shows a white box instead of the green
 tick ("Ready · not deployed") until the session is closed or a deploy finishes; while such a session is open
 the pill stays. When the frames do not fit before the menu bar's icons, the last ones wait behind a "+"
-with their number, the last half circle; hover it to see them all. When two AIs are in use, each number has its own capsule, Claude's right before its session.
+with their number, the last half circle; hover it to see them all. With a rounded notch or a pill, the last half circle sits right at the notch's round end. When two AIs are in use, each number has its own capsule, Claude's right before its session.
 The usage and the sessions share the same thin grey line; dots show only the steps of a deploy. Hover the number to see
 your limits: the session and the weekly limit, how much is used and when it resets; in Wings it widens to
 the right instead, with the session's and the week's usage and the reset time. While a deploy runs, the

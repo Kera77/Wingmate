@@ -60,8 +60,8 @@ extension NotchView {
         )
         row.showsBadgeList = showsBadgeList && model.shownBadge != nil
         row.folds = sideFolds
-        // Inside the pill's black, a point clear of its edges (spec D-31).
-        if isPill { row.ringDiameter = min(LevelRing.size, geometry.notchSize.height - 2 * Self.pillGap - 2) }
+        row.ringDiameter = Self.ringDiameter(isPill: isPill, notchHeight: geometry.notchSize.height)
+        row.endPadding = model.endPadding(items: indicatorItems)
         row.stopRecording = { screenshots.stopRecording() }
         row.recordingHovered = isRecordingHovered
         row.showsNoticeTask = notices.taskRowsHeight > 0 && !settings.noticesBeside
@@ -80,6 +80,11 @@ extension NotchView {
         row.newTask = newTaskFromRow
         row.removeSession = { session in withAnimation(Self.quickAnimation) { notices.sessions.removeFromNotch(session) } }
         return row
+    }
+
+    /// Inside the pill's black, a point clear of its edges (spec D-31).
+    static func ringDiameter(isPill: Bool, notchHeight: CGFloat) -> CGFloat {
+        isPill ? min(LevelRing.size, notchHeight - 2 * pillGap - 2) : LevelRing.size
     }
 
     /// After the fold: a row reopening mid-fold would jump the closing drop-down (spec N-42).

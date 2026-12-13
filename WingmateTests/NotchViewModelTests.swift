@@ -182,4 +182,15 @@ struct NotchViewModelTests {
         model.setExpanded(true)
         #expect(model.currentFeature == .calendar)
     }
+
+    /// A rounded notch hugs the sessions' half circle as close as above and below (spec CL-59).
+    @Test func roundEndHugsSessions() {
+        let model = makeModel()
+        let date = Date()
+        let sessions = IndicatorItem.sessions([ClaudeSession(id: "a", project: "P", state: .ready, since: date, lastEvent: date)])
+        model.settings.roundedNotch = true
+        #expect(model.endPadding(items: [sessions]) == 2)
+        model.settings.roundedNotch = false
+        #expect(model.endPadding(items: [sessions]) == IndicatorLayout.padding)
+    }
 }

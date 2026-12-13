@@ -67,7 +67,7 @@ final class NotesStore {
     static let autosaveDelay: Duration = .milliseconds(1500)
     private static let refreshInterval: TimeInterval = 60
 
-    private enum Key {
+    enum Key {
         static let folder = "notesFolder"
         static let allFolderShown = "notesAllFolderShown"
         static let note = "notesNote"
@@ -77,7 +77,7 @@ final class NotesStore {
 
     let bridge = NotesBridge()
     let favorites: NoteFavorites
-    private let defaults: UserDefaults
+    let defaults: UserDefaults
     /// The local draft as HTML (formatting included).
     @ObservationIgnored private var draftHTML: String {
         didSet { defaults.set(draftHTML, forKey: Key.draftHTML) }
@@ -89,6 +89,8 @@ final class NotesStore {
     @ObservationIgnored var meetingCreation: Task<Void, Never>?
     @ObservationIgnored var saveTask: Task<Void, Never>?
     @ObservationIgnored var lastRefresh = Date.distantPast
+    /// Counts edits, so a refresh that read the note before one does not undo it (spec J-37).
+    @ObservationIgnored var edits = 0
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -105,6 +107,8 @@ final class NotesStore {
             selection = .draft
             content = Self.draftContent(draft)
         }
+        // A checkbox write cut short (Wingmate quit) is put right at once, not when Notes is next opened (spec J-37).
+        Task { await finishInterruptedWrite() }
     }
 
     // MARK: - Loading
@@ -114,7 +118,11 @@ final class NotesStore {
     func activate() {
         guard access != .loading else { return }
         let stale = Date().timeIntervalSince(lastRefresh) > Self.refreshInterval
-        guard access != .ready || stale else { return }
+        guard access != .ready || stale else {
+            // What was written in Notes meanwhile shows before anything is typed here (spec J-37).
+            Task { await refreshOpenNote() }
+            return
+        }
         Task { await reload() }
     }
 
@@ -137,9 +145,11 @@ final class NotesStore {
                 defaults.set(selectedFolderID, forKey: Key.folder)
             }
             await loadNotes()
-            // Refresh the open note unless it has unsaved edits.
-            if case .note(let id) = selection, saveState != .pending, saveState != .saving {
-                await loadNote(id, refreshing: true)
+            // Load the open note, or refresh it unless it has text not yet in Notes.
+            if case .note(let id) = selection, loadedModified == nil {
+                await loadNote(id)
+            } else {
+                await refreshOpenNote()
             }
         } catch {
             handle(error)
@@ -163,12 +173,15 @@ final class NotesStore {
     ///   editable and without a spinner, unless it changed in Notes (spec J-36).
     func loadNote(_ id: String, refreshing: Bool = false) async {
         let refreshing = refreshing && loadedModified != nil
+        let editsBefore = edits
+        /// Typed on since the note was read: what is here stays.
+        var isOutdated: Bool { selection != .note(id) || refreshing && (hasUnsavedEdits || edits != editsBefore) }
         isLoadingNote = !refreshing
         defer { isLoadingNote = false }
         await checkboxWriteEnded()
         do {
             let detail = try await bridge.note(id)
-            guard selection == .note(id), !refreshing || !hasUnsavedEdits else { return }
+            guard !isOutdated else { return }
             // Deleted in Notes: in its trash, so not offered any more (spec J-15).
             if let folder = detail.folder, NotesBridge.trashFolderNames.contains(folder) {
                 showDraft()
@@ -176,7 +189,7 @@ final class NotesStore {
             }
             if refreshing, isUnchanged(detail) { return }
             let native = await nativeHTML(of: detail)
-            guard selection == .note(id), !refreshing || !hasUnsavedEdits else { return }
+            guard !isOutdated else { return }
             hasNativeLists = native != nil && detail.body.contains("<li")
             savesByShortcut = native?.hasCheckboxes == true && native?.readOnlyReason == nil
             readOnlyReason = native == nil ? Self.readOnlyReason(for: detail) : native?.readOnlyReason
@@ -188,7 +201,7 @@ final class NotesStore {
             loadedModified = detail.modified
             saveState = .idle
         } catch {
-            guard selection == .note(id), !refreshing || !hasUnsavedEdits else { return }
+            guard !isOutdated else { return }
             // Deleted or moved in Notes: fall back to the draft.
             showDraft()
             saveState = .failed("Can't open the note: \(error)")
@@ -215,12 +228,6 @@ final class NotesStore {
         }
     }
 
-    func openNote(_ id: String) async {
-        defaults.set(id, forKey: Key.note)
-        show(.note(id), content: RichNoteFormat.plain(""))
-        await loadNote(id)
-    }
-
     func selectDraft() {
         guard selection != .draft else { return }
         Task {
@@ -235,6 +242,7 @@ final class NotesStore {
     func edit(_ newContent: NSAttributedString) {
         guard !newContent.isEqual(to: content), isEditable else { return }
         content = newContent
+        edits += 1
         switch selection {
         case .draft:
             draftHTML = RichNoteFormat.html(from: newContent)
@@ -292,7 +300,9 @@ final class NotesStore {
             await self?.save(force: false)
         }
     }
+}
 
+extension NotesStore {
     func save(force: Bool) async {
         if case .meeting(let event) = selection { return await createMeetingNote(event) }
         await checkboxWriteEnded()
@@ -302,6 +312,7 @@ final class NotesStore {
         do {
             let result = try await write(snapshot, to: id, expectedModified: force ? nil : loadedModified)
             if result.conflict {
+                DiagnosticsLog.append("notes", "save: changed in Notes meanwhile")
                 saveState = .conflict
                 return
             }
@@ -312,6 +323,7 @@ final class NotesStore {
             // Typed on while saving: the next autosave is already scheduled.
             if content.isEqual(to: snapshot), selection == .note(id) { saveState = .saved(Date()) }
         } catch {
+            DiagnosticsLog.append("notes", "save failed: \(error)")
             saveState = .failed("\(error)")
         }
     }
@@ -356,16 +368,6 @@ extension NotesStore {
     }
 
     func setSaveState(_ state: SaveState) { saveState = state }
-
-    /// The note opened last, also while an unsaved meeting note shows.
-    var rememberedNote: String? { defaults.string(forKey: Key.note) }
-
-    /// After a conflict: discard local edits and load the version in Notes.
-    func reloadFromNotes() {
-        guard case .note(let id) = selection else { return }
-        saveTask?.cancel()
-        Task { await loadNote(id) }
-    }
 
     /// Puts the store into a loaded state without talking to Notes (tests, previews).
     func setLoadedState(
