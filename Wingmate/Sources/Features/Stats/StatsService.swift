@@ -61,6 +61,7 @@ final class StatsService {
     @ObservationIgnored private var processSample: ProcessReadings.Sample?
     @ObservationIgnored private var processCPU: [pid_t: Double] = [:]
     @ObservationIgnored private var readings = 0
+    @ObservationIgnored private var spaceTask: Task<Void, Never>?
 
     init(settings: AppSettings, defaults: UserDefaults = .standard) {
         self.settings = settings
@@ -151,8 +152,9 @@ final class StatsService {
 
     private func readDisk(into next: inout StatsSnapshot, now: Date) {
         // The free space moves slowly: every fifth time is enough, but always at the rare looks (spec RF-23).
-        let asksSpace = interval >= 30 || readings.isMultiple(of: 5)
-        let disk = SystemReadings.disk(keepingSpaceOf: asksSpace ? nil : next.disk)
+        // Only the first reading waits for it; later ones ask off the main thread (~40 ms each, spec RF-24).
+        if next.disk != nil, interval >= 30 || readings.isMultiple(of: 5) { refreshSpace() }
+        let disk = SystemReadings.disk(keepingSpaceOf: next.disk)
         if let (old, date) = diskCounters, disk.read >= old.read, disk.written >= old.written {
             let seconds = max(now.timeIntervalSince(date), 0.001)
             next.diskRead = Double(disk.read - old.read) / seconds
@@ -160,6 +162,17 @@ final class StatsService {
         }
         next.disk = disk
         diskCounters = (disk, now)
+    }
+
+    private func refreshSpace() {
+        guard spaceTask == nil else { return }
+        spaceTask = Task { [weak self] in
+            let space = await Task.detached(priority: .utility) { SystemReadings.space() }.value
+            guard let self else { return }
+            spaceTask = nil
+            snapshot.disk?.free = space.free
+            snapshot.disk?.total = space.total
+        }
     }
 
     private func readProcesses() {

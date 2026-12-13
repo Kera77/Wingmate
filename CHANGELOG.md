@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [1.56.0] - 2026-12-13
+
+Public release: no more stalls in the notch with a customised pointer, and a raised pill.
+
+### Changed
+
+- Notch: on a display without a notch, the resting pill looks raised a little off the menu bar: the open panel's rim light, no stronger, and a faint shadow under it; it fades as the pill opens (D-67). User guide updated.
+
+### Fixed
+
+- Notch: opening, closing, switching modules and scrolling no longer stall for 0.1–0.4 s with a customised pointer (Accessibility › Pointer colour or size): the panel set the pointer on every mouse move and 20 times a second, and macOS redrew it each time; now only when it changes, and every half second at most otherwise (RF-24).
+- Stats: the free disk space is read off the main thread, which held the notch for about 40 ms every 10 s (RF-24).
+- Focus follows mouse: a pointer resting on the notch no longer makes it list every window first (RF-24).
+
 ## [1.55.0] - 2026-12-13
 
 Public release: the sessions sit at a rounded notch's end, and Notes edits go both ways without loss.

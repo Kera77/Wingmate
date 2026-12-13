@@ -340,3 +340,35 @@ final class GlassPanel: NSPanel {
         frameRect
     }
 }
+
+/// The resting pill raised a little off the menu bar: the open panel's rim light and a faint shadow (spec D-67).
+struct PillLift<S: Shape>: View {
+    let shape: S
+
+    /// The edge, as strong as the open panel's rim light (spec D-14a), laid over the pill.
+    var relief: some View {
+        // Twice the width: the clip keeps the inner half.
+        shape.stroke(
+            LinearGradient(colors: [.white.level(0.16), .white.level(0.05)], startPoint: .top, endPoint: .bottom),
+            lineWidth: 1.5
+        )
+        .clipShape(shape)
+        .allowsHitTesting(false)
+    }
+
+    /// A faint shadow, only outside the pill: a glass pill stays see-through.
+    var shadow: some View {
+        shape.fill(.black)
+            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+            .mask {
+                ZStack {
+                    Rectangle().padding(-12)
+                    shape.blendMode(.destinationOut)
+                }
+                .compositingGroup()
+            }
+            .allowsHitTesting(false)
+    }
+
+    var body: some View { relief }
+}
