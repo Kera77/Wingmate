@@ -12,6 +12,7 @@ Public release: the sessions sit at a rounded notch's end, and Notes edits go bo
 
 ### Fixed
 
+- Tray: a password-protected zip asks for its password on every macOS version, not only where ditto names it (FT-48).
 - Notes: closing the notch saves a note right away, one with checkboxes too; what is written in Apple Notes shows in the open note within seconds, so edits here no longer run into an older version; a refresh never replaces text not yet saved; a checkbox save cut short is restored when Wingmate starts; save conflicts and errors go to `notes.log` (J-37).
 
 - Deploys: the pulsing step beside the notch no longer redraws the whole notch on every frame during a deploy and for a minute after it (B-21).

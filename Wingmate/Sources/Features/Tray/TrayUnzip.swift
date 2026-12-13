@@ -79,6 +79,8 @@ enum TrayUnzip {
     nonisolated static func extract(_ zip: URL, password: String?) -> Outcome {
         let parent = zip.deletingLastPathComponent()
         let staging = parent.appendingPathComponent(".wingmate-unzip-\(UUID().uuidString)")
+        // ditto's words for a missing password differ between macOS versions; the zip itself says it.
+        if password == nil, isEncrypted(zip) { return .needsPassword }
         defer { try? FileManager.default.removeItem(at: staging) }
         guard (try? FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)) != nil else { return .failed }
         let result = if let password {
@@ -90,6 +92,15 @@ enum TrayUnzip {
         guard let result else { return .failed }
         guard result.succeeded else { return outcome(ofError: result.errorText) }
         return place(staging, named: zip.deletingPathExtension().lastPathComponent, in: parent).map(Outcome.done) ?? .failed
+    }
+
+    /// The first entry's header has the encryption flag (bit 0 of its general purpose flags).
+    /// shortcut: only the first entry is looked at; a zip with only later entries encrypted falls back on ditto's words.
+    nonisolated static func isEncrypted(_ zip: URL) -> Bool {
+        guard let handle = try? FileHandle(forReadingFrom: zip) else { return false }
+        defer { try? handle.close() }
+        guard let head = try? handle.read(upToCount: 8), head.count == 8 else { return false }
+        return head.starts(with: [0x50, 0x4B, 0x03, 0x04]) && head[head.startIndex + 6] & 1 == 1
     }
 
     /// ditto names a missing password, bsdtar a wrong passphrase.
