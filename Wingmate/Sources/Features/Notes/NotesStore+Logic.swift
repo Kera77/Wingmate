@@ -75,6 +75,19 @@ extension NotesStore {
         if case .note(let id) = selection, listed.contains(id), !notes.contains(where: { $0.id == id }),
            saveState != .pending, saveState != .saving {
             await loadNote(id)
+        } else if case .note(let id) = selection, let shown = notes.first(where: { $0.id == id }), shown.modified != loadedModified {
+            // Written in Notes: shown here within seconds, so typing here does not run into it (spec J-37).
+            await refreshOpenNote()
+        }
+    }
+
+    /// Reads the open note again; it changes here only if it changed in Notes and nothing was typed here since.
+    func refreshOpenNote() async {
+        // Text not yet in Notes (a conflict, a failed save) is never replaced.
+        guard access == .ready, case .note(let id) = selection, loadedModified != nil, checkboxWrite == nil else { return }
+        switch saveState {
+        case .idle, .saved: await loadNote(id, refreshing: true)
+        case .pending, .saving, .conflict, .failed: return
         }
     }
 }
@@ -133,4 +146,22 @@ extension NotesStore {
         // Showing the scratchpad loads the new text with it.
         selectDraft()
     }
+}
+
+extension NotesStore {
+    func openNote(_ id: String) async {
+        defaults.set(id, forKey: Key.note)
+        show(.note(id), content: RichNoteFormat.plain(""))
+        await loadNote(id)
+    }
+
+    /// After a conflict: discard local edits and load the version in Notes.
+    func reloadFromNotes() {
+        guard case .note(let id) = selection else { return }
+        saveTask?.cancel()
+        Task { await loadNote(id) }
+    }
+
+    /// The note opened last, also while an unsaved meeting note shows.
+    var rememberedNote: String? { defaults.string(forKey: Key.note) }
 }

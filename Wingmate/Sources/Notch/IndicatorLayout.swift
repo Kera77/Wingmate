@@ -260,6 +260,7 @@ struct IndicatorLayout: Equatable {
 
     /// Sides folded to a white line because they would cover the menu bar (spec B-18).
     var folds = SideFolds.none
+    var endPadding = padding // Less when a round end follows the sessions' half circle (spec CL-59).
 
     /// Number of places on the right.
     var count: Int { slotWidths.count }
@@ -335,7 +336,7 @@ struct IndicatorLayout: Equatable {
         // Items shown only on the left (the cover) take no place on the right.
         let shown = slotWidths.filter { $0 > 0 }
         guard !shown.isEmpty else { return 0 }
-        return shown.reduce(0, +) + CGFloat(shown.count - 1) * Self.spacing + 2 * Self.padding
+        return shown.reduce(0, +) + CGFloat(shown.count - 1) * Self.spacing + Self.padding + endPadding
     }
 
     func rowWidth(notch: CGSize) -> CGFloat {
@@ -396,5 +397,4 @@ struct IndicatorLayout: Equatable {
             slotWidths[$0] > 0 && abs(point.x - center(of: $0, notchRect: notchRect)) <= (slotWidths[$0] + Self.spacing) / 2
         }
     }
-
 }

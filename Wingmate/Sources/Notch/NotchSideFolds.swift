@@ -104,11 +104,23 @@ extension NotchViewModel {
     /// would still cover the menu bar (spec B-8, B-18).
     func foldedLayout(items: [IndicatorItem], fit: BadgeFit) -> IndicatorLayout {
         var layout = IndicatorLayout(items: items, badges: fit.shown, overflow: fit.hidden > 0, hidesIcons: fit.hidesIcons)
+        layout.endPadding = endPadding(items: items)
         layout.folds = SideFolds.make(
             layout: layout, leftRoom: badgeRoom, rightRoom: rightRoom, leftUnfolded: badgesUnfolded,
             rightUnfolded: rightUnfolded || items.contains { if case .sessions(_, true, _, _, _) = $0 { true } else { false } }
         )
         return layout
+    }
+
+    /// A rounded notch's or a pill's end hugs the sessions' half circle as closely as above and below it,
+    /// both being half circles (spec CL-59); otherwise the usual margin.
+    func endPadding(items: [IndicatorItem]) -> CGFloat {
+        let isPill = settings.externalStyle == .pill && !geometry.hasPhysicalNotch
+        guard settings.roundedNotch || isPill, case .sessions = items.last(where: { $0.slotWidth > 0 }) else {
+            return IndicatorLayout.padding
+        }
+        let row = geometry.notchSize.height - (isPill ? 2 * NotchView.pillGap : 0)
+        return max(((row - NotchView.ringDiameter(isPill: isPill, notchHeight: geometry.notchSize.height)) / 2).rounded(), 1)
     }
 }
 

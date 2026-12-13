@@ -23,19 +23,17 @@ struct DeployStepBar: View {
     let deploy: DeployProgress
     let now: Date
 
-    @State private var pulse = false
-
     var body: some View {
         let lines = deploy.lines(now: now).filter { !$0.isRun }
         HStack(spacing: 2) {
             ForEach(lines) { line in
-                Capsule()
-                    .fill(Self.color(line.state))
-                    .opacity(line.state == .running && pulse ? 0.45 : 1)
+                let part = Capsule().fill(Self.color(line.state))
+                if line.state == .running {
+                    PulsingLayer(duration: 0.8, dim: 0.45, swell: 0, content: part)
+                } else {
+                    part
+                }
             }
-        }
-        .onAppear {
-            withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
         }
     }
 

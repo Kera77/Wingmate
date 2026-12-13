@@ -7,10 +7,14 @@ import SwiftUI
 struct PulsingLayer<Content: View>: NSViewRepresentable {
     /// One way, from bright to dim.
     let duration: TimeInterval
+    /// The opacity at its dimmest.
+    var dim = 0.62
+    /// How much it grows and shrinks around its size.
+    var swell = 0.04
     let content: Content
 
     func makeNSView(context: Context) -> PulsingLayerView {
-        PulsingLayerView(content: root(context), duration: duration)
+        PulsingLayerView(content: root(context), duration: duration, dim: dim, swell: swell)
     }
 
     func updateNSView(_ view: PulsingLayerView, context: Context) {
@@ -31,11 +35,15 @@ final class PulsingLayerView: NSView {
 
     let host: NSHostingView<AnyView>
     private let duration: TimeInterval
+    private let dim: Double
+    private let swell: Double
     private var pulsedSize = CGSize.zero
 
-    init(content: AnyView, duration: TimeInterval) {
+    init(content: AnyView, duration: TimeInterval, dim: Double, swell: Double) {
         host = NSHostingView(rootView: content)
         self.duration = duration
+        self.dim = dim
+        self.swell = swell
         super.init(frame: .zero)
         wantsLayer = true
         host.wantsLayer = true
@@ -61,10 +69,10 @@ final class PulsingLayerView: NSView {
         pulsedSize = bounds.size
         let opacity = CABasicAnimation(keyPath: "opacity")
         opacity.fromValue = 1
-        opacity.toValue = 0.62
+        opacity.toValue = dim
         let transform = CABasicAnimation(keyPath: "transform")
-        transform.fromValue = scaled(1.04, around: layer)
-        transform.toValue = scaled(0.96, around: layer)
+        transform.fromValue = scaled(1 + swell, around: layer)
+        transform.toValue = scaled(1 - swell, around: layer)
         let pulse = CAAnimationGroup()
         pulse.animations = [opacity, transform]
         pulse.duration = duration

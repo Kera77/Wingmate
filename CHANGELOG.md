@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [1.55.0] - 2026-12-13
+
+Public release: the sessions sit at a rounded notch's end, and Notes edits go both ways without loss.
+
+### Changed
+
+- Notch: with a rounded notch or a pill, the Claude sessions' half circle sits at the right end, as close to its curve as above and below, with no empty space after it (CL-59).
+
+### Fixed
+
+- Notes: closing the notch saves a note right away, one with checkboxes too; what is written in Apple Notes shows in the open note within seconds, so edits here no longer run into an older version; a refresh never replaces text not yet saved; a checkbox save cut short is restored when Wingmate starts; save conflicts and errors go to `notes.log` (J-37).
+
+- Deploys: the pulsing step beside the notch no longer redraws the whole notch on every frame during a deploy and for a minute after it (B-21).
+
 ## [1.54.0] - 2026-12-12
 
 Public release: lists in modules fold, the keyboard follows the mouse off an open notch, and a smoother notch after new messages.
