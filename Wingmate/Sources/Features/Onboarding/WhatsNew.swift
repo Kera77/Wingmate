@@ -5,6 +5,8 @@ struct WhatsNewItem: Sendable, Hashable {
     let symbol: String
     let title: String
     let text: String
+    /// A new setting: a button on the line opens Settings on this page (spec WN-12).
+    var settings: SettingsTab?
 }
 
 /// One module's news in a public release: a page of its own in What's new (spec WN-9).

@@ -225,7 +225,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     if case .touched = event, !DevPointer.ownsInput { return }
                     if case .began = event, !DevPointer.ownsInput { return }
                     switch event {
-                    case .touched: switcher.warmUp()
+                    case .touched(let mode): switcher.warmUp(for: mode)
                     case .spaceBegan: manager?.spaceSwipe(.began)
                     case .spaceLifted: manager?.spaceSwipe(.ended)
                     case .began(.sideways, let latency): switcher.swipeBegan(latency: latency)

@@ -57,3 +57,33 @@ struct ModuleSwitcherView: View {
         .scaleEffect(isSelected ? 1.05 : 1)
     }
 }
+
+/// The module row, built ahead and unseen like the window switcher's list (spec AS-30, QS-21).
+struct ModuleSwitcherPage: View {
+    var switcher: ModuleSwitcher
+    var model: NotchViewModel
+
+    var body: some View {
+        let isShown = model.showsModuleSwitcher && !model.showsTour && model.whatsNew.isEmpty && model.editor == nil
+        if switcher.settings.moduleSwitcherOn || isShown {
+            let width = isShown ? model.openSize.width : model.geometry.windowSize.width
+            ModuleSwitcherView(switcher: switcher, notchHeight: model.geometry.notchSize.height, width: width)
+                .frame(width: width, height: isShown ? model.openSize.height : 0)
+                .opacity(isShown ? 1 : 0)
+                .allowsHitTesting(isShown)
+                .accessibilityHidden(!isShown)
+                // Unseen it takes no room, so the closed notch's own row stays where it is.
+                .frame(width: isShown ? nil : 0, height: isShown ? nil : 0, alignment: .top)
+        }
+    }
+}
+
+extension NotchView {
+    /// The window switcher's list and the module row, built ahead and unseen (spec AS-30, QS-21).
+    @ViewBuilder var switcherPages: some View {
+        if let switcher {
+            SwitcherPage(switcher: switcher, model: model)
+            ModuleSwitcherPage(switcher: switcher.modules, model: model)
+        }
+    }
+}

@@ -200,15 +200,15 @@ extension NotchView {
                 notchHeight: geometry.notchSize.height, maxHeight: geometry.maxModuleSize.height
             )
         } else if !model.whatsNew.isEmpty {
-            WhatsNewPage(releases: model.whatsNew, notchHeight: geometry.notchSize.height, done: doneWhatsNew)
+            WhatsNewPage(
+                releases: model.whatsNew, notchHeight: geometry.notchSize.height, done: doneWhatsNew, openSettings: whatsNewSettings
+            )
         } else if let editor = model.editor {
             ScreenshotEditorView(
                 editor: editor, settings: screenshots.settings, notchHeight: geometry.notchSize.height, close: closeScreenshotEditor
             )
-        } else if model.showsModuleSwitcher, let switcher {
-            ModuleSwitcherView(switcher: switcher.modules, notchHeight: geometry.notchSize.height, width: model.openSize.width)
         } else if model.isShowingSwitcher {
-            // `SwitcherPage` stands here, built ahead (spec AS-30).
+            // `SwitcherPage` and `ModuleSwitcherPage` stand here, built ahead (spec AS-30, QS-21).
             Color.clear
         } else if model.isShowingClipboardPicker {
             ClipboardPickerView(picker: clipboardPicker, store: clipboard, notchHeight: geometry.notchSize.height)

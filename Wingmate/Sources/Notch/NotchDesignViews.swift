@@ -122,6 +122,14 @@ struct DesignBackground<S: Shape>: View {
     /// The accent colour set in macOS, followed live (spec D-17b).
     private let systemAccent = SystemAccent.shared
 
+    /// The menu bar's colour when it is to tint the glass (spec MB-25), else the accent if it is on (spec D-17).
+    private var glassAccentColor: NSColor? {
+        // The menu bar follows the system's appearance; the notch itself is always dark.
+        let dark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        if let menuBar = MenuBarTintService.shared.style.glassColor(dark: dark) { return menuBar }
+        return glassAccent ? AccentColorPicker.color(accentHex) ?? systemAccent.color : nil
+    }
+
     /// Refined black to glass: black over the top row, then an eased fade over 80 pt (spec D-14d).
     static func refinedBlendStops(height: CGFloat, topRow: CGFloat) -> [Gradient.Stop] {
         blackTopStops(height: height, topRow: topRow, fade: 80)
@@ -182,7 +190,7 @@ struct DesignBackground<S: Shape>: View {
                 GlassFill(
                     shape: shape, tint: glassTint,
                     // A light accent is dimmed so white text stays readable (spec D-17i).
-                    accent: glassAccent ? AccentContrast.readable(AccentColorPicker.color(accentHex) ?? systemAccent.color) : nil,
+                    accent: glassAccentColor.map(AccentContrast.readable),
                     accentShare: accent.share, accentWash: accent.wash
                 )
                     .opacity(glass ? open : 0)

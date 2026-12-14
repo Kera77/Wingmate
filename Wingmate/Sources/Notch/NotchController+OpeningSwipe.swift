@@ -29,11 +29,10 @@ extension NotchController {
     }
 
     /// What makes an opening slow is done while the pointer waits: the module is built unseen
-    /// (NotchView), Downloads is read once so its listing is at hand (spec N-37).
+    /// (NotchView), the one a smart opening will bring if a rule applies (spec N-37, N-67).
     private func prepareOpening() {
-        model.prepareOpening()
-        guard settings.isSmartRuleOn(.download), settings.isEnabled(.tray) else { return }
-        Task.detached(priority: .userInitiated) { _ = SmartOpening.recentDownload(now: Date()) }
+        let smart = notices.notice?.opensChat != true && !OnboardingController.isRunning
+        model.prepareOpening(smart ? smartOpeningFeature : nil)
     }
 
     /// The pointer left the notch, or something else took its place: back to its own size.

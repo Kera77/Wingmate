@@ -33,8 +33,9 @@ extension NotchViewModel {
     var openingFeature: FeatureID { lastTab(of: settings.hostFeature(of: settings.initialFeature)) }
 
     /// The closed notch builds that module already, so it does not slide in later (spec N-37).
-    func prepareOpening() {
-        guard !isExpanded, currentFeature != openingFeature else { return }
-        select(openingFeature, remember: false)
+    func prepareOpening(_ smart: FeatureID? = nil) {
+        let feature = smart ?? openingFeature
+        guard !isExpanded, currentFeature != feature else { return }
+        select(feature, remember: false)
     }
 }

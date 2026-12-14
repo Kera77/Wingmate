@@ -121,10 +121,14 @@ final class MenuAnchor {
         let frame = window.convertToScreen(view.convert(view.bounds, to: nil))
         guard let screen = window.screen ?? NSScreen.main else { return centred(below: frame, menuWidth: menuWidth) }
         // visibleFrame reaches the top when the menu bar hides itself: keep below its band anyway (spec TB-12).
-        let band = max(screen.safeAreaInsets.top, NSStatusBar.system.thickness)
-        let visibleTop = min(screen.visibleFrame.maxY, screen.frame.maxY - band)
-        return centred(below: frame, menuWidth: menuWidth, visibleTop: visibleTop)
+        // The tallest of notch, status bar and the shown menu bar, and the menu window's own top
+        // margin below it: a menu touching the band got a scroll arrow and slid a row down (spec TB-15).
+        let band = max(screen.safeAreaInsets.top, NSStatusBar.system.thickness, screen.frame.maxY - screen.visibleFrame.maxY)
+        return centred(below: frame, menuWidth: menuWidth, visibleTop: screen.frame.maxY - band - menuTopMargin)
     }
+
+    /// The menu window reaches this far above its first item.
+    nonisolated static let menuTopMargin: CGFloat = 8
 
     /// Never above the menu bar's bottom edge: a menu reaching into it gets a scroll arrow that
     /// slides it down on hover (spec TB-11).

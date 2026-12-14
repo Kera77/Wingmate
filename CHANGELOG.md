@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [1.62.0] - 2026-12-14
+
+Public release: the menu bar gradient follows the notch, the notch's glass can take the menu bar's colour, Settings buttons in What's new, calmer hover, quicker first swipes, steady button menus.
+
+### Added
+
+- Menu bar colour: with the Center gradient, Follow the notch keeps the middle colour exactly as wide as the notch and lets the outer colours rise right after its edges (MB-24). User guide updated.
+- Menu bar colour: Tint the notch's glass with this color gives the glass designs the menu bar's colour instead of the accent (MB-25). User guide updated.
+- What's new: a line about a new setting has a Settings button that opens its page (WN-12). User guide updated.
+
+### Changed
+
+- Notch: on hover only the still icons beside the notch grow (battery, tasks, tools, cleaner, focus, watching); meeting countdowns, Claude / AI rings, Teams, Stats, music and recording only brighten (N-66).
+- Dev build: `dev.sh` brings the Claude app forward first, so the Dev window opens on its Space (U-24).
+
+### Fixed
+
+- Module switcher: the row is built ahead, unseen, and filled as the fingers land, so the first three-finger swipe up after a pause is as quick as the others (QS-21).
+- Notch: while the pointer waits on the closed notch, the module a smart opening will bring is built ahead, not the last one, so the first swipe down opens at once (N-67).
+- iPad and other button menus: the menu's top keeps below the menu bar band and the menu window's own margin, so it no longer gets a scroll arrow and slides down a row on hover (TB-15).
+
 ## [1.61.0] - 2026-12-14
 
 Public release: sharp items beside the notch, icons grow on hover, the module switcher from a closed notch, no menu bar colour over full-screen apps.

@@ -80,6 +80,23 @@ extension NotchController {
 extension NotchController {
     /// Opening by hover: the module the moment calls for, if a rule applies.
     func applySmartOpening() {
+        guard let (choice, context) = smartChoice() else { return returnFromSmartOpening() }
+        model.smartUsed.insert(choice.key)
+        prepare(choice, context: context)
+        // A device notice opens the System module on its picked tab, not on Batteries (spec MG-10).
+        // It is not remembered: afterwards the module you picked last comes back (spec SO-11).
+        model.select(smartFeature(of: choice), remember: false)
+        model.smartOpened = model.currentFeature
+    }
+
+    /// The module a smart opening would bring now, built while the pointer waits (spec N-67).
+    var smartOpeningFeature: FeatureID? { smartChoice().map { smartFeature(of: $0.0) } }
+
+    private func smartFeature(of choice: SmartOpening.Choice) -> FeatureID {
+        choice.key.hasPrefix("notice:") ? settings.hostFeature(of: choice.feature) : choice.feature
+    }
+
+    private func smartChoice() -> (SmartOpening.Choice, SmartContext)? {
         let now = Date()
         let isOn = settings.isSmartRuleOn
         var context = SmartContext(
@@ -95,13 +112,8 @@ extension NotchController {
         context.notice = RecentNotice.shared.live(now: now, listed: notifications.recent)
         guard let choice = SmartOpening.choose(context, isOn: isOn, used: model.smartUsed),
               settings.isEnabled(choice.feature)
-        else { return returnFromSmartOpening() }
-        model.smartUsed.insert(choice.key)
-        prepare(choice, context: context)
-        // A device notice opens the System module on its picked tab, not on Batteries (spec MG-10).
-        // It is not remembered: afterwards the module you picked last comes back (spec SO-11).
-        model.select(choice.key.hasPrefix("notice:") ? settings.hostFeature(of: choice.feature) : choice.feature, remember: false)
-        model.smartOpened = model.currentFeature
+        else { return nil }
+        return (choice, context)
     }
 
     /// No rule now: the module the smart opening brought gives way to the one you picked last (spec SO-11).
