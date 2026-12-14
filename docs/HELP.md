@@ -623,11 +623,13 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   titles and icons always stay fully white; the original wallpaper comes back when you turn the colour
   off or quit Wingmate. A left-to-right, right-to-left or Center gradient runs over the visible menu
   bar only, skipping the notch, so the middle colour shows at the notch's two edges. With the Center
-  gradient, Follow the notch keeps the middle colour exactly as wide as the notch: the outer colours
-  start to rise right after its edges (on a display without a notch, a notch-wide band stands in the
-  middle). Tint the notch's glass with this color gives the glass designs of the notch the menu bar's
-  colour instead of the accent colour: the solid colour, the Center gradient's middle colour, or the
-  two colours mixed.
+  gradient, Follow the notch keeps the middle colour exactly as wide as the notch and fades it into
+  the outer colours over a few points just past its edges; from there the outer colours stay solid to
+  the menu bar's ends (on a display without a notch, a notch-wide band stands in the middle).
+  Settings › Appearance › Glass in the menu bar's color (Liquid glass only) gives the glass beside the
+  resting notch, the modules that drop down and the menu bar panels the menu bar's colour instead of
+  the accent colour: black colours are left out, so two blacks and one colour give just that colour,
+  and several colours are mixed.
 - An iPad can be used as a display from the notch.
 - Updates: Settings › About › Install updates automatically, Check Now; Beta updates gets test
   builds early.

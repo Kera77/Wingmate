@@ -121,10 +121,11 @@ struct MenuBarTintTests {
         #expect(!style.isFollowingNotch)
         style.followsNotch = true
         #expect(style.isFollowingNotch)
-        #expect(style.notchStops(dark: false, band: 0.4...0.6).map(\.location) == [0, 0.4, 0.6, 1])
+        #expect(style.notchStops(dark: false, band: 0.5...0.75, fade: 0.25).map(\.location) == [0, 0.25, 0.5, 0.75, 1, 1])
+        #expect(style.notchStops(dark: false, band: 0.05...0.95, fade: 0.1).map(\.location) == [0, 0, 0.05, 0.95, 1, 1])
     }
 
-    /// The glass takes the solid colour, the Center middle, else the two mixed (spec MB-25).
+    /// The glass takes the menu bar's colours mixed, its blacks left out (spec MB-26).
     @Test func glassColorFollowsTheMenuBar() throws {
         var style = MenuBarTintStyle(kind: .solid)
         style.light = .init(start: "#FF0000", end: "#0000FF", middle: "#00FF00")
@@ -135,7 +136,10 @@ struct MenuBarTintTests {
         let mixed = try #require(style.glassColor(dark: false))
         #expect(mixed.redComponent == 0.5 && mixed.blueComponent == 0.5)
         style.direction = .center
+        style.light = .init(start: "#000000", end: "#050505", middle: "#00FF00")
         #expect(try #require(style.glassColor(dark: false)).greenComponent == 1)
+        style.light = .init(start: "#000000", end: "#000000", middle: "#000000")
+        #expect(style.glassColor(dark: false) == nil)
         style.kind = .off
         #expect(style.glassColor(dark: false) == nil)
     }

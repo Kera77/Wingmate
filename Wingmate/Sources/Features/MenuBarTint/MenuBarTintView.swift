@@ -36,7 +36,8 @@ struct MenuBarTintView: View {
                 ?? ((width - service.notchWidth) / 2)...((width + service.notchWidth) / 2)
             LinearGradient(
                 stops: service.style.notchStops(
-                    dark: colorScheme == .dark, band: max(band.lowerBound / width, 0)...min(band.upperBound / width, 1)
+                    dark: colorScheme == .dark, band: max(band.lowerBound / width, 0)...min(band.upperBound / width, 1),
+                    fade: MenuBarTintStyle.notchFade / width
                 ),
                 startPoint: .leading, endPoint: .trailing
             )

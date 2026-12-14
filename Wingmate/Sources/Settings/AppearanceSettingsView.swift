@@ -28,6 +28,13 @@ struct AppearanceSettingsView: View {
                     range: AppSettings.glassAccentStrengthRange, step: 0.05
                 ) { "\(Int(($0 * 100).rounded())) %" }
                 .disabled(settings.design == .black || !settings.glassAccent)
+                // Liquid glass in the menu bar's colour instead of the accent (spec MB-26).
+                Toggle("Glass in the menu bar's color", isOn: Binding(
+                    get: { MenuBarTintService.shared.style.tintsNotchGlass == true && settings.design == .glass },
+                    set: { MenuBarTintService.shared.style.tintsNotchGlass = $0 }
+                ))
+                .disabled(settings.design != .glass)
+                .help("Liquid glass takes the menu bar's color, its blacks left out; needs a menu bar color")
                 // The notch's own accent colour, the system's by default (spec D-17g).
                 AccentColorPicker()
                     .disabled(settings.design == .black || !settings.glassAccent)
