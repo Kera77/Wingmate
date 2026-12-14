@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.61.0] - 2026-12-14
+
+Public release: sharp items beside the notch, icons grow on hover, the module switcher from a closed notch, no menu bar colour over full-screen apps.
+
 ### Changed
 
 - Notch: the items beside a tall MacBook notch are drawn at their own size again (1×), so they are sharp; the enlargement of 1.58.0 is gone (N-65). User guide updated.
