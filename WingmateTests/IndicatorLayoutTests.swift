@@ -140,12 +140,12 @@ struct IndicatorLayoutTests {
     }
 
     @Test func theRowGrowsBesideATallNotch() {
-        // Spec N-62: 37.5 points tall → 18/16, at most (N-63); a 32-point notch and the pill keep their size.
+        // Spec N-65: no enlargement beside a tall notch either (N-62 undone).
         let screen = CGRect(x: 0, y: 0, width: 1920, height: 1243)
         let tall = NotchGeometry.make(
             screenFrame: screen, safeAreaTop: 37.5, auxiliaryLeftWidth: 860, auxiliaryRightWidth: 860, menuBarHeight: 38
         )
-        #expect(tall.indicatorScale == 1.125)
+        #expect(tall.indicatorScale == 1)
         let usual = NotchGeometry.make(
             screenFrame: screen, safeAreaTop: 32, auxiliaryLeftWidth: 860, auxiliaryRightWidth: 860, menuBarHeight: 32
         )
