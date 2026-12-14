@@ -55,6 +55,8 @@ final class DropdownReveal {
     /// For one frame before opening: the closed notch at the hardware notch's size, in the middle,
     /// so the panel spreads from there to both sides at once (spec N-43).
     var opensFromNotch = false
+    /// Where that notch-sized start stands: under the pointer that opened it, else in the middle (spec N-68).
+    var opensAt: CGFloat = 0
     /// The hovered drop-down's module is built unseen, so a pinch or click opens it at once (spec N-40).
     var prebuilds = false
     /// The modules either side of the shown one are built too (spec N-16, RF-22).

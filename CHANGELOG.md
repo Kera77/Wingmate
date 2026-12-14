@@ -6,6 +6,16 @@
 
 - Automated UI tests (U-25…U-28): a `WingmateUITests` target runs the Debug app as a separate UITest build (own bundle id `com.peterkereki.Wingmate.uitest`, settings emptied at each start, `-uiTesting`: no background service, fixed AI usage and battery data, commands from the tests as a distributed notification for the drop-downs). Covers opening and closing the notch, the icon row, every module small and large, every Settings tab, the tour, What's new, and Claude needs you / Spencer countdown / download under and beside the notch. They are slow, so they run only when the owner asks: `scripts/uitest.sh` here, `scripts/uitest.sh github` on a GitHub Actions Mac (`UI tests` workflow); never by themselves or by a release (U-28). Beside the notch Spencer's countdown is only checked to show: its swipe up cannot be made by XCUITest. SL-4 now says that beside the notch only a swipe up stops the countdown (no Cancel, no X). A unit test checks that every module and Settings tab is in the UI tests.
 
+- Several agents in one repository (U-29…U-33): a Claude Code hook (`scripts/agents.py`, `.claude/settings.json`) blocks git commands that would take or drop other agents' work, allows one release at a time, records which files each session edits, tells a new session who else works here, and refuses editing a file another session has uncommitted changes in. `dev.sh` does not replace another worktree's Dev app; `check.sh` builds per worktree and waits for a check already running. The Sessions list shows each session's uncommitted files, orange when two sessions changed the same one.
+
+### Changed
+
+- The notch opens from where the pointer touched it, not always from its middle (N-68). What's new for the next release: "Opens where you point" and "Agents' files in Sessions".
+
+### Fixed
+
+- A device notice such as "Sound now plays here" (or another timed pop-up) no longer stays for good: a notch that stops or hides lets go of the pointer's hold, and a hold ends after 2 minutes at most (E-53).
+
 ## [1.63.0] - 2026-12-14
 
 Public release: Claude's whole request drops down with its buttons, Liquid glass in the menu bar's colour under Appearance, a short fade beside the notch, Spencer keeps every display.

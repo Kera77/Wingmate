@@ -7,7 +7,7 @@ numbers. A test checks this.
 
 ## The notch
 
-- Point at the notch and it opens, spreading from its middle to both sides. With Settings › General › Open the notch with a swipe down on, it
+- Point at the notch and it opens, spreading to both sides from where you pointed (from the middle when you open it with a shortcut). With Settings › General › Open the notch with a swipe down on, it
   only grows a little, and a two-finger swipe down (a flick down on a Magic Mouse) opens it. Move away
   and it closes after a short delay (Close delay, in the same place).
 - With the swipe opening on, the swipe's direction can pick the module (Settings › Modules › Swipe directions):
@@ -393,6 +393,8 @@ notch the same way, since it does not fit beside it.
 GitHub Copilot (in the terminal) and Cursor agent sessions show in the Sessions list too, with their project and
 whether they work; click one to open Cursor or Terminal. Settings › General can tell you when each
 of them finishes.
+In a project that keeps a record of its Claude agents (as Wingmate's own does), each session in the Sessions list shows
+the files it has changed and not yet saved to the project's history, in orange when another session changed the same file.
 The "Claude finished" line can be turned off in Settings › General; the session frames show the same.
 The "Claude finished" line under the notch stays until you type into that session again; then it
 goes by itself (this needs Tell me when Claude Code asks a question on). Swipe down on it with two
