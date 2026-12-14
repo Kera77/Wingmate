@@ -76,6 +76,7 @@ struct NotchIndicatorView: View {
     /// The usage ring's size: smaller in a pill, so it stays inside it (spec D-31).
     var ringDiameter: CGFloat = LevelRing.size
     var endPadding = IndicatorLayout.padding
+    @Environment(\.displayScale) private var displayScale
 
     static let lineWidth: CGFloat = 2
     var scale: CGFloat = 1 // The row drawn larger beside a tall physical notch (spec N-62).
@@ -119,6 +120,7 @@ struct NotchIndicatorView: View {
                     }
                 }
                 .frame(height: notchSize.height / scale)
+                .environment(\.displayScale, displayScale * scale) // Drawn at the larger resolution, sharp (N-63).
                 .scaleEffect(scale) // Drawn in its own points, shown larger beside a tall notch (spec N-62).
                 .frame(width: (layout.baseLeftWidth + layout.baseRightWidth) * scale + notchSize.width, height: notchSize.height)
 
@@ -383,8 +385,6 @@ extension NotchIndicatorView {
         .buttonStyle(.notch)
         .help(help)
     }
-
-    // MARK: - Colours
 
     static func color(for phase: EventStatus.Phase) -> Color {
         switch phase {
