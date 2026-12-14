@@ -27,9 +27,11 @@ enum ClaudeAppQuestion {
     nonisolated static func notice(for notification: AppNotification, title: String) -> StickyNotice {
         let parts = [notification.subtitle, notification.body].filter { !$0.isEmpty }
         let text = parts.isEmpty ? notification.title : parts.joined(separator: " · ")
-        return StickyNotice(
+        var notice = StickyNotice(
             title: title, detail: ClaudeQuestionHook.oneLine(text), date: notification.date,
             isQuestion: true, appIdentifier: appIdentifier
         )
+        notice.request = ClaudeQuestionHook.requestText(parts.joined(separator: "\n"))
+        return notice
     }
 }

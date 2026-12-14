@@ -97,7 +97,9 @@ numbers. A test checks this.
 - With Spencer installed, its button switches your window layouts, restores or updates the workspace,
   and can switch by itself when your displays change, and a minute after you log in. A layout saved for
   other displays is greyed out, since Spencer would refuse it: save one in Spencer for the displays you
-  use now.
+  use now. A layout is also greyed out while one of its displays is missing (say, a monitor still waking
+  up), and restoring or updating it waits until all of them are connected, because Spencer would
+  otherwise save it without that display.
 
 ## Modules
 
@@ -384,6 +386,10 @@ A tab of the AI module: every Claude Code session, newest on top, with its proje
 session got (as in the "Claude finished" line) and what it is doing now. Click
 one to bring its window forward. Settings › General has Tell me when Claude Code finishes a task,
 Tell me when Claude Code asks a question and Tell me when Codex (ChatGPT) finishes.
+When Claude Code asks a question or needs your permission, the "Claude asks" / "Claude needs you" line
+drops down to show the whole request (the full command, file path, web address or question), with its
+options or Allow and Deny as buttons under it. With notices beside the notch, it drops down under the
+notch the same way, since it does not fit beside it.
 GitHub Copilot (in the terminal) and Cursor agent sessions show in the Sessions list too, with their project and
 whether they work; click one to open Cursor or Terminal. Settings › General can tell you when each
 of them finishes.

@@ -31,6 +31,8 @@ struct StickyNotice: Equatable, Sendable {
     var whatsNew: [WhatsNewRelease]?
     /// Counts down to an action, e.g. Spencer's switch; Cancel in place of the X (spec SL-4).
     var countdown: DateInterval?
+    /// The whole request (command, path, URL or question), in a drop-down under the notice (spec CQ-10).
+    var request: String?
     /// Claude Code waits for an answer from the notch's buttons (spec CQ-5).
     var reply: ClaudeReplyRequest?
     /// What Claude Code finished: the session's AI-given name and the answer's first lines (spec CN-20).

@@ -37,10 +37,11 @@ struct SpencerLayoutDisplays: Equatable, Sendable {
         return !needed.isDisjoint(with: connected)
     }
 
-    /// Spencer refuses a layout none of whose displays is here, or one it no longer has ("Your display
-    /// setup has changed"), spec SL-16; with its database unreadable nothing is known, so any can.
+    /// Every display of the layout is here: Spencer refuses one it no longer has (spec SL-16), and saves
+    /// one with a display missing without that display (SL-17); with its database unreadable, any can.
     func canRestore(_ layout: String, connected: Set<String>) -> Bool {
-        displays.isEmpty || !(displays[layout] ?? []).isDisjoint(with: connected)
+        guard let needed = displays[layout], !needed.isEmpty else { return displays.isEmpty }
+        return needed.isSubset(of: connected)
     }
 
     /// Made for exactly these displays; the built-in one may be extra, for a layout saved with the
@@ -52,8 +53,8 @@ struct SpencerLayoutDisplays: Equatable, Sendable {
 
     /// The layouts to offer for the displays connected now (spec SL-13): the one remembered for this
     /// setup, and the ones that fit its displays unless they are remembered for another setup (that
-    /// is where they belong, whatever Spencer saved with them). When none is left, every layout with
-    /// one of its displays here (SL-12). Never one Spencer would refuse (SL-16), even if the menu is
+    /// is where they belong, whatever Spencer saved with them). When none is left, every layout whose
+    /// displays are all here. Never one Spencer would refuse (SL-16), even if the menu is
     /// all grey then; with the displays not known yet, every layout (spec SL-14).
     func available(_ layouts: [String], in setup: DisplaySetup?, assignments: [String: String]) -> Set<String> {
         guard let setup, !setup.uuids.isEmpty else { return Set(layouts) }

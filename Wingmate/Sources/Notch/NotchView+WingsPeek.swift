@@ -66,7 +66,15 @@ extension NotchView {
             )
             .frame(width: geometry.wingsSize(model.peekSides).width, height: geometry.notchSize.height)
             // The swiped-down task under the notch (spec CN-13).
-            if case .notice(let notice) = peek, notices.revealsTask, notice.hasDetails {
+            // Claude's request with its buttons: it does not fit beside the notch (spec CQ-10).
+            if case .notice(let notice) = peek, let request = notice.request {
+                NoticeRequestRows(text: request, choices: notice.reply?.choices ?? []) { choice in
+                    withAnimation(Self.quickAnimation) { notices.answer(choice) }
+                }
+                .frame(width: geometry.wingsSize(model.peekSides).width, height: wingsTaskHeight, alignment: .top)
+                .modifier(FoldsWithWings())
+                .transition(.dropReveal)
+            } else if case .notice(let notice) = peek, notices.revealsTask, notice.hasDetails {
                 NoticeTaskRows(sessionName: notice.sessionName, answer: notice.answer)
                     .frame(width: geometry.wingsSize(model.peekSides).width, height: wingsTaskHeight, alignment: .top)
                     .modifier(FoldsWithWings())

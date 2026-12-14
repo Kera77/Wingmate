@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Claude asks / Claude needs you: the notice drops down with the whole request (full command, path, URL or question) and its buttons under it, beside the notch too (CQ-10). User guide and the Settings › General note updated.
+
+### Fixed
+
+- Spencer: a layout is restored or updated only with all its displays connected, read right before the command; otherwise Spencer saved it without the missing monitor and refused it afterwards (SL-17). `spencer.log` notes when a layout's display count changes. User guide updated.
+
+### Specified
+
+- Automated UI test suite, run in GitHub Actions before every public release (U-25…U-28).
+
 ## [1.62.0] - 2026-12-14
 
 Public release: the menu bar gradient follows the notch, the notch's glass can take the menu bar's colour, Settings buttons in What's new, calmer hover, quicker first swipes, steady button menus.

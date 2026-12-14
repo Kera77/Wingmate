@@ -36,8 +36,8 @@ extension NotchIndicatorView {
                 .foregroundStyle(Color.white.level(0.6))
                 .lineLimit(1)
             Spacer(minLength: 8)
-            // Claude Code's options, or Allow and Deny (spec CQ-5).
-            if let reply = notice.reply {
+            // Claude Code's options, or Allow and Deny (spec CQ-5); with the request, under it (CQ-10).
+            if let reply = notice.reply, notice.request == nil {
                 ForEach(reply.choices, id: \.self) { choice in
                     NoticeChoiceButton(title: choice, isFirst: choice == reply.choices.first) { answerNotice(choice) }
                 }

@@ -78,6 +78,19 @@ struct ClaudeReplyRequest: Equatable, Sendable {
         DiagnosticsLog.append("claude-hook", "reply: \(kind)")
     }
 
+    /// The asked action whole, for the drop-down (spec CQ-10): the command, the path or the URL.
+    static func permissionRequest(from input: [String: Any]) -> String {
+        let toolInput = input["tool_input"] as? [String: Any] ?? [:]
+        switch input["tool_name"] as? String ?? "" {
+        case "Bash": return toolInput["command"] as? String ?? ""
+        case "WebFetch": return toolInput["url"] as? String ?? ""
+        case "Edit", "Write", "MultiEdit", "NotebookEdit", "Read":
+            let path = toolInput["file_path"] as? String ?? toolInput["notebook_path"] as? String ?? ""
+            return path.isEmpty ? permissionText(from: input) : "\(input["tool_name"] as? String ?? "") \(path)"
+        default: return permissionText(from: input)
+        }
+    }
+
     /// The asked action in one line (spec CQ-5): the command, the file, the domain or the tool.
     static func permissionText(from input: [String: Any]) -> String {
         let tool = input["tool_name"] as? String ?? ""

@@ -26,8 +26,10 @@ final class NoticeService {
     /// A swipe down on a finished notice with nothing to tell: it gives a little (spec CN-14).
     var nudgesTask = false
 
-    /// The rows the swiped-down "Claude finished" adds under itself (spec CN-10).
+    /// The rows the swiped-down "Claude finished" adds under itself (spec CN-10), or Claude's
+    /// request with its buttons, always (spec CQ-10).
     var taskRowsHeight: CGFloat {
+        if let notice, notice.request != nil { return NoticeRequestRows.height(of: notice) }
         if nudgesTask { return 6 }
         guard revealsTask, let notice, notice.hasDetails else { return 0 }
         return NoticeTaskRows.height(of: notice)

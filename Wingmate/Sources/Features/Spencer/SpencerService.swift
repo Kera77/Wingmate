@@ -246,35 +246,41 @@ final class SpencerService {
 
     func restore(_ layout: String) {
         lastRestore = Restore(layout: layout, setupKey: setup?.key, date: Date())
-        Task {
-            guard let result = await execute(["--restore", layout], timeout: Self.restoreTimeout) else { return }
-            DiagnosticsLog.append("spencer", "restored: ok=\(result.succeeded)")
-        }
+        run(["--restore", layout], layout: layout, timeout: Self.restoreTimeout)
     }
 
     // MARK: - Active workspace (spec SL-11)
 
     /// Restore Workspace: the most recently used layout again.
     func restoreActive() {
-        Task {
-            guard let result = await execute(["--restore-active"], timeout: Self.restoreTimeout) else { return }
-            DiagnosticsLog.append("spencer", "restored the active layout: ok=\(result.succeeded)")
-        }
+        run(["--restore-active"], layout: nil, timeout: Self.restoreTimeout)
     }
 
     /// Update Workspace › All Spaces, or › Current Space Only.
-    /// Not when the active layout was made for other displays: Spencer would save it for these and
-    /// refuse it on its own displays from then on (spec SL-16).
     func updateActive(currentSpaceOnly: Bool) {
-        if let active = layoutDisplays.active, let setup, setup.isKnown,
-           !layoutDisplays.canRestore(active, connected: setup.uuids) {
-            failure = "\(active) was saved for other displays. Restore a layout for these displays first."
-            DiagnosticsLog.append("spencer", "update refused: the active layout is for other displays")
-            return
-        }
+        run([currentSpaceOnly ? "--update-active-desktop" : "--update-active"], layout: nil, timeout: 20)
+    }
+
+    /// Restores or updates a layout (nil: the active one) only with all its displays here, read just
+    /// before: Spencer would save it without the missing one, and refuse it from then on (spec SL-16, SL-17).
+    private func run(_ arguments: [String], layout: String?, timeout: TimeInterval) {
         Task {
-            guard let result = await execute([currentSpaceOnly ? "--update-active-desktop" : "--update-active"]) else { return }
-            DiagnosticsLog.append("spencer", "updated the active layout (space only: \(currentSpaceOnly)): ok=\(result.succeeded)")
+            await loadLayoutDisplays()
+            let before = layoutDisplays
+            let now = DisplaySetup.current()
+            if let name = layout ?? before.active, now.isKnown, !before.canRestore(name, connected: now.uuids) {
+                let needed = before.displays[name]?.count ?? 0
+                failure = "\(name) needs all its \(needed) displays connected."
+                DiagnosticsLog.append("spencer", "\(arguments[0]) refused: \(needed) display(s) needed, \(now.count) connected")
+                return
+            }
+            guard let result = await execute(arguments, timeout: timeout) else { return }
+            DiagnosticsLog.append("spencer", "\(arguments[0]): ok=\(result.succeeded)")
+            await loadLayoutDisplays()
+            for (name, old) in before.displays {
+                let new = layoutDisplays.displays[name]?.count ?? 0
+                if new > 0, new != old.count { DiagnosticsLog.append("spencer", "layout displays changed: \(old.count)→\(new)") }
+            }
         }
     }
 
