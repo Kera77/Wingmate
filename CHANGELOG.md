@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.63.0] - 2026-12-14
+
+Public release: Claude's whole request drops down with its buttons, Liquid glass in the menu bar's colour under Appearance, a short fade beside the notch, Spencer keeps every display.
+
 ### Changed
 
 - Claude asks / Claude needs you: the notice drops down with the whole request (full command, path, URL or question) and its buttons under it, beside the notch too (CQ-10). User guide and the Settings › General note updated.

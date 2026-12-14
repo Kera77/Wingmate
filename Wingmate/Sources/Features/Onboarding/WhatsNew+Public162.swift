@@ -6,7 +6,7 @@ extension WhatsNew {
         WhatsNewSection(title: "Menu bar", symbol: "menubar.rectangle", items: [
             WhatsNewItem(symbol: "drop.halffull", title: "Glass in the menu bar's color",
                          text: "With a colored menu bar, the notch's glass can take its color instead of the accent.",
-                         settings: .menuBar),
+                         settings: .appearance),
             WhatsNewItem(symbol: "arrow.left.and.right", title: "Gradient follows the notch",
                          text: "A Center gradient can keep its middle color as wide as the notch, the outer colors rising from its edges.",
                          settings: .menuBar)
