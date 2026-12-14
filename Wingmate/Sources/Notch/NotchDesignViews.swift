@@ -122,11 +122,11 @@ struct DesignBackground<S: Shape>: View {
     /// The accent colour set in macOS, followed live (spec D-17b).
     private let systemAccent = SystemAccent.shared
 
-    /// The menu bar's colour when it is to tint the glass (spec MB-25), else the accent if it is on (spec D-17).
+    /// Liquid glass in the menu bar's colour when it is to follow it (spec MB-26), else the accent if it is on (spec D-17).
     private var glassAccentColor: NSColor? {
         // The menu bar follows the system's appearance; the notch itself is always dark.
         let dark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        if let menuBar = MenuBarTintService.shared.style.glassColor(dark: dark) { return menuBar }
+        if design == .glass, let menuBar = MenuBarTintService.shared.style.glassColor(dark: dark) { return menuBar }
         return glassAccent ? AccentColorPicker.color(accentHex) ?? systemAccent.color : nil
     }
 

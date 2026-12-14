@@ -6,6 +6,9 @@
 
 - Claude asks / Claude needs you: the notice drops down with the whole request (full command, path, URL or question) and its buttons under it, beside the notch too (CQ-10). User guide and the Settings › General note updated.
 
+- Menu bar colour: Follow the notch fades the middle colour into the outer colours over 16 points just past the notch's edges, then the outer colours stay solid (MB-27). User guide updated.
+- Liquid glass in the menu bar's colour moved to Settings › Appearance as Glass in the menu bar's color, Liquid glass only; black colours are left out of the mix (MB-26). User guide updated.
+
 ### Fixed
 
 - Spencer: a layout is restored or updated only with all its displays connected, read right before the command; otherwise Spencer saved it without the missing monitor and refused it afterwards (SL-17). `spencer.log` notes when a layout's display count changes. User guide updated.

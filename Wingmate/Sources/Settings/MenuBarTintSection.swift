@@ -24,7 +24,7 @@ struct MenuBarTintSection: View {
                     Toggle("Follow the notch", isOn: Binding(
                         get: { tint.style.followsNotch == true }, set: { tint.style.followsNotch = $0 }
                     ))
-                    .help("The middle color is as wide as the notch; the outer colors rise right after its edges")
+                    .help("The middle color is as wide as the notch and fades into the outer colors just past its edges")
                 }
                 if tint.style.kind == .gradient, tint.style.direction == .center, !tint.style.isFollowingNotch {
                     LabeledContent("Color stops") {
@@ -44,12 +44,6 @@ struct MenuBarTintSection: View {
                     "\(Int(($0 * 100).rounded())) %"
                 }
             }
-            // Always listed, so it is found; it works once the menu bar has a color (spec MB-25).
-            Toggle("Tint the notch's glass with this color", isOn: Binding(
-                get: { tint.style.tintsNotchGlass == true }, set: { tint.style.tintsNotchGlass = $0 }
-            ))
-            .disabled(tint.style.kind == .off)
-            .help("With a glass design the notch takes the menu bar's color instead of the accent color; set a Color first")
         } header: {
             Text("Menu bar color")
         } footer: {

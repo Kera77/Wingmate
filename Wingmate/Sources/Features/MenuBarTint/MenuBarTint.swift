@@ -47,30 +47,32 @@ struct MenuBarTintStyle: Codable, Equatable, Sendable {
     /// Center: the middle colour as wide as the notch, the outer colours rising from its edges
     /// (spec MB-24); missing in older settings: off.
     var followsNotch: Bool?
-    /// The glass of the notch takes the menu bar's colour (spec MB-25); missing in older settings: off.
+    /// Liquid glass takes the menu bar's colour (spec MB-25, MB-26); missing in older settings: off.
     var tintsNotchGlass: Bool?
 
     /// Center gradient following the notch (spec MB-24).
     var isFollowingNotch: Bool { kind == .gradient && direction == .center && followsNotch == true }
 
-    /// Following the notch: the start colour at the left edge, the middle colour across the notch's
-    /// `band` (0…1 of the strip), the end colour at the right edge (spec MB-24).
-    func notchStops(dark isDark: Bool, band: ClosedRange<Double>) -> [Gradient.Stop] {
+    /// Following the notch: the middle colour across the notch's `band` (0…1 of the strip), fading
+    /// into the outer colours over `fade` beyond its edges, which then hold to the ends (spec MB-24, MB-27).
+    func notchStops(dark isDark: Bool, band: ClosedRange<Double>, fade: Double) -> [Gradient.Stop] {
         let colors = colors(dark: isDark).map(TintColor.color)
         guard colors.count == 3 else { return stops(dark: isDark) }
         return [
-            .init(color: colors[0], location: 0), .init(color: colors[1], location: band.lowerBound),
-            .init(color: colors[1], location: band.upperBound), .init(color: colors[2], location: 1)
+            .init(color: colors[0], location: 0), .init(color: colors[0], location: max(band.lowerBound - fade, 0)),
+            .init(color: colors[1], location: band.lowerBound), .init(color: colors[1], location: band.upperBound),
+            .init(color: colors[2], location: min(band.upperBound + fade, 1)), .init(color: colors[2], location: 1)
         ]
     }
 
-    /// The colour the notch's glass takes: the solid colour, a Center gradient's middle (next to
-    /// the notch), else the start and end mixed; nil when the menu bar is not coloured or the
-    /// switch is off (spec MB-25).
+    /// How far beyond the notch's edges the middle colour fades out (spec MB-27).
+    static let notchFade: CGFloat = 16
+
+    /// The colour Liquid glass takes: the menu bar's colours mixed, its blacks left out; nil when the
+    /// menu bar is not coloured, all black, or the switch is off (spec MB-25, MB-26).
     func glassColor(dark isDark: Bool) -> NSColor? {
         guard kind != .off, tintsNotchGlass == true else { return nil }
-        let hexes = colors(dark: isDark)
-        let rgbs = (hexes.count == 3 ? [hexes[1]] : hexes).compactMap(TintColor.rgb)
+        let rgbs = colors(dark: isDark).compactMap(TintColor.rgb).filter { max($0.red, $0.green, $0.blue) >= 0.1 }
         guard !rgbs.isEmpty else { return nil }
         let count = Double(rgbs.count)
         return NSColor(
