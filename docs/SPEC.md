@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.60 elfogadva** · Utolsó módosítás: 2026-12-14 (v1.60.0)
+> Állapot: **v1.61 elfogadva** · Utolsó módosítás: 2026-12-14 (v1.61.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -93,8 +93,8 @@
 | N-61 | (hiba) **Egyforma térköz a notch mellett:** a notch két oldalán az elemek (gyűrűk, ikonok, idők, jelvények) között mindenhol ugyanakkora a látható térköz, mint a bal oldali jelvények között. Az elemek helye nem tartalmaz üres hátsó vagy elülső részt: a *Tools* (stopper, néma mikrofon, Keep Awake), a Teams-megbeszélés, a képernyőfigyelés, a Focus és az akkumulátor gyűrűje csak akkora, amekkora a tartalma; eddig pl. a Keep Awake ikonja és az AI usage között 10 ponttal több hely volt. |
 | N-62 | (v1.58.0) **Nagyobb elemek a MacBook notch-a mellett:** fizikai notch mellett a notch két oldalán minden elem (jelvények, ikonok, gyűrűk, idők, szövegek) a notch magasságával arányosan nagyobb, hogy kényelmesen kitöltse a sávot: a szorzó a notch magassága / 32 pt, 1/16-ra kerekítve, 1 és 1,25 között (pl. 37,5 pt-os notch-nál 1,1875×; 32 pt-osnál nem változik). A pill és a külső kijelző változatlan. A hover, a kattintás, a lenyíló részek helye és a menüsorba férés (B-8, B-18) ugyanezzel a szorzóval számol; a lenyíló listák mérete nem változik. A Dev ablak a Mac beépített notch-ának magasságát utánozza. |
 | N-63 | (v1.59.0) **Éles és kicsit kisebb nagyítás a notch mellett:** az N-62 szorzó felső korlátja 1,125 (pl. 37,5 pt-os notch-nál 1,125×, nem 1,1875×). A felnagyított sor a kijelző felbontásánál ugyanennyivel nagyobb felbontásban rajzolódik (szöveg, ikonok, képek), így nem egy kész kép nyújtása, hanem a valódi pixelekre élesen kerül. |
-| N-64 | **Hoverre kicsit nagyobb minden ikon a notch mellett:** a csukott notch melletti minden ikon és kapszula (pl. Tasks / Reminders, akkumulátor, Claude, meeting, időzítő) hoverre kicsit (1,08×) megnő és világosabb lesz, ugyanúgy, mint a badge-ek; a többi közben továbbra is halványul. |
-| N-65 | (N-62 és N-63 visszavonása) **Nincs nagyítás a notch mellett:** a magas MacBook notch mellett is eredeti (1×) méretben rajzolódik minden elem, mert a nagyított (nyújtott) sor halvány és életlen volt. A Dev ablak továbbra is a beépített notch magasságát utánozza. |
+| N-64 | (v1.61.0) **Hoverre kicsit nagyobb minden ikon a notch mellett:** a csukott notch melletti minden ikon és kapszula (pl. Tasks / Reminders, akkumulátor, Claude, meeting, időzítő) hoverre kicsit (1,08×) megnő és világosabb lesz, ugyanúgy, mint a badge-ek; a többi közben továbbra is halványul. |
+| N-65 | (v1.61.0, N-62 és N-63 visszavonása) **Nincs nagyítás a notch mellett:** a magas MacBook notch mellett is eredeti (1×) méretben rajzolódik minden elem, mert a nagyított (nyújtott) sor halvány és életlen volt. A Dev ablak továbbra is a beépített notch magasságát utánozza. |
 
 > Javaslat (nem kötelező): *Nyitási késleltetés* beállítás (alapból 0 s), ha a véletlen nyitások zavarnak, például amikor a menüsor közepére mész az egérrel.
 
@@ -1416,7 +1416,7 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | MB-20 | (v1.24.4, MB-11 és MB-19 módosítása) **Mindig fehér feliratok:** amíg a színréteg a feliratok alatt van (*Show menu bar background* ki), a Wingmate minden kijelzőn a háttérkép olyan másolatát állítja be, amelynek a menüsor alatti sávja fekete; a macOS ezért mindig teljes erősségű fehér feliratokat és ikonokat rajzol, bármilyen színű (akár 100%-os fekete) réteg és bármilyen háttérkép mellett. A szín kikapcsolásakor, a háttér bekapcsolásakor és kilépéskor az eredeti háttérkép visszaáll. Space-enként az első látogatáskor cserél; a másolat kitölti a kijelzőt (Fit/Center beállítás ilyenkor nem marad meg), dinamikus háttérkép addig állóképpé válik. A beállítás lábjegyzete leírja. |
 | MB-21 | (v1.24.5, hiba, MB-19 és MB-15 módosítása) **macOS 26+ és a notch:** ha a `SLSMenuBarUseBlurredAppearance` kulcs hiányzik, macOS 26-tól ez kikapcsolt háttért jelent (az ottani alapértelmezés), korábban bekapcsoltat; így kikapcsolt háttérnél a színréteg a feliratok alá kerül, és azok nem halványulnak el. Vízszintes és *Center* átmenet csak a látható menüsoron fut, a notch helyét kihagyva: a középső szín a notch két szélén látszik, nem a notch mögött. |
 | MB-22 | (v1.24.6, hiba, MB-19 javítása) **A színréteg a menüsoron marad:** a feliratok alá tett réteget (a menüsor szintje alatt) az AppKit a menüsor alá tolta, így a szín a menüsor alatti csíkban jelent meg; a réteg ablaka most nem tolható el, pontosan a menüsoron ül. |
-| MB-23 | (hiba, MB-10 javítása) **Teljes képernyőn eltűnik a sáv:** ha egy kijelzőn teljes képernyős app van elöl (ugyanaz a felismerés, mint N-12), azon a kijelzőn a színezett menüsor-sáv nem látszik; kilépéskor visszajön. A notch *Hide in full screen* beállításától független. |
+| MB-23 | (v1.61.0, hiba, MB-10 javítása) **Teljes képernyőn eltűnik a sáv:** ha egy kijelzőn teljes képernyős app van elöl (ugyanaz a felismerés, mint N-12), azon a kijelzőn a színezett menüsor-sáv nem látszik; kilépéskor visszajön. A notch *Hide in full screen* beállításától független. |
 
 ## 4ő++. Modulok összevonása (v0.66)
 
@@ -1504,7 +1504,7 @@ Az alkalmazásváltó (4ö) mintájára, de a gyorsbillentyűs modulok között.
 | QS-17 | (v0.107) **Haptika a választóban:** a swipe-up modulválasztóban az ujjak oldalra mozgatásával minden kijelölés-lépés ugyanolyan haptikus visszajelzést ad, mint a modulváltás (ha a haptika be van kapcsolva). |
 | QS-18 | **Haptika a swipe-upra és a Module strip-szerű lista (QS-10, QS-17 kiegészítése):** a felfelé swipe maga is haptikus visszajelzést ad, amikor a modulsor lenyílik, vagy rövid swipe-nál, amikor a modul azonnal nyílik (ha a haptika be van kapcsolva). A *Settings › Modules › Module switcher* alatt a *Swipe-up modules* a *Modules in the strip* listával azonos kinézetű lenyíló lista: minden modul egy sor fogóval és kapcsolóval, elöl a sorban lévők a sorrendjükben, utánuk a többi; a kapcsoló felveszi (a sor végére) vagy kiveszi, húzással átrendezhető. A külön *Add a module* lista megszűnik. A kikapcsolt modul neve mellett „(Off)”. |
 | QS-19 | (v1.32.6, hiba, QS-18 módosítása) **Egy haptika a swipe-upra:** a modulválasztó felfelé swipe-ja egyetlen haptikát ad (csukott notchnál a lenyílásé, nyitott modulnál egy modulváltás-haptika); a modul megnyitása elengedéskor nem ad újat. Ezután csak a kijelölés továbblépése a kezdő modulról ad haptikát (QS-17). |
-| QS-20 | (hiba, QS-4 javítása) **A sor csukott notchból is látszik:** ha a swipe up-kor az egér nem a notchon állt, a notch előbb a legutóbbi modullal nyílt le, és az átlátszóan a sor fölött maradt, a sorban pedig nem látszottak az ikonok és a kiemelés. Csukott notchnál a választó (és az ablakváltó, AS-6) állapota már a lenyílás előtt beáll, így a modul nem épül fel alatta. |
+| QS-20 | (v1.61.0, hiba, QS-4 javítása) **A sor csukott notchból is látszik:** ha a swipe up-kor az egér nem a notchon állt, a notch előbb a legutóbbi modullal nyílt le, és az átlátszóan a sor fölött maradt, a sorban pedig nem látszottak az ikonok és a kiemelés. Csukott notchnál a választó (és az ablakváltó, AS-6) állapota már a lenyílás előtt beáll, így a modul nem épül fel alatta. |
 
 ## 4ő++++++. Beállítások egységes designja (v0.95)
 
@@ -2541,6 +2541,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.61.0** | Publikus kiadás: élesek a notch melletti elemek, nagyítás nélkül (N-65), hoverre nagyobb ikonok (N-64), a swipe-up modulválasztó csukott notchból is látszik (QS-20), a menüsor-színezés teljes képernyőn eltűnik (MB-23). |
 | **v1.60.0** | Publikus kiadás: az újabb Microsoft Teams app újra olvasható (MT-23), a webes Teams a „Teams” lapcímről is felismerhető (MT-22). |
 | **v1.59.0** | Publikus kiadás: élesebb és kicsit kisebb elemek a magas MacBook-notch mellett (N-63). |
 | **v1.58.0** | Publikus kiadás: nagyobb elemek a magas MacBook-notch mellett (N-62); a naptármeghívó nem jelenik meg hívásként (P-10). |
