@@ -165,36 +165,6 @@ struct MenuBarTintStyle: Codable, Equatable, Sendable {
     ]
 }
 
-/// Hex colours for the tint (pure, tested).
-enum TintColor {
-    struct RGB: Equatable {
-        let red: Double
-        let green: Double
-        let blue: Double
-    }
-
-    static func rgb(_ hex: String) -> RGB? {
-        let digits = hex.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "#", with: "")
-        guard digits.count == 6, let value = UInt32(digits, radix: 16) else { return nil }
-        return RGB(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
-    }
-
-    static func hex(red: Double, green: Double, blue: Double) -> String {
-        let byte = { (value: Double) in Int((min(max(value, 0), 1) * 255).rounded()) }
-        return String(format: "#%02X%02X%02X", byte(red), byte(green), byte(blue))
-    }
-
-    static func color(_ hex: String) -> Color {
-        guard let rgb = rgb(hex) else { return .clear }
-        return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
-    }
-
-    static func hex(of color: Color) -> String {
-        guard let rgb = NSColor(color).usingColorSpace(.sRGB) else { return "#000000" }
-        return hex(red: rgb.redComponent, green: rgb.greenComponent, blue: rgb.blueComponent)
-    }
-}
-
 /// Tints the menu bar on every display (spec MB-9, MB-10). With the menu bar's own background
 /// on (the default), nothing behind the menu bar shows, so the tint lies over it, see-through,
 /// so its titles and icons show and clicks go through; the notch's place stays black.
@@ -213,6 +183,9 @@ final class MenuBarTintService {
 
     private let defaults: UserDefaults
     @ObservationIgnored private var windows: [NSWindow] = []
+    /// Each strip's display, to hide it under a full-screen app there (spec MB-23).
+    @ObservationIgnored private var windowScreens: [CGRect] = []
+    @ObservationIgnored private var underFullScreen: [Bool] = []
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var isHiddenForMissionControl = false
 
@@ -239,7 +212,27 @@ final class MenuBarTintService {
         ) { _ in
             MainActor.assumeIsolated { MenuBarTintService.shared.update() }
         })
+        let isOn: @MainActor () -> Bool = { MenuBarTintService.shared.style.kind != .off }
+        WindowListMonitor.shared.subscribe(every: 1, isActive: isOn) { MenuBarTintService.shared.checkFullScreen($0) }
         update()
+    }
+
+    /// A full-screen app hides the strip on its display; `.canJoinAllSpaces` alone kept it there (spec MB-23).
+    private func checkFullScreen(_ listed: [ListedWindow]) {
+        let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
+        let covered = windowScreens.map {
+            FullScreenDetector.hasFullScreenWindow(in: listed, screenFrame: $0, primaryHeight: primaryHeight)
+        }
+        guard covered != underFullScreen else { return }
+        underFullScreen = covered
+        applyAlpha()
+    }
+
+    private func applyAlpha() {
+        for (index, window) in windows.enumerated() {
+            let covered = underFullScreen.indices.contains(index) && underFullScreen[index]
+            window.alphaValue = isHiddenForMissionControl || covered ? 0 : 1
+        }
     }
 
     /// On quit the original wallpaper comes back (spec MB-20).
@@ -250,7 +243,7 @@ final class MenuBarTintService {
     /// Mission Control: the strip goes with the notch (spec MB-10).
     func setHiddenForMissionControl(_ hidden: Bool) {
         isHiddenForMissionControl = hidden
-        windows.forEach { $0.alphaValue = hidden ? 0 : 1 }
+        applyAlpha()
     }
 
     /// The menu bar's frame on a display, nil when it hides by itself. `drawn` is the height of
@@ -293,6 +286,7 @@ final class MenuBarTintService {
     func update() {
         windows.forEach { $0.orderOut(nil) }
         windows = []
+        windowScreens = []
         liesOver = MenuBarTintStyle.menuBarHasBackground
         let drawn = Self.drawnMenuBars()
         var bars: [(NSScreen, CGFloat)] = []
@@ -307,7 +301,9 @@ final class MenuBarTintService {
                 screenMinX: screen.frame.minX
             )
             windows.append(makeWindow(frame: frame, gap: gap))
+            windowScreens.append(screen.frame)
         }
+        applyAlpha()
     }
 
     private func makeWindow(frame: CGRect, gap: ClosedRange<CGFloat>?) -> NSWindow {
@@ -324,7 +320,6 @@ final class MenuBarTintService {
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(rootView: MenuBarTintView(service: self, gap: gap))
         window.sharingType = .readOnly
-        window.alphaValue = isHiddenForMissionControl ? 0 : 1
         window.setFrame(frame, display: true)
         window.orderFrontRegardless()
         return window

@@ -351,3 +351,15 @@ struct NoticeTaskRows: View {
         }
     }
 }
+
+extension View {
+    /// A hovered item beside the notch grows a little and brightens, like a badge (spec N-64); the
+    /// others dim while one is hovered.
+    func hoverLook(_ hovered: Int?, is index: Int, dims: Bool = true) -> some View {
+        let isHovered = hovered == index
+        return opacity(hovered == nil || isHovered || !dims ? 1 : 0.45)
+            .brightness(isHovered ? 0.12 : 0)
+            .scaleEffect(isHovered ? 1.08 : 1)
+            .animation(.easeOut(duration: 0.15), value: isHovered)
+    }
+}

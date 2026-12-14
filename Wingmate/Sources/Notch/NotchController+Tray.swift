@@ -296,7 +296,11 @@ extension NotchController {
         hideStrip()
         let size = model.fittingSize(of: switcher)
         let wasShown = model.isShowingSwitcher
-        if !model.isExpanded { expand(animation: Self.switcherAnimation) }
+        // Set before opening: the module never builds under it (spec QS-20).
+        if !model.isExpanded {
+            model.setSwitcher(true, size: size)
+            expand(animation: Self.switcherAnimation)
+        }
         isHeldOpen = true
         withAnimation(Self.switcherAnimation) { model.setSwitcher(true, size: size) }
         if !wasShown { holdGlassWhileSwitcherDrops() }
@@ -319,6 +323,8 @@ extension NotchController {
         let wasShown = model.isShowingSwitcher
         // One tap for the swipe up: the opening's, or this one over an open module (spec QS-19).
         if !model.isExpanded {
+            // Set before opening: the module never builds under the row and stays over it (spec QS-20).
+            model.setSwitcher(true, size: size, modules: true)
             expand(animation: Self.switcherAnimation)
         } else if !wasShown {
             Haptics.perform(.featureSwitch, settings: settings)
