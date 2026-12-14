@@ -55,7 +55,9 @@ When something goes wrong:
 
 4. Tell the owner it is installed (for a test build: "only you have it"; when published: "everyone
    gets it within 6 hours"), with a list of what to test in this version, grouped by feature,
-   with the log to send if something fails.
+   with the log to send if something fails. Several agents work here, so the list covers the **whole
+   version**: every commit since the previous public tag (`git log v<previous>..HEAD`, the CHANGELOG
+   section), not only your own work.
 
 Homebrew cask: `Packaging/Homebrew/Casks/wingmate.rb`, copied to the tap repo
 `Kera77/homebrew-wingmate` (Homebrew 7 needs `brew trust kera77/wingmate`).

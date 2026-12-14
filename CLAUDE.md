@@ -44,7 +44,8 @@ Default (spec U-14): "mehet" (or any plain release approval) means the **public*
 A **test build** (`1.x.y`, y+1, GitHub prerelease, only the owner's app gets it, U-6) goes out only when
 the owner explicitly asks for one ("teszt build", "mehet tesztre"). Once the
 new version is installed and running on the Mac, always send the owner a list of what to test
-in it (grouped by feature, with the log to send if something fails).
+in it (grouped by feature, with the log to send if something fails), covering the **whole version**
+(every commit since the previous release, by any agent), not only your own changes.
 
 ## Where things are
 
