@@ -14,24 +14,36 @@ final class PeekHover {
     /// How long a pop-up stays after the pointer left it.
     static let linger: TimeInterval = 3
 
+    /// A hold no notch let go of in this time is stale (a notch that stopped or hid): the
+    /// pop-up goes anyway (spec E-53).
+    static let longestHold: TimeInterval = 120
+
     private var holders: [Kind: Set<ObjectIdentifier>] = [:]
     private var leftAt: [Kind: Date] = [:]
+    private var heldSince: [Kind: Date] = [:]
 
     func set(_ kind: Kind, _ isOn: Bool, by holder: ObjectIdentifier, now: Date = Date()) {
         var current = holders[kind, default: []]
         let wasHeld = !current.isEmpty
         if isOn { current.insert(holder) } else { current.remove(holder) }
         holders[kind] = current
-        if wasHeld, current.isEmpty { leftAt[kind] = now }
+        if wasHeld, current.isEmpty { leftAt[kind] = now; heldSince[kind] = nil }
+        if !wasHeld, !current.isEmpty { heldSince[kind] = now }
     }
 
-    func isHeld(_ kind: Kind) -> Bool {
-        !(holders[kind]?.isEmpty ?? true)
+    /// A notch that stops or stops following the pointer lets go of everything it held (spec E-53).
+    func release(by holder: ObjectIdentifier, now: Date = Date()) {
+        for kind in Kind.allCases { set(kind, false, by: holder, now: now) }
+    }
+
+    func isHeld(_ kind: Kind, now: Date = Date()) -> Bool {
+        guard !(holders[kind]?.isEmpty ?? true) else { return false }
+        return now.timeIntervalSince(heldSince[kind] ?? now) < Self.longestHold
     }
 
     /// Not under the pointer, and not left less than `linger` ago.
     func mayGo(_ kind: Kind, now: Date = Date()) -> Bool {
-        guard !isHeld(kind) else { return false }
+        guard !isHeld(kind, now: now) else { return false }
         guard let left = leftAt[kind] else { return true }
         return now.timeIntervalSince(left) >= Self.linger
     }

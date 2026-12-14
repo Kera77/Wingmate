@@ -19,6 +19,18 @@ struct PeekHoverFocusRowTests {
         #expect(hover.mayGo(.device, now: start))
     }
 
+    @Test func aStaleHoldLetsThePopupGo() {
+        let hover = PeekHover()
+        let display = ObjectIdentifier(NSObject())
+        let start = Date()
+        hover.set(.device, true, by: display, now: start)
+        #expect(!hover.mayGo(.device, now: start.addingTimeInterval(60)))
+        #expect(hover.mayGo(.device, now: start.addingTimeInterval(PeekHover.longestHold)))
+        hover.set(.device, true, by: display, now: start)
+        hover.release(by: display, now: start)
+        #expect(hover.mayGo(.device, now: start.addingTimeInterval(PeekHover.linger)))
+    }
+
     @Test func onlySettingsStaysAtTheEnd() {
         #expect(TopRowControl.settings.isPinnedRight)
         #expect(!TopRowControl.focus.isPinnedRight)

@@ -81,6 +81,29 @@ these once as "What's new". A test fails if the running version has no entry.
 - The owner's e-mail address and other personal data must not go into requests to outside services.
 - The repository is public: no keys, tokens or screenshots in it.
 
+## Several agents at once (spec U-29…U-33)
+
+Several Claude sessions may work in this repository at the same time (e.g. one releasing, one on
+the Dev app, one on a fix). The repository's hooks (`scripts/agents.py`, `.claude/settings.json`)
+enforce the hard rules: they block git commands that would take or drop others' work, a second
+release, and editing a file another session has uncommitted changes in. Do not work around a block:
+tell the owner. On top of that:
+
+- At the start the hook lists the other agents and their files (`python3 scripts/agents.py list`
+  shows it again). Changes you did not make belong to another agent: never revert, reformat or commit them.
+- Writing code while another agent works in the main checkout: work in your own worktree
+  (EnterWorktree). Releases happen only from the main checkout; once the owner approves your
+  work, commit on your branch, then bring it to `main` with `git merge --ff-only` (or ask the owner).
+- One Dev app for everyone: `dev.sh` says `DEV BUSY` when another checkout's Dev app runs; then
+  tell the owner instead of stopping it. A running release owns `CHANGELOG.md`, the version and the tags.
+- Shared files (`docs/SPEC.md`, `CHANGELOG.md`, `docs/HELP.md`, `CLAUDE.md`, `WhatsNew`): small,
+  local edits only; take a SPEC number with `./scripts/spec.sh next X` just before writing the row.
+- A failing `check.sh` may be another agent's half-done work: check whether the error is in your files.
+- Commit only when your work is done and the owner approved it, and only your own files:
+  `git add <your files>`, `git commit`; if a shared file also holds another agent's lines, stage
+  just your hunks (write them to a patch and `git apply --cached` it; `git add -p` is interactive).
+  No push unless it is part of an approved release.
+
 ## Keeping sessions small
 
 Read only the part of a file you need (`grep -n`, then `sed -n a,bp`); filter long command

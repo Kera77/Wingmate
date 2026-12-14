@@ -47,6 +47,8 @@ struct ClaudeSessionsView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // Which files each session has changed (spec U-33).
+        .task { await AgentFiles.shared.watch() }
     }
 
     private var empty: some View {
@@ -145,6 +147,7 @@ struct ClaudeSessionRow: View {
                         .foregroundStyle(Color.white.level(0.5))
                         .lineLimit(1)
                 }
+                if let files = AgentFiles.shared.entries[session.id] { AgentFilesLine(entry: files) }
             }
         }
         .padding(.horizontal, 10)

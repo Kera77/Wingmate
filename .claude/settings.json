@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "f=\"$CLAUDE_PROJECT_DIR/scripts/agents.py\"; [ ! -f \"$f\" ] || python3 \"$f\" start" } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash|Edit|MultiEdit|Write|NotebookEdit",
+        "hooks": [ { "type": "command", "command": "f=\"$CLAUDE_PROJECT_DIR/scripts/agents.py\"; [ ! -f \"$f\" ] || python3 \"$f\" pre" } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|MultiEdit|Write|NotebookEdit",
+        "hooks": [ { "type": "command", "command": "f=\"$CLAUDE_PROJECT_DIR/scripts/agents.py\"; [ ! -f \"$f\" ] || python3 \"$f\" post" } ] }
+    ],
+    "SessionEnd": [
+      { "hooks": [ { "type": "command", "command": "f=\"$CLAUDE_PROJECT_DIR/scripts/agents.py\"; [ ! -f \"$f\" ] || python3 \"$f\" end" } ] }
+    ]
+  }
+}

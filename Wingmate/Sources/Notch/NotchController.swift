@@ -163,9 +163,9 @@ final class NotchController {
         // One owner of the cursor over the panel (spec D-35…D-37).
         PanelCursor.update(in: panel)
         settleOpeningHint(); shrinkMeetingNote()
-        guard !model.isHiddenForMissionControl else { return }
-        // The tour covers the notch, except while practising on it (spec OB-10).
-        if OnboardingController.blocksNotch, !model.isExpanded { return }
+        // Hidden, or under the tour except while practising (spec OB-10): it lets go of its pop-ups (spec E-53).
+        guard !model.isHiddenForMissionControl, !OnboardingController.blocksNotch || model.isExpanded
+        else { return PeekHover.shared.release(by: ObjectIdentifier(self)) }
         updateWingsPeekHover(at: NSEvent.mouseLocation)
         if callIsShown {
             updateCallInteraction()
@@ -389,7 +389,7 @@ extension NotchController {
         spaceObserver = nil
         settingsObserver = nil
         closeTask?.cancel()
-        stopHoverTimer()
+        stopHoverTimer(); PeekHover.shared.release(by: ObjectIdentifier(self))
         stopFullScreenChecks()
         panel.removeChildWindow(glassPanel)
         glassPanel.orderOut(nil)

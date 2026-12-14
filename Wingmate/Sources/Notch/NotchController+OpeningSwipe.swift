@@ -82,7 +82,7 @@ extension NotchView {
     }
 }
 
-// MARK: - Opening from the notch's middle (spec N-43)
+// MARK: - Opening from the notch's middle (spec N-43), under the pointer (spec N-68)
 
 extension NotchController {
     /// The closed notch shrinks to the hardware notch, unanimated and drawn at once, so the opening
@@ -91,8 +91,21 @@ extension NotchController {
         guard !model.isExpanded, !AppleStyle.reducesMotion else { return }
         var still = Transaction()
         still.disablesAnimations = true
-        withTransaction(still) { model.reveal.opensFromNotch = true }
+        let start = Self.openingStart(pointer: NSEvent.mouseLocation, notch: model.geometry.notchRect, openWidth: model.openSize.width)
+        withTransaction(still) {
+            model.reveal.opensAt = start
+            model.reveal.opensFromNotch = true
+        }
         panel.contentView?.layoutSubtreeIfNeeded()
         glassPanel.contentView?.layoutSubtreeIfNeeded()
+    }
+
+    /// The opening starts under the pointer on the closed notch's row, as far as the open panel
+    /// reaches; a pointer elsewhere (a shortcut) starts it in the middle (spec N-68).
+    nonisolated static func openingStart(pointer: CGPoint, notch: CGRect, openWidth: CGFloat) -> CGFloat {
+        let offset = pointer.x - notch.midX
+        guard pointer.y >= notch.minY - 8, abs(offset) <= openWidth / 2 else { return 0 }
+        let reach = max(0, (openWidth - notch.width) / 2)
+        return min(max(offset, -reach), reach).rounded()
     }
 }

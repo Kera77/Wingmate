@@ -23,6 +23,22 @@ if [[ "${1:-}" == "stop" ]]; then
   echo "DEV stopped, installed Wingmate running"
   exit 0
 fi
+# One Dev app for all agents and worktrees: another checkout's running one is not replaced (spec U-31).
+other=$(ps -axo command= | grep -E "/build/dev/[^ ]*\.app/Contents/MacOS/Wingmate" | grep -vF "$PWD/build/dev/" | grep -v grep | head -1 || true)
+if [[ -n "$other" ]]; then
+  echo "DEV BUSY: another agent's Dev app runs from ${other%%/build/dev/*}; ask the owner before taking it over"
+  exit 1
+fi
+mkdir -p build/dev
+if ! mkdir build/dev/.building 2>/dev/null; then
+  if kill -0 "$(cat build/dev/.building/pid 2>/dev/null)" 2>/dev/null; then
+    echo "DEV BUSY: another dev.sh is building in this checkout"
+    exit 1
+  fi
+  mkdir -p build/dev/.building
+fi
+echo $$ > build/dev/.building/pid
+trap 'rm -f build/dev/.building/pid; rmdir build/dev/.building 2>/dev/null' EXIT
 MODE="window"
 if [[ "${1:-}" == "notch" ]]; then
   MODE="notch"
