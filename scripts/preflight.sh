@@ -14,7 +14,8 @@ git push -q --force origin "HEAD:refs/heads/preflight"
 
 RUN=""
 for _ in $(seq 1 30); do
-  RUN="$(gh run list --branch preflight --limit 5 --json databaseId,headSha \
+  # Not filtered by --branch: that filter leaves out runs still queued.
+  RUN="$(gh run list --workflow Preflight --limit 5 --json databaseId,headSha \
     -q "[.[] | select(.headSha == \"$SHA\")][0].databaseId")"
   [[ -n "$RUN" ]] && break
   sleep 2
