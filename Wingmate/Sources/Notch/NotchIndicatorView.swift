@@ -188,7 +188,7 @@ struct NotchIndicatorView: View {
                 icon(for: items[slot], now: now)
                     .frame(width: layout.iconWidths[offset], height: IndicatorLayout.iconHeight)
                     // The meeting's icon never dims (spec K-8l).
-                    .opacity(hoveredIndex == nil || hoveredIndex == slot || items[slot].isMeeting ? 1 : 0.45)
+                    .hoverLook(hoveredIndex, is: slot, dims: !items[slot].isMeeting)
             }
         }
     }
@@ -226,7 +226,7 @@ struct NotchIndicatorView: View {
             // Left-only items (the cover) have no capsule.
             ForEach(Array(items.enumerated()).filter { $0.element.slotWidth > 0 }, id: \.element.id) { index, item in
                 capsule(for: item, now: now)
-                    .opacity(hoveredIndex == nil || hoveredIndex == index ? 1 : 0.45)
+                    .hoverLook(hoveredIndex, is: index)
             }
         }
         .padding(.leading, IndicatorLayout.padding)

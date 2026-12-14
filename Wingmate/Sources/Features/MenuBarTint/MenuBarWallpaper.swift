@@ -1,5 +1,6 @@
 import AppKit
 import ImageIO
+import SwiftUI
 import UniformTypeIdentifiers
 
 /// While the tint lies under the menu bar's titles, each display's wallpaper is swapped for a copy
@@ -87,5 +88,35 @@ enum MenuBarWallpaper {
         guard let target = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else { return false }
         CGImageDestinationAddImage(target, image, nil)
         return CGImageDestinationFinalize(target)
+    }
+}
+
+/// Hex colours for the tint (pure, tested).
+enum TintColor {
+    struct RGB: Equatable {
+        let red: Double
+        let green: Double
+        let blue: Double
+    }
+
+    static func rgb(_ hex: String) -> RGB? {
+        let digits = hex.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "#", with: "")
+        guard digits.count == 6, let value = UInt32(digits, radix: 16) else { return nil }
+        return RGB(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
+    }
+
+    static func hex(red: Double, green: Double, blue: Double) -> String {
+        let byte = { (value: Double) in Int((min(max(value, 0), 1) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", byte(red), byte(green), byte(blue))
+    }
+
+    static func color(_ hex: String) -> Color {
+        guard let rgb = rgb(hex) else { return .clear }
+        return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
+    }
+
+    static func hex(of color: Color) -> String {
+        guard let rgb = NSColor(color).usingColorSpace(.sRGB) else { return "#000000" }
+        return hex(red: rgb.redComponent, green: rgb.greenComponent, blue: rgb.blueComponent)
     }
 }

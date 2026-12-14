@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Notch: every icon beside the closed notch (tasks, reminders, battery, Claude, meeting, timer…) grows a little and brightens on hover, like the badges (N-64).
+
+### Fixed
+
+- Module switcher: a three-finger swipe up with the pointer away from the notch shows the module row with its icons and highlight again, instead of the last module see-through over an empty row; the window switcher opens the same way (QS-20).
+- Menu bar colour: the tinted strip is hidden on a display while a full-screen app is in front there, whatever the notch's own full-screen setting (MB-23). User guide updated.
+
 ## [1.60.0] - 2026-12-14
 
 Public release: the Microsoft Teams app is read again.

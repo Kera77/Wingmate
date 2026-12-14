@@ -608,7 +608,8 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   A quick swipe switches at once, also after the Mac has been idle for a long time. With Short swipe
   switches to previous app it goes to the covered window behind (with Only covered windows on), not to
   a window lying beside the front one.
-- Menu bar: spaces between the menu bar icons and a menu bar colour (Settings › Menu bar). With the
+- Menu bar: spaces between the menu bar icons and a menu bar colour (Settings › Menu bar). The
+  menu bar colour stays off a display while a full-screen app is in front there. With the
   Center gradient, Color stops has three knobs: up to where the start colour stays solid, where the
   middle colour stands, and from where the end colour stays solid. Opacity goes up to 100% (no
   wallpaper through it) when System Settings › Menu Bar › Show menu bar background is off; with that
