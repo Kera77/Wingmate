@@ -54,10 +54,10 @@ extension NotchController {
     /// Each project's ring drops down its own sessions only (spec CL-37, CL-40).
     func sessionRingProject(at point: CGPoint, slot: Int, items: [IndicatorItem], layout: IndicatorLayout) -> String? {
         guard case .sessions(let sessions, _, _, _, _) = items[slot] else { return nil }
-        let start = layout.center(of: slot, notchRect: model.geometry.notchRect) - layout.slotWidths[slot] / 2
+        let start = layout.center(of: slot, notchRect: model.geometry.notchRect) - layout.slotWidths[slot] * layout.scale / 2
         guard IndicatorItem.projects(sessions).count > 1 else { return nil }
         return IndicatorItem.project(
-            atRingOffset: point.x - start, in: sessions, joined: IndicatorItem.sessionsJoinedToUsage(items) == slot
+            atRingOffset: (point.x - start) / layout.scale, in: sessions, joined: IndicatorItem.sessionsJoinedToUsage(items) == slot
         )
     }
 

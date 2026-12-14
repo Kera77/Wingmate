@@ -78,6 +78,7 @@ struct NotchIndicatorView: View {
     var endPadding = IndicatorLayout.padding
 
     static let lineWidth: CGFloat = 2
+    var scale: CGFloat = 1 // The row drawn larger beside a tall physical notch (spec N-62).
 
     /// Sides folded to a white line beside the menu bar (spec B-18).
     var folds = SideFolds.none
@@ -110,14 +111,16 @@ struct NotchIndicatorView: View {
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     leftSide(now: context.date)
-                    Color.clear.frame(width: notchSize.width)
+                    Color.clear.frame(width: notchSize.width / scale)
                     if folds.right {
-                        FoldHint().frame(width: layout.rightWidth)
+                        FoldHint().frame(width: layout.baseRightWidth)
                     } else if !items.isEmpty {
                         capsules(now: context.date)
                     }
                 }
-                .frame(height: notchSize.height)
+                .frame(height: notchSize.height / scale)
+                .scaleEffect(scale) // Drawn in its own points, shown larger beside a tall notch (spec N-62).
+                .frame(width: (layout.baseLeftWidth + layout.baseRightWidth) * scale + notchSize.width, height: notchSize.height)
 
                 if let hoveredIndex, items.indices.contains(hoveredIndex) {
                     label(for: items[hoveredIndex], now: context.date)
@@ -150,8 +153,8 @@ struct NotchIndicatorView: View {
     @ViewBuilder
     private func leftSide(now: Date) -> some View {
         if folds.left {
-            FoldHint().frame(width: layout.leftWidth)
-        } else if layout.leftWidth > 0 {
+            FoldHint().frame(width: layout.baseLeftWidth)
+        } else if layout.baseLeftWidth > 0 {
             HStack(spacing: 0) {
                 if hiddenBadges > 0 {
                     OverflowChip(count: hiddenBadges)
@@ -171,7 +174,7 @@ struct NotchIndicatorView: View {
                 }
                 if !layout.iconSlots.isEmpty { icons(now: now) }
             }
-            .frame(width: layout.leftWidth)
+            .frame(width: layout.baseLeftWidth)
         }
     }
 
@@ -225,7 +228,7 @@ struct NotchIndicatorView: View {
             }
         }
         .padding(.leading, IndicatorLayout.padding)
-        .frame(width: layout.rightWidth, alignment: .leading)
+        .frame(width: layout.baseRightWidth, alignment: .leading)
     }
 
     @ViewBuilder

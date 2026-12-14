@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.58.0] - 2026-12-14
+
+Public release: larger items beside a tall MacBook notch, and calendar invitations are no longer taken for calls.
+
+### Changed
+
+- Notch: on a MacBook whose notch is taller than 32 points, everything beside it (badges, icons, rings, times) is larger in proportion, so it fills the notch's height, e.g. 1.19× beside a 37.5-point notch; the pill and 32-point notches are unchanged. Hover, clicks and fitting beside the menu bar follow the same size. The Dev window imitates this Mac's own notch height (N-62). User guide updated.
+
+### Fixed
+
+- Calls: a calendar invitation (its Accept and Decline buttons) no longer shows in the notch as an incoming call, with another notification's text as the caller, and its macOS banner is no longer hidden; it happened most when several notifications arrived at once (P-10).
+
 ## [1.57.0] - 2026-12-13
 
 Public release: a Raised pill switch, a smoother pill on displays that are not Retina, and even spacing beside the notch.

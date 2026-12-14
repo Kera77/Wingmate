@@ -46,6 +46,24 @@ struct CallTests {
         #expect(CallMatcher.initials(of: "+36 30 123 4567").isEmpty)
     }
 
+    @Test func aCalendarInvitationIsNotACall() {
+        // Spec P-10: "Elfogadás" holds "fogadás", so only the recent titles tell it apart.
+        let texts = ["Naptár, Évzáró all staff meeting", "Elfogadás", "Elutasítás"]
+        #expect(CallMatcher.isOtherNotification(texts: texts, titles: ["Évzáró all staff meeting"]))
+        #expect(!CallMatcher.isOtherNotification(texts: ["Wesley Tingey", "from iPhone"], titles: ["Évzáró all staff meeting"]))
+        #expect(!CallMatcher.isOtherNotification(texts: texts, titles: ["É"]))
+
+        let defaults = UserDefaults(suiteName: "CallTests-\(UUID().uuidString)") ?? .standard
+        let service = NotificationService(settings: AppSettings(defaults: defaults))
+        let start = Date()
+        let invite = AppNotification(id: 1, appIdentifier: "com.apple.ical", title: "Évzáró", subtitle: "", body: "", date: start)
+        let call = AppNotification(id: 2, appIdentifier: "com.apple.FaceTime", title: "Wesley", subtitle: "", body: "", date: start)
+        service.rememberTitle(of: invite, now: start)
+        service.rememberTitle(of: call, now: start)
+        #expect(service.recentNotificationTitles(now: start) == ["Évzáró"])
+        #expect(service.recentNotificationTitles(now: start.addingTimeInterval(121)).isEmpty)
+    }
+
     @Test func aCallEndsAfterTwoMisses() {
         let name = "CallTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name) ?? .standard

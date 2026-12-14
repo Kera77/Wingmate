@@ -28,11 +28,15 @@ final class CallService {
     @ObservationIgnored private var watched: [pid_t: Int] = [:]
     @ObservationIgnored private var loggedOwners: Set<String> = []
     @ObservationIgnored private var loggedLabels: Set<String> = []
+    @ObservationIgnored private var loggedNotCall = false
+    /// Titles of other apps' recent notifications (spec P-10).
+    @ObservationIgnored private let otherNotificationTitles: () -> [String]
     @ObservationIgnored private lazy var phoneHider = PhoneAppHider(settings: settings)
     @ObservationIgnored private let bannerHider = CallBannerHider()
 
-    init(settings: AppSettings) {
+    init(settings: AppSettings, otherNotificationTitles: @escaping () -> [String] = { [] }) {
         self.settings = settings
+        self.otherNotificationTitles = otherNotificationTitles
     }
 
     func start() {
@@ -101,8 +105,19 @@ final class CallService {
             } else {
                 self?.logOutline(result.labels)
             }
-            self?.update(result.call)
+            self?.update(self?.realCall(in: result))
         }
+    }
+
+    /// The call, unless the banner is another app's notification (spec P-10).
+    private func realCall(in result: CallBannerScanner.ScanResult) -> IncomingCall? {
+        guard let found = result.call else { return nil }
+        guard CallMatcher.isOtherNotification(texts: result.texts, titles: otherNotificationTitles()) else { return found }
+        if !loggedNotCall {
+            loggedNotCall = true
+            DiagnosticsLog.append("calls", "accept and decline belong to another app's notification: not a call")
+        }
+        return nil
     }
 
     /// What the watched banners offered when no call was recognised, once per set of labels.
