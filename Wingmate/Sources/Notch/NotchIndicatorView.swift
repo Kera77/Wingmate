@@ -133,11 +133,7 @@ struct NotchIndicatorView: View {
                     )
                 } else if let notice {
                     noticeLabel(notice)
-                    if showsNoticeTask, notice.hasDetails {
-                        NoticeTaskRows(sessionName: notice.sessionName, answer: notice.answer)
-                            .frame(height: NoticeTaskRows.height(of: notice), alignment: .top)
-                            .transition(.dropReveal)
-                    }
+                    if showsNoticeTask { noticeDropDown(notice) }
                     if let secondNotice {
                         // No X on it either (spec E-51).
                         PeekSecondRowView(row: .notice(secondNotice), app: nil, content: nil)

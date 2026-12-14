@@ -50,6 +50,11 @@ struct ClaudeSessionTests {
         #expect(decision?["behavior"] as? String == "deny")
         let edit: [String: Any] = ["tool_name": "Edit", "tool_input": ["file_path": "/a/b/Notch.swift"]]
         #expect(ClaudeReplyRequest.permissionText(from: edit) == "Edit Notch.swift")
+        // The drop-down shows it whole (spec CQ-10).
+        #expect(ClaudeQuestionHook.request(from: input) == "rm -rf build\necho done")
+        #expect(ClaudeReplyRequest.permissionRequest(from: edit) == "Edit /a/b/Notch.swift")
+        #expect(ClaudeQuestionHook.requestText("1\n2\n\n3\n4\n5") == "1\n2\n3\n4")
+        #expect(ClaudeQuestionHook.requestText(" \n") == nil)
     }
 
     @Test func theReplyHookWaitsAndAlwaysSucceeds() {

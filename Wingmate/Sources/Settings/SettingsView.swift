@@ -206,8 +206,8 @@ struct GeneralSettingsView: View {
                 }
             } footer: {
                 Text("Adds hooks to ~/.claude/settings.json (a backup is kept), in the terminal and in VS Code alike. "
-                    + "\"Finished\" stays under the notch until you swipe it up. While you are in another app, a question's "
-                    + "options and a permission's Allow / Deny show as buttons; the X answers in Claude Code instead. "
+                    + "\"Finished\" stays under the notch until you swipe it up. While you are in another app, a question or "
+                    + "permission drops down whole, with its options or Allow / Deny as buttons, also beside the notch. "
                     + "The question hooks also fill AI › Sessions.")
                     .font(.caption)
                     .foregroundStyle(.secondary)

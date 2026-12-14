@@ -132,15 +132,18 @@ struct SpencerLayoutDisplayTests {
         func setup(_ key: String, _ uuids: Set<String>) -> DisplaySetup {
             DisplaySetup(key: key, title: "", count: uuids.count, uuids: uuids, builtin: uuids.contains("MAC") ? ["MAC"] : [])
         }
-        #expect(found.available(order, in: setup("builtin", ["MAC"]), assignments: remembered) == ["MacBook"])
+        // MacBook was saved with the iPad: without it Spencer would save it for the Mac alone (SL-17).
+        #expect(found.available(order, in: setup("builtin", ["MAC"]), assignments: remembered).isEmpty)
         #expect(found.available(order, in: setup("builtin+ipad", ["MAC", "IPAD"]), assignments: remembered) == ["Mac+iPad"])
         #expect(found.matching(setup("builtin+ipad", ["MAC", "IPAD"]), assignments: remembered, order: order) == "Mac+iPad")
         #expect(found.available(order, in: setup("all", ["MAC", "IPAD", "MON"]), assignments: remembered) == ["Mac+Monitor+iPad"])
         // Two monitors, lid closed or open: the built-in may be extra.
         #expect(found.available(order, in: setup("two", ["A", "B"]), assignments: remembered) == ["2 Monitors"])
         #expect(found.available(order, in: setup("two+mac", ["A", "B", "MAC"]), assignments: remembered) == ["2 Monitors"])
-        // Nothing fits: the ones with a display here, so the menu is never all grey (SL-12).
-        #expect(found.available(order, in: setup("new", ["A", "Z"]), assignments: remembered) == ["2 Monitors"])
+        // A display missing: not offered, Spencer would drop it from the layout (SL-17).
+        #expect(found.available(order, in: setup("new", ["A", "Z"]), assignments: remembered).isEmpty)
+        #expect(!found.canRestore("2 Monitors", connected: ["A"]))
+        #expect(found.canRestore("2 Monitors", connected: ["A", "B", "MAC"]))
         // No layout has a display here: none, Spencer would refuse them all (SL-16).
         #expect(found.available(order, in: setup("other", ["Q"]), assignments: remembered).isEmpty)
         // Remembered but Spencer would refuse it (no display here, or gone): not offered (SL-16).

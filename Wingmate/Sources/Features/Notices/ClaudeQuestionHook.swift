@@ -99,6 +99,7 @@ enum ClaudeQuestionHook {
                 isQuestion: true, appIdentifier: app
             )
             notice.reply = reply
+            notice.request = request(from: input)
             return .asks(notice, session: input["session_id"] as? String)
         default:
             return nil
@@ -127,6 +128,24 @@ enum ClaudeQuestionHook {
         default:
             return nil
         }
+    }
+
+    /// The whole request for the drop-down under the notice (spec CQ-10).
+    static func request(from input: [String: Any]) -> String? {
+        let text = switch input["hook_event_name"] as? String {
+        case "PreToolUse":
+            ((input["tool_input"] as? [String: Any])?["questions"] as? [[String: Any]])?.first?["question"] as? String ?? ""
+        case "PermissionRequest": ClaudeReplyRequest.permissionRequest(from: input)
+        default: input["message"] as? String ?? ""
+        }
+        return requestText(text)
+    }
+
+    /// Up to four lines, at most 400 characters; nil when empty (spec CQ-10).
+    static func requestText(_ text: String) -> String? {
+        let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let joined = String(lines.prefix(NoticeRequestRows.maxLines).joined(separator: "\n").prefix(400))
+        return joined.isEmpty ? nil : joined
     }
 
     static func oneLine(_ text: String, limit: Int = 160) -> String {
