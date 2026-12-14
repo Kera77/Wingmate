@@ -60,9 +60,10 @@ enum TeamsWebReader {
         AXUIElementSetAttributeValue(element, "AXManualAccessibility" as CFString, kCFBooleanTrue)
         // The page lives in the WebView (Edge) helper: like Chrome, it hides it behind other windows unless asked (spec MT-21).
         for helper in NSRunningApplication.runningApplications(withBundleIdentifier: webViewID) {
-            AXUIElementSetAttributeValue(
-                AXUIElementCreateApplication(helper.processIdentifier), "AXManualAccessibility" as CFString, kCFBooleanTrue
-            )
+            let element = AXUIElementCreateApplication(helper.processIdentifier)
+            AXUIElementSetAttributeValue(element, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+            // Newer Teams (26304+) builds its page's tree only for this one, as Chromium does for VoiceOver (spec MT-23).
+            AXUIElementSetAttributeValue(element, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
         }
         let name = app.localizedName ?? "Microsoft Teams"
         let listed = (AXRead.value(element, kAXWindowsAttribute) as? [AXUIElement]) ?? []
@@ -311,5 +312,28 @@ enum TeamsWebReader {
         walker.walk(page.window)
         guard let button = walker.controls[control] else { return false }
         return AXUIElementPerformAction(button, kAXPressAction as CFString) == .success
+    }
+}
+
+extension TeamsWebReader {
+    /// Why the Teams app's page was not read, for the log only: windows, web areas and their hosts (no content).
+    nonisolated static func diagnoseApp() -> String? {
+        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: appID).first else { return nil }
+        let pid = app.processIdentifier
+        let listed = (AXRead.value(AXUIElementCreateApplication(pid), kAXWindowsAttribute) as? [AXUIElement]) ?? []
+        let windows = listed.isEmpty ? AXWindows.scan(pid: pid).map(\.window) : listed
+        let parts = windows.map { window -> String in
+            var stack = [window], seen = 0
+            var hosts: [String] = []
+            while let element = stack.popLast(), seen < 3000 {
+                seen += 1
+                if AXRead.string(element, kAXRoleAttribute) == "AXWebArea" {
+                    hosts.append(AXRead.url(element)?.host ?? "no-url")
+                }
+                stack += (AXRead.value(element, kAXChildrenAttribute) as? [AXUIElement]) ?? []
+            }
+            return "\(seen) elements, web: \(hosts.isEmpty ? "none" : hosts.joined(separator: ","))"
+        }
+        return "app: \(listed.count) listed, \(windows.count) found; " + parts.joined(separator: " | ")
     }
 }

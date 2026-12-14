@@ -94,10 +94,21 @@ enum TeamsPage {
         return nil
     }
 
-    /// A browser window showing Teams: its title names Teams or its host (Ardia: "Profile — teams.live.com").
+    /// A browser window showing Teams: its title names Teams or its host (Ardia: "Profile — teams.live.com"),
+    /// or one part of it is just "Teams", the page's own title (Ardia: "Profile — (3) Teams & 78 Tabs", spec MT-22).
     static func isTeamsWindow(title: String) -> Bool {
         let lowered = title.lowercased()
-        return lowered.contains("microsoft teams") || hosts.contains { lowered.contains($0) }
+        if lowered.contains("microsoft teams") || hosts.contains(where: { lowered.contains($0) }) { return true }
+        let parts = [" — ", " – ", " - ", " | ", " & "].reduce([lowered]) { parts, separator in
+            parts.flatMap { $0.components(separatedBy: separator) }
+        }
+        return parts.contains { part in
+            var part = part.trimmingCharacters(in: .whitespaces)
+            if part.hasPrefix("("), let close = part.firstIndex(of: ")") {
+                part = part[part.index(after: close)...].trimmingCharacters(in: .whitespaces)
+            }
+            return part == "teams"
+        }
     }
 
     static func isTeamsHost(_ host: String?) -> Bool {

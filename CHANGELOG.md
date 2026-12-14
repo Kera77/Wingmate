@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.60.0] - 2026-12-14
+
+Public release: the Microsoft Teams app is read again.
+
+### Fixed
+
+- Teams: the Microsoft Teams app (version 26304 and later) is read again, so its chats and notifications show, whether its window is in front or behind another; when it cannot be read, teams.log says why in one line (MT-23).
+- Teams: its window is found again now that the web Teams titles its tab just "Teams", whether the window is in front or behind another; a Teams tab active in one Ardia window no longer counts as a background tab (MT-22).
+
 ## [1.59.0] - 2026-12-14
 
 Public release: sharper and a little smaller items beside a tall MacBook notch.

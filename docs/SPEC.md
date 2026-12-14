@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.59 elfogadva** · Utolsó módosítás: 2026-12-14 (v1.59.0)
+> Állapot: **v1.60 elfogadva** · Utolsó módosítás: 2026-12-14 (v1.60.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1870,6 +1870,8 @@ A forrás – mint a Google Chatnél (GW-1…GW-3) – a **bejelentkezett webes 
 | MT-19 | (v1.30.4, MT-16 kiegészítése, BP-1c mintájára) **Elrejthető csevegőlista:** a Teams fülön a beszélgetés fejlécében (és a kártyák fölött) a `sidebar.left` gomb elrejti / visszahozza a bal oldali listát; a választás megmarad. Elrejtve csak az **olvasatlan csevegések** látszanak kártyaként (@említések elöl, „Unread” fejléc); egy kártyára kattintva kinyílik az utolsó üzeneteivel és a válaszmezővel (egyszerre egy, mert a Teams egy csevegést mutat; egyetlen kártya magától nyitva), a kártya nyila a listás nézetben nyitja meg. Olvasatlan híján: „No unread Teams chats”. |
 | MT-20 | (v1.31.0, MT-19 kiegészítése, BP-29 mintájára) **Olvasottnak jelölés:** az olvasatlan Teams-kártyán (elrejtett lista) a nyíl előtt ugyanaz a kerek pipa, mint a többi csevegőkártyán (*Mark as read*), a listában az olvasatlan sor jobb kattintásos menüjében *Mark as Read*. A Wingmate a háttérben megnyitja a csevegést a Teamsben (a Teams így jelöli olvasottnak), a kártya azonnal eltűnik, és a következő olvasás megerősíti; visszavonás nincs. A `teams.log` írja a jelölést, vagy ha a csevegés nem nyílt meg. |
 | MT-21 | (v1.46.0, hiba, MT-15 javítása) **Takart Teams ablak is olvasható:** ha a Microsoft Teams app ablaka nyitva van és nincs minimalizálva, a Wingmate akkor is olvassa (csevegések, értesítések), ha egy másik app ablaka előtte áll, mint a Google Chatnél. A Teams oldalát kirajzoló WebView-segédfolyamatnak (`com.microsoft.teams2.helper`) is szól, hogy adja ki a tartalmát. |
+| MT-22 | (v1.60.0, hiba, MT-1 és MT-13 javítása) **A Teams-ablak a „Teams” lapcímről is felismerhető:** a webes Teams lapcíme ma már csak „Teams” (vagy „(3) Teams”), az Ardia ablakcíme pedig „Profil — Teams & 78 Tabs”; az ablak akkor is a Teamsé, ha a címének egy része (` — `, ` - `, ` | `, ` & ` mentén darabolva, az elöl álló „(N)” számlálót elhagyva) pontosan „Teams”. Mindegy, hogy a Teams-ablak legelöl van vagy más ablak takarja. **Nem háttérfül, ha valahol aktív:** ha a böngésző ugyanazt a Teams-fület több ablakában is listázza (Ardia), és az egyikben az aktív fül, az állapot nem „Teams is in a background tab”. |
+| MT-23 | (v1.60.0, hiba, MT-15 és MT-21 javítása) **Az újabb Teams app (26304-től) is olvasható:** a Teams WebView-segédje a csak `AXManualAccessibility` jelzésre már nem adja ki az oldalát (az ablakban csak a keret látszik), ezért a Wingmate az `AXEnhancedUserInterface` jelzést is beállítja rajta (ezt a Chromium a VoiceOvernek adja). Mindegy, hogy a Teams-ablak legelöl van vagy más ablak takarja. Ha az app fut, de nem olvasható, a `teams.log` egy sorban írja, hány ablakát látja, és van-e bennük Teams-oldal (tartalom nélkül). Az első olvasás az indulás után néhány percig is tarthat, amíg a Teams felépíti az oldal fáját. |
 
 ## 4ő++++++++++++++. Spencer-elrendezések és automatikus váltás kijelzők szerint
 
@@ -2535,6 +2537,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.60.0** | Publikus kiadás: az újabb Microsoft Teams app újra olvasható (MT-23), a webes Teams a „Teams” lapcímről is felismerhető (MT-22). |
 | **v1.59.0** | Publikus kiadás: élesebb és kicsit kisebb elemek a magas MacBook-notch mellett (N-63). |
 | **v1.58.0** | Publikus kiadás: nagyobb elemek a magas MacBook-notch mellett (N-62); a naptármeghívó nem jelenik meg hívásként (P-10). |
 | **v1.57.0** | Publikus kiadás: *Raised pill* kapcsoló az Appearance-ben (D-69); nem Retina kijelzőn egy teljes pixeles peremfény a pill ívén (D-68); egyforma térköz a notch melletti elemek között (N-61). |

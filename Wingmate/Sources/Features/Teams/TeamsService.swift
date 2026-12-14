@@ -110,18 +110,18 @@ final class TeamsService {
         guard AXIsProcessTrusted() else { return setState(.noAccess) }
         isReading = true
         Task {
-            let read = await Task.detached { () -> TeamsSnapshot? in
-                guard let page = TeamsWebReader.findPage() else { return nil }
-                return TeamsWebReader.snapshot(page)
+            let (read, why) = await Task.detached { () -> (TeamsSnapshot?, String) in
+                if let page = TeamsWebReader.findPage(), let read = TeamsWebReader.snapshot(page) { return (read, "") }
+                return (nil, TeamsWebReader.diagnoseApp() ?? "")
             }.value
-            apply(read)
+            apply(read, why: why)
             // Not readable: perhaps in a background tab (spec MT-13).
             if read == nil { await findBackgroundTab() }
             isReading = false
         }
     }
 
-    private func apply(_ read: TeamsSnapshot?) {
+    private func apply(_ read: TeamsSnapshot?, why: String = "") {
         guard isEnabled else { return }
         snapshot = read
         if let read {
@@ -129,7 +129,7 @@ final class TeamsService {
             wasSeen = true
             setState(.reading, detail: read.browser)
         } else {
-            setState(.notFound)
+            setState(.notFound, detail: why)
         }
         updateMeeting(read?.meeting)
     }
