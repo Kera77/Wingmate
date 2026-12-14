@@ -55,6 +55,8 @@ final class NotificationService {
     @ObservationIgnored private(set) var lastSeenID: Int64 = 0
     /// The latest delivery seen, to catch records updated in place (spec E-1d).
     @ObservationIgnored var lastDelivered: Double = 0
+    /// Titles of every app's recent notifications, shown or not, for telling them from calls (spec P-10).
+    @ObservationIgnored var recentTitles: [(key: String, date: Date)] = []
     @ObservationIgnored private var pollTimer: Poller?
     @ObservationIgnored private var lastOpenAttempt = Date.distantPast
     @ObservationIgnored private var pollCount = 0
@@ -277,6 +279,7 @@ final class NotificationService {
             }
             // A followed thread's notification shows its chat's or group's name (spec GW-33).
             let notification = withChatName(attribute(parsed))
+            rememberTitle(of: notification)
             // Only the default browser's notifications are watched (spec E-2g).
             let otherBrowser = WebNotificationSource.isFromOtherBrowser(record.appIdentifier, defaultBrowser: defaultBrowser)
             let enabled = !otherBrowser && isEnabled(catalog.app(for: notification.appIdentifier))

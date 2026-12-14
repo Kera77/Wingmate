@@ -85,6 +85,13 @@ enum CallMatcher {
             || lowered == "értesítési központ" || lowered.hasSuffix("értesítés")
     }
 
+    /// The banner names a recent notification of another app, e.g. a calendar invitation with
+    /// "Accept" and "Decline": not a call (spec P-10).
+    static func isOtherNotification(texts: [String], titles: [String]) -> Bool {
+        let text = texts.map(clean).joined(separator: " ")
+        return titles.contains { $0.count >= 3 && BannerMatcher.matches(text: text, keys: [$0]) }
+    }
+
     /// Up to two letters for the round picture.
     static func initials(of caller: String) -> String {
         guard !isPhoneNumber(caller) else { return "" }

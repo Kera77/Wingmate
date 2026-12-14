@@ -261,6 +261,8 @@ struct IndicatorLayout: Equatable {
     /// Sides folded to a white line because they would cover the menu bar (spec B-18).
     var folds = SideFolds.none
     var endPadding = padding // Less when a round end follows the sessions' half circle (spec CL-59).
+    /// Beside a tall notch (spec N-62): widths stay in the row's own points, places on screen are multiplied.
+    var scale: CGFloat = 1
 
     /// Number of places on the right.
     var count: Int { slotWidths.count }
@@ -313,11 +315,10 @@ struct IndicatorLayout: Equatable {
 
     private var hasSeparator: Bool { !iconSlots.isEmpty && (!badgeWidths.isEmpty || overflowWidth > 0) }
 
-    /// Left of the notch: the app badges, a thin line, then the icons.
-    var leftWidth: CGFloat {
-        if folds.left { return Self.foldHintWidth }
-        return unfoldedLeftWidth
-    }
+    /// Left of the notch: the app badges, a thin line, then the icons, on screen.
+    var leftWidth: CGFloat { baseLeftWidth * scale }
+    /// The left side in the row's own points (spec N-62).
+    var baseLeftWidth: CGFloat { folds.left ? Self.foldHintWidth : unfoldedLeftWidth }
 
     /// The left side as wide as everything on it, folded or not.
     var unfoldedLeftWidth: CGFloat {
@@ -325,11 +326,10 @@ struct IndicatorLayout: Equatable {
         return content > 0 ? content + 2 * Self.padding : 0
     }
 
-    /// Right of the notch: the capsules.
-    var rightWidth: CGFloat {
-        if folds.right { return Self.foldHintWidth }
-        return unfoldedRightWidth
-    }
+    /// Right of the notch: the capsules, on screen.
+    var rightWidth: CGFloat { baseRightWidth * scale }
+    /// The right side in the row's own points (spec N-62).
+    var baseRightWidth: CGFloat { folds.right ? Self.foldHintWidth : unfoldedRightWidth }
 
     /// The right side as wide as all its capsules, folded or not.
     var unfoldedRightWidth: CGFloat {
@@ -368,14 +368,14 @@ struct IndicatorLayout: Equatable {
     func center(of index: Int, notchRect: CGRect) -> CGFloat {
         let earlier = slotWidths.prefix(index).filter { $0 > 0 }
         let before = earlier.reduce(0, +) + CGFloat(earlier.count) * Self.spacing
-        return notchRect.maxX + Self.padding + before + slotWidths[index] / 2
+        return notchRect.maxX + (Self.padding + before + slotWidths[index] / 2) * scale
     }
 
     /// Horizontal centre of icon `index` (0 = next to the notch).
     func iconCenter(_ index: Int = 0, notchRect: CGRect) -> CGFloat {
         let before = iconWidths.prefix(index).reduce(0, +) + CGFloat(index) * Self.spacing
         let width = iconWidths.indices.contains(index) ? iconWidths[index] : Self.iconWidth
-        return notchRect.minX - Self.padding - before - width / 2
+        return notchRect.minX - (Self.padding + before + width / 2) * scale
     }
 
     /// The indicator under a point (global coordinates), if any.
@@ -385,7 +385,7 @@ struct IndicatorLayout: Equatable {
         }
         if point.x < notchRect.minX {
             guard !folds.left else { return nil }
-            let iconZone = iconsWidth + Self.padding + (hasSeparator ? Self.separatorWidth / 2 : Self.padding)
+            let iconZone = (iconsWidth + Self.padding + (hasSeparator ? Self.separatorWidth / 2 : Self.padding)) * scale
             guard point.x >= notchRect.minX - iconZone else { return nil }
             let nearest = iconSlots.indices.min {
                 abs(point.x - iconCenter($0, notchRect: notchRect)) < abs(point.x - iconCenter($1, notchRect: notchRect))
@@ -394,7 +394,7 @@ struct IndicatorLayout: Equatable {
         }
         guard !folds.right else { return nil }
         return (0..<count).first {
-            slotWidths[$0] > 0 && abs(point.x - center(of: $0, notchRect: notchRect)) <= (slotWidths[$0] + Self.spacing) / 2
+            slotWidths[$0] > 0 && abs(point.x - center(of: $0, notchRect: notchRect)) <= (slotWidths[$0] + Self.spacing) / 2 * scale
         }
     }
 }

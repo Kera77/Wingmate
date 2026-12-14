@@ -6,8 +6,10 @@ import AppKit
 final class DevNotchWindow: NSWindow {
     static let shared = DevNotchWindow()
 
-    /// A MacBook-like notch and menu bar.
-    private static let notchSize = CGSize(width: 185, height: 32)
+    /// A MacBook-like notch and menu bar, as tall as this Mac's own notch if it has one (spec N-62).
+    private static let notchSize = CGSize(
+        width: 185, height: NSScreen.screens.map(\.safeAreaInsets.top).max().flatMap { $0 > 0 ? $0 : nil } ?? 32
+    )
 
     /// Stands in for an external display without a notch, e.g. to try the pill (spec U-23).
     private(set) var isExternal = UserDefaults.standard.bool(forKey: "WingmateDevExternal")

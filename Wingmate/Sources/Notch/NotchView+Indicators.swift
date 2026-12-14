@@ -60,6 +60,7 @@ extension NotchView {
         )
         row.showsBadgeList = showsBadgeList && model.shownBadge != nil
         row.folds = sideFolds
+        row.scale = geometry.indicatorScale
         row.ringDiameter = Self.ringDiameter(isPill: isPill, notchHeight: geometry.notchSize.height)
         row.endPadding = model.endPadding(items: indicatorItems)
         row.stopRecording = { screenshots.stopRecording() }

@@ -20,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         },
         hud: HUDService(settings: settings),
         badges: BadgeService(),
-        calls: CallService(settings: settings),
+        calls: CallService(settings: settings) { [notifications] in notifications.recentNotificationTitles() },
         keyboardLock: KeyboardLock(),
         shortcuts: ShortcutStore(),
         notices: NoticeService(),

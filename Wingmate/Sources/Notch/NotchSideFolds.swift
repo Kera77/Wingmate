@@ -27,8 +27,8 @@ extension IndicatorLayout {
     /// Horizontal extent of app badge `index` (0 = leftmost).
     func badgeRange(_ index: Int, notchRect: CGRect) -> ClosedRange<CGFloat> {
         let before = badgeWidths.prefix(index).reduce(0, +) + CGFloat(index) * Self.badgeSpacing
-        let start = notchRect.minX - leftWidth + Self.padding + overflowSpan + before
-        return start...(start + badgeWidths[index])
+        let start = notchRect.minX - leftWidth + (Self.padding + overflowSpan + before) * scale
+        return start...(start + badgeWidths[index] * scale)
     }
 
     /// The app badge under a point (global coordinates), if any.
@@ -36,7 +36,7 @@ extension IndicatorLayout {
         guard !folds.left, point.y >= notchRect.minY, point.y <= notchRect.maxY + NotchGeometry.topEdgeTolerance else {
             return nil
         }
-        let margin = Self.badgeSpacing / 2
+        let margin = Self.badgeSpacing / 2 * scale
         return badgeWidths.indices.first {
             let range = badgeRange($0, notchRect: notchRect)
             return point.x >= range.lowerBound - margin && point.x <= range.upperBound + margin
@@ -46,8 +46,8 @@ extension IndicatorLayout {
     /// Horizontal extent of the "+", if there is one.
     func overflowRange(notchRect: CGRect) -> ClosedRange<CGFloat>? {
         guard overflowWidth > 0, !folds.left else { return nil }
-        let start = notchRect.minX - leftWidth + Self.padding
-        return start...(start + overflowWidth)
+        let start = notchRect.minX - leftWidth + Self.padding * scale
+        return start...(start + overflowWidth * scale)
     }
 
     /// Everything left of the notch (badges, "+", icons), for hover.
@@ -105,6 +105,7 @@ extension NotchViewModel {
     func foldedLayout(items: [IndicatorItem], fit: BadgeFit) -> IndicatorLayout {
         var layout = IndicatorLayout(items: items, badges: fit.shown, overflow: fit.hidden > 0, hidesIcons: fit.hidesIcons)
         layout.endPadding = endPadding(items: items)
+        layout.scale = geometry.indicatorScale
         layout.folds = SideFolds.make(
             layout: layout, leftRoom: badgeRoom, rightRoom: rightRoom, leftUnfolded: badgesUnfolded,
             rightUnfolded: rightUnfolded || items.contains { if case .sessions(_, true, _, _, _) = $0 { true } else { false } }
@@ -119,7 +120,7 @@ extension NotchViewModel {
         guard settings.roundedNotch || isPill, case .sessions = items.last(where: { $0.slotWidth > 0 }) else {
             return IndicatorLayout.padding
         }
-        let row = geometry.notchSize.height - (isPill ? 2 * NotchView.pillGap : 0)
+        let row = geometry.notchSize.height / geometry.indicatorScale - (isPill ? 2 * NotchView.pillGap : 0)
         return max(((row - NotchView.ringDiameter(isPill: isPill, notchHeight: geometry.notchSize.height)) / 2).rounded(), 1)
     }
 }
@@ -138,9 +139,11 @@ extension NotchController {
         let rightEdge = MenuBarSpace.occupiedRightEdge(
             on: model.geometry.screenFrame, screens: screens, primaryMaxY: primaryMaxY, notchMaxX: notch.maxX, snapshot: snapshot
         )
+        // In the row's own points, as its widths are (spec N-62).
+        let scale = model.geometry.indicatorScale
         withAnimation(Self.animation) {
-            model.setBadgeRoom(MenuBarSpace.room(notchMinX: notch.minX, occupiedEdge: edge))
-            model.setRightRoom(MenuBarSpace.rightRoom(notchMaxX: notch.maxX, occupiedEdge: rightEdge))
+            model.setBadgeRoom(MenuBarSpace.room(notchMinX: notch.minX, occupiedEdge: edge).map { $0 / scale })
+            model.setRightRoom(MenuBarSpace.rightRoom(notchMaxX: notch.maxX, occupiedEdge: rightEdge).map { $0 / scale })
         }
     }
 

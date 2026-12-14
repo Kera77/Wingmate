@@ -138,4 +138,28 @@ struct IndicatorLayoutTests {
         let text = IndicatorItem.usageResetText(limits)
         #expect(text.hasPrefix("Session 82% · resets today") || text.hasPrefix("Session 82% · resets tomorrow"))
     }
+
+    @Test func theRowGrowsBesideATallNotch() {
+        // Spec N-62: 37.5 points tall → 19/16; a 32-point notch and the pill keep their size.
+        let screen = CGRect(x: 0, y: 0, width: 1920, height: 1243)
+        let tall = NotchGeometry.make(
+            screenFrame: screen, safeAreaTop: 37.5, auxiliaryLeftWidth: 860, auxiliaryRightWidth: 860, menuBarHeight: 38
+        )
+        #expect(tall.indicatorScale == 1.1875)
+        let usual = NotchGeometry.make(
+            screenFrame: screen, safeAreaTop: 32, auxiliaryLeftWidth: 860, auxiliaryRightWidth: 860, menuBarHeight: 32
+        )
+        #expect(usual.indicatorScale == 1)
+        #expect(NotchGeometry.make(
+            screenFrame: screen, safeAreaTop: 0, auxiliaryLeftWidth: nil, auxiliaryRightWidth: nil, menuBarHeight: 38
+        ).indicatorScale == 1)
+
+        var layout = IndicatorLayout(count: 2)
+        let plain = layout.center(of: 1, notchRect: notchRect) - notchRect.maxX
+        layout.scale = 1.25
+        #expect(layout.center(of: 1, notchRect: notchRect) - notchRect.maxX == plain * 1.25)
+        #expect(layout.rightWidth == layout.baseRightWidth * 1.25)
+        let point = CGPoint(x: layout.center(of: 1, notchRect: notchRect), y: notchRect.midY)
+        #expect(layout.slot(at: point, notchRect: notchRect) == 1)
+    }
 }

@@ -58,6 +58,8 @@ enum CallBannerScanner {
         let call: IncomingCall?
         /// Button labels and action names seen while no call was found, for the log.
         let labels: [String]
+        /// The found banner's texts, to tell another app's notification from a call (spec P-10).
+        var texts: [String] = []
     }
 
     /// The first call among the processes; the one already known to show it is looked at first.
@@ -70,7 +72,7 @@ enum CallBannerScanner {
                 let own = bannerTexts(around: accept.element)
                 let description = CallMatcher.describe(texts: own.texts.isEmpty ? banner.texts : own.texts)
                 let call = IncomingCall(pid: pid, caller: description.caller, detail: description.detail)
-                return ScanResult(call: call, labels: own.outline)
+                return ScanResult(call: call, labels: own.outline, texts: own.texts.isEmpty ? banner.texts : own.texts)
             }
             labels += banner.labels
         }
