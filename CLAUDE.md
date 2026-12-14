@@ -16,6 +16,11 @@ Run `./scripts/check.sh` after every change (swiftlint --strict + xcodebuild tes
 A new privacy-sensitive API (Bluetooth, Speech, camera…) needs its `NS…UsageDescription` in
 `project.yml`, or macOS kills the app at launch; tests do not catch launch crashes.
 
+UI tests (spec U-25…U-28): a new module or visible feature comes with its UI test in `WingmateUITests/`
+(U-26). They are slow: run them only when the owner explicitly asks, here (`./scripts/uitest.sh`, takes
+over the pointer for a few minutes; prints `UITEST passed=… failed=…`) or on GitHub
+(`./scripts/uitest.sh github`). Never on your own, not even before a release (U-28).
+
 ## Trying a change locally (spec U-13, U-15)
 
 **Always the Dev app first:** every change goes only into the Dev app; then send the owner the list of

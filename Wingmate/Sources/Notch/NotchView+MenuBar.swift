@@ -215,6 +215,7 @@ struct TrailingControls: View {
         .notchHover(.capsule)
         .help(control == .help ? "Ask about Wingmate" : "")
         .accessibilityLabel(control.title)
+        .accessibilityIdentifier("top." + control.rawValue)
     }
 
     private func iconButton(_ symbol: String, isOn: Bool, action: @escaping () -> Void) -> some View {

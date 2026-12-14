@@ -54,6 +54,7 @@ struct SettingsView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .id(selectedTab)
+                .uiTestGroup("settings.page." + selectedTab.rawValue)
                 .transition(.asymmetric(
                     insertion: .opacity.combined(with: .move(edge: movesDown ? .bottom : .top)),
                     removal: .opacity

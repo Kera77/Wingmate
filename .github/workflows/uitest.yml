@@ -1,0 +1,24 @@
+name: UI tests
+
+# The UI tests, only when the owner asks for them (spec U-28): scripts/uitest.sh github pushes the commit
+# to the scratch "uitest" branch and waits. Never on other pushes or by a release itself. The run always concludes
+# successfully; the real result is the "UITEST_RESULT" line in the log. No screenshots are uploaded.
+on:
+  push:
+    branches: [uitest]
+
+permissions:
+  contents: read
+
+jobs:
+  uitest:
+    name: UI tests
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: latest-stable
+      - run: brew install xcodegen swiftlint
+      - name: UI tests
+        run: ./scripts/uitest.sh || true

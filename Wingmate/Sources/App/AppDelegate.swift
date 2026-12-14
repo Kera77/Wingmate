@@ -38,10 +38,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         stats: StatsService(settings: settings),
         screenshots: ScreenshotService(settings: ScreenshotSettings())
     )
-    private lazy var settingsWindow = SettingsWindowController(
+    lazy var settingsWindow = SettingsWindowController(
         services: services
     )
-    private var notchManager: NotchManager?
+    var notchManager: NotchManager?
     private var textService: TextServiceProvider?
     private var switcherObserver: ChangeObservation?
     private var screenshotObserver: ChangeObservation?
@@ -72,8 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Unit tests run inside the app host; don't put a panel on screen there.
-        guard !AppInfo.isRunningTests else { return }
+        // Unit tests run inside the app host; don't put a panel on screen there. UI tests get their own start.
+        guard !AppInfo.isRunningTests, !AppInfo.isUITesting else { return startForUITests() }
 
         // Sleep, lock and power pause or slow every background look (spec RF-9, RF-10).
         PowerMonitor.shared.start()
@@ -284,6 +284,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// wingmate:// links, e.g. from Claude Code's Stop hook (spec CN-2).
     func application(_ application: NSApplication, open urls: [URL]) {
         guard !AppInfo.isRunningTests else { return }
+        guard !AppInfo.isUITesting else { return }
         urls.forEach(services.notices.handle)
     }
 
@@ -376,7 +377,7 @@ extension AppDelegate {
 
 extension AppDelegate {
     /// The first-launch tour (spec OB-1, OB-5) and What's new after an update (spec WN-1).
-    private func startOnboarding(_ manager: NotchManager) {
+    func startOnboarding(_ manager: NotchManager) {
         let onboarding = OnboardingController(
             settings: settings, switcher: services.switcher.settings,
             notchModels: { [weak manager] in manager?.notchModels ?? [] },

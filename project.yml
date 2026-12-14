@@ -6,6 +6,12 @@ options:
   createIntermediateGroups: true
   generateEmptyDirectories: true
 
+# UITest: the Debug app under its own bundle id and settings, for the UI tests only (spec U-25).
+configs:
+  Debug: debug
+  Release: release
+  UITest: debug
+
 packages:
   # The terminal emulator under the Terminal module (spec TE-1).
   SwiftTerm:
@@ -109,6 +115,9 @@ targets:
         # permissions (Contacts, Full Disk Access…), which are kept per identifier (spec C-8c).
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.peterkereki.Wingmate.debug
+        # Never the Dev build's or the installed app's settings and permissions (spec U-25).
+        UITest:
+          PRODUCT_BUNDLE_IDENTIFIER: com.peterkereki.Wingmate.uitest
     postCompileScripts:
       - name: SwiftLint
         basedOnDependencyAnalysis: false
@@ -184,6 +193,22 @@ targets:
         BUNDLE_LOADER: $(TEST_HOST)
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Wingmate.app/Contents/MacOS/Wingmate
 
+  # The UI tests (spec U-25…U-28): run by scripts/uitest.sh, never by check.sh.
+  WingmateUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: WingmateUITests
+    dependencies:
+      - target: Wingmate
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.peterkereki.WingmateUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Wingmate
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+
 schemes:
   Wingmate:
     build:
@@ -200,3 +225,13 @@ schemes:
         - WingmateTests
     archive:
       config: Release
+
+  WingmateUITests:
+    build:
+      targets:
+        Wingmate: all
+        WingmateUITests: [test]
+    test:
+      config: UITest
+      targets:
+        - WingmateUITests

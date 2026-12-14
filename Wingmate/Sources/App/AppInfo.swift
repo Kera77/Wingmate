@@ -15,8 +15,12 @@ enum AppInfo {
 
     /// The local Dev build (scripts/dev.sh, spec U-13): never updates itself.
     static var isDevBuild: Bool {
-        bundleIdentifier.hasSuffix(".debug") && !isRunningTests
+        (bundleIdentifier.hasSuffix(".debug") || bundleIdentifier.hasSuffix(".uitest")) && !isRunningTests
     }
+
+    /// The UI test build started by WingmateUITests (`-uiTesting`, spec U-25, U-27): its own empty
+    /// settings, fixed test data, nothing from outside.
+    static let isUITesting = bundleIdentifier.hasSuffix(".uitest") && ProcessInfo.processInfo.arguments.contains("-uiTesting")
 
     /// The Dev build runs in its own window, not in the notch, unless started with
     /// `-WingmateDevNotch YES` (`scripts/dev.sh notch`, spec U-15).
