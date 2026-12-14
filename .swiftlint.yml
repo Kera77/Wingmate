@@ -2,6 +2,7 @@ included:
   - Wingmate
   - WingmateTests
   - RenameBridge
+  - WingmateUITests
 excluded:
   - build
   - DerivedData

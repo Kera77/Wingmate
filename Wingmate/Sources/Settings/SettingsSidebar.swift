@@ -135,6 +135,7 @@ struct SettingsSidebar: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("settings.tab." + tab.rawValue)
                     }
                 }
             }

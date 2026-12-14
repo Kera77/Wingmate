@@ -212,7 +212,7 @@ struct NotchView: View {
                     wingsContent.transition(.wingsSpreadIn)
                 } else if model.isExpanded || model.reveal.hintsOpening || model.reveal.prebuilds {
                     // Built unseen while the pointer waits on the notch (spec N-37).
-                    expandedContent.opacity(model.isExpanded ? 1 : 0).allowsHitTesting(model.isExpanded)
+                    expandedContent.opacity(model.isExpanded ? 1 : 0).allowsHitTesting(model.isExpanded).uiTestGroup("notch.panel")
                         .frame(width: model.openSize.width, height: model.openSize.height)
                         .overlay(alignment: .top) { backToWingsArea }
                         .overlay(alignment: .bottomTrailing) {

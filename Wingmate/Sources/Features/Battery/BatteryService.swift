@@ -44,6 +44,12 @@ final class BatteryService {
         settings.isEnabled(.battery) ? BatteryRules.warnings(for: devices, dismissed: dismissed, threshold: threshold(for:)) : []
     }
 
+    /// The UI tests' fixed devices instead of the Mac's (spec U-27).
+    func showForUITests(_ devices: [BatteryDevice]) {
+        self.devices = devices
+        lastUpdated = Date()
+    }
+
     func start() {
         guard timer == nil else { return }
         let settings = settings

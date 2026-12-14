@@ -285,6 +285,7 @@ extension NotchView {
                 // Only the module shown and its neighbours (for the swipe) are built (spec N-16).
                 if abs(position - center) <= (model.reveal.buildsNeighbours ? 1 : 0) {
                     page(for: feature)
+                        .uiTestGroup("module." + feature.rawValue)
                         .environment(\.openCleaner, cleanerOpener)
                         .padding(.horizontal, 20)
                         .padding(.bottom, 12)
@@ -345,6 +346,7 @@ extension NotchView {
                 .foregroundStyle(.white)
                 .help("Back to the Home")
                 page(for: model.currentFeature)
+                    .uiTestGroup("module." + model.currentFeature.rawValue)
                     .environment(\.openCleaner, cleanerOpener)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }

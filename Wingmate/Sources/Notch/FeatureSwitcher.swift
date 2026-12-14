@@ -73,6 +73,7 @@ struct FeatureSwitcher: View {
                     .gesture(reorderGesture(for: feature))
                     // No tooltip with the name on hover (spec M-22).
                     .accessibilityLabel(feature.title)
+                    .accessibilityAddTraits(.isButton).accessibilityIdentifier("strip." + feature.rawValue)
                     .id(feature)
             }
         }
