@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.58 elfogadva** · Utolsó módosítás: 2026-12-14 (v1.58.0)
+> Állapot: **v1.59 elfogadva** · Utolsó módosítás: 2026-12-14 (v1.59.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -92,6 +92,7 @@
 | N-60 | (N-59 módosítása) **Kétszer olyan hosszú lefelé húzás:** a „Down (long)” modulhoz kb. 320 pt lefelé húzás kell (eddig kb. 160 pt). |
 | N-61 | (hiba) **Egyforma térköz a notch mellett:** a notch két oldalán az elemek (gyűrűk, ikonok, idők, jelvények) között mindenhol ugyanakkora a látható térköz, mint a bal oldali jelvények között. Az elemek helye nem tartalmaz üres hátsó vagy elülső részt: a *Tools* (stopper, néma mikrofon, Keep Awake), a Teams-megbeszélés, a képernyőfigyelés, a Focus és az akkumulátor gyűrűje csak akkora, amekkora a tartalma; eddig pl. a Keep Awake ikonja és az AI usage között 10 ponttal több hely volt. |
 | N-62 | (v1.58.0) **Nagyobb elemek a MacBook notch-a mellett:** fizikai notch mellett a notch két oldalán minden elem (jelvények, ikonok, gyűrűk, idők, szövegek) a notch magasságával arányosan nagyobb, hogy kényelmesen kitöltse a sávot: a szorzó a notch magassága / 32 pt, 1/16-ra kerekítve, 1 és 1,25 között (pl. 37,5 pt-os notch-nál 1,1875×; 32 pt-osnál nem változik). A pill és a külső kijelző változatlan. A hover, a kattintás, a lenyíló részek helye és a menüsorba férés (B-8, B-18) ugyanezzel a szorzóval számol; a lenyíló listák mérete nem változik. A Dev ablak a Mac beépített notch-ának magasságát utánozza. |
+| N-63 | (v1.59.0) **Éles és kicsit kisebb nagyítás a notch mellett:** az N-62 szorzó felső korlátja 1,125 (pl. 37,5 pt-os notch-nál 1,125×, nem 1,1875×). A felnagyított sor a kijelző felbontásánál ugyanennyivel nagyobb felbontásban rajzolódik (szöveg, ikonok, képek), így nem egy kész kép nyújtása, hanem a valódi pixelekre élesen kerül. |
 
 > Javaslat (nem kötelező): *Nyitási késleltetés* beállítás (alapból 0 s), ha a véletlen nyitások zavarnak, például amikor a menüsor közepére mész az egérrel.
 
@@ -2534,6 +2535,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.59.0** | Publikus kiadás: élesebb és kicsit kisebb elemek a magas MacBook-notch mellett (N-63). |
 | **v1.58.0** | Publikus kiadás: nagyobb elemek a magas MacBook-notch mellett (N-62); a naptármeghívó nem jelenik meg hívásként (P-10). |
 | **v1.57.0** | Publikus kiadás: *Raised pill* kapcsoló az Appearance-ben (D-69); nem Retina kijelzőn egy teljes pixeles peremfény a pill ívén (D-68); egyforma térköz a notch melletti elemek között (N-61). |
 | **v1.56.0** | Publikus kiadás: nincs akadás a notch nyitásakor, csukásakor, modulváltáskor és görgetéskor egyedi egérmutatóval; a szabad lemezhely és a Focus follows mouse ablaklistája nem terheli a fő szálat (RF-24); kiemelt pill a lenyitott panel peremfényével (D-67). |

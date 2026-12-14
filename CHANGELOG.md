@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.59.0] - 2026-12-14
+
+Public release: sharper and a little smaller items beside a tall MacBook notch.
+
+### Changed
+
+- Notch: beside a tall MacBook notch the enlarged items are sharp again (drawn at the larger resolution instead of stretched) and a little smaller, at most 1.125× (1.19× before beside a 37.5-point notch) (N-63). User guide updated.
+
 ## [1.58.0] - 2026-12-14
 
 Public release: larger items beside a tall MacBook notch, and calendar invitations are no longer taken for calls.

@@ -50,7 +50,7 @@ numbers. A test checks this.
   AI usage pill with the Claude Code session's state always at the far end. It never covers the
   menu bar: if a side does not fit, only a short white line stands beside the notch; move the pointer
   onto it and that side opens. On a MacBook whose notch is taller than usual, everything beside it
-  is drawn larger to fill the notch's height; the pill on other displays keeps its size.
+  is drawn a little larger, to suit the notch's height; the pill on other displays keeps its size.
 - Left of the notch stand only the current song's cover, a screen recording's dot and time, low
   batteries and the app badges; meetings and Claude's work show only on the right.
 - When the app badges do not fit left of the notch, the icons there (song, batteries…) step aside for
