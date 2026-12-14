@@ -5,10 +5,12 @@ import Foundation
 extension TeamsService {
     /// Teams not readable: a Teams tab behind another one in the default browser says why.
     func findBackgroundTab() async {
-        let tab = await TeamsTabs.read()?.first { !$0.isActive }
+        // Ardia lists the same tab in each of its windows: active in one, it is not in the background (spec MT-22).
+        let tabs = await TeamsTabs.read() ?? []
+        let tab = tabs.contains(where: \.isActive) ? nil : tabs.first
         guard isEnabled, snapshot == nil else { return }
         backgroundTab = tab
-        setState(tab == nil ? .notFound : .backgroundTab)
+        if tab != nil { setState(.backgroundTab) }
     }
 
     /// Settings' button: the tab moves to a window of its own, where Teams can be read.
