@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Notch: the items beside a tall MacBook notch are drawn at their own size again (1×), so they are sharp; the enlargement of 1.58.0 is gone (N-65). User guide updated.
 - Notch: every icon beside the closed notch (tasks, reminders, battery, Claude, meeting, timer…) grows a little and brightens on hover, like the badges (N-64).
 
 ### Fixed

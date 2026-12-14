@@ -56,12 +56,8 @@ struct NotchGeometry: Equatable, Sendable {
         )
     }
 
-    /// Beside a physical notch taller than the 32 points the row is drawn for, the row grows with it,
-    /// in sixteenths, at most an eighth (spec N-62, N-63). The pill keeps its size.
-    var indicatorScale: CGFloat {
-        guard hasPhysicalNotch else { return 1 }
-        return min(max((notchSize.height / Self.minimumMenuBarHeight * 16).rounded() / 16, 1), 1.125)
-    }
+    /// The row's enlargement beside a tall notch: off, a stretched row is never sharp (spec N-65, was N-62).
+    var indicatorScale: CGFloat { 1 }
 
     /// The notch itself.
     var notchRect: CGRect {
