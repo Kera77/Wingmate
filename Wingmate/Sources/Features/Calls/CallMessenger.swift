@@ -46,13 +46,9 @@ enum CallMessenger {
     static func contact(for caller: String) -> CallerContact {
         let isNumber = CallMatcher.isPhoneNumber(caller)
         var result = CallerContact(name: nil, number: isNumber ? caller : nil, imageData: nil)
+        // Never asks during a call (spec P-11): the Grant button and the tour ask for it.
+        guard CNContactStore.authorizationStatus(for: .contacts) == .authorized else { return result }
         let store = CNContactStore()
-        if CNContactStore.authorizationStatus(for: .contacts) == .notDetermined {
-            // Called off the main thread: wait for the answer to the system prompt.
-            let answered = DispatchSemaphore(value: 0)
-            store.requestAccess(for: .contacts) { _, _ in answered.signal() }
-            answered.wait()
-        }
         let keys = [
             CNContactPhoneNumbersKey, CNContactEmailAddressesKey, CNContactThumbnailImageDataKey,
             CNContactGivenNameKey, CNContactFamilyNameKey, CNContactOrganizationNameKey
