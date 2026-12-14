@@ -47,6 +47,7 @@ struct WhatsNewPage: View {
     let releases: [WhatsNewRelease]
     let notchHeight: CGFloat
     let done: () -> Void
+    var openSettings: (SettingsTab) -> Void = { _ in }
 
     static let rowHeight: CGFloat = 44
     private static let chrome: CGFloat = 104
@@ -64,7 +65,7 @@ struct WhatsNewPage: View {
 
     var body: some View {
         if let paged = releases.first(where: \.isPaged) {
-            WhatsNewPagedView(release: paged, notchHeight: notchHeight, done: done)
+            WhatsNewPagedView(release: paged, notchHeight: notchHeight, done: done, openSettings: openSettings)
         } else {
             list
         }
@@ -89,7 +90,7 @@ struct WhatsNewPage: View {
                                 .foregroundStyle(Color.white.level(0.5))
                         }
                         ForEach(release.items, id: \.self) { item in
-                            OnboardingRow(symbol: item.symbol, title: item.title, text: item.text)
+                            WhatsNewRow(item: item, openSettings: openSettings)
                         }
                     }
                 }
@@ -118,6 +119,7 @@ struct WhatsNewPagedView: View {
     let release: WhatsNewRelease
     let notchHeight: CGFloat
     let done: () -> Void
+    let openSettings: (SettingsTab) -> Void
     @State private var page = 0
 
     static let sectionHeader: CGFloat = 30
@@ -153,7 +155,7 @@ struct WhatsNewPagedView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(section.items, id: \.self) { item in
-                        OnboardingRow(symbol: item.symbol, title: item.title, text: item.text)
+                        WhatsNewRow(item: item, openSettings: openSettings)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -209,5 +211,31 @@ struct WhatsNewPagedView: View {
     /// "1.8" for 1.8.0.
     nonisolated static func shortVersion(_ version: String) -> String {
         version.hasSuffix(".0") ? String(version.dropLast(2)) : version
+    }
+}
+
+/// One line of What's new; a new setting gets a button to its Settings page (spec WN-12).
+struct WhatsNewRow: View {
+    let item: WhatsNewItem
+    let openSettings: (SettingsTab) -> Void
+
+    var body: some View {
+        OnboardingRow(symbol: item.symbol, title: item.title, text: item.text) {
+            if let tab = item.settings {
+                Button { openSettings(tab) } label: {
+                    Label("Settings", symbol: "gearshape")
+                        .font(.notch(size: 11, weight: .semibold))
+                        .lineLimit(1)
+                        .padding(.horizontal, 9)
+                        .frame(height: 22)
+                        .background(Capsule().fill(Theme.blue.opacity(0.85)))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.notch)
+                .notchHover(.capsule)
+                .foregroundStyle(.white)
+                .help("Open Settings › \(tab.title)")
+            }
+        }
     }
 }

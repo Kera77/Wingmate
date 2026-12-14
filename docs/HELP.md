@@ -616,7 +616,12 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   background off, the wallpaper's menu bar strip turns black while the colour is on, so the menu bar's
   titles and icons always stay fully white; the original wallpaper comes back when you turn the colour
   off or quit Wingmate. A left-to-right, right-to-left or Center gradient runs over the visible menu
-  bar only, skipping the notch, so the middle colour shows at the notch's two edges.
+  bar only, skipping the notch, so the middle colour shows at the notch's two edges. With the Center
+  gradient, Follow the notch keeps the middle colour exactly as wide as the notch: the outer colours
+  start to rise right after its edges (on a display without a notch, a notch-wide band stands in the
+  middle). Tint the notch's glass with this color gives the glass designs of the notch the menu bar's
+  colour instead of the accent colour: the solid colour, the Center gradient's middle colour, or the
+  two colours mixed.
 - An iPad can be used as a display from the notch.
 - Updates: Settings › About › Install updates automatically, Check Now; Beta updates gets test
   builds early.
@@ -652,6 +657,7 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   A counter shows where you are; Back, Next and Skip tour work on every page.
 - In both ways, the Power moves page lists the swipe-up modules under the swipe-up switch:
   switch on the ones you want in the row and drag them into order.
-- After an update Wingmate shows what is new once.
+- After an update Wingmate shows what is new once. A line about a new setting has a Settings button that
+  opens the page with that setting.
 - To report a problem, Settings › About › Copy Diagnostics collects what is needed, without any
   content.

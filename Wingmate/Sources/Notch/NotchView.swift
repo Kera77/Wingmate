@@ -74,6 +74,8 @@ struct NotchView: View {
     var openNotice: () -> Void = {}
     /// Got it on What's new (spec WN-6).
     var doneWhatsNew: () -> Void = {}
+    /// A What's new line's settings button (spec WN-12).
+    var whatsNewSettings: (SettingsTab) -> Void = { _ in }
     /// The X of a notice beside the notch: it swims into the notch (spec PV-48); a notification's
     /// bin deletes it from Wingmate (spec PV-55).
     var dismissNotice: () -> Void = {}
@@ -219,7 +221,7 @@ struct NotchView: View {
                         }
                         .transition(Self.contentTransition)
                 }
-                if let switcher { SwitcherPage(switcher: switcher, model: model) }
+                switcherPages
             }
         }
         // The closed row is gone the moment the opening starts from the notch (spec N-43).

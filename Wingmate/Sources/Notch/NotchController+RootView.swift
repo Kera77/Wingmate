@@ -35,6 +35,7 @@ extension NotchController {
                 self?.collapse()
             }
             rootView.doneWhatsNew = { [weak self] in self?.doneWhatsNew() }
+            rootView.whatsNewSettings = { [weak self] in self?.openSettingsFromWhatsNew($0) }
             rootView.dismissNotice = { [weak self] in self?.dismissPeek() }
             rootView.keepInTray = { [weak self] in self?.keepInTray($0) }
             rootView.sendWithAirDrop = { [weak self] in self?.sendWithAirDrop($0) }

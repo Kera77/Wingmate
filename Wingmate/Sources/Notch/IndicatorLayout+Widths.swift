@@ -19,6 +19,14 @@ extension IndicatorItem {
         if case .meeting = self { return true }
         return false
     }
+
+    /// Only the still icons grow on hover; countdowns, AI rings and other live items do not (spec N-66).
+    var growsOnHover: Bool {
+        switch self {
+        case .battery, .tasks, .tools, .cleaner, .focus, .watch: true
+        default: false
+        }
+    }
 }
 
 extension IndicatorLayout {

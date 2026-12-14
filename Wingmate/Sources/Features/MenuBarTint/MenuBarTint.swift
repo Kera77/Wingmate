@@ -44,6 +44,40 @@ struct MenuBarTintStyle: Codable, Equatable, Sendable {
     var endStop: Double?
     /// The old Middle color switch (spec MB-7b): only read, a saved "on" loads as Center (spec MB-15).
     var usesMiddle: Bool?
+    /// Center: the middle colour as wide as the notch, the outer colours rising from its edges
+    /// (spec MB-24); missing in older settings: off.
+    var followsNotch: Bool?
+    /// The glass of the notch takes the menu bar's colour (spec MB-25); missing in older settings: off.
+    var tintsNotchGlass: Bool?
+
+    /// Center gradient following the notch (spec MB-24).
+    var isFollowingNotch: Bool { kind == .gradient && direction == .center && followsNotch == true }
+
+    /// Following the notch: the start colour at the left edge, the middle colour across the notch's
+    /// `band` (0…1 of the strip), the end colour at the right edge (spec MB-24).
+    func notchStops(dark isDark: Bool, band: ClosedRange<Double>) -> [Gradient.Stop] {
+        let colors = colors(dark: isDark).map(TintColor.color)
+        guard colors.count == 3 else { return stops(dark: isDark) }
+        return [
+            .init(color: colors[0], location: 0), .init(color: colors[1], location: band.lowerBound),
+            .init(color: colors[1], location: band.upperBound), .init(color: colors[2], location: 1)
+        ]
+    }
+
+    /// The colour the notch's glass takes: the solid colour, a Center gradient's middle (next to
+    /// the notch), else the start and end mixed; nil when the menu bar is not coloured or the
+    /// switch is off (spec MB-25).
+    func glassColor(dark isDark: Bool) -> NSColor? {
+        guard kind != .off, tintsNotchGlass == true else { return nil }
+        let hexes = colors(dark: isDark)
+        let rgbs = (hexes.count == 3 ? [hexes[1]] : hexes).compactMap(TintColor.rgb)
+        guard !rgbs.isEmpty else { return nil }
+        let count = Double(rgbs.count)
+        return NSColor(
+            srgbRed: rgbs.map(\.red).reduce(0, +) / count, green: rgbs.map(\.green).reduce(0, +) / count,
+            blue: rgbs.map(\.blue).reduce(0, +) / count, alpha: 1
+        )
+    }
 
     static let defaultMiddle = "#FFFFFF"
 
@@ -280,6 +314,8 @@ final class MenuBarTintService {
 
     /// The tint lies over the menu bar (true) or under its titles (spec MB-9, MB-19).
     private(set) var liesOver = true
+    /// The notch's width, for displays without one and the preview (spec MB-24).
+    private(set) var notchWidth: CGFloat = 200
 
     // shortcut: the Show menu bar background setting is read on each update (settings shown,
     // displays changed), not watched; turned off meanwhile, the tint moves under on the next one.
@@ -292,6 +328,10 @@ final class MenuBarTintService {
         var bars: [(NSScreen, CGFloat)] = []
         defer { MenuBarWallpaper.apply(style.kind != .off && !liesOver, bars: bars) }
         guard style.kind != .off else { return }
+        if let notched = NSScreen.screens.first(where: { $0.auxiliaryTopLeftArea != nil }),
+           let left = notched.auxiliaryTopLeftArea, let right = notched.auxiliaryTopRightArea, right.minX > left.maxX {
+            notchWidth = right.minX - left.maxX
+        }
         for screen in NSScreen.screens {
             guard let frame = Self.menuBarFrame(screen: screen.frame, visible: screen.visibleFrame, drawn: drawn[screen.frame.minX])
             else { continue }
@@ -330,60 +370,5 @@ final class MenuBarTintService {
 private final class MenuBarTintPanel: NSPanel {
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
         frameRect
-    }
-}
-
-/// The strip's colour, following light and dark mode (spec MB-8).
-struct MenuBarTintView: View {
-    var service: MenuBarTintService
-    /// The notch's place, left clear (spec MB-9).
-    var gap: ClosedRange<CGFloat>?
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        GeometryReader { proxy in
-            strip(width: proxy.size.width)
-        }
-        .opacity(service.style.shownOpacity(over: service.liesOver))
-        .ignoresSafeArea()
-        .mask {
-            GeometryReader { proxy in
-                Path { path in
-                    path.addRect(CGRect(origin: .zero, size: proxy.size))
-                    if let gap {
-                        path.addRect(CGRect(x: gap.lowerBound, y: 0, width: gap.upperBound - gap.lowerBound, height: proxy.size.height))
-                    }
-                }
-                .fill(style: FillStyle(eoFill: true))
-            }
-        }
-    }
-
-    /// A horizontal gradient runs over the visible strip only, skipping the notch, so its middle colour
-    /// lands at the notch's edges rather than behind it (spec MB-21).
-    @ViewBuilder
-    private func strip(width: CGFloat) -> some View {
-        if let gap, !service.style.direction.isVertical, gap.upperBound <= width {
-            let visible = width - (gap.upperBound - gap.lowerBound)
-            ZStack(alignment: .leading) {
-                tint.frame(width: visible).offset(x: gap.upperBound - gap.lowerBound)
-                tint.frame(width: visible).frame(width: gap.lowerBound, alignment: .leading).clipped()
-            }
-            .frame(width: width, alignment: .leading)
-            .compositingGroup()
-        } else {
-            tint
-        }
-    }
-
-    private var tint: some View {
-        let style = service.style
-        let vertical = style.direction.isVertical
-        return LinearGradient(
-            stops: style.stops(dark: colorScheme == .dark),
-            startPoint: vertical ? .top : .leading, endPoint: vertical ? .bottom : .trailing
-        )
-        .animation(.easeInOut(duration: 0.3), value: colorScheme)
-        .animation(.easeInOut(duration: 0.3), value: style)
     }
 }

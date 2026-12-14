@@ -114,4 +114,29 @@ struct MenuBarTintTests {
         style.move(.end, to: 0.65)
         #expect(style.endLocation == 2.0 / 3)
     }
+
+    /// Following the notch, the middle colour spans the notch's band (spec MB-24).
+    @Test func notchStopsSpanTheBand() {
+        var style = MenuBarTintStyle(kind: .gradient, direction: .center)
+        #expect(!style.isFollowingNotch)
+        style.followsNotch = true
+        #expect(style.isFollowingNotch)
+        #expect(style.notchStops(dark: false, band: 0.4...0.6).map(\.location) == [0, 0.4, 0.6, 1])
+    }
+
+    /// The glass takes the solid colour, the Center middle, else the two mixed (spec MB-25).
+    @Test func glassColorFollowsTheMenuBar() throws {
+        var style = MenuBarTintStyle(kind: .solid)
+        style.light = .init(start: "#FF0000", end: "#0000FF", middle: "#00FF00")
+        #expect(style.glassColor(dark: false) == nil)
+        style.tintsNotchGlass = true
+        #expect(try #require(style.glassColor(dark: false)).redComponent == 1)
+        style.kind = .gradient
+        let mixed = try #require(style.glassColor(dark: false))
+        #expect(mixed.redComponent == 0.5 && mixed.blueComponent == 0.5)
+        style.direction = .center
+        #expect(try #require(style.glassColor(dark: false)).greenComponent == 1)
+        style.kind = .off
+        #expect(style.glassColor(dark: false) == nil)
+    }
 }

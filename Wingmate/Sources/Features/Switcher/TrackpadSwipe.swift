@@ -42,8 +42,8 @@ final class TrackpadSwipe: @unchecked Sendable {
     enum Mode: Sendable { case sideways, upward }
 
     enum Event: Sendable {
-        /// The switcher's fingers just landed: a swipe may follow, so the list gets ready (spec AS-24).
-        case touched
+        /// A switcher's fingers just landed: a swipe may follow, so its list gets ready (spec AS-24, QS-21).
+        case touched(Mode)
         /// `latency`: seconds since the fingers landed (for the log).
         case began(Mode, latency: Double)
         /// Horizontal travel since the start, in trackpad widths (−1…1).
@@ -188,10 +188,10 @@ final class TrackpadSwipe: @unchecked Sendable {
             startX = nil
             steadyFrames = 0
             steadySince = -1
-            if count > 0, count == sideways, mostFingers <= count {
-                // Ready the list now: the swipe itself then has nothing to wait for (spec AS-24).
+            if count > 0, count == sideways || count == upward, mostFingers <= count {
+                // Ready the list now: the swipe itself then has nothing to wait for (spec AS-24, QS-21).
                 landedAt = timestamp
-                send(.touched)
+                send(.touched(count == sideways ? .sideways : .upward))
             }
         }
         lastCount = count

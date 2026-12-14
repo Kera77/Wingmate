@@ -66,6 +66,14 @@ final class ModuleSwitcher {
         return max(min(scale, tiles / (CGFloat(count) * tile)), 0.4)
     }
 
+    /// The fingers landed: the row is filled, so the unseen row in the notch is drawn before the
+    /// swipe and the first one after a long idle time is as quick as any other (spec QS-21).
+    func warmUp() {
+        guard settings.moduleSwitcherOn, !isShown, !isPending else { return }
+        let fresh = candidates()
+        if fresh != items { items = fresh }
+    }
+
     /// The list is ready at once; it drops down only if the fingers stay (spec QS-7, AS-16).
     func swipeBegan() {
         guard settings.moduleSwitcherOn, !isShown, !isPending else { return }
@@ -137,5 +145,15 @@ final class ModuleSwitcher {
     private func stopTimer() {
         showTimer?.invalidate()
         showTimer = nil
+    }
+}
+
+extension SwitcherController {
+    /// The fingers of a switcher landed: its list gets ready (spec AS-24, QS-21).
+    func warmUp(for mode: TrackpadSwipe.Mode) {
+        switch mode {
+        case .sideways: warmUp()
+        case .upward: modules.warmUp()
+        }
     }
 }
