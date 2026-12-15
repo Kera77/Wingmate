@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Wingmate
 
-/// The modules in the middle of the pill (spec D-71…D-73).
+/// The modules in the middle of the pill (spec D-71…D-73, D-75).
 struct PillModulesTests {
     @Test func theMiddleIsAsWideAsTheIcons() {
         #expect(PillModules.width(count: 0, notch: 186) == 186)
@@ -21,6 +21,13 @@ struct PillModulesTests {
             #expect(PillModules.index(at: 500, count: count) == count - 1)
         }
         #expect(PillModules.index(at: 0, count: 0) == nil)
+    }
+
+    @Test func theModulesStepForwardUnderThePointer() {
+        #expect(PillModules.brightness(3, pointed: nil, contrast: false) == 0.35)
+        let row = (0..<6).map { PillModules.brightness($0, pointed: 2, contrast: false) }
+        #expect(row == [0.58, 0.68, 1, 0.68, 0.58, 0.5])
+        #expect((0..<6).allSatisfy { PillModules.brightness($0, pointed: 0, contrast: true) >= 0.6 })
     }
 
     /// The first icon lands 14 + 3 pt in from the panel's side; none lands in the gap of the notch.

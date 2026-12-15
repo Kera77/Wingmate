@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Modules in the pill: at rest they are fainter and a little smaller than what stands at the pill's ends; pointing at them swaps the two in 0.18 s. The pointed icon is white without a round background, its neighbours a little brighter than the rest (D-75). User guide updated.
 - Follow the notch: the menu bar gradient reaches the outer colours 300 points from the notch's edges, the same with the notch empty, with icons or open (MB-32). User guide updated.
 
 ### Fixed

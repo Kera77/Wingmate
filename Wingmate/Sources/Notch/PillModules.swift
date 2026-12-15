@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-// MARK: - The modules in the middle of the pill (spec D-71…D-73)
+// MARK: - The modules in the middle of the pill (spec D-71…D-73, D-75)
 
 /// Where the module icons stand: in the resting pill's middle, and in the open panel's top row.
 enum PillModules {
@@ -13,6 +13,24 @@ enum PillModules {
 
     /// The icons' way to the top row.
     static let flight: TimeInterval = 0.34
+
+    // The modules and the pill's ends trade places in the foreground (spec D-75).
+    static let swap = Animation.easeOut(duration: 0.18)
+    static let restingScale: CGFloat = 0.88
+    static let endsScale: CGFloat = 0.9
+    static var endsBrightness: Double { AppleStyle.increasesContrast ? 0.6 : 0.4 }
+
+    /// An icon's white: faint at rest; pointed at, white, and the others fainter the further they stand.
+    static func brightness(_ index: Int, pointed: Int?, contrast: Bool = AppleStyle.increasesContrast) -> Double {
+        guard let pointed else { return contrast ? 0.6 : 0.35 }
+        let level = switch abs(index - pointed) {
+        case 0: 1.0
+        case 1: 0.68
+        case 2: 0.58
+        default: 0.5
+        }
+        return contrast ? max(level, 0.6) : level
+    }
 
     /// The middle of the pill: just as wide as the icons need; without them the notch it stands for.
     static func width(count: Int, notch: CGFloat) -> CGFloat {
@@ -84,7 +102,7 @@ extension NotchController {
     func pointAtPillModule(opensOnHover: Bool) {
         let feature = pointedPillModule
         if model.pointedModule?.feature != feature {
-            withAnimation(Motion.hover) { model.pointedModule = feature.map { ($0, Date()) } }
+            withAnimation(PillModules.swap) { model.pointedModule = feature.map { ($0, Date()) } }
         }
         guard let pointed = model.pointedModule else { return }
         let rested = Date().timeIntervalSince(pointed.since)
@@ -95,7 +113,7 @@ extension NotchController {
 
     func leavePillModules() {
         guard model.pointedModule != nil else { return }
-        withAnimation(Motion.hover) { model.pointedModule = nil }
+        withAnimation(PillModules.swap) { model.pointedModule = nil }
     }
 
     func openPillModule(_ feature: FeatureID) {
@@ -133,16 +151,23 @@ private struct PillModulesRow: View {
     /// What stands beside the pill on the left and on the right is cut off by a line.
     let lines: (left: Bool, right: Bool)
     let open: (FeatureID) -> Void
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         let modules = model.pillModules
         let isOpen = model.isExpanded
         let notch = model.geometry.notchSize.width
+        let pointed = modules.firstIndex { $0 == model.pointedModule?.feature }
+        let scale = isOpen || pointed != nil || AppleStyle.reducesMotion ? 1 : PillModules.restingScale
         ZStack {
             line(isOn: lines.left).offset(x: -model.rowSize.width / 2)
             line(isOn: lines.right).offset(x: model.rowSize.width / 2)
             ForEach(Array(modules.enumerated()), id: \.element) { index, feature in
-                icon(feature, isCurrent: isOpen && feature == model.settings.hostFeature(of: model.currentFeature))
+                let isCurrent = isOpen && feature == model.settings.hostFeature(of: model.currentFeature)
+                icon(feature, color: isCurrent ? .white : isOpen ? .white.level(0.7)
+                    : .white.opacity(PillModules.brightness(index, pointed: pointed)))
+                    .environment(\.displayScale, displayScale * scale) // Drawn at its shown size, sharp on 1× (D-40).
+                    .scaleEffect(scale)
                     .sharpOffset(
                         x: isOpen ? PillModules.openX(index, notch: notch, side: side) : PillModules.restingX(index, count: modules.count)
                     )
@@ -156,13 +181,11 @@ private struct PillModulesRow: View {
         .accessibilityHidden(!isShown)
     }
 
-    private func icon(_ feature: FeatureID, isCurrent: Bool) -> some View {
-        let isPointed = model.pointedModule?.feature == feature
-        return Image(symbol: feature.symbolName)
+    private func icon(_ feature: FeatureID, color: Color) -> some View {
+        Image(symbol: feature.symbolName)
             .font(.notch(size: 12, weight: .semibold))
-            .foregroundStyle(isPointed || isCurrent ? Color.white : Color.white.level(0.7))
+            .foregroundStyle(color)
             .frame(width: PillModules.step, height: 20)
-            .background(Capsule(style: .continuous).fill(Color.white.opacity(isPointed && isShown ? 0.16 : 0)))
             .contentShape(Rectangle())
             .onTapGesture { open(feature) }
             .accessibilityLabel(feature.title)
@@ -176,5 +199,13 @@ private struct PillModulesRow: View {
 
     private func line(isOn: Bool) -> some View {
         Rectangle().fill(Color.white.level(0.22)).frame(width: 1, height: 12).opacity(isOn && isShown ? 1 : 0)
+    }
+}
+
+extension View {
+    /// One end of the pill while the pointer is on its modules: fainter and a little smaller (spec D-75).
+    func steppedBack(_ isBack: Bool, towards middle: UnitPoint) -> some View {
+        opacity(isBack ? PillModules.endsBrightness : 1)
+            .scaleEffect(isBack && !AppleStyle.reducesMotion ? PillModules.endsScale : 1, anchor: middle)
     }
 }

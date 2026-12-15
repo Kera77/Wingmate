@@ -59,7 +59,7 @@ extension NotchView {
             hideBadge: { badge, choice in withAnimation(Self.quickAnimation) { badges.hide(badge.app.bundleID, choice) } }
         )
         row.showsBadgeList = showsBadgeList && model.shownBadge != nil
-        row.folds = sideFolds
+        (row.folds, row.isBehindModules) = (sideFolds, model.pointedModule != nil)
         row.scale = geometry.indicatorScale
         row.ringDiameter = Self.ringDiameter(isPill: isPill, notchHeight: geometry.notchSize.height)
         row.endPadding = model.endPadding(items: indicatorItems)
