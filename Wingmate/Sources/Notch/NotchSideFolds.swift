@@ -90,6 +90,17 @@ struct OverflowChip: View {
     }
 }
 
+extension IndicatorItem {
+    /// Its right end is a half circle, which a round notch end can follow (spec CL-59, K-42). An
+    /// unfolded meeting ends with its X.
+    var endsRound: Bool {
+        switch self {
+        case .sessions, .meeting(_, unfolded: false): true
+        default: false
+        }
+    }
+}
+
 extension NotchViewModel {
     func setRightRoom(_ room: CGFloat?) {
         if let room, let current = rightRoom, abs(room - current) < 2 { return }
@@ -113,11 +124,11 @@ extension NotchViewModel {
         return layout
     }
 
-    /// A rounded notch's or a pill's end hugs the sessions' half circle as closely as above and below it,
-    /// both being half circles (spec CL-59); otherwise the usual margin.
+    /// A rounded notch's or a pill's end hugs the sessions' half circle (spec CL-59) or a meeting's
+    /// countdown (spec K-42), both round ends; otherwise the usual margin.
     func endPadding(items: [IndicatorItem]) -> CGFloat {
         let isPill = settings.externalStyle == .pill && !geometry.hasPhysicalNotch
-        guard settings.roundedNotch || isPill, case .sessions = items.last(where: { $0.slotWidth > 0 }) else {
+        guard settings.roundedNotch || isPill, items.last(where: { $0.slotWidth > 0 })?.endsRound == true else {
             return IndicatorLayout.padding
         }
         let row = geometry.notchSize.height / geometry.indicatorScale - (isPill ? 2 * NotchView.pillGap : 0)

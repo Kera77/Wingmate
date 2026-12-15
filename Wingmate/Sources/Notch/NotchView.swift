@@ -231,7 +231,7 @@ struct NotchView: View {
         // The capsule may reach beyond the content (spec N-11); the content stays in place.
         .sharpOffset(x: -capsule.shift)
         .frame(width: capsule.width, height: size.height - pillTrim)
-        .background(designBackground)
+        .background(designBackground.background { notchBandReporter })
         .clipShape(shape)
         // Raised off the menu bar (spec D-67).
         .overlay { if isRaisedPill { PillLift(shape: shape).relief.transition(.opacity) } }

@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// The Dev build's stand-in display (spec U-15): a movable, resizable window drawn like the top of a
 /// notched screen, whose content the one notch panel takes as its screen.
@@ -37,10 +38,14 @@ final class DevNotchWindow: NSWindow {
         isReleasedWhenClosed = false
         contentMinSize = CGSize(width: 900, height: 400)
         contentView = Backdrop(notchSize: Self.notchSize, isExternal: isExternal)
+        showTint()
         setFrameAutosaveName("WingmateDevNotchWindow")
         for name in [NSWindow.didMoveNotification, NSWindow.didEndLiveResizeNotification] {
             NotificationCenter.default.addObserver(forName: name, object: self, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.onChange() }
+                MainActor.assumeIsolated {
+                    self?.showTint()
+                    self?.onChange()
+                }
             }
         }
         orderFrontRegardless()
@@ -52,7 +57,31 @@ final class DevNotchWindow: NSWindow {
         UserDefaults.standard.set(isExternal, forKey: "WingmateDevExternal")
         sender.state = isExternal ? .on : .off
         (contentView as? Backdrop)?.isExternal = isExternal
+        showTint()
         onChange()
+    }
+
+    /// The menu bar's colour in the window's own strip, to try it here too (spec U-34).
+    private func showTint() {
+        guard let content = contentView else { return }
+        let screen = geometry.screenFrame, size = Self.notchSize
+        let start = ((screen.width - size.width) / 2).rounded(.down)
+        let strip = NSHostingView(rootView: DevTintStrip(gap: isExternal ? nil : start...(start + size.width), screen: screen))
+        strip.frame = CGRect(x: 0, y: content.bounds.maxY - size.height, width: content.bounds.width, height: size.height)
+        strip.autoresizingMask = [.width, .minYMargin]
+        content.subviews.forEach { $0.removeFromSuperview() }
+        content.addSubview(strip)
+    }
+
+    private struct DevTintStrip: View {
+        let gap: ClosedRange<CGFloat>?
+        let screen: CGRect
+
+        var body: some View {
+            if MenuBarTintService.shared.style.kind != .off {
+                MenuBarTintView(service: .shared, gap: gap, screen: screen)
+            }
+        }
     }
 
     /// Its close button quits the Dev build (spec U-16).

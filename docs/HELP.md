@@ -162,6 +162,7 @@ swipe up over it with two fingers. Open My Day on the first unlock turns this of
   it sits in the row of the Calendar and Weather tabs, otherwise at the strip's end.
 - Before a meeting a countdown waits beside the closed notch; hover it for the name and Join.
   To hide it, swipe up with two fingers while the pointer is on it (in the drop-down there is also an X).
+  With a rounded notch or a pill, a countdown that stands last sits right at the notch's round end.
   Settings › Calendar sets the countdown and how many minutes before it starts.
 - Calendar access is granted in Settings › Calendar.
 
@@ -625,7 +626,8 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   titles and icons always stay fully white; the original wallpaper comes back when you turn the colour
   off or quit Wingmate. A left-to-right, right-to-left or Center gradient runs over the visible menu
   bar only, skipping the notch, so the middle colour shows at the notch's two edges. With the Center
-  gradient, Follow the notch keeps the middle colour exactly as wide as the notch and fades it into
+  gradient, Follow the notch keeps the middle colour exactly as wide as the notch with everything
+  beside it, growing and shrinking together with the notch, and fades it into
   the outer colours over a few points just past its edges; from there the outer colours stay solid to
   the menu bar's ends (on a display without a notch, a notch-wide band stands in the middle).
   Settings › Appearance › Glass in the menu bar's color (Liquid glass only) gives the glass beside the
