@@ -52,6 +52,10 @@ struct TeamsSnapshot: Equatable, Sendable {
     var openID: String?
     var messages: [TeamsMessage] = []
     var meeting: TeamsMeeting?
+    /// Unread as the page's title or navigation says it, for a folded chat list (spec MT-24).
+    var statedUnread = 0
+    /// Teams has folded its chat list: no chats on the page (spec MT-25).
+    var isListFolded = false
     /// The browser the page was found in, for the log.
     var browser = ""
 

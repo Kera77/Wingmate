@@ -254,7 +254,7 @@ extension NotchController {
         var zone = wingsPeekZone
         if !isTrackBeside {
             guard let index = items.firstIndex(where: { if case .music = $0 { true } else { false } }) else { return nil }
-            zone = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
+            zone = layout.rect(notchRect: model.rowRect, labelHeight: items[index].labelHeight)
                 .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
         }
         guard zone.contains(NSEvent.mouseLocation) else { return nil }

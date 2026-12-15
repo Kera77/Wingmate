@@ -33,18 +33,10 @@ struct MenuBarTintView: View {
     @ViewBuilder
     private func strip(width: CGFloat) -> some View {
         if service.style.isFollowingNotch, width > 0 {
-            // The gradient turns at the edges of the notch as wide as it is drawn now (spec MB-28, MB-29), or of a
-            // notch-wide band in the middle without one (spec MB-24).
-            let band = (service.notchBand(screen: screen) ?? gap).flatMap { $0.upperBound <= width ? $0 : nil }
-                ?? ((width - service.notchWidth) / 2)...((width + service.notchWidth) / 2)
-            LinearGradient(
-                stops: service.style.notchStops(
-                    dark: colorScheme == .dark, band: max(band.lowerBound / width, 0)...min(band.upperBound / width, 1)
-                ),
-                startPoint: .leading, endPoint: .trailing
+            NotchGradient(
+                service: service, style: service.style, isDark: colorScheme == .dark, gap: gap, screen: screen,
+                notchWidth: service.notchWidth
             )
-            .animation(.easeInOut(duration: 0.3), value: colorScheme)
-            .animation(.easeInOut(duration: 0.3), value: service.style)
         } else if let gap, !service.style.direction.isVertical, gap.upperBound <= width {
             let visible = width - (gap.upperBound - gap.lowerBound)
             ZStack(alignment: .leading) {

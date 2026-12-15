@@ -155,7 +155,7 @@ extension WebNotificationSource {
     ]
 
     /// Sites shown out of the box, as their web apps were before (spec E-2b).
-    static let defaultSites: Set<String> = ["mail.google.com", "chat.google.com"]
+    static let defaultSites: Set<String> = Set(["mail.google.com", "chat.google.com"] + TeamsPage.hosts)
 
     /// The source a website's notifications are listed under when no web app is installed for it.
     static func siteIdentifier(_ host: String) -> String {

@@ -98,4 +98,27 @@ struct TeamsTests {
         let row = GoogleChatWebService.columnChat(conversation)
         #expect(row.preview == "Szia" && row.time == "12:30" && row.isUnread && row.id == "dm/x")
     }
+
+    /// Spec MT-24, MT-25: Teams' chat list folded, its page has no chats.
+    @MainActor @Test func unreadWithoutTheChatList() {
+        #expect(TeamsPage.unread(inNavigation: "Chat") == nil)
+        #expect(TeamsPage.unread(inNavigation: "Chat, 2 unread") == 2)
+        #expect(TeamsPage.unread(inNavigation: "Chat unread") == 1)
+        #expect(TeamsPage.unread(inNavigation: "Activity, 3 unread") == nil)
+        #expect(TeamsPage.isUnfoldButton(label: "Select or drag to expand"))
+        let seen = Date(timeIntervalSince1970: 100)
+        let note = { (id: Int64, app: String, title: String, time: TimeInterval) in
+            AppNotification(
+                id: id, appIdentifier: app, title: title, subtitle: "", body: "", date: Date(timeIntervalSince1970: time),
+                site: app == "com.apple.ical" ? "teams.microsoft.com" : nil
+            )
+        }
+        let all = [
+            note(1, "com.microsoft.teams2", "Anna", 200), note(2, "com.microsoft.teams2", "Anna", 201),
+            note(3, "com.microsoft.teams2", "Team", 202), note(4, "com.microsoft.teams2", "Read", 50),
+            note(5, "com.apple.ical", "Sync", 203)
+        ]
+        #expect(TeamsService.unreadChats(all, since: seen) == 2)
+        #expect(NotificationApp.isDefaultEnabled(identifier: "com.microsoft.teams2", name: "Microsoft Teams"))
+    }
 }

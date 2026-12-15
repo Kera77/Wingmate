@@ -8,7 +8,7 @@ struct TeamsTabView: View {
     var isActive = false
 
     var body: some View {
-        if teams.state == .reading, teams.snapshot != nil {
+        if teams.state == .reading, teams.snapshot?.chats.isEmpty == false {
             ChatColumnsView(source: teams, isActive: isActive)
         } else {
             NotificationsFeatureView(
@@ -20,11 +20,17 @@ struct TeamsTabView: View {
     }
 
     nonisolated static func isTeams(_ notification: AppNotification) -> Bool {
-        TeamsPage.isTeamsHost(notification.site) || notification.appIdentifier.lowercased().contains("teams")
+        // The Calendar's alerts for Teams meetings name its site too.
+        notification.appIdentifier.lowercased() != "com.apple.ical" && TeamsPage.isTeamsHost(notification.site)
+            || notification.appIdentifier.lowercased().contains("teams")
     }
 
     private var hint: some View {
-        Text(hintText)
+        HStack(spacing: 8) {
+            Text(hintText)
+            if isFolded { Button("Show it in Teams") { teams.showListInTeams() }.foregroundStyle(.white) }
+        }
+            .buttonStyle(.notch)
             .font(.notch(size: 11))
             .foregroundStyle(Color.white.level(0.5))
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -32,8 +38,11 @@ struct TeamsTabView: View {
             .padding(.bottom, 4)
     }
 
+    private var isFolded: Bool { teams.state == .reading && teams.snapshot?.isListFolded == true }
+
     private var hintText: String {
-        switch teams.state {
+        if isFolded { return "Teams has its chat list folded." }
+        return switch teams.state {
         case .off: "Reading Teams is off (Settings › Chats › Teams)."
         case .noAccess: "Teams needs Accessibility access (Settings › Chats)."
         case .notFound, .reading:

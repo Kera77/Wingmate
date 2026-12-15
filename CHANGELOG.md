@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [1.66.0] - 2026-12-15
+
+Public release: modules in the middle of the pill, Teams notifications and badge, no stutter with Follow the notch, wider Tray tiles.
+
+### Added
+
+- Large Tray: a button beside Locations › Trash empties the Trash, the same as the Empty Trash toggle: the first click asks, the second empties (FT-57). User guide updated.
+- Modules in the pill (Settings › Appearance, pill on displays without a notch): the top row's modules stand in the middle of the resting pill. Swipe down on one, rest on it (when the notch opens on hover) or click it to open it; the icons swim out to their places in the top row, which appears once they are there (D-71…D-73). User guide updated.
+
+### Changed
+
+- Tray: pointing at a file never shows its name or path any more, in either view (FT-56). User guide updated.
+- Tray tiles: one click widens the file's tile so its whole name fits; nothing moves down (FT-58). User guide updated.
+- Settings in the notch close with a swipe up, like every module (N-70). User guide updated.
+- Follow the notch: the menu bar gradient starts further in, so less of the middle colour reaches out beside the notch (MB-31).
+
+### Fixed
+
+- Glass pill: its corners no longer turn lighter while switching Spaces (D-70).
+- The notch no longer stutters while opening with the menu bar gradient's Follow the notch on (MB-30).
+- Teams: the app's notifications show by default, and its badge counts unread chats even while Teams has its chat list folded; the Teams tab and Settings › Chats say so and can unfold it (MT-24, MT-25). User guide updated.
+
 ## [1.65.0] - 2026-12-15
 
 Public release: every open task in the tasks drop-down, a longer gradient from behind the notch, no movement on a Space switch without a notch.

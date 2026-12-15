@@ -74,11 +74,11 @@ extension NotchController {
     var hoverZone: CGRect {
         let geometry = model.geometry
         // A notification beside the notch in Wings mode opens only with a swipe down (spec PV-13).
-        guard notifications.peek != nil, !settings.noticesBeside else { return reachingDown(geometry.hoverZone) }
+        guard notifications.peek != nil, !settings.noticesBeside else { return reachingDown(geometry.hoverZone(of: model.rowRect)) }
         // The notification hangs under the row, as wide as it and moved with it (spec E-24b).
         let layout = collapsedRow().layout
         let peek = notifications.peekSize(in: geometry)
-        let row = layout.isEmpty ? 0 : layout.size(notch: geometry.notchSize, labelHeight: nil).width
+        let row = layout.isEmpty ? 0 : layout.size(notch: model.rowSize, labelHeight: nil).width
         let zone = geometry.keepOpenZone(for: CGSize(width: max(peek.width, row), height: peek.height))
         return reachingDown(zone.offsetBy(dx: layout.horizontalOffset, dy: 0))
     }
@@ -93,7 +93,8 @@ extension NotchController {
             return false
         }
         // Come straight from a badge or counter beside the notch: open only after a rest (spec N-24).
-        if arrivesFromSide() { return false }
+        // The pill's modules wait for a swipe or a rest by themselves (spec D-72).
+        if model.pillModules.isEmpty, arrivesFromSide() { return false }
         // A small notice beside the notch: hovering leaves it, a swipe up puts it away first (spec PV-47).
         if settings.noticesBeside && showsWingsPeek || isTrackBeside { return false }
         // A small notice under the notch: the Wings wait for the pointer to rest a moment (spec PV-71).
@@ -103,7 +104,7 @@ extension NotchController {
         if peeksWaitForSwipe { return false }
         // A notification in the wings opens only with a swipe down (spec PV-13).
         if settings.noticesBeside { return false }
-        let notch = model.geometry.notchRect
+        let notch = model.rowRect
         let inRowBeside = point.y >= notch.minY && !notch.insetBy(dx: -4, dy: 0).contains(point)
         return !inRowBeside
     }
@@ -116,7 +117,7 @@ extension NotchController {
     /// The pointer is on a badge, indicator or counter beside the closed notch, or its drop-down.
     private func isOnRowBeside(_ point: CGPoint) -> Bool {
         if model.hoveredBadge != nil || model.hoveredIndicator != nil { return true }
-        let notch = model.geometry.notchRect
+        let notch = model.rowRect
         // Far from the notch there is no row: no need to lay it out.
         guard isNearRow(point) else { return false }
         let row = collapsedRow().layout.rect(notchRect: notch, labelHeight: nil)

@@ -19,12 +19,14 @@ extension NotchController {
         hideStrip()
         setHoveredIndicator(nil)
         setHoveredBadge(nil)
-        guard waitsForOpeningSwipe else { return expand(preview: settings.hoverPreview, smart: true) }
+        let hasModules = pointedPillModule != nil
+        guard waitsForOpeningSwipe || hasModules else { return expand(preview: settings.hoverPreview, smart: true) }
         // The window takes the swipe; the timer notices the pointer leaving.
         panel.ignoresMouseEvents = false
         startHoverTimer()
-        guard !model.reveal.hintsOpening else { return }
-        prepareOpening()
+        if hasModules { pointAtPillModule(opensOnHover: !waitsForOpeningSwipe) }
+        guard !model.isExpanded, !model.reveal.hintsOpening else { return }
+        if !hasModules { prepareOpening() }
         withAnimation(NotchView.quickAnimation) { model.reveal.hintsOpening = true }
     }
 
@@ -39,10 +41,11 @@ extension NotchController {
     func settleOpeningHint() {
         if model.reveal.closedBySwipe, !openingSwipeZone.contains(NSEvent.mouseLocation) { model.reveal.closedBySwipe = false }
         if !model.isExpanded, !openingSwipeZone.contains(NSEvent.mouseLocation) { hideDial() }
-        guard model.reveal.hintsOpening else { return }
-        let stays = !model.isExpanded && !callIsShown && !model.isHiddenForMissionControl && waitsForOpeningSwipe
-            && openingSwipeZone.contains(NSEvent.mouseLocation)
+        guard model.reveal.hintsOpening else { return leavePillModules() }
+        let stays = !model.isExpanded && !callIsShown && !model.isHiddenForMissionControl
+            && (waitsForOpeningSwipe || pointedPillModule != nil) && openingSwipeZone.contains(NSEvent.mouseLocation)
         guard !stays else { return }
+        leavePillModules()
         withAnimation(NotchView.quickAnimation) { model.reveal.hintsOpening = false }
         guard !model.isExpanded, !callIsShown else { return }
         panel.ignoresMouseEvents = true
@@ -60,8 +63,13 @@ extension NotchController {
         // A late event shows the app was held back (spec N-38).
         let lag = ProcessInfo.processInfo.systemUptime - event.timestamp
         if lag > 0.1 { DiagnosticsLog.append("notch", "swipe open event came \(Int(lag * 1000)) ms late") }
-        openBySwipe(into: nil)
+        openDown()
         return true
+    }
+
+    /// A swipe down: the pill's module under the pointer, else the usual one (spec D-72).
+    func openDown() {
+        if let feature = pointedPillModule { openPillModule(feature) } else { openBySwipe(into: nil) }
     }
 
     func openBySwipe(into feature: FeatureID?) {
@@ -91,7 +99,9 @@ extension NotchController {
         guard !model.isExpanded, !AppleStyle.reducesMotion else { return }
         var still = Transaction()
         still.disablesAnimations = true
-        let start = Self.openingStart(pointer: NSEvent.mouseLocation, notch: model.geometry.notchRect, openWidth: model.openSize.width)
+        // The pill's modules fly out of its middle (spec D-73).
+        let start = !model.pillModules.isEmpty ? 0
+            : Self.openingStart(pointer: NSEvent.mouseLocation, notch: model.geometry.notchRect, openWidth: model.openSize.width)
         withTransaction(still) {
             model.reveal.opensAt = start
             model.reveal.opensFromNotch = true

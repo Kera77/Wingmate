@@ -8,7 +8,7 @@ extension NotchController {
         guard notices.notice == nil, !settings.noticesBeside,
               let index = items.firstIndex(where: { if case .tasks(let count) = $0 { !count.overdue.isEmpty } else { false } })
         else { return nil }
-        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].restingLabelHeight)
+        let area = layout.rect(notchRect: model.rowRect, labelHeight: items[index].restingLabelHeight)
             .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
         guard area.contains(NSEvent.mouseLocation), abs(event.scrollingDeltaY) >= abs(event.scrollingDeltaX) else { return nil }
         if isSwipeUp(event) {
@@ -27,7 +27,7 @@ extension NotchController {
     func handleMeetingCountdownScroll(_ event: NSEvent, items: [IndicatorItem], layout: IndicatorLayout) -> Bool? {
         guard let index = model.hoveredIndicator, items.indices.contains(index),
               case .meeting(let meeting, _) = items[index], meeting.id != calendar.announcement?.id else { return nil }
-        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
+        let area = layout.rect(notchRect: model.rowRect, labelHeight: items[index].labelHeight)
             .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
         guard area.contains(NSEvent.mouseLocation), abs(event.scrollingDeltaY) >= abs(event.scrollingDeltaX) else { return nil }
         if isSwipeUp(event) {
@@ -46,7 +46,7 @@ extension NotchController {
     func handleTaskListScroll(_ event: NSEvent, items: [IndicatorItem], layout: IndicatorLayout) -> Bool? {
         guard let index = model.hoveredIndicator, items.indices.contains(index),
               case .tasks(let count) = items[index], count.isSplit else { return nil }
-        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
+        let area = layout.rect(notchRect: model.rowRect, labelHeight: items[index].labelHeight)
             .insetBy(dx: 0, dy: -NotchGeometry.topEdgeTolerance)
         guard area.contains(NSEvent.mouseLocation) else { return nil }
         // Vertical scrolling stays with the list of tasks.
@@ -59,7 +59,7 @@ extension NotchController {
     /// the next, right the previous (spec MU-20); nil when the pointer is not on it.
     func handleMusicSwipe(_ event: NSEvent, items: [IndicatorItem], layout: IndicatorLayout) -> Bool? {
         guard let index = model.hoveredIndicator, items.indices.contains(index), case .music = items[index] else { return nil }
-        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
+        let area = layout.rect(notchRect: model.rowRect, labelHeight: items[index].labelHeight)
             .insetBy(dx: 0, dy: -NotchGeometry.topEdgeTolerance)
         guard area.contains(NSEvent.mouseLocation) else { return nil }
         return handleSidewaysSwipe(event) { direction in

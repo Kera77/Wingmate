@@ -52,6 +52,10 @@ struct AppearanceSettingsView: View {
                 // The resting pill raised off the menu bar, or flat as before (spec D-69).
                 Toggle("Raised pill", isOn: Bindable(DisplayLook.shared).raisedPill)
                     .disabled(settings.externalStyle != .pill)
+                // The top row's modules in the pill's empty middle (spec D-71).
+                Toggle("Modules in the pill", isOn: Bindable(DisplayLook.shared).pillModules)
+                    .disabled(settings.externalStyle != .pill || settings.hoverPreview)
+                    .help("Point at a module in the pill and swipe down, or rest on it when the notch opens on hover")
             } footer: {
                 Text(designNote)
                     .font(.caption)
@@ -135,6 +139,7 @@ struct AppearanceSettingsView: View {
             + "from the glass with a sharp line. What drops down or unfolds from the closed notch has the design "
             + "too. With Liquid glass, what stands beside the notch is glass as well."
         note += " Glass pill: with Liquid glass on an external display, the resting pill is clear glass like the menu bar."
+        note += " Modules in the pill: the top row's modules in its middle; swipe down on one, or rest on it, to open it."
         note += " Crisp look (trial): a stronger blur, lighter grey fills, brighter text."
         if #unavailable(macOS 26.0) { note += " Liquid glass needs macOS 26; here a dark blur is used instead." }
         return note

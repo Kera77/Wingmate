@@ -138,11 +138,13 @@ extension NotchView {
         )
     }
 
+    private var pillRadius: CGFloat { (size.height - pillTrim) / 2 }
+
     private var baseShape: UnevenRoundedRectangle {
         if isPill {
             // A capsule only at rest; anything dropping down or open has the notch's own corners,
             // the top ones as round as the bottom ones (spec D-7, D-23).
-            let radius = isCapsule || isRestingPill ? (size.height - pillTrim) / 2 : cornerRadius
+            let radius = isCapsule || isRestingPill ? pillRadius : cornerRadius
             return UnevenRoundedRectangle(
                 topLeadingRadius: radius, bottomLeadingRadius: radius, bottomTrailingRadius: radius, topTrailingRadius: radius,
                 style: .continuous
@@ -189,7 +191,7 @@ extension NotchView {
             topRow: designTopRow,
             glassTint: wallpaperTone.tint(for: geometry.screenFrame),
             glassAccent: settings.glassAccent, accentStrength: settings.glassAccentStrength, refined: true,
-            isPeek: isPeekDesign
+            isPeek: isPeekDesign, pillRadius: isPill && isRestingPill ? pillRadius : nil
         )
     }
 
@@ -210,7 +212,7 @@ extension NotchView {
     var size: CGSize {
         if model.isExpanded { return model.openSize }
         // The opening starts from the hardware notch itself (spec N-43).
-        return model.reveal.opensFromNotch ? geometry.notchSize : hinted(collapsedSize)
+        return model.reveal.opensFromNotch ? model.rowSize : hinted(collapsedSize)
     }
 }
 

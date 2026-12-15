@@ -53,21 +53,6 @@ struct MenuBarTintStyle: Codable, Equatable, Sendable {
     /// Center gradient following the notch (spec MB-24).
     var isFollowingNotch: Bool { kind == .gradient && direction == .center && followsNotch == true }
 
-    /// Following the notch: the middle colour in the middle of the notch's `band` (0…1 of the strip), halfway
-    /// to the outer ones at its edges; those are full where the plain Center gradient has them (spec MB-29).
-    func notchStops(dark isDark: Bool, band: ClosedRange<Double>) -> [Gradient.Stop] {
-        let hexes = colors(dark: isDark)
-        guard hexes.count == 3 else { return stops(dark: isDark) }
-        let colors = hexes.map(TintColor.color)
-        return [
-            .init(color: colors[0], location: 0), .init(color: colors[0], location: min(startLocation, band.lowerBound)),
-            .init(color: TintColor.color(TintColor.halfway(hexes[0], hexes[1])), location: band.lowerBound),
-            .init(color: colors[1], location: (band.lowerBound + band.upperBound) / 2),
-            .init(color: TintColor.color(TintColor.halfway(hexes[1], hexes[2])), location: band.upperBound),
-            .init(color: colors[2], location: max(endLocation, band.upperBound)), .init(color: colors[2], location: 1)
-        ]
-    }
-
     /// The colour Liquid glass takes: the menu bar's colours mixed, its blacks left out; nil when the
     /// menu bar is not coloured, all black, or the switch is off (spec MB-25, MB-26).
     func glassColor(dark isDark: Bool) -> NSColor? {
@@ -326,13 +311,18 @@ final class MenuBarTintService {
     /// The notch's width, for displays without one and the preview (spec MB-24).
     private(set) var notchWidth: CGFloat = 200
     /// Each display's closed or open notch as it is drawn now, in the strip's coordinates, by the
-    /// display's frame (spec MB-28).
-    private var notchBands: [String: ClosedRange<CGFloat>] = [:]
+    /// display's frame (spec MB-28). Not observed: it changes on every frame of an opening (spec MB-30).
+    @ObservationIgnored private var notchBands: [String: ClosedRange<CGFloat>] = [:]
+
+    /// The strips that follow the notch.
+    @ObservationIgnored let gradients = NSHashTable<NotchGradientView>.weakObjects()
 
     /// The notch grew or shrank on a display; nil: no notch there any more (spec MB-28).
     func setNotchBand(_ band: ClosedRange<CGFloat>?, screen: CGRect) {
         let key = NSStringFromRect(screen)
-        if notchBands[key] != band { notchBands[key] = band }
+        guard notchBands[key] != band else { return }
+        notchBands[key] = band
+        gradients.allObjects.forEach { $0.follow(screen: screen) }
     }
 
     func notchBand(screen: CGRect?) -> ClosedRange<CGFloat>? {

@@ -32,7 +32,7 @@ extension NotchView {
         var row = NotchIndicatorView(
             items: indicatorItems,
             leadTime: calendar.leadTime,
-            notchSize: geometry.notchSize,
+            notchSize: model.rowSize,
             hoveredIndex: hoveredIndex,
             badges: badgeFit.shown,
             hiddenBadges: badgeFit.hidden,

@@ -18,6 +18,8 @@ final class TeamsService {
     private(set) var snapshot: TeamsSnapshot?
     /// The Teams tab found behind another one, to move to a window of its own (spec MT-13).
     var backgroundTab: TeamsTabs.Tab?
+    /// When the Teams app was last left: later notifications are unread (spec MT-24).
+    var lastInFront = Date.distantPast
     /// The web Teams was readable at least once since launch: its tab is shown (spec MT-3).
     private(set) var wasSeen = false
     /// When the meeting was first seen (spec MT-6).
@@ -79,6 +81,7 @@ final class TeamsService {
         self.hud = hud
         mic.onSpeech = { [weak self] in self?.spokeWhileMuted() }
         hotkey.register(muteShortcut)
+        watchTeamsInFront()
         restart()
     }
 
@@ -127,7 +130,7 @@ final class TeamsService {
         if let read {
             backgroundTab = nil
             wasSeen = true
-            setState(.reading, detail: read.browser)
+            setState(.reading, detail: read.browser + (read.isListFolded ? ", chat list folded" : ""))
         } else {
             setState(.notFound, detail: why)
         }

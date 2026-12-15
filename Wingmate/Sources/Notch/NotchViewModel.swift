@@ -59,6 +59,8 @@ final class NotchViewModel {
     var moduleChoice: ModuleChoice?
     /// The settings keep the panel open until the next click outside it (spec C-6).
     @ObservationIgnored var holdsForSettings = false
+    /// The pill's module under the pointer, and since when (spec D-72).
+    var pointedModule: (feature: FeatureID, since: Date)?
     /// A click into a reply or text field keeps the panel open when the pointer leaves, until
     /// the next click outside it (spec E-21); the lock (isPinned) stays until it is released.
     @ObservationIgnored var holdsForTyping = false
@@ -286,6 +288,7 @@ final class NotchViewModel {
         if expanded, isShowingStrip { isShowingStrip = false }
         if !expanded, isPinned { isPinned = false }
         if !expanded, isPreview { isPreview = false }
+        flyPillModules(expanded && presented.isEmpty)
         isExpanded = expanded
         updateLarge()
     }

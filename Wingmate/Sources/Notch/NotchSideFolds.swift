@@ -143,7 +143,7 @@ extension NotchController {
     func applyMenuBar(_ snapshot: MenuBarSnapshot) {
         let screens = NSScreen.screens.map(\.frame)
         let primaryMaxY = NSScreen.screens.first?.frame.maxY ?? model.geometry.screenFrame.maxY
-        let notch = model.geometry.notchRect
+        let notch = model.rowRect
         let edge = MenuBarSpace.occupiedEdge(
             on: model.geometry.screenFrame, screens: screens, primaryMaxY: primaryMaxY, notchMinX: notch.minX, snapshot: snapshot
         )
@@ -162,7 +162,7 @@ extension NotchController {
     /// the line (spec B-18). - Returns: true if a side just opened.
     func unfoldSideIfNeeded(at point: CGPoint, layout: IndicatorLayout, inRow: Bool) -> Bool {
         guard inRow else { return false }
-        let notch = model.geometry.notchRect
+        let notch = model.rowRect
         let reach: CGFloat = 4
         if layout.folds.left, ((notch.minX - layout.leftWidth - reach)...notch.minX).contains(point.x) {
             withAnimation(Self.animation) { model.setBadgesUnfolded(true) }

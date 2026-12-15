@@ -67,20 +67,6 @@ struct GlassFill<S: Shape>: View {
     }
 }
 
-/// Blurs what is behind the window: the desktop and other apps (spec D-13b).
-struct BehindWindowBlur: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .hudWindow
-        view.blendingMode = .behindWindow
-        view.state = .active
-        view.appearance = NSAppearance(named: .darkAqua)
-        return view
-    }
-
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
-}
-
 /// Which part of the design a window draws. The glass sits in a window of its own that never
 /// takes the keyboard: the system draws glass darker, nearly black, in a window that has it
 /// (spec D-6).
@@ -115,6 +101,8 @@ struct DesignBackground<S: Shape>: View {
     var refined = false
     /// A small notice hanging under the closed notch: its black top fades sooner (spec D-25).
     var isPeek = false
+    /// The resting pill's corner radius, for the blur's own mask (spec D-70); nil for any other shape.
+    var pillRadius: CGFloat?
     /// The trial crisp look (spec D-18), read here so the panel follows the switch at once.
     @AppStorage(AppleStyle.crispKey) private var crisp = true
     /// The notch's own accent colour, "#RRGGBB"; empty: the system's (spec D-17g).
@@ -181,7 +169,7 @@ struct DesignBackground<S: Shape>: View {
                 // A see-through black panel blurs what is behind it, the blur fading with the
                 // opacity so the background shows through; under the glass it makes the
                 // system's glass blur stronger (spec D-13b, D-13c).
-                BehindWindowBlur()
+                BehindWindowBlur(cornerRadius: pillRadius)
                     .clipShape(shape)
                     .opacity(Self.blurOpacity(glass: glass, isOpen: isOpen, openOpacity: openOpacity, crisp: crisp))
                 // Both glass designs keep the regular, lighter glass of Black to glass: deepened, it

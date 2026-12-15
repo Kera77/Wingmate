@@ -46,6 +46,26 @@ final class NotchUITests: WingmateUITestCase {
         }
     }
 
+    /// One click on the large Tray's bin only asks (spec FT-57); never a second one here: it empties the real Trash.
+    func testEmptyTrashAsksFirst() {
+        launch(["-trayLarge", "YES"])
+        send("open:tray")
+        let button = element("tray.emptyTrash")
+        expect(button, "no Empty Trash button beside the Trash")
+        button.click()
+        let asking = NSPredicate(format: "label == %@", "Click again to empty")
+        wait(for: [expectation(for: asking, evaluatedWith: button)], timeout: 2)
+    }
+
+    /// The top row's modules stand in the pill, and a click there opens one (spec D-71, D-72).
+    func testPillShowsTheModules() {
+        launch(["-WingmateDevExternal", "YES", "-externalStyle", "pill", "-pillModules", "YES"])
+        let icon = element("pill.calendar")
+        expect(icon, "no calendar icon in the pill")
+        icon.click()
+        expect(element("module.calendar"), "the calendar did not open from the pill")
+    }
+
     /// Drags the open panel's bottom right corner (spec RS-1): the module page sits 20 pt in from the
     /// panel's sides and 12 pt above its bottom (NotchView+Pages).
     private func resize(_ module: XCUIElement, by offset: CGVector) {

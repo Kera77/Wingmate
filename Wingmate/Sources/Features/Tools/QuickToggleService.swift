@@ -120,6 +120,8 @@ final class QuickToggleService {
         notes[.emptyTrash] = nil
         Task {
             _ = await AppleScriptRunner.run(Self.emptyTrashScript, log: "tools", what: "empty trash") { _ in true }
+            // The large Tray may be showing the Trash, which it cannot watch without Full Disk Access (spec FT-57).
+            TrayBrowser.shared.reload()
         }
         return true
     }

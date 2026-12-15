@@ -110,10 +110,16 @@ enum TintColor {
         return String(format: "#%02X%02X%02X", byte(red), byte(green), byte(blue))
     }
 
-    /// The even mix of two colours; the second when either is not a colour.
-    static func halfway(_ first: String, _ second: String) -> String {
+    /// The first colour with a `share` of the second; the second when either is not a colour.
+    static func mixed(_ first: String, _ second: String, share: Double) -> String {
         guard let one = rgb(first), let two = rgb(second) else { return second }
-        return hex(red: (one.red + two.red) / 2, green: (one.green + two.green) / 2, blue: (one.blue + two.blue) / 2)
+        let mix = { (start: Double, end: Double) in start + (end - start) * share }
+        return hex(red: mix(one.red, two.red), green: mix(one.green, two.green), blue: mix(one.blue, two.blue))
+    }
+
+    static func cgColor(_ hex: String) -> CGColor {
+        guard let rgb = rgb(hex) else { return .clear }
+        return CGColor(srgbRed: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
     }
 
     static func color(_ hex: String) -> Color {

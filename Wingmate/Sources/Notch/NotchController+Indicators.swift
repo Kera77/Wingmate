@@ -74,13 +74,13 @@ extension NotchController {
         if notifications.peek != nil {
             // Over a notification the row stays clickable, but no details drop down (spec E-24).
             setHoveredIndicator(nil)
-            setHoveredBadge(layout.badge(at: point, notchRect: geometry.notchRect).map { shownBadges[$0].id })
+            setHoveredBadge(layout.badge(at: point, notchRect: model.rowRect).map { shownBadges[$0].id })
             return
         }
         if unfoldBadgesIfNeeded(at: point, layout: layout, hidden: fit.hidden) { return }
         // A badge being clicked or dragged stays the hovered one.
         if model.hoveredBadge != nil, NSEvent.pressedMouseButtons != 0 { return }
-        let badge = layout.badge(at: point, notchRect: geometry.notchRect).map { shownBadges[$0].id }
+        let badge = layout.badge(at: point, notchRect: model.rowRect).map { shownBadges[$0].id }
         if badge == nil, isOnBadgeList(at: point, layout: layout, shown: shownBadges) {
             setHoveredIndicator(nil)
             return
@@ -106,7 +106,7 @@ extension NotchController {
     private func hoverIndicator(at point: CGPoint, items: [IndicatorItem], layout: IndicatorLayout) {
         let geometry = model.geometry
         if suppressIndicatorHover {
-            let area = layout.rect(notchRect: geometry.notchRect, labelHeight: IndicatorLayout.labelHeight)
+            let area = layout.rect(notchRect: model.rowRect, labelHeight: IndicatorLayout.labelHeight)
                 .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
             if area.contains(point) {
                 setHoveredIndicator(nil)
@@ -114,7 +114,7 @@ extension NotchController {
             }
             suppressIndicatorHover = false
         }
-        if let slot = layout.slot(at: point, notchRect: geometry.notchRect) {
+        if let slot = layout.slot(at: point, notchRect: model.rowRect) {
             guard settlesOn("i\(slot)") else { return }
             if case .cleaner = items[slot] { return openCleanerFromIndicator() }
             // The cover and the stats open their module (spec MU-2, SY-7).
@@ -170,7 +170,7 @@ extension NotchController {
     private func isOnBadgeList(at point: CGPoint, layout: IndicatorLayout, shown: [BadgeItem]) -> Bool {
         guard let current = shown.first(where: { $0.id == model.shownBadge }) else { return false }
         let height = IndicatorLayout.badgeDropdownHeight(rows: notifications.badgeListRows(for: current, beeper: beeper))
-        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: height)
+        let area = layout.rect(notchRect: model.rowRect, labelHeight: height)
             .insetBy(dx: 0, dy: -NotchGeometry.topEdgeTolerance)
         return area.contains(point)
     }
@@ -194,7 +194,7 @@ extension NotchController {
         guard let index = hovered ?? announced ?? popup ?? overdue else { return nil }
         let height = hovered == nil || model.shownIndicator == nil
             ? items[index].restingLabelHeight : max(items[index].labelHeight, model.heldLabelHeight ?? 0)
-        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: height)
+        let area = layout.rect(notchRect: model.rowRect, labelHeight: height)
             .insetBy(dx: 0, dy: -NotchGeometry.topEdgeTolerance)
         return area.contains(point) ? index : nil
     }
@@ -231,7 +231,7 @@ extension NotchController {
     /// pointer leaves the row left of the notch (spec B-8).
     /// - Returns: true if the badges just unfolded (the layout changes with it).
     func unfoldBadgesIfNeeded(at point: CGPoint, layout: IndicatorLayout, hidden: Int) -> Bool {
-        let notch = model.geometry.notchRect
+        let notch = model.rowRect
         let inRow = point.y >= notch.minY && point.y <= notch.maxY + NotchGeometry.topEdgeTolerance
         if unfoldSideIfNeeded(at: point, layout: layout, inRow: inRow) { return true }
         if hidden > 0, inRow, let chip = layout.overflowRange(notchRect: notch), chip.contains(point.x) {
@@ -302,7 +302,7 @@ extension NotchController {
             // No announcement: the notice is what is written under the notch.
             return handleNoticeScroll(event, layout: layout)
         }
-        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[announced].labelHeight)
+        let area = layout.rect(notchRect: model.rowRect, labelHeight: items[announced].labelHeight)
             .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
         guard area.contains(NSEvent.mouseLocation) else { return false }
         if isSwipeUp(event) {

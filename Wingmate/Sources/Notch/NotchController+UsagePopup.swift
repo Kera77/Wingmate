@@ -8,7 +8,7 @@ extension NotchController {
         guard notices.sessions.popupShown, notices.notice == nil,
               let index = items.firstIndex(where: { if case .sessions = $0 { true } else { false } })
         else { return nil }
-        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
+        let area = layout.rect(notchRect: model.rowRect, labelHeight: items[index].labelHeight)
             .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
         guard area.contains(NSEvent.mouseLocation) else { return nil }
         if isSwipeUp(event) {
@@ -32,7 +32,7 @@ extension NotchController {
               case .sessions(let sessions, _, _, _, let focus) = items[index] else { return nil }
         let shown = IndicatorItem.focused(sessions, on: focus)
         guard let session = shown.first(where: { $0.id == SessionRowHover.id }) ?? shown.first else { return nil }
-        let area = layout.rect(notchRect: model.geometry.notchRect, labelHeight: items[index].labelHeight)
+        let area = layout.rect(notchRect: model.rowRect, labelHeight: items[index].labelHeight)
             .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
         guard area.contains(NSEvent.mouseLocation) else { return nil }
         if isSwipeUp(event) {
@@ -54,7 +54,7 @@ extension NotchController {
     /// Each project's ring drops down its own sessions only (spec CL-37, CL-40).
     func sessionRingProject(at point: CGPoint, slot: Int, items: [IndicatorItem], layout: IndicatorLayout) -> String? {
         guard case .sessions(let sessions, _, _, _, _) = items[slot] else { return nil }
-        let start = layout.center(of: slot, notchRect: model.geometry.notchRect) - layout.slotWidths[slot] * layout.scale / 2
+        let start = layout.center(of: slot, notchRect: model.rowRect) - layout.slotWidths[slot] * layout.scale / 2
         guard IndicatorItem.projects(sessions).count > 1 else { return nil }
         return IndicatorItem.project(
             atRingOffset: (point.x - start) / layout.scale, in: sessions, joined: IndicatorItem.sessionsJoinedToUsage(items) == slot
