@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.65.0] - 2026-12-15
+
+Public release: every open task in the tasks drop-down, a longer gradient from behind the notch, no movement on a Space switch without a notch.
+
 ### Changed
 
 - The tasks counter's drop-down lists every open task, not only today's: the nearest due first, the undated last; its header says "2 due today · 7 open". The counter's number is unchanged (R-49). User guide updated.
