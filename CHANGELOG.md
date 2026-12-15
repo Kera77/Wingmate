@@ -9,6 +9,7 @@
 ### Fixed
 
 - Glass pill: the corners on one side no longer turn lighter while switching Spaces; its edges always stand on whole pixels (D-74).
+- Window switcher and module switcher: the highlighted entry stays sharp after it grows, both its text and its picture (AS-31).
 
 ## [1.66.0] - 2026-12-15
 

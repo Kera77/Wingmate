@@ -20,6 +20,7 @@ struct ModuleSwitcherView: View {
             HStack(spacing: SwitcherLayout.spacing) {
                 ForEach(Array(switcher.items.enumerated()), id: \.element) { index, feature in
                     entry(feature, isSelected: index == switcher.selection)
+                        .growing(index == switcher.selection, tile: tile)
                         .frame(width: tile.width, height: tile.height)
                         .contentShape(Rectangle())
                         .onHover { if $0 { switcher.choose(index) } }
@@ -35,14 +36,16 @@ struct ModuleSwitcherView: View {
 
     private func entry(_ feature: FeatureID, isSelected: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: AppleStyle.corner(12) * scale, style: .continuous)
+        let side = SwitcherLayout.grown((60 * scale).whole, isSelected)
+        let growth = SwitcherLayout.textGrowth(isSelected)
         return VStack(spacing: 4) {
             Image(symbol: feature.symbolName)
-                .font(.system(size: 26 * scale, weight: .medium))
+                .font(.system(size: 26 * scale * growth, weight: .medium))
                 .foregroundStyle(.white)
-                .frame(width: (60 * scale).whole, height: (60 * scale).whole)
+                .frame(width: side, height: side)
                 .background(Circle().fill(Color.white.level(0.1)))
             Text(feature.title)
-                .font(.notch(size: 10, weight: .medium))
+                .font(.notch(size: 10 * growth, weight: .medium))
                 .foregroundStyle(.white)
                 .lineLimit(1)
         }
@@ -54,7 +57,6 @@ struct ModuleSwitcherView: View {
                     .matchedGeometryEffect(id: "selection", in: highlight)
             }
         }
-        .scaleEffect(isSelected ? 1.05 : 1)
     }
 }
 
