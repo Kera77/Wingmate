@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.67.0] - 2026-12-15
+
+Public release: the playing song in a capsule at the left end, modules in the pill step forward under the pointer, steadier gradient with Follow the notch, sharp switchers.
+
 ### Changed
 
 - Modules in the pill: at rest they are fainter and a little smaller than what stands at the pill's ends; pointing at them swaps the two in 0.18 s. The pointed icon is white without a round background, its neighbours a little brighter than the rest (D-75). User guide updated.
