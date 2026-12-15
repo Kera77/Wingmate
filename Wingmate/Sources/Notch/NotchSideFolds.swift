@@ -24,10 +24,28 @@ struct SideFolds: Equatable {
 }
 
 extension IndicatorLayout {
+    /// Outside the leftmost item.
+    var startPadding: CGFloat { musicSlot == nil ? Self.padding : musicGap }
+
+    /// From the row's left end to the "+" or the first badge, after the music (spec MU-22).
+    private var badgesStart: CGFloat {
+        startPadding + (musicSlot == nil ? 0 : Self.ringSlotWidth + Self.badgeSpacing)
+    }
+
+    /// Badges or icons stand beside the pill's modules; the music alone needs no line (spec D-71, MU-22).
+    var hasLeftLine: Bool { !folds.left && (!badgeWidths.isEmpty || overflowWidth > 0 || !iconSlots.isEmpty) }
+
+    /// The music's hover zone, from the row's left end to halfway to its neighbour (spec MU-22).
+    func musicRange(notchRect: CGRect) -> ClosedRange<CGFloat>? {
+        guard musicSlot != nil, !folds.left else { return nil }
+        let start = notchRect.minX - leftWidth
+        return start...(start + (startPadding + Self.ringSlotWidth + Self.badgeSpacing / 2) * scale)
+    }
+
     /// Horizontal extent of app badge `index` (0 = leftmost).
     func badgeRange(_ index: Int, notchRect: CGRect) -> ClosedRange<CGFloat> {
         let before = badgeWidths.prefix(index).reduce(0, +) + CGFloat(index) * Self.badgeSpacing
-        let start = notchRect.minX - leftWidth + (Self.padding + overflowSpan + before) * scale
+        let start = notchRect.minX - leftWidth + (badgesStart + overflowSpan + before) * scale
         return start...(start + badgeWidths[index] * scale)
     }
 
@@ -46,7 +64,7 @@ extension IndicatorLayout {
     /// Horizontal extent of the "+", if there is one.
     func overflowRange(notchRect: CGRect) -> ClosedRange<CGFloat>? {
         guard overflowWidth > 0, !folds.left else { return nil }
-        let start = notchRect.minX - leftWidth + Self.padding * scale
+        let start = notchRect.minX - leftWidth + badgesStart * scale
         return start...(start + overflowWidth * scale)
     }
 
@@ -116,6 +134,7 @@ extension NotchViewModel {
     func foldedLayout(items: [IndicatorItem], fit: BadgeFit) -> IndicatorLayout {
         var layout = IndicatorLayout(items: items, badges: fit.shown, overflow: fit.hidden > 0, hidesIcons: fit.hidesIcons)
         layout.endPadding = endPadding(items: items)
+        layout.musicGap = roundEndGap
         layout.scale = geometry.indicatorScale
         layout.folds = SideFolds.make(
             layout: layout, leftRoom: badgeRoom, rightRoom: rightRoom, leftUnfolded: badgesUnfolded,
@@ -127,10 +146,14 @@ extension NotchViewModel {
     /// A rounded notch's or a pill's end hugs the sessions' half circle (spec CL-59) or a meeting's
     /// countdown (spec K-42), both round ends; otherwise the usual margin.
     func endPadding(items: [IndicatorItem]) -> CGFloat {
+        items.last { $0.slotWidth > 0 }?.endsRound == true ? roundEndGap : IndicatorLayout.padding
+    }
+
+    /// The gap between a round notch end and a round item in it, as above and below it; the usual
+    /// margin at a square end (spec CL-59, MU-22).
+    var roundEndGap: CGFloat {
         let isPill = settings.externalStyle == .pill && !geometry.hasPhysicalNotch
-        guard settings.roundedNotch || isPill, items.last(where: { $0.slotWidth > 0 })?.endsRound == true else {
-            return IndicatorLayout.padding
-        }
+        guard settings.roundedNotch || isPill else { return IndicatorLayout.padding }
         let row = geometry.notchSize.height / geometry.indicatorScale - (isPill ? 2 * NotchView.pillGap : 0)
         return max(((row - NotchView.ringDiameter(isPill: isPill, notchHeight: geometry.notchSize.height)) / 2).rounded(), 1)
     }

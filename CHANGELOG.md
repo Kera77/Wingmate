@@ -5,6 +5,7 @@
 ### Changed
 
 - Modules in the pill: at rest they are fainter and a little smaller than what stands at the pill's ends; pointing at them swaps the two in 0.18 s. The pointed icon is white without a round background, its neighbours a little brighter than the rest (D-75). User guide updated.
+- The playing song stands at the far left end beside the closed notch, after the app badges, in a capsule the size and shape of the AI usage's: the cover inside, the outline fills as the song plays. At a round end it follows the curve as the deploy does on the right. No thin line between the badges and the icons any more (MU-22). User guide and the Music tip updated.
 - Follow the notch: the menu bar gradient reaches the outer colours 300 points from the notch's edges, the same with the notch empty, with icons or open (MB-32). User guide updated.
 
 ### Fixed

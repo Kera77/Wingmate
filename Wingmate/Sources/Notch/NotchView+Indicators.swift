@@ -62,7 +62,7 @@ extension NotchView {
         (row.folds, row.isBehindModules) = (sideFolds, model.pointedModule != nil)
         row.scale = geometry.indicatorScale
         row.ringDiameter = Self.ringDiameter(isPill: isPill, notchHeight: geometry.notchSize.height)
-        row.endPadding = model.endPadding(items: indicatorItems)
+        (row.endPadding, row.musicGap) = (model.endPadding(items: indicatorItems), model.roundEndGap)
         row.stopRecording = { screenshots.stopRecording() }
         row.recordingHovered = isRecordingHovered
         row.showsNoticeTask = notices.taskRowsHeight > 0 && !settings.noticesBeside

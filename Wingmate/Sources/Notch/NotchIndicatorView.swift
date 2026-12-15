@@ -76,6 +76,7 @@ struct NotchIndicatorView: View {
     /// The usage ring's size: smaller in a pill, so it stays inside it (spec D-31).
     var ringDiameter: CGFloat = LevelRing.size
     var endPadding = IndicatorLayout.padding
+    var musicGap = IndicatorLayout.padding
     @Environment(\.displayScale) private var displayScale
 
     static let lineWidth: CGFloat = 2
@@ -89,6 +90,7 @@ struct NotchIndicatorView: View {
         var layout = IndicatorLayout(items: items, badges: badges, overflow: hiddenBadges > 0, hidesIcons: hidesIcons)
         layout.folds = folds
         layout.endPadding = endPadding
+        layout.musicGap = musicGap
         return layout
     }
 
@@ -151,31 +153,29 @@ struct NotchIndicatorView: View {
 
     // MARK: - Row
 
-    /// From the left: the app badges, a thin line, then the icons (spec B-4).
+    /// From the left: the music, the app badges, then the icons (spec B-4, MU-22).
     @ViewBuilder
     private func leftSide(now: Date) -> some View {
         if folds.left {
             FoldHint().frame(width: layout.baseLeftWidth)
         } else if layout.baseLeftWidth > 0 {
-            HStack(spacing: 0) {
-                if hiddenBadges > 0 {
-                    OverflowChip(count: hiddenBadges)
-                    if !badges.isEmpty { Color.clear.frame(width: IndicatorLayout.badgeSpacing) }
+            HStack(spacing: IndicatorLayout.badgeSpacing) {
+                if let slot = layout.musicSlot, let music, case .music(let glance) = items[slot] {
+                    MusicCoverCapsule(service: music, glance: glance)
+                        .frame(width: IndicatorLayout.ringSlotWidth)
+                        .hoverLook(hoveredIndex, is: slot, grows: false)
                 }
+                if hiddenBadges > 0 { OverflowChip(count: hiddenBadges) }
                 if !badges.isEmpty {
                     NotchBadgesView(
                         badges: badges, hoveredID: hoveredBadge, now: now, open: openBadge,
                         showNotifications: showBadgeNotifications, move: moveBadge
                     )
                 }
-                if !badges.isEmpty || hiddenBadges > 0, !layout.iconSlots.isEmpty {
-                    Rectangle()
-                        .fill(Color.white.level(0.22))
-                        .frame(width: 1, height: 12)
-                        .frame(width: IndicatorLayout.separatorWidth)
-                }
                 if !layout.iconSlots.isEmpty { icons(now: now) }
             }
+            .padding(.leading, layout.startPadding)
+            .padding(.trailing, IndicatorLayout.padding)
             .frame(width: layout.baseLeftWidth)
         }
     }
@@ -209,14 +209,11 @@ struct NotchIndicatorView: View {
         case .working:
             // Always white (spec CL-6).
             BrandGlyphView(glyph: .claude, size: 16)
-        case .music(let glance):
-            // Next to the notch on the left (spec MU-2).
-            if let music { MusicCoverRing(service: music, glance: glance) }
         case .recording(let state):
             // Left of the notch, as wide as its time and sound icons (spec SH-5c, SH-38).
             RecordingSlot(since: state.since, sound: state.sound, now: now, isHovered: recordingHovered, stop: stopRecording)
-        case .tasks, .stats, .tools, .teams, .cleaner, .focus, .watch:
-            // Only on the right (spec R-10, SY-7, TM-3, MT-6, TT-13).
+        case .music, .tasks, .stats, .tools, .teams, .cleaner, .focus, .watch:
+            // At the far left (spec MU-22), or only on the right (spec R-10, SY-7, TM-3, MT-6, TT-13).
             EmptyView()
         }
     }
@@ -252,7 +249,7 @@ struct NotchIndicatorView: View {
         case .tools, .teams, .cleaner, .focus, .watch:
             controlsCapsule(item, now: now)
         case .music, .recording:
-            // Left of the notch (spec MU-2, SH-5c).
+            // Left of the notch (spec MU-22, SH-5c).
             EmptyView()
         }
     }

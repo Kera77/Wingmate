@@ -378,13 +378,16 @@ extension IndicatorItem {
 }
 
 extension IndicatorItem {
+    /// The music, at the far left (spec MU-22).
+    static func musicSlot(for items: [IndicatorItem]) -> Int? {
+        items.firstIndex { if case .music = $0 { true } else { false } }
+    }
+
     /// The slot of each icon left of the notch, from the notch outwards.
     static func iconSlots(for items: [IndicatorItem]) -> [Int] {
         var slots: [Int] = []
         // The recording's dot and time right next to the notch (spec SH-5c).
         if let recording = items.firstIndex(where: \.isRecording) { slots.append(recording) }
-        // The cover sits next to the notch (spec MU-2).
-        if let music = items.firstIndex(where: { if case .music = $0 { true } else { false } }) { slots.append(music) }
         // No meeting or working Claude icon: their capsules on the right are enough (spec K-41).
         // Every low device has its own icon.
         slots += items.indices.filter { items[$0].isBattery }

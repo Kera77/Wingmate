@@ -50,8 +50,8 @@ numbers. A test checks this.
   AI usage pill with the Claude Code session's state always at the far end. It never covers the
   menu bar: if a side does not fit, only a short white line stands beside the notch; move the pointer
   onto it and that side opens.
-- Left of the notch stand only the current song's cover, a screen recording's dot and time, low
-  batteries and the app badges; meetings and Claude's work show only on the right.
+- Left of the notch stand only a screen recording's dot and time, low batteries, the app badges and,
+  always at the far left end, the current song's cover in a capsule like the AI usage's; meetings and Claude's work show only on the right.
 - When the app badges do not fit left of the notch, the icons there (song, batteries…) step aside for
   them; if they still do not fit, the badges nearest the notch stay and the rest wait behind "‹ +N".
   Hover it to see everything.
@@ -72,7 +72,8 @@ numbers. A test checks this.
   glass with its soft rim instead of black. The resting pill looks raised a little off the menu bar, with the
   same soft rim as an open module and a faint shadow under it; turn Raised pill off for the flat pill.
   Modules in the pill (off by default, not with Wings) puts the top row's modules in the middle of the resting
-  pill, with a thin line between them and what stands at its ends. At rest they are fainter than the two ends; point at
+  pill, with a thin line between them and what stands at its ends (none beside the current song
+  alone). At rest they are fainter than the two ends; point at
   them and they come forward, the one under the pointer white, while the ends step back. Point at one and swipe down to open it; if
   the notch opens on hover, rest on it for a moment. A click opens it too.
 - Haptic feedback on the trackpad can be turned off in Settings › General. The trackpad only taps
@@ -542,7 +543,8 @@ tile (macOS 14.2 or later) opens only the Mixer of the Music module in the notch
 Controls what plays: Spotify, Apple Music, a browser or any other player the Mac shows in its Now
 Playing controls. Play, skip, the progress bar and the Mac's sound output work with every player;
 shuffle, repeat and the volume slider only with Spotify; the volume changes as you drag. The current
-track also shows beside the closed notch, its cover with a ring for how far the song is; the eye menu
+track also shows at the far left end beside the closed notch: its cover in a capsule the size of the AI
+usage's, whose outline fills as the song plays; the eye menu
 hides the cover while paused. When the track changes, its name shows for a moment, then folds back
 into the notch before the notch's usual look opens again; swipe up on it with two fingers to hide it
 at once. New track in Settings › Modules › Music sets where that name shows: Pop up (under the notch),

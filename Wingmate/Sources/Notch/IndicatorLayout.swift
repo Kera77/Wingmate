@@ -92,7 +92,7 @@ enum IndicatorItem: Identifiable, Equatable {
         case .battery(let device, let unfolded):
             IndicatorLayout.batterySlotWidth + (unfolded ? IndicatorLayout.batteryUnfoldWidth(for: device) : 0)
         case .tasks(let count): count.count > 9 ? IndicatorLayout.tasksSlotWidth + 7 : IndicatorLayout.tasksSlotWidth
-        // Only on the left, next to the notch (spec MU-2).
+        // Only on the left, at the far end (spec MU-22).
         case .music: 0
         case .stats(let values): IndicatorLayout.statsWidth(values: values)
         // Left of the notch, as wide as its time (spec SH-5c).
@@ -138,7 +138,7 @@ enum IndicatorItem: Identifiable, Equatable {
         return labelHeight
     }
 
-    /// The cover left of the notch; on the right the tasks next to it, the others, and the
+    /// The cover at the far left (spec MU-22); on the right the tasks next to it, the others, and the
     /// usage ring and the sessions at the far right (spec CS-29, CS-30).
     static func items(
         meetings: [CalendarEvent], usage: [UsageLimit]?, sessions: [ClaudeSession] = [], codexDeploy: DeployProgress? = nil,
@@ -189,7 +189,6 @@ struct IndicatorLayout: Equatable {
     static let batterySlotWidth: CGFloat = 30
     /// The checklist icon and a one-digit count, like the menu bar's (spec R-10).
     static let tasksSlotWidth: CGFloat = 34
-    /// "↓12M" or "100%", with room for a warning dot (spec SY-7).
     /// "C 23%", "M 61%", "↓12M" side by side, with room for a warning dot (spec SY-7).
     static func statsWidth(values: Int) -> CGFloat {
         values == 0 ? 26 : CGFloat(values) * 46 + 8
@@ -241,8 +240,6 @@ struct IndicatorLayout: Equatable {
     static let labelWidth: CGFloat = 440
     /// Between two app badges (spec B-4).
     static let badgeSpacing: CGFloat = 8
-    /// Room of the thin line between the app badges and the icons.
-    static let separatorWidth: CGFloat = 14
 
     /// Width of each place on the right.
     let slotWidths: [CGFloat]
@@ -261,6 +258,8 @@ struct IndicatorLayout: Equatable {
     /// Sides folded to a white line because they would cover the menu bar (spec B-18).
     var folds = SideFolds.none
     var endPadding = padding // Less when a round end follows the last item (spec CL-59, K-42).
+    var musicSlot: Int? // The music's place, at the very left (spec MU-22).
+    var musicGap = padding // Outside it: less at a round end.
     /// Beside a tall notch (spec N-62): widths stay in the row's own points, places on screen are multiplied.
     var scale: CGFloat = 1
 
@@ -291,6 +290,7 @@ struct IndicatorLayout: Equatable {
             slotWidths: Self.slotWidths(items), iconSlots: slots, iconWidths: slots.map { items[$0].iconWidth },
             badgeWidths: badges.map(\.width), overflow: overflow
         )
+        musicSlot = hidesIcons ? nil : IndicatorItem.musicSlot(for: items)
     }
 
     var isEmpty: Bool { count < 1 && badgeWidths.isEmpty && overflowWidth == 0 }
@@ -313,17 +313,16 @@ struct IndicatorLayout: Equatable {
         return badgeWidths.reduce(0, +) + CGFloat(badgeWidths.count - 1) * Self.badgeSpacing
     }
 
-    private var hasSeparator: Bool { !iconSlots.isEmpty && (!badgeWidths.isEmpty || overflowWidth > 0) }
-
-    /// Left of the notch: the app badges, a thin line, then the icons, on screen.
+    /// Left of the notch: the music, the app badges, then the icons, on screen.
     var leftWidth: CGFloat { baseLeftWidth * scale }
     /// The left side in the row's own points (spec N-62).
     var baseLeftWidth: CGFloat { folds.left ? Self.foldHintWidth : unfoldedLeftWidth }
 
     /// The left side as wide as everything on it, folded or not.
     var unfoldedLeftWidth: CGFloat {
-        let content = iconsWidth + overflowSpan + badgesWidth + (hasSeparator ? Self.separatorWidth : 0)
-        return content > 0 ? content + 2 * Self.padding : 0
+        let groups = [musicSlot == nil ? 0 : Self.ringSlotWidth, overflowSpan + badgesWidth, iconsWidth].filter { $0 > 0 }
+        guard !groups.isEmpty else { return 0 }
+        return startPadding + groups.reduce(0, +) + CGFloat(groups.count - 1) * Self.badgeSpacing + Self.padding
     }
 
     /// Right of the notch: the capsules, on screen.
@@ -385,7 +384,8 @@ struct IndicatorLayout: Equatable {
         }
         if point.x < notchRect.minX {
             guard !folds.left else { return nil }
-            let iconZone = (iconsWidth + Self.padding + (hasSeparator ? Self.separatorWidth / 2 : Self.padding)) * scale
+            if let musicSlot, let range = musicRange(notchRect: notchRect), range.contains(point.x) { return musicSlot }
+            let iconZone = (iconsWidth + Self.padding + (overflowSpan + badgesWidth > 0 ? Self.badgeSpacing / 2 : Self.padding)) * scale
             guard point.x >= notchRect.minX - iconZone else { return nil }
             let nearest = iconSlots.indices.min {
                 abs(point.x - iconCenter($0, notchRect: notchRect)) < abs(point.x - iconCenter($1, notchRect: notchRect))
