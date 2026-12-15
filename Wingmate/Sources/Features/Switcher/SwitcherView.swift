@@ -14,6 +14,14 @@ enum SwitcherLayout {
         }
     }
 
+    /// The chosen entry is drawn larger, never scaled: a scaled layer turns blurry (spec AS-31).
+    nonisolated static func textGrowth(_ isSelected: Bool) -> CGFloat { isSelected ? 1.05 : 1 }
+
+    /// A chosen entry's side, about 5 % longer; by an even number of points, so it stays centred on whole points.
+    nonisolated static func grown(_ side: CGFloat, _ isSelected: Bool) -> CGFloat {
+        isSelected ? side + 2 * (side * 0.025).whole : side
+    }
+
     /// Tiles in a row, at most what fits in `maxWidth`.
     nonisolated static func columns(count: Int, style: SwitcherStyle, scale: CGFloat, maxWidth: CGFloat) -> Int {
         guard style != .titles else { return 1 }
@@ -63,6 +71,7 @@ struct SwitcherView: View {
                     ) {
                         ForEach(Array(switcher.items.enumerated()), id: \.element.id) { index, item in
                             entry(item, isSelected: index == switcher.selection)
+                                .growing(index == switcher.selection, tile: tile)
                                 .frame(width: tile.width, height: tile.height)
                                 .id(item.id)
                                 .contentShape(Rectangle())
@@ -86,8 +95,8 @@ struct SwitcherView: View {
         Group {
             switch settings.style {
             case .icons: iconEntry(item, isSelected: isSelected)
-            case .thumbnails: thumbnailEntry(item)
-            case .titles: titleEntry(item)
+            case .thumbnails: thumbnailEntry(item, isSelected: isSelected)
+            case .titles: titleEntry(item, isSelected: isSelected)
             }
         }
         .background {
@@ -97,7 +106,6 @@ struct SwitcherView: View {
                     .matchedGeometryEffect(id: "selection", in: highlight)
             }
         }
-        .scaleEffect(isSelected ? 1.05 : 1)
     }
 
     private func appIcon(_ item: SwitcherItem) -> NSImage {
@@ -105,20 +113,22 @@ struct SwitcherView: View {
     }
 
     private func iconEntry(_ item: SwitcherItem, isSelected: Bool) -> some View {
-        VStack(spacing: 4) {
+        let side = SwitcherLayout.grown((60 * scale).whole, isSelected)
+        return VStack(spacing: 4) {
             Image(nsImage: appIcon(item)).resizable().scaledToFit()
-                .frame(width: (60 * scale).whole, height: (60 * scale).whole)
+                .frame(width: side, height: side)
                 .opacity(item.isMinimized ? 0.55 : 1)
             Text(isSelected ? item.label : item.appName)
-                .font(.notch(size: 10, weight: .medium))
+                .font(.notch(size: 10 * SwitcherLayout.textGrowth(isSelected), weight: .medium))
                 .foregroundStyle(.white)
                 .lineLimit(1)
         }
         .padding(6)
     }
 
-    private func thumbnailEntry(_ item: SwitcherItem) -> some View {
-        VStack(spacing: 4) {
+    private func thumbnailEntry(_ item: SwitcherItem, isSelected: Bool) -> some View {
+        let side = SwitcherLayout.grown((52 * scale).whole, isSelected)
+        return VStack(spacing: 4) {
             ZStack {
                 RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous).fill(Color.white.level(0.06))
                 if let preview = switcher.previews[item.windowID] {
@@ -126,31 +136,44 @@ struct SwitcherView: View {
                         .clipShape(RoundedRectangle(cornerRadius: AppleStyle.corner(6), style: .continuous))
                 } else {
                     // Without previews (off, or no permission): the app's icon (spec AS-7).
-                    Image(nsImage: appIcon(item)).resizable().scaledToFit().frame(width: (52 * scale).whole, height: (52 * scale).whole)
+                    Image(nsImage: appIcon(item)).resizable().scaledToFit().frame(width: side, height: side)
                 }
             }
             .frame(maxHeight: .infinity)
             HStack(spacing: 5) {
                 Image(nsImage: appIcon(item)).resizable().scaledToFit().frame(width: 14, height: 14)
-                Text(item.label).font(.notch(size: 11, weight: .medium)).foregroundStyle(.white).lineLimit(1)
+                Text(item.label)
+                    .font(.notch(size: 11 * SwitcherLayout.textGrowth(isSelected), weight: .medium))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
             }
         }
         .padding(6)
     }
 
-    private func titleEntry(_ item: SwitcherItem) -> some View {
-        HStack(spacing: 8) {
-            Image(nsImage: appIcon(item)).resizable().scaledToFit().frame(width: (18 * scale).whole, height: (18 * scale).whole)
+    private func titleEntry(_ item: SwitcherItem, isSelected: Bool) -> some View {
+        let side = SwitcherLayout.grown((18 * scale).whole, isSelected)
+        let growth = SwitcherLayout.textGrowth(isSelected)
+        return HStack(spacing: 8) {
+            Image(nsImage: appIcon(item)).resizable().scaledToFit().frame(width: side, height: side)
             Text(item.label)
-                .font(.notch(size: 12 * scale, weight: .medium))
+                .font(.notch(size: 12 * scale * growth, weight: .medium))
                 .foregroundStyle(.white)
                 .lineLimit(1)
             Spacer(minLength: 6)
             if item.label != item.appName {
-                Text(item.appName).font(.notch(size: 10)).foregroundStyle(Color.white.level(0.45)).lineLimit(1)
+                Text(item.appName).font(.notch(size: 10 * growth)).foregroundStyle(Color.white.level(0.45)).lineLimit(1)
             }
         }
         .padding(.horizontal, 10)
+    }
+}
+
+extension View {
+    /// Lets a chosen entry reach a little over its tile on every side (spec AS-31).
+    func growing(_ isSelected: Bool, tile: CGSize) -> some View {
+        padding(.horizontal, (tile.width - SwitcherLayout.grown(tile.width, isSelected)) / 2)
+            .padding(.vertical, (tile.height - SwitcherLayout.grown(tile.height, isSelected)) / 2)
     }
 }
 

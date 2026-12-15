@@ -61,6 +61,16 @@ struct SwitcherTests {
         #expect(SwitcherLayout.columns(count: 30, style: .titles, scale: 1, maxWidth: 900) == 1)
     }
 
+    /// A chosen entry grows by whole points on each side, so it stays sharp (spec AS-31).
+    @Test func chosenEntryGrowsByWholePoints() {
+        #expect(SwitcherLayout.grown(60, false) == 60)
+        for side: CGFloat in [18, 48, 52, 60, 75, 190] {
+            let each = (SwitcherLayout.grown(side, true) - side) / 2
+            #expect(each == each.rounded())
+            #expect(each >= 0 && each <= side * 0.05)
+        }
+    }
+
     @MainActor @Test func offByDefaultWithoutShortcutThreeFingers() throws {
         let defaults = try #require(UserDefaults(suiteName: "SwitcherTests-\(UUID().uuidString)"))
         let settings = SwitcherSettings(defaults: defaults)
