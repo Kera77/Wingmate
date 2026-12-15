@@ -85,6 +85,10 @@ struct ResizeTests {
     @Test func sidebarsGrowWithTheModule() {
         #expect(Responsive.share(0.3, of: 500, in: 240...360) == 240)
         #expect(Responsive.share(0.3, of: 1000, in: 240...360) == 300)
+        // An odd-wide pill's edges stand on whole points (spec D-74).
+        #expect(Responsive.edgeOffset(10.5, width: 301) == 10.5)
+        #expect(Responsive.edgeOffset(10, width: 300) == 10)
+        #expect(Responsive.edgeOffset(-0.5, width: 300, in: 301) == -0.5)
         #expect(NotesWorkspaceView.sidebarWidth(for: 2000) == 320)
         // Dragged: that share, never nothing and never all (spec J-25).
         #expect(NotesWorkspaceView.sidebarWidth(for: 500, share: 0.4) == 200)

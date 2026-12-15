@@ -229,7 +229,7 @@ struct NotchView: View {
         .offset(y: -pillTrim / 2)
         .frame(width: size.width, height: size.height - pillTrim, alignment: .top)
         // The capsule may reach beyond the content (spec N-11); the content stays in place.
-        .sharpOffset(x: -capsule.shift)
+        .edgeOffset(x: -capsule.shift, width: size.width, in: capsule.width)
         .frame(width: capsule.width, height: size.height - pillTrim)
         .background(designBackground.background { notchBandReporter })
         .clipShape(shape)
@@ -237,7 +237,7 @@ struct NotchView: View {
         .overlay { if isRaisedPill { PillLift(shape: shape).relief.transition(.opacity) } }
         .background { if isRaisedPill { PillLift(shape: shape).shadow.transition(.opacity) } }
         .animation(Self.quickAnimation, value: isRaisedPill)
-        .sharpOffset(x: collapsedOffset + capsule.shift).overlay(alignment: .top) { pillModules }
+        .edgeOffset(x: collapsedOffset + capsule.shift, width: capsule.width).overlay(alignment: .top) { pillModules }
         .opacity(isHiddenForFullScreen ? 0 : 1)
         .animation(NotchController.animation, value: isHiddenForFullScreen)
         // Mission Control: slides up out of the way and back down the same way, quickly (spec N-19b).

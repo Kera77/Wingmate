@@ -25,12 +25,13 @@ struct BehindWindowBlur: NSViewRepresentable {
     final class Coordinator { var radius: CGFloat? }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    /// A rounded square whose middle stretches to the view's size.
+    /// A rounded square whose middle stretches to the view's size, a point inside the pill's edge so
+    /// the lighter material never reaches past it (spec D-74).
     static func mask(radius: CGFloat) -> NSImage {
         let side = 2 * radius + 1
         let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
             NSColor.black.setFill()
-            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+            NSBezierPath(roundedRect: rect.insetBy(dx: 1, dy: 1), xRadius: radius - 1, yRadius: radius - 1).fill()
             return true
         }
         image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)

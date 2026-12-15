@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Follow the notch: the menu bar gradient reaches the outer colours 300 points from the notch's edges, the same with the notch empty, with icons or open (MB-32). User guide updated.
+
+### Fixed
+
+- Glass pill: the corners on one side no longer turn lighter while switching Spaces; its edges always stand on whole pixels (D-74).
+
 ## [1.66.0] - 2026-12-15
 
 Public release: modules in the middle of the pill, Teams notifications and badge, no stutter with Follow the notch, wider Tray tiles.
