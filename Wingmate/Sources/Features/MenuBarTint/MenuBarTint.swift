@@ -53,20 +53,20 @@ struct MenuBarTintStyle: Codable, Equatable, Sendable {
     /// Center gradient following the notch (spec MB-24).
     var isFollowingNotch: Bool { kind == .gradient && direction == .center && followsNotch == true }
 
-    /// Following the notch: the middle colour across the notch's `band` (0…1 of the strip), fading
-    /// into the outer colours over `fade` beyond its edges, which then hold to the ends (spec MB-24, MB-27).
-    func notchStops(dark isDark: Bool, band: ClosedRange<Double>, fade: Double) -> [Gradient.Stop] {
-        let colors = colors(dark: isDark).map(TintColor.color)
-        guard colors.count == 3 else { return stops(dark: isDark) }
+    /// Following the notch: the middle colour in the middle of the notch's `band` (0…1 of the strip), halfway
+    /// to the outer ones at its edges; those are full where the plain Center gradient has them (spec MB-29).
+    func notchStops(dark isDark: Bool, band: ClosedRange<Double>) -> [Gradient.Stop] {
+        let hexes = colors(dark: isDark)
+        guard hexes.count == 3 else { return stops(dark: isDark) }
+        let colors = hexes.map(TintColor.color)
         return [
-            .init(color: colors[0], location: 0), .init(color: colors[0], location: max(band.lowerBound - fade, 0)),
-            .init(color: colors[1], location: band.lowerBound), .init(color: colors[1], location: band.upperBound),
-            .init(color: colors[2], location: min(band.upperBound + fade, 1)), .init(color: colors[2], location: 1)
+            .init(color: colors[0], location: 0), .init(color: colors[0], location: min(startLocation, band.lowerBound)),
+            .init(color: TintColor.color(TintColor.halfway(hexes[0], hexes[1])), location: band.lowerBound),
+            .init(color: colors[1], location: (band.lowerBound + band.upperBound) / 2),
+            .init(color: TintColor.color(TintColor.halfway(hexes[1], hexes[2])), location: band.upperBound),
+            .init(color: colors[2], location: max(endLocation, band.upperBound)), .init(color: colors[2], location: 1)
         ]
     }
-
-    /// How far beyond the notch's edges the middle colour fades out (spec MB-27).
-    static let notchFade: CGFloat = 16
 
     /// The colour Liquid glass takes: the menu bar's colours mixed, its blacks left out; nil when the
     /// menu bar is not coloured, all black, or the switch is off (spec MB-25, MB-26).
@@ -219,8 +219,15 @@ final class MenuBarTintService {
 
     private let defaults: UserDefaults
     @ObservationIgnored private var windows: [NSWindow] = []
-    /// Each strip's display, to hide it under a full-screen app there (spec MB-23).
-    @ObservationIgnored private var windowScreens: [CGRect] = []
+    /// Where each window lies; built again only when this changes, so a Space switch does not flash (spec N-69).
+    @ObservationIgnored private var strips: [Strip] = []
+
+    private struct Strip: Equatable {
+        /// `screen`: the display's frame, to hide the strip under a full-screen app there (spec MB-23).
+        let frame, screen: CGRect
+        let gap: ClosedRange<CGFloat>?
+        let liesOver: Bool
+    }
     @ObservationIgnored private var underFullScreen: [Bool] = []
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var isHiddenForMissionControl = false
@@ -256,8 +263,8 @@ final class MenuBarTintService {
     /// A full-screen app hides the strip on its display; `.canJoinAllSpaces` alone kept it there (spec MB-23).
     private func checkFullScreen(_ listed: [ListedWindow]) {
         let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
-        let covered = windowScreens.map {
-            FullScreenDetector.hasFullScreenWindow(in: listed, screenFrame: $0, primaryHeight: primaryHeight)
+        let covered = strips.map {
+            FullScreenDetector.hasFullScreenWindow(in: listed, screenFrame: $0.screen, primaryHeight: primaryHeight)
         }
         guard covered != underFullScreen else { return }
         underFullScreen = covered
@@ -335,13 +342,15 @@ final class MenuBarTintService {
     // shortcut: the Show menu bar background setting is read on each update (settings shown,
     // displays changed), not watched; turned off meanwhile, the tint moves under on the next one.
     func update() {
-        windows.forEach { $0.orderOut(nil) }
-        windows = []
-        windowScreens = []
-        liesOver = MenuBarTintStyle.menuBarHasBackground
+        let over = MenuBarTintStyle.menuBarHasBackground
+        if liesOver != over { liesOver = over }
         let drawn = Self.drawnMenuBars()
         var bars: [(NSScreen, CGFloat)] = []
-        defer { MenuBarWallpaper.apply(style.kind != .off && !liesOver, bars: bars) }
+        var wanted: [Strip] = []
+        defer {
+            show(wanted)
+            MenuBarWallpaper.apply(style.kind != .off && !liesOver, bars: bars)
+        }
         guard style.kind != .off else { return }
         if let notched = NSScreen.screens.first(where: { $0.auxiliaryTopLeftArea != nil }),
            let left = notched.auxiliaryTopLeftArea, let right = notched.auxiliaryTopRightArea, right.minX > left.maxX {
@@ -355,14 +364,23 @@ final class MenuBarTintService {
                 screenWidth: frame.width, left: screen.auxiliaryTopLeftArea, right: screen.auxiliaryTopRightArea,
                 screenMinX: screen.frame.minX
             )
-            windows.append(makeWindow(frame: frame, gap: gap, screen: screen.frame))
-            windowScreens.append(screen.frame)
+            wanted.append(Strip(frame: frame, screen: screen.frame, gap: gap, liesOver: over))
+        }
+    }
+
+    private func show(_ wanted: [Strip]) {
+        if wanted != strips {
+            windows.forEach { $0.orderOut(nil) }
+            strips = wanted
+            windows = wanted.map(makeWindow)
         }
         applyAlpha()
     }
 
-    private func makeWindow(frame: CGRect, gap: ClosedRange<CGFloat>?, screen: CGRect) -> NSWindow {
-        let window = MenuBarTintPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    private func makeWindow(_ strip: Strip) -> NSWindow {
+        let window = MenuBarTintPanel(
+            contentRect: strip.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false
+        )
         window.isOpaque = false
         window.backgroundColor = .clear
         window.hasShadow = false
@@ -373,17 +391,10 @@ final class MenuBarTintService {
         // Every Space, but not a full-screen app's (spec MB-10).
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: MenuBarTintView(service: self, gap: gap, screen: screen))
+        window.contentView = NSHostingView(rootView: MenuBarTintView(service: self, gap: strip.gap, screen: strip.screen))
         window.sharingType = .readOnly
-        window.setFrame(frame, display: true)
+        window.setFrame(strip.frame, display: true)
         window.orderFrontRegardless()
         return window
-    }
-}
-
-/// Under the menu bar's level AppKit would push the strip below the menu bar: it stays on it (spec MB-22).
-private final class MenuBarTintPanel: NSPanel {
-    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
-        frameRect
     }
 }

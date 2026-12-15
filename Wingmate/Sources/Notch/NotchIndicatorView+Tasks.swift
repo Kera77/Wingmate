@@ -35,7 +35,7 @@ struct TasksCounter: View {
 }
 
 extension NotchIndicatorView {
-    /// The counted tasks under their header (spec R-12, R-17); without hover the overdue ones in
+    /// The open tasks under their header (spec R-12, R-17); without hover the overdue ones in
     /// thin rows (spec R-26).
     @ViewBuilder
     func tasksLabel(_ count: TaskCount, item: IndicatorItem) -> some View {
@@ -77,8 +77,7 @@ struct TasksDropDown<Dismiss: View>: View {
                             .transition(.opacity)
                     }
                 }
-                // A checked-off row fades and the rest close up; today's last one gives way to
-                // the other open tasks the same way (spec R-33).
+                // A checked-off row fades and the rest close up (spec R-33).
                 .animation(.smooth(duration: 0.3), value: items.map(\.id))
                 .tabContent(selected?.listID)
             }
@@ -120,7 +119,7 @@ struct TasksDropDown<Dismiss: View>: View {
                 )
                 .fixedSize()
             } else {
-                Text(count.text)
+                Text(count.headerText)
                     .font(.notch(size: 12, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)

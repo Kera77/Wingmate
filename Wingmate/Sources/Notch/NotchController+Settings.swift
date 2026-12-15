@@ -228,9 +228,11 @@ extension NotchController {
         max(gatherDuration - elapsed, 0) + holdAfterLift
     }
 
-    /// The Space-switching swipe started: whatever stands beside the closed notch is drawn in.
+    /// The Space-switching swipe started: whatever stands beside the closed notch is drawn in. Without
+    /// a physical notch there is nothing to draw into: a pill stays as it is (spec N-69).
     func spaceSwipeBegan() {
-        guard !model.isExpanded, !callIsShown, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        guard model.geometry.hasPhysicalNotch, !model.isExpanded, !callIsShown,
+              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
         gatherStarted = Date()
         withAnimation(Self.gatherAnimation) { model.setGathered(true) }
         scheduleUnfold(after: Self.gatherTimeout)

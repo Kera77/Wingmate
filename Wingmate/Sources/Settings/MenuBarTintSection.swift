@@ -24,7 +24,7 @@ struct MenuBarTintSection: View {
                     Toggle("Follow the notch", isOn: Binding(
                         get: { tint.style.followsNotch == true }, set: { tint.style.followsNotch = $0 }
                     ))
-                    .help("The middle color is as wide as the notch and fades into the outer colors just past its edges")
+                    .help("The gradient starts behind the notch and is already turning into the outer colors at its edges")
                 }
                 if tint.style.kind == .gradient, tint.style.direction == .center, !tint.style.isFollowingNotch {
                     LabeledContent("Color stops") {

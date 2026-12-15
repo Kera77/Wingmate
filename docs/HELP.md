@@ -298,10 +298,11 @@ closed notch until you complete it, dismiss it or click Later; swipe it up to hi
 Each column has its own sort. Click Completed at the bottom of a column to show what you completed
 today and the two days before, newest first; click a tick to open the task again.
 The tasks counter beside the notch turns orange an hour before a task is due (Settings › General ›
-Tasks). Hover it to see the tasks and tick them off right there; New task at the bottom of that list
+Tasks). Hover it to see every open task, the nearest due first and those without a date last, and tick
+them off right there; New task at the bottom of that list
 opens Reminders with the New task field as the list's first row, ready to type without a click, even
-with focus following the mouse (Enter puts the task in its sorted place and unpins the notch); when you tick the last one of today,
-the list moves on to your other open tasks, or closes if none are left.
+with focus following the mouse (Enter puts the task in its sorted place and unpins the notch); when you tick the last one,
+the list closes.
 
 ### AI
 - Ask Claude, ChatGPT, Gemini or Apple without leaving the app you are in. The header picks the
@@ -626,10 +627,10 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   titles and icons always stay fully white; the original wallpaper comes back when you turn the colour
   off or quit Wingmate. A left-to-right, right-to-left or Center gradient runs over the visible menu
   bar only, skipping the notch, so the middle colour shows at the notch's two edges. With the Center
-  gradient, Follow the notch keeps the middle colour exactly as wide as the notch with everything
-  beside it, growing and shrinking together with the notch, and fades it into
-  the outer colours over a few points just past its edges; from there the outer colours stay solid to
-  the menu bar's ends (on a display without a notch, a notch-wide band stands in the middle).
+  gradient, Follow the notch starts the gradient behind the notch: at the edges of the notch with everything
+  beside it the colour is already halfway to the outer colours, then it runs on as long as the plain
+  Center gradient does; it grows and shrinks together with the notch (on a display without a notch, it
+  turns around a notch-wide band in the middle).
   Settings › Appearance › Glass in the menu bar's color (Liquid glass only) gives the glass beside the
   resting notch, the modules that drop down and the menu bar panels the menu bar's colour instead of
   the accent colour: black colours are left out, so two blacks and one colour give just that colour,
