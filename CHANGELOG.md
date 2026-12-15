@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Menu bar colour: Follow the notch runs the middle colour to the notch's edges as they are drawn now (icons, countdowns, unfolded parts, the open panel), each side on its own, and moves with the notch's own animation, frame by frame (MB-28). User guide updated.
+- A meeting's countdown at the end of a rounded notch or pill sits right at its edge, like a deploy's half circle (K-42). User guide updated.
+- Wingmate Dev: the window's menu bar strip shows the menu bar colour (U-34).
+
 ## [1.63.0] - 2026-12-14
 
 Public release: Claude's whole request drops down with its buttons, Liquid glass in the menu bar's colour under Appearance, a short fade beside the notch, Spencer keeps every display.

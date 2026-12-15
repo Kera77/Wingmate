@@ -390,7 +390,7 @@ extension NotchController {
         settingsObserver = nil
         closeTask?.cancel()
         stopHoverTimer(); PeekHover.shared.release(by: ObjectIdentifier(self))
-        stopFullScreenChecks()
+        stopFullScreenChecks(); MenuBarTintService.shared.setNotchBand(nil, screen: model.geometry.screenFrame)
         panel.removeChildWindow(glassPanel)
         glassPanel.orderOut(nil)
         glassPanel.close()

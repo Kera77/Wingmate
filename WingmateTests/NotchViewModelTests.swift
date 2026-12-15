@@ -190,6 +190,13 @@ struct NotchViewModelTests {
         let sessions = IndicatorItem.sessions([ClaudeSession(id: "a", project: "P", state: .ready, since: date, lastEvent: date)])
         model.settings.roundedNotch = true
         #expect(model.endPadding(items: [sessions]) == 2)
+        // A meeting's countdown at the end too, not unfolded or before something else (spec K-42).
+        let event = CalendarEvent(
+            id: "m", title: "M", start: date, end: date.addingTimeInterval(600), isAllDay: false, color: .fallback, meetingURL: nil
+        )
+        #expect(model.endPadding(items: [.meeting(event)]) == 2)
+        #expect(model.endPadding(items: [.meeting(event, unfolded: true)]) == IndicatorLayout.padding)
+        #expect(model.endPadding(items: [.meeting(event), .working]) == IndicatorLayout.padding)
         model.settings.roundedNotch = false
         #expect(model.endPadding(items: [sessions]) == IndicatorLayout.padding)
     }

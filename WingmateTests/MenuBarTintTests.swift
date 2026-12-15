@@ -125,6 +125,18 @@ struct MenuBarTintTests {
         #expect(style.notchStops(dark: false, band: 0.05...0.95, fade: 0.1).map(\.location) == [0, 0, 0.05, 0.95, 1, 1])
     }
 
+    /// The gradient's band is the notch as drawn, off-centre and kept on the display (spec MB-28).
+    @MainActor @Test func notchBandFollowsTheDrawnNotch() {
+        #expect(NotchBandReporter.band(offset: 0, width: 200, screenWidth: 1000) == 400...600)
+        #expect(NotchBandReporter.band(offset: 50, width: 300, screenWidth: 1000) == 400...700)
+        #expect(NotchBandReporter.band(offset: 0, width: 1200, screenWidth: 1000) == 0...1000)
+        let service = MenuBarTintService.shared, screen = CGRect(x: -9000, y: 0, width: 1000, height: 600)
+        service.setNotchBand(400...700, screen: screen)
+        #expect(service.notchBand(screen: screen) == 400...700)
+        service.setNotchBand(nil, screen: screen)
+        #expect(service.notchBand(screen: screen) == nil)
+    }
+
     /// The glass takes the menu bar's colours mixed, its blacks left out (spec MB-26).
     @Test func glassColorFollowsTheMenuBar() throws {
         var style = MenuBarTintStyle(kind: .solid)

@@ -198,6 +198,15 @@ extension NotchView {
 }
 
 extension NotchView {
+    /// Only while the menu bar's gradient follows the notch (spec MB-28).
+    @ViewBuilder var notchBandReporter: some View {
+        if layer == .content, MenuBarTintService.shared.style.isFollowingNotch {
+            Color.clear.modifier(NotchBandReporter(
+                offset: collapsedOffset + capsule.shift, width: capsule.width - 2 * model.traySideInset, screen: geometry.screenFrame
+            ))
+        }
+    }
+
     var size: CGSize {
         if model.isExpanded { return model.openSize }
         // The opening starts from the hardware notch itself (spec N-43).

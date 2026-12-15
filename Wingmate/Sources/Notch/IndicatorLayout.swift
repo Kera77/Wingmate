@@ -260,7 +260,7 @@ struct IndicatorLayout: Equatable {
 
     /// Sides folded to a white line because they would cover the menu bar (spec B-18).
     var folds = SideFolds.none
-    var endPadding = padding // Less when a round end follows the sessions' half circle (spec CL-59).
+    var endPadding = padding // Less when a round end follows the last item (spec CL-59, K-42).
     /// Beside a tall notch (spec N-62): widths stay in the row's own points, places on screen are multiplied.
     var scale: CGFloat = 1
 

@@ -318,6 +318,19 @@ final class MenuBarTintService {
     private(set) var liesOver = true
     /// The notch's width, for displays without one and the preview (spec MB-24).
     private(set) var notchWidth: CGFloat = 200
+    /// Each display's closed or open notch as it is drawn now, in the strip's coordinates, by the
+    /// display's frame (spec MB-28).
+    private var notchBands: [String: ClosedRange<CGFloat>] = [:]
+
+    /// The notch grew or shrank on a display; nil: no notch there any more (spec MB-28).
+    func setNotchBand(_ band: ClosedRange<CGFloat>?, screen: CGRect) {
+        let key = NSStringFromRect(screen)
+        if notchBands[key] != band { notchBands[key] = band }
+    }
+
+    func notchBand(screen: CGRect?) -> ClosedRange<CGFloat>? {
+        screen.flatMap { notchBands[NSStringFromRect($0)] }
+    }
 
     // shortcut: the Show menu bar background setting is read on each update (settings shown,
     // displays changed), not watched; turned off meanwhile, the tint moves under on the next one.
@@ -342,13 +355,13 @@ final class MenuBarTintService {
                 screenWidth: frame.width, left: screen.auxiliaryTopLeftArea, right: screen.auxiliaryTopRightArea,
                 screenMinX: screen.frame.minX
             )
-            windows.append(makeWindow(frame: frame, gap: gap))
+            windows.append(makeWindow(frame: frame, gap: gap, screen: screen.frame))
             windowScreens.append(screen.frame)
         }
         applyAlpha()
     }
 
-    private func makeWindow(frame: CGRect, gap: ClosedRange<CGFloat>?) -> NSWindow {
+    private func makeWindow(frame: CGRect, gap: ClosedRange<CGFloat>?, screen: CGRect) -> NSWindow {
         let window = MenuBarTintPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         window.isOpaque = false
         window.backgroundColor = .clear
@@ -360,7 +373,7 @@ final class MenuBarTintService {
         // Every Space, but not a full-screen app's (spec MB-10).
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: MenuBarTintView(service: self, gap: gap))
+        window.contentView = NSHostingView(rootView: MenuBarTintView(service: self, gap: gap, screen: screen))
         window.sharingType = .readOnly
         window.setFrame(frame, display: true)
         window.orderFrontRegardless()

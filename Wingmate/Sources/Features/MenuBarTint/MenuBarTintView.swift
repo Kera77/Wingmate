@@ -5,6 +5,8 @@ struct MenuBarTintView: View {
     var service: MenuBarTintService
     /// The notch's place, left clear (spec MB-9).
     var gap: ClosedRange<CGFloat>?
+    /// The display it lies on, to follow the notch there (spec MB-28); nil in the preview.
+    var screen: CGRect?
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -31,8 +33,9 @@ struct MenuBarTintView: View {
     @ViewBuilder
     private func strip(width: CGFloat) -> some View {
         if service.style.isFollowingNotch, width > 0 {
-            // The middle colour across the notch, or a notch-wide band in the middle without one (spec MB-24).
-            let band = gap.flatMap { $0.upperBound <= width ? $0 : nil }
+            // The middle colour across the notch as wide as it is drawn now (spec MB-28), or a
+            // notch-wide band in the middle without one (spec MB-24).
+            let band = (service.notchBand(screen: screen) ?? gap).flatMap { $0.upperBound <= width ? $0 : nil }
                 ?? ((width - service.notchWidth) / 2)...((width + service.notchWidth) / 2)
             LinearGradient(
                 stops: service.style.notchStops(
