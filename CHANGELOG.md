@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.64.0] - 2026-12-15
+
+Public release: the menu bar gradient moves with the notch, the meeting countdown sits at the round end.
+
 ### Changed
 
 - Menu bar colour: Follow the notch runs the middle colour to the notch's edges as they are drawn now (icons, countdowns, unfolded parts, the open panel), each side on its own, and moves with the notch's own animation, frame by frame (MB-28). User guide updated.
