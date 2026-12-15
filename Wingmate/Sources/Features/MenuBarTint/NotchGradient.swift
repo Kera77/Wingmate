@@ -76,7 +76,8 @@ final class NotchGradientView: NSView {
         let band = (config.service.notchBand(screen: config.screen) ?? config.gap).flatMap { $0.upperBound <= width ? $0 : nil }
             ?? ((width - config.notchWidth) / 2)...((width + config.notchWidth) / 2)
         let part = Double(max(band.lowerBound / width, 0))...Double(min(band.upperBound / width, 1))
-        gradient.locations = config.style.notchLocations(band: part).map { NSNumber(value: $0) }
+        let fade = Double(MenuBarTintStyle.notchFade / width)
+        gradient.locations = config.style.notchLocations(band: part, fade: fade).map { NSNumber(value: $0) }
     }
 }
 
@@ -96,12 +97,15 @@ extension MenuBarTintStyle {
         ]
     }
 
-    /// Where those stand for the notch's `band` (0…1 of the strip); the outer ones are full where the plain
-    /// Center gradient has them (spec MB-29).
-    func notchLocations(band: ClosedRange<Double>) -> [Double] {
+    /// How far from the notch's edges the outer colours are full, in points: the same whatever the
+    /// notch's width, so the glow moves with it unchanged (spec MB-32).
+    static let notchFade: CGFloat = 300
+
+    /// Where those stand for the notch's `band`; `fade`: `notchFade`; both as parts (0…1) of the strip.
+    func notchLocations(band: ClosedRange<Double>, fade: Double) -> [Double] {
         [
-            0, min(startLocation, band.lowerBound), band.lowerBound, (band.lowerBound + band.upperBound) / 2,
-            band.upperBound, max(endLocation, band.upperBound), 1
+            0, max(band.lowerBound - fade, 0), band.lowerBound, (band.lowerBound + band.upperBound) / 2,
+            band.upperBound, min(band.upperBound + fade, 1), 1
         ]
     }
 }

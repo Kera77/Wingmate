@@ -633,8 +633,8 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   off or quit Wingmate. A left-to-right, right-to-left or Center gradient runs over the visible menu
   bar only, skipping the notch, so the middle colour shows at the notch's two edges. With the Center
   gradient, Follow the notch starts the gradient behind the notch: at the edges of the notch with everything
-  beside it the colour is already well past halfway to the outer colours, then it runs on as long as the plain
-  Center gradient does; it grows and shrinks together with the notch (on a display without a notch, it
+  beside it the colour is already well past halfway to the outer colours, then it fades out a short way beside
+  the notch, the same distance whether the notch is empty, has icons or is open; it grows and shrinks together with the notch (on a display without a notch, it
   turns around a notch-wide band in the middle).
   Settings › Appearance › Glass in the menu bar's color (Liquid glass only) gives the glass beside the
   resting notch, the modules that drop down and the menu bar panels the menu bar's colour instead of

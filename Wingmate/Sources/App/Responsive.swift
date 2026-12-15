@@ -6,6 +6,12 @@ enum Responsive {
     nonisolated static func share(_ fraction: CGFloat, of width: CGFloat, in range: ClosedRange<CGFloat>) -> CGFloat {
         min(max((width * fraction).rounded(), range.lowerBound), range.upperBound)
     }
+
+    /// The offset nearest to `x` that puts the edges of a centred, `width`-wide view on whole points (spec D-74).
+    nonisolated static func edgeOffset(_ x: CGFloat, width: CGFloat, in container: CGFloat = 0) -> CGFloat {
+        let edge = (container - width) / 2
+        return (edge + x).rounded() - edge
+    }
 }
 
 extension View {
@@ -29,6 +35,12 @@ extension View {
     /// `offset` on whole points (spec D-40).
     func sharpOffset(x: CGFloat = 0, y: CGFloat = 0) -> some View {
         offset(x: x.rounded(), y: y.rounded())
+    }
+
+    /// `offset` of a view centred in `container` that puts its edges on whole points: an odd-wide view is centred
+    /// on a half one, so a whole offset left both its edges between pixels (spec D-74).
+    func edgeOffset(x: CGFloat, width: CGFloat, in container: CGFloat = 0) -> some View {
+        offset(x: Responsive.edgeOffset(x, width: width, in: container))
     }
 
     /// `position` on whole points (spec D-40).
