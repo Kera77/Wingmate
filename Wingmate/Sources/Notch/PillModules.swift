@@ -135,7 +135,7 @@ extension NotchView {
             let layout = indicatorLayout
             PillModulesRow(
                 model: model, isShown: showsPillModules, side: anchoredSideWidth, trim: pillTrim,
-                lines: (layout.leftWidth > 0 && !layout.folds.left, layout.rightWidth > 0 && !layout.folds.right), open: openModule
+                lines: (layout.hasLeftLine, layout.rightWidth > 0 && !layout.folds.right), open: openModule
             )
         }
     }

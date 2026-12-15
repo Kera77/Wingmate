@@ -97,7 +97,7 @@ struct IndicatorLayoutTests {
         let widths: [CGFloat] = [
             NotchGeometry.virtualNotchWidth, IndicatorLayout.slotWidth, IndicatorLayout.ringSlotWidth,
             IndicatorLayout.batterySlotWidth, IndicatorLayout.iconWidth, IndicatorLayout.spacing, IndicatorLayout.padding,
-            IndicatorLayout.separatorWidth, IndicatorLayout.badgeSpacing, LevelRing.size,
+            IndicatorLayout.badgeSpacing, LevelRing.size,
             BatteryItemWidths.one, BatteryItemWidths.three
         ]
         #expect(widths.allSatisfy { $0.truncatingRemainder(dividingBy: 2) == 0 })

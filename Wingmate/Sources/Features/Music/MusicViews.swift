@@ -1,27 +1,24 @@
 import SwiftUI
 
-/// The cover beside the closed notch with a ring that runs clockwise as the track plays, in the
-/// cover's colour (spec MU-2, MU-3).
-struct MusicCoverRing: View {
+/// The cover beside the closed notch in a capsule like the AI usage's, whose outline runs clockwise as
+/// the track plays, in the cover's colour (spec MU-3, MU-22).
+struct MusicCoverCapsule: View {
     var service: MusicService
     let glance: MusicIndicator.Glance
 
-    static let size: CGFloat = 22
-    private static let lineWidth: CGFloat = 2
-
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            ZStack {
-                Circle().stroke(Color.white.level(0.18), lineWidth: Self.lineWidth)
-                Circle()
-                    .trim(from: 0, to: service.progress(at: context.date))
-                    .stroke(glance.tint.color, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                MusicArtwork(image: glance.artwork, cornerRadius: nil)
-                    .padding(Self.lineWidth + 1.5)
-                    .opacity(glance.isPlaying ? 1 : 0.55)
-            }
-            .frame(width: Self.size, height: Self.size)
+            MusicArtwork(image: glance.artwork, cornerRadius: nil)
+                // A point of black between the cover and the line.
+                .padding(AIPillFrame.lineWidth / 2 + 1)
+                .opacity(glance.isPlaying ? 1 : 0.55)
+                .frame(width: IndicatorLayout.ringSlotWidth - 2, height: IndicatorLayout.capsuleHeight)
+                .background(ClockwiseCapsule().stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth))
+                .overlay(
+                    ClockwiseCapsule()
+                        .trim(from: 0, to: service.progress(at: context.date))
+                        .stroke(glance.tint.color, style: StrokeStyle(lineWidth: AIPillFrame.lineWidth, lineCap: .round))
+                )
         }
     }
 }
@@ -29,7 +26,7 @@ struct MusicCoverRing: View {
 /// The cover, or a note while it loads.
 struct MusicArtwork: View {
     let image: NSImage?
-    /// nil: round.
+    /// nil: round ends.
     let cornerRadius: CGFloat?
 
     var body: some View {
@@ -44,7 +41,7 @@ struct MusicArtwork: View {
                 }
             }
         }
-        .clipShape(cornerRadius.map { AnyShape(RoundedRectangle(cornerRadius: $0, style: .continuous)) } ?? AnyShape(Circle()))
+        .clipShape(cornerRadius.map { AnyShape(RoundedRectangle(cornerRadius: $0, style: .continuous)) } ?? AnyShape(Capsule()))
     }
 }
 

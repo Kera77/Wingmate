@@ -74,14 +74,35 @@ struct MusicTests {
         )
         // The tasks next to the notch (spec CS-29).
         #expect(items.map(\.id) == ["music", "tasks", "stats"])
-        // The cover is on the left, next to the notch, and drops its player down (spec MU-2).
+        // The cover is at the far left, and drops its player down (spec MU-2, MU-22).
         #expect(items[0].opensModule == nil)
         #expect(items[0].slotWidth == 0)
-        #expect(IndicatorItem.iconSlots(for: items).first == 0)
+        #expect(IndicatorItem.iconSlots(for: items).isEmpty)
         let layout = IndicatorLayout(items: items)
+        #expect(layout.musicSlot == 0)
         #expect(layout.rightWidth == IndicatorLayout.statsWidth(values: 2) + IndicatorLayout.tasksSlotWidth
             + IndicatorLayout.spacing + 2 * IndicatorLayout.padding)
         #expect(items[2].opensModule == .stats)
         #expect(items[1].opensModule == nil)
+    }
+
+    /// The music outside the badges and the icons, hovered there; a round end comes closer (spec MU-22).
+    @Test func theMusicStandsAtTheLeftEnd() {
+        let notch = CGRect(x: 500, y: 868, width: 200, height: 32)
+        var layout = IndicatorLayout(slotWidths: [0, 30], iconSlots: [1], badgeWidths: [26, 34])
+        let without = layout.leftWidth
+        layout.musicSlot = 0
+        #expect(layout.leftWidth == without + IndicatorLayout.ringSlotWidth + IndicatorLayout.badgeSpacing)
+        layout.musicGap = 2
+        #expect(layout.leftWidth == without + IndicatorLayout.ringSlotWidth + IndicatorLayout.badgeSpacing - 6)
+        let music = CGPoint(x: notch.minX - layout.leftWidth + 2 + IndicatorLayout.ringSlotWidth / 2, y: notch.midY)
+        #expect(layout.slot(at: music, notchRect: notch) == 0)
+        #expect(layout.badge(at: music, notchRect: notch) == nil)
+        let badge = layout.badgeRange(0, notchRect: notch)
+        #expect(badge.lowerBound == notch.minX - layout.leftWidth + 2 + IndicatorLayout.ringSlotWidth + IndicatorLayout.badgeSpacing)
+        let onBadge = CGPoint(x: badge.lowerBound + 13, y: notch.midY)
+        #expect(layout.badge(at: onBadge, notchRect: notch) == 0)
+        #expect(layout.slot(at: onBadge, notchRect: notch) == nil)
+        #expect(layout.slot(at: CGPoint(x: layout.iconCenter(notchRect: notch), y: notch.midY), notchRect: notch) == 1)
     }
 }

@@ -174,7 +174,7 @@ struct BadgeTests {
         let plain = IndicatorLayout(count: 1)
         let layout = IndicatorLayout(slotWidths: [IndicatorLayout.slotWidth], badgeWidths: [26, 33])
         #expect(layout.rightWidth == plain.rightWidth)
-        let extra = IndicatorLayout.separatorWidth + 26 + 33 + IndicatorLayout.badgeSpacing
+        let extra = IndicatorLayout.badgeSpacing + 26 + 33 + IndicatorLayout.badgeSpacing
         #expect(abs(layout.leftWidth - plain.leftWidth - extra) < 0.001)
 
         // Badges alone: no icons, no line, nothing on the right.
