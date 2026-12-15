@@ -99,7 +99,7 @@ struct NotchView: View {
         BadgeFit.make(badges: badges.visible, items: indicatorItems, room: model.badgeRoom, unfolded: model.badgesUnfolded)
     }
 
-    private var indicatorLayout: IndicatorLayout {
+    var indicatorLayout: IndicatorLayout {
         model.foldedLayout(items: indicatorItems, fit: badgeFit)
     }
 
@@ -237,7 +237,7 @@ struct NotchView: View {
         .overlay { if isRaisedPill { PillLift(shape: shape).relief.transition(.opacity) } }
         .background { if isRaisedPill { PillLift(shape: shape).shadow.transition(.opacity) } }
         .animation(Self.quickAnimation, value: isRaisedPill)
-        .sharpOffset(x: collapsedOffset + capsule.shift)
+        .sharpOffset(x: collapsedOffset + capsule.shift).overlay(alignment: .top) { pillModules }
         .opacity(isHiddenForFullScreen ? 0 : 1)
         .animation(NotchController.animation, value: isHiddenForFullScreen)
         // Mission Control: slides up out of the way and back down the same way, quickly (spec N-19b).
@@ -357,7 +357,7 @@ extension NotchView {
         if notifications.peek != nil {
             // As wide as the row above it, when that is wider (spec E-24).
             let peek = notifications.peekSize(in: geometry)
-            let row = indicatorLayout.isEmpty ? 0 : indicatorLayout.size(notch: geometry.notchSize, labelHeight: nil).width
+            let row = indicatorLayout.isEmpty ? 0 : indicatorLayout.size(notch: model.rowSize, labelHeight: nil).width
             return CGSize(width: max(peek.width, row), height: peek.height)
         }
         if let event = devices.current { return geometry.devicePeekSize(for: event) }
@@ -366,9 +366,9 @@ extension NotchView {
             ?? (shownNotice == nil ? nil : IndicatorLayout.labelHeight + secondNoticeHeight + noticeTaskHeight)
         if indicatorLayout.isEmpty, let labelHeight {
             // Only the notice: centred under the bare notch.
-            return CGSize(width: IndicatorLayout.labelWidth, height: geometry.notchSize.height + labelHeight)
+            return CGSize(width: max(IndicatorLayout.labelWidth, model.rowSize.width), height: geometry.notchSize.height + labelHeight)
         }
-        return indicatorLayout.size(notch: geometry.notchSize, labelHeight: labelHeight)
+        return indicatorLayout.size(notch: model.rowSize, labelHeight: labelHeight)
     }
 
     /// The cover's player drops down only when hovered; announced, only the track's name (spec MU-2, MU-4).

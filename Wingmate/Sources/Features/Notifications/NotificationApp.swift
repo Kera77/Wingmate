@@ -47,13 +47,13 @@ struct NotificationApp: Identifiable {
         return systemSources.first { lowered.contains($0.match) }?.name
     }
 
-    /// Out of the box: Beeper, the Gmail / Google Chat web apps, and System Settings notices.
+    /// Out of the box: Beeper, Microsoft Teams (spec MT-24), the Gmail / Google Chat web apps, and System Settings notices.
     static func isDefaultEnabled(identifier: String, name: String) -> Bool {
         if systemName(for: identifier) != nil { return true }
         let identifier = identifier.lowercased()
         let name = name.lowercased()
-        if identifier.contains("beeper") || identifier == WebNotificationSource.googleChatApp { return true }
-        return identifier.contains("webapp") && (name.contains("gmail") || name.contains("google chat"))
+        if identifier.contains("beeper") || [WebNotificationSource.googleChatApp, TeamsWebReader.appID].contains(identifier) { return true }
+        return identifier.contains("webapp") && ["gmail", "google chat", "microsoft teams"].contains(where: name.contains)
     }
 }
 

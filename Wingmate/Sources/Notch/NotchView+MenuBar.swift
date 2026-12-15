@@ -25,6 +25,8 @@ extension NotchView {
             } move: { feature, index in
                 settings.moveActiveFeature(feature, toActiveIndex: index)
             }
+            .opacity(model.reveal.modulesFly ? 0 : 1)
+            .animation(model.reveal.modulesFly ? nil : .easeOut(duration: 0.1), value: model.reveal.modulesFly)
             .padding(.leading, 14)
             .frame(width: anchoredSideWidth, alignment: .leading)
 

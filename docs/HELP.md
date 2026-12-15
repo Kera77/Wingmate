@@ -20,7 +20,7 @@ numbers. A test checks this.
   to the short one and then to none: let go then and nothing opens. Sideways, once back near the start, a wide
   middle shows no icons and picks nothing either way; carry on past it and that side's icons show and pick. Otherwise the module opens when you lift your
   fingers, and the icons go at once. Swipe back up to cancel.
-- A two-finger swipe up over a module closes the notch at once. A list with more below scrolls
+- A two-finger swipe up over a module or the settings closes the notch at once. A list with more below scrolls
   instead; over the top row the swipe always closes, even when the notch is pinned with the lock.
 - The lock in the top row keeps the notch open until you click it again. A module set to Pin (the lock
   next to the eye in Settings › Modules) pins the notch when opened with its shortcut, from the
@@ -71,6 +71,9 @@ numbers. A test checks this.
   top edge or as a pill. With the Liquid glass design there, Glass pill gives the resting pill the open panel's
   glass with its soft rim instead of black. The resting pill looks raised a little off the menu bar, with the
   same soft rim as an open module and a faint shadow under it; turn Raised pill off for the flat pill.
+  Modules in the pill (off by default, not with Wings) puts the top row's modules in the middle of the resting
+  pill, with a thin line between them and what stands at its ends. Point at one and swipe down to open it; if
+  the notch opens on hover, rest on it for a moment. A click opens it too.
 - Haptic feedback on the trackpad can be turned off in Settings › General. The trackpad only taps
   for what you did on it: with a mouse or a Magic Mouse it stays still.
 
@@ -233,7 +236,8 @@ place in Settings › Calendar › Weather. Today's weather is also in My Day.
   and reply, its tick to mark it read, or its arrow to open it with the list (in the list, right-click an
   unread chat for Mark as Read). Clicking the Teams
   app's badge opens this tab. If the Teams window is closed, the tab shows Teams notifications
-  instead. During a meeting in the browser the mic and the controls sit beside the
+  instead. The same happens while Teams has its own chat list folded: Show it in Teams (here, or in
+  Settings › Chats › Teams) unfolds it. Until then the badge counts the chats that sent a notification since you last used Teams. During a meeting in the browser the mic and the controls sit beside the
   notch; Warn when I talk while muted is in Settings › Chats › Teams, also Move Teams to its own window.
 - Mail: unread mail of your Apple Mail accounts, grouped by account. Pick the accounts in
   Settings › Chats. Like Gmail, the count is of conversations: several unread messages in one thread count
@@ -448,7 +452,7 @@ a site with a path only the pages under it.
 
 ### Tray
 Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into any
-app, a browser or web mail such as a Gmail attachment (dropped in a Finder folder on the same disk the file moves out of the tray, anywhere else it is copied), press Space for Quick Look on the file under the pointer, whose icon grows. The + adds a folder as its own tab; right-click a tab to
+app, a browser or web mail such as a Gmail attachment (dropped in a Finder folder on the same disk the file moves out of the tray, anywhere else it is copied), press Space for Quick Look on the file under the pointer, whose icon grows. In tiles, one click makes a file's tile wider, so its whole name fits; click again to put it back. The + adds a folder as its own tab; right-click a tab to
 change its colour. Downloads can land here too; how long files stay is in Settings › Tray. Right after
 a download the next opening of the notch shows the Tray first, with the file on top (turn it off under
 Smart opening).
@@ -456,6 +460,7 @@ The enlarge button at the right end of the Tray's tabs turns the Tray into a sma
 panel (the same button there brings the small Tray back, and the choice is kept). On the left are the
 Tray, Screenshots and your attached folders, then Favourites, the same list as the Finder's sidebar
 (a change in either shows in the other), and Locations: iCloud Drive, your home folder and the Trash.
+The bin button beside Trash empties it: click once, then again on the red Empty? within three seconds; this cannot be undone.
 Click the title Favourites or Locations to fold that part. Click the + at the right of Favourites to pick folders to add, or right-click a folder › Add to
 Favourites; right-click a favourite › Remove from Favourites. The first time the Trash is listed,
 macOS may ask to let Wingmate use the Finder. Drag a folder onto that list to attach it. Double-click a folder to open it, a file to
@@ -477,7 +482,7 @@ left, AirDrop on the right. Drag onto either and both open wider: let go on AirD
 with AirDrop, or on one of the formats listed on the left to convert it to that format. No green + shows there.
 The sides open under the top row, which keeps its width and place. The notch takes its new size at once,
 so it keeps its see-through look, and the sides' content slides out and opens softly.
-Files you drag over do not light up or show their names; that happens only on a plain hover.
+Files you drag over do not light up; that happens only on a plain hover.
 Right-click a file › Rename lifts the file to the middle, the others blurred behind it, with its whole
 name below; only the name is selected, as in Finder, so typing keeps the extension (select the
 extension to change it too). Press Return (Esc keeps the old one; Undo is there for five seconds at the bottom). Change Extension lists the
@@ -628,7 +633,7 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   off or quit Wingmate. A left-to-right, right-to-left or Center gradient runs over the visible menu
   bar only, skipping the notch, so the middle colour shows at the notch's two edges. With the Center
   gradient, Follow the notch starts the gradient behind the notch: at the edges of the notch with everything
-  beside it the colour is already halfway to the outer colours, then it runs on as long as the plain
+  beside it the colour is already well past halfway to the outer colours, then it runs on as long as the plain
   Center gradient does; it grows and shrinks together with the notch (on a display without a notch, it
   turns around a notch-wide band in the middle).
   Settings › Appearance › Glass in the menu bar's color (Liquid glass only) gives the glass beside the

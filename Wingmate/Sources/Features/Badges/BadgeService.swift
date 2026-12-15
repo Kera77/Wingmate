@@ -161,19 +161,20 @@ final class BadgeService {
     private func labels(from entries: [DockEntry]) -> [String: String] {
         let enabled = Set(apps.filter(\.isEnabled).map(\.bundleID))
         var result: [String: String] = [:]
+        var teamsDock = 0
         for entry in entries where !entry.label.isEmpty {
-            guard let path = entry.path, let bundleID = bundleID(atPath: path), enabled.contains(bundleID) else { continue }
-            result[bundleID] = entry.label
+            guard let path = entry.path, let bundleID = bundleID(atPath: path) else { continue }
+            if bundleID == TeamsWebReader.appID { teamsDock = Int(entry.label) ?? 1 }
+            if enabled.contains(bundleID) { result[bundleID] = entry.label }
         }
+        // Teams' badge, web or app: the most that its Dock icon, its tab and its unread chats say (spec B-15, MT-24).
+        let teams = max(teamsDock, tabCounts[BrowserTabBadges.teamsSite] ?? 0, teamsWebUnread() ?? 0)
+        for id in enabled.intersection([TeamsWebBadge.id, TeamsWebReader.appID]) { result[id] = teams > 0 ? String(teams) : nil }
         // An open Gmail or Google Chat tab in the default browser knows better than a web app's Dock badge,
         // which stays on the last number once the web app quits (spec B-2b).
         for app in apps where app.isEnabled && BeeperNetworkBadge.network(fromBadgeID: app.bundleID) == nil {
-            guard let site = BrowserTabBadges.site(forBadgeName: app.name) else { continue }
-            // The web Teams: its tab's "(N)", else its unread chats (spec B-15).
-            let count = site == BrowserTabBadges.teamsSite
-                ? (tabCounts[site].flatMap { $0 > 0 ? $0 : nil } ?? teamsWebUnread())
-                : tabCounts[site]
-            guard let count else { continue }
+            guard let site = BrowserTabBadges.site(forBadgeName: app.name), site != BrowserTabBadges.teamsSite,
+                  let count = tabCounts[site] else { continue }
             result[app.bundleID] = count > 0 ? String(count) : nil
         }
         // Highlighted Beeper networks count their own chats, and Beeper's badge the rest (spec BP-14).

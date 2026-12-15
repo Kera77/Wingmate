@@ -39,6 +39,7 @@ struct TrayBrowserSidebar: View {
                 heading("Locations", isFolded: $foldsLocations)
                 ForEach(foldsLocations ? [] : TrayBrowser.locations, id: \.url) { place in
                     row(place.title, symbol: place.symbol, url: place.url)
+                        .overlay(alignment: .trailing) { if place.url == TrayBrowser.trash { EmptyTrashButton() } }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -80,6 +81,33 @@ struct TrayBrowserSidebar: View {
         }
         .buttonStyle(.notch)
         .notchHover(.rounded(AppleStyle.corner(6)))
+    }
+}
+
+/// Beside the Trash: the quick toggles' Empty Trash, red until its second click (spec FT-57).
+private struct EmptyTrashButton: View {
+    private let toggles = QuickToggleService.shared
+
+    var body: some View {
+        let asks = toggles.notes[.emptyTrash] == QuickToggleService.clickAgain
+        let help = asks ? QuickToggleService.clickAgain : QuickToggle.emptyTrash.title
+        Button { toggles.toggle(.emptyTrash) } label: {
+            Group {
+                if asks { Text("Empty?") } else { Image(systemName: QuickToggle.emptyTrash.symbol(isOn: false)) }
+            }
+            .font(.notch(size: 10, weight: .semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .frame(height: 18)
+            .background(Capsule().fill(asks ? Color.red : Color(white: 0.35)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.notch)
+        .padding(.trailing, 4)
+        .animation(Motion.quick, value: asks)
+        .help(help)
+        .accessibilityLabel(help)
+        .accessibilityIdentifier("tray.emptyTrash")
     }
 }
 

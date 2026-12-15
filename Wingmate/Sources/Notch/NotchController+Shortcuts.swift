@@ -108,7 +108,7 @@ extension NotchController {
             + notices.taskRowsHeight
         let rect = layout.isEmpty
             ? geometry.rect(for: CGSize(width: IndicatorLayout.labelWidth, height: geometry.notchSize.height + label))
-            : layout.rect(notchRect: geometry.notchRect, labelHeight: label)
+            : layout.rect(notchRect: model.rowRect, labelHeight: label)
         return rect.insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
     }
 

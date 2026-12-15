@@ -134,7 +134,7 @@ enum TeamsWebReader {
         var snapshot = TeamsSnapshot()
         var rows: [String: AXUIElement] = [:]
         var composer: AXUIElement?
-        var sendButton: AXUIElement?
+        var sendButton, unfoldButton: AXUIElement?
         var controls: [TeamsControl: AXUIElement] = [:]
         /// Stops once this chat's row is found.
         var stopAtChat: String?
@@ -237,6 +237,7 @@ enum TeamsWebReader {
                 sendButton = button
                 return
             }
+            readSidebar(button, label: label)
             guard let control = TeamsPage.control(domID: domID, label: label), controls[control] == nil else { return }
             controls[control] = button
             let value = (AXRead.value(button, kAXValueAttribute) as? NSNumber)?.intValue
@@ -252,10 +253,12 @@ enum TeamsWebReader {
             guard TeamsPage.isTeamsHost(AXRead.url(area)?.host) else { return }
             foundPage = true
             pageTitle = AXRead.string(area, kAXTitleAttribute) ?? ""
+            snapshot.statedUnread = BrowserTabBadges.count(inTitle: pageTitle) ?? 0
         }
 
         /// A meeting is on while its toolbar has Leave (spec MT-6).
         private mutating func finish() {
+            snapshot.isListFolded = snapshot.chats.isEmpty && unfoldButton != nil
             guard controls[.leave] != nil else { return }
             meeting.title = TeamsPage.meetingTitle(fromPageTitle: pageTitle)
             meeting.controls = Set(controls.keys)

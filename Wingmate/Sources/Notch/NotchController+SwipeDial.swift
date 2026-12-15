@@ -49,7 +49,7 @@ extension NotchController {
     /// The icons go at once and the module opens (spec N-50).
     private func openFromDial(_ slot: SwipeDial.Slot) {
         hideDial(animated: false)
-        openBySwipe(into: slot == .down ? nil : GestureSettings.shared.dialModules[slot])
+        if slot == .down { openDown() } else { openBySwipe(into: GestureSettings.shared.dialModules[slot]) }
     }
 
     func hideDial(animated: Bool = true) {

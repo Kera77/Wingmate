@@ -15,6 +15,7 @@ struct TrayFeatureView: View {
 
     /// The file Space shows in Quick Look (spec FT-8).
     @State private var chosen: URL?
+    @State private var enlarged: URL?
     @FocusState private var isFocused: Bool
 
     /// The folder dots; new colours go at the end so stored indices keep their colour (spec FT-4b).
@@ -39,7 +40,7 @@ struct TrayFeatureView: View {
         return image
     }
 
-    /// The grid's width, so a tile's full name stays inside it (spec FT-11d).
+    /// The grid's width, for its columns.
     @State private var gridWidth: CGFloat = 0
     /// The renamed file's icon flies between its tile and the card (spec FT-30).
     @Namespace private var renameSpace
@@ -160,19 +161,19 @@ struct TrayFeatureView: View {
         }
     }
 
-    private func cell(_ url: URL) -> some View {
+    private func cell(_ url: URL, nameWidth: CGFloat = 90) -> some View {
         let trayItem = selected == nil ? store.trayItemByURL[url] : nil
         // Out of the tray a file moves; out of an attached folder it is copied (spec FT-12b).
         return TrayFileCell(
-            url: url, isChosen: chosen == url, isRow: store.showsList, gridWidth: gridWidth, move: trayItem != nil,
-            actions: store.fileActions,
-            renameSpace: renameSpace,
+            url: url, isChosen: chosen == url, isEnlarged: enlarged == url, nameWidth: nameWidth, isRow: store.showsList,
+            move: trayItem != nil, actions: store.fileActions, renameSpace: renameSpace,
             moved: { if let trayItem { store.remove(trayItem) } },
             // A double click opens a shot in the editor (spec SH-11).
             // A folder or a zip opens in the large view, never a Finder window (spec FT-44…FT-46).
             open: isScreenshots && ScreenshotFiles.isEditable(url) ? { edit(url) } : opener(url, inTray: trayItem != nil),
             choose: {
                 chosen = url
+                withAnimation(Motion.quick) { enlarged = enlarged == url ? nil : url }
                 isFocused = true
             },
             // The file under the mouse is the one Space shows, no click needed (spec FT-8c).
@@ -252,14 +253,15 @@ struct TrayFeatureView: View {
                         ForEach(files, id: \.self) { cell($0) }
                     }
                 } else {
-                    LazyVGrid(columns: SharpGrid.columns(minimum: 98, spacing: 8, in: gridWidth), spacing: 10) {
-                        ForEach(files, id: \.self) { cell($0) }
+                    let tiles = TrayTiles(in: gridWidth, files: files, wide: enlarged)
+                    LazyVGrid(columns: tiles.columns, spacing: 10) {
+                        ForEach(Array(files.enumerated()), id: \.element) { index, url in
+                            cell(url, nameWidth: tiles.nameWidth(at: index)).trayTile(tiles, at: index)
+                        }
                     }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .coordinateSpace(.named(TrayFileCell.gridSpace))
-            .readWidth($gridWidth)
+            .frame(maxWidth: .infinity, alignment: .leading).readWidth($gridWidth)
             // Switching between the tray and the folders, and Tiles | List, slides like the
             // notification tabs (spec FT-10, D-29).
             .id(pageKey)

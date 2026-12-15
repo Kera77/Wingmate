@@ -12,7 +12,9 @@ extension AppDelegate {
         }
         services.badges.beeperNetworks = { [weak beeper = services.beeper] in beeper?.highlightedNetworks ?? [] }
         services.badges.beeperNetworkUnread = { [weak beeper = services.beeper] in beeper?.unreadTotal(network: $0) ?? 0 }
-        services.badges.teamsWebUnread = { TeamsService.shared.snapshot?.unread.count }
+        services.badges.teamsWebUnread = { [weak notifications = services.notifications] in
+            TeamsService.shared.isEnabled ? TeamsService.shared.unreadCount(notifications?.recent ?? []) : nil
+        }
         services.badges.removeBeeperNetwork = { [weak beeper = services.beeper] in beeper?.setHighlighted($0, false) }
         services.badges.start()
     }

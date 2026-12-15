@@ -9,8 +9,8 @@ extension NotchController {
     /// A swipe up over the module closes the notch; a list with more below scrolls instead.
     /// - Returns: true when the swipe closed it.
     func closesBySwipe(_ event: NSEvent) -> Bool {
-        // A pinned panel closes too (spec N-46).
-        guard !model.isShowingSettings, !model.isShowingToggles, !model.isShowingOverlayPage, !model.isArrangingHome
+        // A pinned panel closes too (spec N-46), and the settings (spec N-70).
+        guard !model.isShowingToggles, !model.isShowingOverlayPage, !model.isArrangingHome
         else { return false }
         if event.phase.contains(.began) {
             let free = isFreeForClosingSwipe
@@ -29,7 +29,7 @@ extension NotchController {
     /// Nothing under the pointer takes the scrolling. In Wings mode the top row folds back (spec PV-12).
     private var isFreeForClosingSwipe: Bool {
         if wingsTopRow.contains(NSEvent.mouseLocation) { return !settings.hoverPreview }
-        if model.currentFeature == .terminal { return TerminalStore.shared.selected?.view.isAtEnd != false }
+        if model.currentFeature == .terminal, !model.isShowingSettings { return TerminalStore.shared.selected?.view.isAtEnd != false }
         guard let content = panel.contentView else { return true }
         return !Self.scrollsDown(in: content, at: panel.convertPoint(fromScreen: NSEvent.mouseLocation))
     }

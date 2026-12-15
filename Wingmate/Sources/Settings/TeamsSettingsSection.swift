@@ -15,6 +15,10 @@ struct TeamsSettingsSection: View {
                 if teams.state == .backgroundTab {
                     Button("Move Teams to its own window") { teams.moveToOwnWindow() }
                 }
+                // Its chats cannot be read while Teams has the list folded (spec MT-25).
+                if isFolded {
+                    Button("Show the chat list in Teams") { teams.showListInTeams() }
+                }
                 LabeledContent("Mute shortcut") {
                     ShortcutRecorder(shortcut: teams.muteShortcut) { teams.muteShortcut = $0 }
                 }
@@ -31,7 +35,14 @@ struct TeamsSettingsSection: View {
         }
     }
 
+    private var isFolded: Bool { teams.state == .reading && teams.snapshot?.isListFolded == true }
+
     private var status: String {
+        if isFolded { return "Reading · chat list folded in Teams" }
+        return readingStatus
+    }
+
+    private var readingStatus: String {
         switch teams.state {
         case .off: "Off"
         case .noAccess: "Needs Accessibility access"

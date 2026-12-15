@@ -117,7 +117,7 @@ struct NotificationsTabsView: View {
                     case .network(let name): beeper.unreadTotal(network: name)
                     case .mail: mail.state == .reading ? mail.totalUnread : nil
                     case .googleChat: googleChatUnread ?? service.chatWeb.snapshot.map(\.unreadTotal).flatMap { $0 > 0 ? $0 : nil }
-                    case .teams: TeamsService.shared.snapshot.map { $0.unread.count }.flatMap { $0 > 0 ? $0 : nil }
+                    case .teams: Optional(TeamsService.shared.unreadCount(service.recent)).flatMap { $0 > 0 ? $0 : nil }
                     default: nil
                     }
                 }

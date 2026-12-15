@@ -6,14 +6,15 @@ import UniformTypeIdentifiers
 struct TrayFileCell: View {
     let url: URL
     var isChosen = false
+    /// Clicked: the icon stays larger and the tile is wide enough for the whole name (spec FT-58).
+    var isEnlarged = false
+    var nameWidth: CGFloat = 90
     /// One line with a small icon (list), or a tile.
     var isRow = false
     /// The large list's columns and the row's details; the space before the cell (spec FT-50, FT-53).
     var columns: TrayColumns?
     var details: TrayBrowserEntry?
     var lead: CGFloat = 0
-    /// The grid's width; 0 when unknown.
-    var gridWidth: CGFloat = 0
     /// Dragged out, the file moves (a tray file) or is copied (an attached folder's).
     var move = false
     /// Renaming in place under the icon (spec FT-27).
@@ -26,11 +27,6 @@ struct TrayFileCell: View {
     var choose: () -> Void = {}
     var hovered: () -> Void = {}
     @State private var isHovering = false
-    /// The tile's place in the grid, so its full name can be moved inside the grid (spec FT-11d).
-    @State private var frameInGrid: CGRect = .zero
-
-    static let gridSpace = "trayGrid"
-    private static let nameWidth: CGFloat = 150
     private static var pop: Animation { Motion.quick }
 
     var body: some View {
@@ -41,20 +37,7 @@ struct TrayFileCell: View {
                     // In the grid the hovered file is the chosen one (spec FT-8c): only its icon grows, no grey (spec FT-19).
                     .fill(Color.white.level(isChosen && isRow ? 0.16 : 0))
             )
-            // A tile shows its whole name while the mouse is over it (spec FT-11c, FT-11d).
-            .overlay(alignment: .top) {
-                if isHovering && !isRow && !isRenaming && !isDragging {
-                    fullName
-                        .transition(
-                            .asymmetric(
-                                insertion: .scale(scale: 0.85, anchor: .top).combined(with: .opacity).combined(with: .offset(y: -6)),
-                                removal: .opacity
-                            )
-                        )
-                }
-            }
             .contentShape(Rectangle())
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.gridSpace)) } action: { frameInGrid = $0 }
             // Dragged out as the file itself, into Finder, a browser or web mail (spec FT-12, FT-20).
             .overlay {
                 // The name field takes the clicks while it is edited.
@@ -68,9 +51,9 @@ struct TrayFileCell: View {
                     }
                 }
             }
-            .help(url.path)
+            // No tooltip and no name card on hover: the name stands under the icon (spec FT-56).
             .onHover { hovering in
-                // While a file is dragged nothing it passes over lights up or names itself (spec FT-32).
+                // While a file is dragged nothing it passes over lights up (spec FT-32).
                 let hovering = hovering && !isDragging && NSEvent.pressedMouseButtons == 0
                 withAnimation(Self.pop) { isHovering = hovering }
                 if hovering { hovered() }
@@ -110,42 +93,6 @@ struct TrayFileCell: View {
             .padding(.horizontal, 6)
     }
 
-    /// How far the name moves sideways so it stays inside the grid at the left and right edges.
-    private var nameShift: CGFloat {
-        guard gridWidth > Self.nameWidth else { return 0 }
-        let left = frameInGrid.midX - Self.nameWidth / 2
-        return min(max(left, 0), gridWidth - Self.nameWidth) - left
-    }
-
-    private var fullName: some View {
-        Text(url.lastPathComponent)
-            .font(.notch(size: 11, weight: .medium))
-            .foregroundStyle(Color.white.level(0.9))
-            .multilineTextAlignment(.center)
-            .lineLimit(5)
-            .frame(width: Self.nameWidth - 16)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
-            .background {
-                RoundedRectangle(cornerRadius: AppleStyle.corner(9), style: .continuous)
-                    // A soft frosted card like the app's other cards, not a dark box (spec FT-17, FT-18).
-                    .fill(.ultraThinMaterial)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: AppleStyle.corner(9), style: .continuous)
-                            .fill(Color.white.opacity(0.1))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: AppleStyle.corner(9), style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.1), lineWidth: 0.5)
-                    )
-                    .environment(\.colorScheme, .dark)
-                    .shadow(color: .black.opacity(0.15), radius: 4, y: 1)
-            }
-            .sharpOffset(x: nameShift, y: 54)
-            .allowsHitTesting(false)
-    }
-
     @ViewBuilder private var content: some View {
         if isRow, let columns, let details {
             HStack(spacing: 0) {
@@ -168,13 +115,13 @@ struct TrayFileCell: View {
             VStack(spacing: 4) {
                 // The icon grows and lifts a little under the mouse, without a frame (spec FT-18).
                 iconView(side: 44)
-                    .scaleEffect(isHovering ? 1.16 : 1)
+                    .scaleEffect(isHovering || isEnlarged ? 1.16 : 1)
                     .offset(y: isHovering ? -2 : 0)
                     .shadow(color: .black.opacity(isHovering ? 0.35 : 0), radius: 6, y: 3)
                 // The middle is cut, so the end of the name (a shot's time, the extension) stays (spec FT-11c).
                 name(size: 11, weight: .medium, lines: 2)
                     .multilineTextAlignment(.center)
-                    .frame(width: 90)
+                    .frame(width: nameWidth)
             }
         }
     }

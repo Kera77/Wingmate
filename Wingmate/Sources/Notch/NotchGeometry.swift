@@ -266,9 +266,11 @@ struct NotchGeometry: Equatable, Sendable {
         return CGRect(x: rect.minX, y: screenFrame.maxY - 3, width: rect.width, height: 3 + Self.topEdgeTolerance)
     }
 
-    var hoverZone: CGRect {
-        let rect = notchRect
-        return CGRect(
+    var hoverZone: CGRect { hoverZone(of: notchRect) }
+
+    /// The same around a wider middle: the pill's modules (spec D-72).
+    func hoverZone(of rect: CGRect) -> CGRect {
+        CGRect(
             x: rect.minX - 4,
             y: rect.minY,
             width: rect.width + 8,

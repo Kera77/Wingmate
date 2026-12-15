@@ -111,7 +111,9 @@ extension NotificationService {
     /// The app's notifications still in Notification Center, newest first, for its badge's
     /// hover list (spec B-10).
     func badgeRows(for app: BadgeApp) -> [BadgeNotificationRow] {
-        recent.filter {
+        let isTeams = BadgeApp.chatTab(for: app) == .teams
+        return recent.filter {
+            isTeams ? TeamsTabView.isTeams($0) :
             NotificationFocus.matches(
                 bundleID: app.bundleID, name: app.name,
                 identifier: $0.appIdentifier, notificationAppName: catalog.app(for: $0.appIdentifier).name

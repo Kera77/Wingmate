@@ -133,7 +133,8 @@ enum OnboardingTips {
             + "name them with the cursor icon, or add your own text. "
             + "⌥⇧V opens this list from any app.",
         "tray.tray": "Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into "
-            + "any app (⌥ moves), press Space for Quick Look. While you drag one, Convert opens on the left and AirDrop on the right. "
+            + "any app (⌥ moves), press Space for Quick Look, click a tile to see its whole name. "
+            + "While you drag one, Convert opens on the left and AirDrop on the right. "
             + "Right-click a file to rename it, change its extension or convert it. "
             + "The + adds a folder as its own tab; the enlarge button at the right browses any folder.",
         "tray.screenshots": "Your latest screenshots; open one to mark it up in the editor (Redact blurs e-mails and "

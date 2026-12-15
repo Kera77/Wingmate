@@ -115,19 +115,19 @@ struct MenuBarTintTests {
         #expect(style.endLocation == 2.0 / 3)
     }
 
-    /// Following the notch, the gradient is halfway at the notch's edges and as long as the plain one (spec MB-29).
+    /// Following the notch, the gradient turns at the notch's edges and is as long as the plain one (spec MB-29).
     @Test func notchStopsTurnAtTheBandsEdges() {
         var style = MenuBarTintStyle(kind: .gradient, direction: .center)
         #expect(!style.isFollowingNotch)
         style.followsNotch = true
         #expect(style.isFollowingNotch)
-        #expect(style.notchStops(dark: false, band: 0.5...0.75).map(\.location) == [0, 0, 0.5, 0.625, 0.75, 1, 1])
+        #expect(style.notchLocations(band: 0.5...0.75) == [0, 0, 0.5, 0.625, 0.75, 1, 1])
         style.startStop = 0.25
         style.endStop = 0.75
-        #expect(style.notchStops(dark: false, band: 0.375...0.625).map(\.location) == [0, 0.25, 0.375, 0.5, 0.625, 0.75, 1])
+        #expect(style.notchLocations(band: 0.375...0.625) == [0, 0.25, 0.375, 0.5, 0.625, 0.75, 1])
         // A notch wider than the knobs: the outer colours start at its edges.
-        #expect(style.notchStops(dark: false, band: 0.125...0.875).map(\.location) == [0, 0.125, 0.125, 0.5, 0.875, 0.875, 1])
-        #expect(TintColor.halfway("#000000", "#FF8000") == "#804000")
+        #expect(style.notchLocations(band: 0.125...0.875) == [0, 0.125, 0.125, 0.5, 0.875, 0.875, 1])
+        #expect(TintColor.mixed("#000000", "#FF8000", share: 0.5) == "#804000")
     }
 
     /// The gradient's band is the notch as drawn, off-centre and kept on the display (spec MB-28).

@@ -15,6 +15,7 @@ struct TrayBrowserView: View {
 
     @Bindable private var browser = TrayBrowser.shared
     @State private var chosen: URL?
+    @State private var enlarged: URL?
     @FocusState private var isFocused: Bool
     @Namespace private var renameSpace
 
@@ -69,13 +70,15 @@ struct TrayBrowserView: View {
                 if browser.showsList {
                     LazyVStack(alignment: .leading, spacing: 0) { ForEach(browser.rows, id: \.url) { row($0) } }
                 } else {
-                    LazyVGrid(columns: SharpGrid.columns(minimum: 98, spacing: 8, in: gridWidth), spacing: 10) {
-                        ForEach(files, id: \.self) { cell($0) }
+                    let tiles = TrayTiles(in: gridWidth, files: files, wide: enlarged)
+                    LazyVGrid(columns: tiles.columns, spacing: 10) {
+                        ForEach(Array(files.enumerated()), id: \.element) { index, url in
+                            cell(url, nameWidth: tiles.nameWidth(at: index)).trayTile(tiles, at: index)
+                        }
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .coordinateSpace(.named(TrayFileCell.gridSpace))
         }
         .scrollIndicators(.never)
         .focusable()
@@ -135,19 +138,20 @@ struct TrayBrowserView: View {
         }
     }
 
-    private func cell(_ url: URL, details: TrayBrowserEntry? = nil, lead: CGFloat = 0) -> some View {
+    private func cell(_ url: URL, details: TrayBrowserEntry? = nil, lead: CGFloat = 0, nameWidth: CGFloat = 90) -> some View {
         let trayItem = browser.location == nil ? store.trayItemByURL[url] : nil
         // A folder opens in place, a zip is unzipped and stepped into (spec FT-38, FT-44, FT-45).
         let opener = TrayUnzip.opener(for: url, store: store, inTray: trayItem != nil) { browser.go(to: $0) }
         let editable = ScreenshotFiles.isEditable(url) && url.deletingLastPathComponent() == ScreenshotFiles.folder
         return TrayFileCell(
-            url: url, isChosen: chosen == url, isRow: browser.showsList,
-            columns: details == nil ? nil : columns, details: details, lead: lead, gridWidth: gridWidth, move: trayItem != nil,
+            url: url, isChosen: chosen == url, isEnlarged: enlarged == url, nameWidth: nameWidth, isRow: browser.showsList,
+            columns: details == nil ? nil : columns, details: details, lead: lead, move: trayItem != nil,
             actions: store.fileActions, renameSpace: renameSpace,
             moved: { if let trayItem { store.remove(trayItem) } },
             open: editable ? { edit(url) } : opener,
             choose: {
                 chosen = url
+                withAnimation(Motion.quick) { enlarged = enlarged == url ? nil : url }
                 isFocused = true
             },
             hovered: {
