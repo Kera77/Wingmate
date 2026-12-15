@@ -33,14 +33,13 @@ struct MenuBarTintView: View {
     @ViewBuilder
     private func strip(width: CGFloat) -> some View {
         if service.style.isFollowingNotch, width > 0 {
-            // The middle colour across the notch as wide as it is drawn now (spec MB-28), or a
+            // The gradient turns at the edges of the notch as wide as it is drawn now (spec MB-28, MB-29), or of a
             // notch-wide band in the middle without one (spec MB-24).
             let band = (service.notchBand(screen: screen) ?? gap).flatMap { $0.upperBound <= width ? $0 : nil }
                 ?? ((width - service.notchWidth) / 2)...((width + service.notchWidth) / 2)
             LinearGradient(
                 stops: service.style.notchStops(
-                    dark: colorScheme == .dark, band: max(band.lowerBound / width, 0)...min(band.upperBound / width, 1),
-                    fade: MenuBarTintStyle.notchFade / width
+                    dark: colorScheme == .dark, band: max(band.lowerBound / width, 0)...min(band.upperBound / width, 1)
                 ),
                 startPoint: .leading, endPoint: .trailing
             )
@@ -68,5 +67,12 @@ struct MenuBarTintView: View {
         )
         .animation(.easeInOut(duration: 0.3), value: colorScheme)
         .animation(.easeInOut(duration: 0.3), value: style)
+    }
+}
+
+/// Under the menu bar's level AppKit would push the strip below the menu bar: it stays on it (spec MB-22).
+final class MenuBarTintPanel: NSPanel {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        frameRect
     }
 }

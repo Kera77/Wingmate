@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The tasks counter's drop-down lists every open task, not only today's: the nearest due first, the undated last; its header says "2 due today · 7 open". The counter's number is unchanged (R-49). User guide updated.
+- Menu bar colour: with Follow the notch the gradient starts behind the notch, is halfway to the outer colours at its edges and runs as long as the plain Center gradient, instead of a 16 point fade (MB-29). User guide updated.
+
+### Fixed
+
+- On a display without a notch nothing moves on a Space switch: the pill no longer draws in, and the menu bar colour's strips are not built again (N-69).
+
 ## [1.64.0] - 2026-12-15
 
 Public release: the menu bar gradient moves with the notch, the meeting countdown sits at the round end.

@@ -64,12 +64,12 @@ struct TaskIndicatorTests {
             task("b", list: "reminders", due: now.addingTimeInterval(2 * 86_400)),
             task("c", list: "tasks", due: nil)
         ]
-        let groups = TaskIndicatorLogic.groups(items, lists: lists, now: now)
+        let groups = TaskIndicatorLogic.groups(items, lists: lists)
         #expect(groups.map(\.listID) == ["tasks", "reminders"])
         #expect(groups.first?.items.count == 2)
         #expect(TaskIndicatorLogic.defaultGroup(groups)?.listID == "reminders")
         let undated = TaskIndicatorLogic.groups(
-            [task("x", list: "reminders", due: nil), task("y", list: "tasks", due: nil)], lists: lists, now: now
+            [task("x", list: "reminders", due: nil), task("y", list: "tasks", due: nil)], lists: lists
         )
         #expect(TaskIndicatorLogic.defaultGroup(undated)?.listID == "tasks")
     }
@@ -86,11 +86,11 @@ struct TaskIndicatorTests {
             task("a", list: "tasks", due: nil),
             task("b", list: "tasks", due: now.addingTimeInterval(3 * 86_400))
         ]
-        let groups = TaskIndicatorLogic.groups(items, lists: lists, now: now)
+        let groups = TaskIndicatorLogic.groups(items, lists: lists)
         #expect(groups.map(\.listID) == ["tasks", "reminders"])
-        // Reminders has a task for today: only that one; Tasks has none: all of its open ones.
-        #expect(groups.first { $0.listID == "reminders" }?.items.map(\.id) == ["today"])
-        #expect(groups.first { $0.listID == "tasks" }?.items.count == 2)
+        // Every open task, the nearest due first (spec R-49).
+        #expect(groups.first { $0.listID == "reminders" }?.items.map(\.id) == ["today", "later"])
+        #expect(groups.first { $0.listID == "tasks" }?.items.map(\.id) == ["b", "a"])
         #expect(TaskIndicatorLogic.defaultGroup(groups)?.listID == "reminders")
     }
 }
@@ -102,15 +102,18 @@ struct TaskDropDownTests {
         ReminderItem(id: id, title: id, listID: "l", due: due, dueHasTime: true, priority: 0, isCompleted: false, created: nil)
     }
 
-    @Test func dropDownListsTheCountedTasks() throws {
+    @Test func dropDownListsEveryOpenTask() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Budapest") ?? .current
         let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 18, hour: 10)))
-        let items = [task("later", due: now.addingTimeInterval(5 * 86_400)), task("noon", due: now.addingTimeInterval(7200)),
+        let items = [task("undated", due: nil),
+                     task("later", due: now.addingTimeInterval(5 * 86_400)), task("noon", due: now.addingTimeInterval(7200)),
                      task("early", due: now.addingTimeInterval(-3600))]
-        #expect(TaskIndicatorLogic.listed(items, now: now, calendar: calendar).map(\.id) == ["early", "noon"])
-        let notToday = [task("b", due: nil), task("a", due: now.addingTimeInterval(3 * 86_400))]
-        #expect(TaskIndicatorLogic.listed(notToday, now: now, calendar: calendar).map(\.id) == ["a", "b"])
+        #expect(TaskIndicatorLogic.listed(items).map(\.id) == ["early", "noon", "later", "undated"])
+        var count = try #require(TaskIndicatorLogic.count(items, now: now, calendar: calendar))
+        #expect(count.headerText == "2 tasks due today")
+        count.listRows = items.count
+        #expect(count.headerText == "2 due today · 4 open")
     }
 
     @Test func dropDownHeightFollowsTheTasksUpToSix() {

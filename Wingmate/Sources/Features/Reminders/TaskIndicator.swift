@@ -6,7 +6,8 @@ struct TaskCount: Equatable, Sendable {
     let count: Int
     /// Due today (or overdue); otherwise every open task.
     let isToday: Bool
-    /// Rows under the drop-down's header: the chosen list's when the tasks are in several lists (spec R-17).
+    /// Rows under the drop-down's header: every open task (spec R-49), the chosen list's when they
+    /// are in several lists (spec R-17).
     var listRows: Int?
     /// The tasks are in several lists: the header chooses between them (spec R-17).
     var isSplit = false
@@ -20,6 +21,9 @@ struct TaskCount: Equatable, Sendable {
     var text: String {
         isToday ? "\(count) task\(count == 1 ? "" : "s") due today" : "\(count) open task\(count == 1 ? "" : "s")"
     }
+
+    /// Above the list of every open task: today's count, and all of them when there are more (spec R-49).
+    var headerText: String { isToday && rows > count ? "\(count) due today · \(rows) open" : text }
 }
 
 /// The counter's colour (spec R-27).
@@ -61,10 +65,9 @@ enum TaskIndicatorLogic {
         return items.isEmpty ? nil : TaskCount(count: items.count, isToday: false)
     }
 
-    /// The tasks the counter counts, in the order the drop-down lists them (spec R-12).
-    static func listed(_ items: [ReminderItem], now: Date, calendar: Calendar = .current) -> [ReminderItem] {
-        let today = todays(items, now: now, calendar: calendar)
-        return ReminderLogic.sorted(today.isEmpty ? items : today, by: .due)
+    /// Every open task in the order the drop-down lists them: the nearest due first, the undated last (spec R-49).
+    static func listed(_ items: [ReminderItem]) -> [ReminderItem] {
+        ReminderLogic.sorted(items, by: .due)
     }
 
     private static func todays(_ items: [ReminderItem], now: Date, calendar: Calendar) -> [ReminderItem] {
@@ -73,16 +76,15 @@ enum TaskIndicatorLogic {
         }
     }
 
-    /// The open tasks by list, in the lists' order: each list's tasks for today if it has any,
-    /// otherwise all of its open ones (spec R-17, R-18).
-    static func groups(_ items: [ReminderItem], lists: [ReminderList], now: Date, calendar: Calendar = .current) -> [TaskGroup] {
+    /// The open tasks by list, in the lists' order (spec R-17, R-49).
+    static func groups(_ items: [ReminderItem], lists: [ReminderList]) -> [TaskGroup] {
         let byList = Dictionary(grouping: items, by: \.listID)
         let known = lists.compactMap { list in
-            byList[list.id].map { TaskGroup(listID: list.id, title: list.title, items: Self.listed($0, now: now, calendar: calendar)) }
+            byList[list.id].map { TaskGroup(listID: list.id, title: list.title, items: Self.listed($0)) }
         }
         let knownIDs = Set(lists.map(\.id))
         let others = items.filter { !knownIDs.contains($0.listID) }
-        let other = TaskGroup(listID: "", title: "Other", items: Self.listed(others, now: now, calendar: calendar))
+        let other = TaskGroup(listID: "", title: "Other", items: Self.listed(others))
         return known + (others.isEmpty ? [] : [other])
     }
 
@@ -145,7 +147,7 @@ enum TaskIndicatorLogic {
     }
 }
 
-/// One list's counted tasks in the counter's drop-down (spec R-17).
+/// One list's open tasks in the counter's drop-down (spec R-17).
 struct TaskGroup: Equatable, Sendable {
     let listID: String
     let title: String
@@ -215,10 +217,10 @@ final class TaskIndicator {
     }
 
     /// The tasks under the counter's hover drop-down (spec R-12).
-    var listed: [ReminderItem] { TaskIndicatorLogic.listed(openItems, now: Date()) }
+    var listed: [ReminderItem] { TaskIndicatorLogic.listed(openItems) }
 
-    /// The counted tasks by list (spec R-17).
-    var groups: [TaskGroup] { TaskIndicatorLogic.groups(openItems, lists: store.lists, now: Date()) }
+    /// The open tasks by list (spec R-17).
+    var groups: [TaskGroup] { TaskIndicatorLogic.groups(openItems, lists: store.lists) }
 
     /// The list shown under the header: the chosen one, else the one due soonest (spec R-17).
     var selectedGroup: TaskGroup? {
@@ -301,6 +303,7 @@ final class TaskIndicator {
         if next != nil {
             next?.tone = TaskIndicatorLogic.tone(items, now: now)
             next?.overdue = overdue
+            next?.listRows = items.count
             let all = groups
             if all.count > 1 {
                 next?.isSplit = true
