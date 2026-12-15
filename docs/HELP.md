@@ -72,7 +72,8 @@ numbers. A test checks this.
   glass with its soft rim instead of black. The resting pill looks raised a little off the menu bar, with the
   same soft rim as an open module and a faint shadow under it; turn Raised pill off for the flat pill.
   Modules in the pill (off by default, not with Wings) puts the top row's modules in the middle of the resting
-  pill, with a thin line between them and what stands at its ends. Point at one and swipe down to open it; if
+  pill, with a thin line between them and what stands at its ends. At rest they are fainter than the two ends; point at
+  them and they come forward, the one under the pointer white, while the ends step back. Point at one and swipe down to open it; if
   the notch opens on hover, rest on it for a moment. A click opens it too.
 - Haptic feedback on the trackpad can be turned off in Settings › General. The trackpad only taps
   for what you did on it: with a mouse or a Magic Mouse it stays still.

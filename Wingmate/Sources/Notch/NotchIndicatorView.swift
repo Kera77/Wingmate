@@ -83,6 +83,7 @@ struct NotchIndicatorView: View {
 
     /// Sides folded to a white line beside the menu bar (spec B-18).
     var folds = SideFolds.none
+    var isBehindModules = false // The pointer is on the pill's modules (spec D-75).
 
     private var layout: IndicatorLayout {
         var layout = IndicatorLayout(items: items, badges: badges, overflow: hiddenBadges > 0, hidesIcons: hidesIcons)
@@ -111,13 +112,16 @@ struct NotchIndicatorView: View {
         TimelineView(.periodic(from: .now, by: tickInterval)) { context in
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
-                    leftSide(now: context.date)
+                    leftSide(now: context.date).steppedBack(isBehindModules, towards: .trailing)
                     Color.clear.frame(width: notchSize.width / scale)
-                    if folds.right {
-                        FoldHint().frame(width: layout.baseRightWidth)
-                    } else if !items.isEmpty {
-                        capsules(now: context.date)
+                    Group {
+                        if folds.right {
+                            FoldHint().frame(width: layout.baseRightWidth)
+                        } else if !items.isEmpty {
+                            capsules(now: context.date)
+                        }
                     }
+                    .steppedBack(isBehindModules, towards: .leading)
                 }
                 .frame(height: notchSize.height / scale)
                 .environment(\.displayScale, displayScale * scale) // Drawn at the larger resolution, sharp (N-63).
