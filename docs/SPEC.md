@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.67 elfogadva** · Utolsó módosítás: 2026-12-15 (v1.67.0)
+> Állapot: **v1.67 elfogadva** · Utolsó módosítás: 2026-12-16 (v1.67.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
