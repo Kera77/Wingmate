@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [1.67.0] - 2026-12-15
+## [1.67.0] - 2026-12-16
 
 Public release: the playing song in a capsule at the left end, modules in the pill step forward under the pointer, steadier gradient with Follow the notch, sharp switchers.
 
