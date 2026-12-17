@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.70.0] - 2026-12-17
+
+Public release: the menu bar color stays as you set it.
+
+### Fixed
+
+- Menu bar color no longer changes by itself: after picking a color with *Custom…*, clicking into any text field in Wingmate overwrote it with the text's color, and new choices jumped back. The screenshot editor's color had the same fault (MB-34).
+- Menu bar color no longer gets stuck under the Dev build: Wingmate Dev's menu bar settings put a second tint over the real menu bar, which the installed app could not change. A display whose menu bar macOS reports late gets its color within a second (MB-33).
+
 ## [1.69.0] - 2026-12-17
 
 Public release: smoother pill, opening and closing, Claude no longer comes forward by itself, Screen Time on macOS 27.

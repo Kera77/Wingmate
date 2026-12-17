@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.69 elfogadva** · Utolsó módosítás: 2026-12-17 (v1.69.0)
+> Állapot: **v1.70 elfogadva** · Utolsó módosítás: 2026-12-17 (v1.70.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1447,6 +1447,8 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | MB-30 | (v1.66.0, hiba, MB-28 javítása) **Nem akad a nyitás Follow the notch mellett:** a színátmenetet közvetlenül egy réteg rajzolja, a notch mozgásakor csak a színek helye változik; eddig minden képkocka új animációt indított a teljes csíkon. |
 | MB-31 | (v1.66.0, MB-29 módosítása) **Beljebb kezdődő átmenet:** a kirajzolt notch szélén a szín már 65%-ban (eddig 50%) a külső szín, így a középső szín kevésbé lóg túl a notchon. Az átmenet hossza változatlan. |
 | MB-32 | (v1.67.0, MB-29 és MB-31 módosítása) **Rövidebb, állandó hosszú átmenet:** *Follow the notch*-nál a külső szín a kirajzolt notch szélétől 300 ponttal már teljes (eddig a menüsor szélén, illetve a *Color stops* szélső pontjainál, amelyek itt már nem számítanak), így a színes rész üresen, ikonokkal és nyitva is ugyanolyan szélesen nyúlik túl a notchon. A notch szélén marad a 65% külső szín. |
+| MB-33 | (v1.70.0, hiba, U-34 és MB-10 javítása) **A menüsor színe nem ragad be:** a Dev ablak a saját *Settings › Menu bar* oldalának megnyitásakor vagy a szín átállításakor sem tesz színréteget a Mac valódi menüsorára, és kilépéskor sem nyúl a háttérképhez; eddig a rétege a telepített Wingmate-é fölé került, amelynek színe onnantól hiába változott. Ha a macOS egy kijelző menüsorát késve jelzi, a sáv egy másodpercen belül magától a helyére kerül. |
+| MB-34 | (v1.70.0, hiba, MB-12 javítása) **A szín csak választásra változik:** a *Custom…* színpanelen egyszer kiválasztott színt eddig felülírta, ha a Wingmate-ben bárhol szövegmezőbe kattintottak (a macOS a közös színpanelt a szöveg színére állítja, bezárva is), ezért a menüsor színe magától megváltozott, és az új választás is visszaugrott. Most csak a nyitott színpanelen választott szín számít; ugyanez védi a képernyőkép-szerkesztő színét is. |
 
 ## 4ő++. Modulok összevonása (v0.66)
 
@@ -2591,6 +2593,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.70.0** | Publikus kiadás: a menüsor színe nem változik meg magától (MB-34), a Dev app nem színezi a valódi menüsort (MB-33) |
 | **v1.69.0** | Publikus kiadás: simább pill, nyitás és csukás (D-76), a Mission Control azonnal elrejti a notchot (N-71), Screen Time macOS 27-en (SY-28), a kérdés sora csak kattintásra hozza előre az appot (CQ-3), a Dev app a háttérben indul (U-24) |
 | **v1.68.0** | Publikus kiadás: Search modul, üresen csak keresősáv (SF-1…SF-8), Screen Time fül a Systemben (SY-21…SY-27), egyszínű zenelejátszó (MU-23…MU-25) |
 | **v1.67.0** | Publikus kiadás: a szóló zene AI usage méretű kapszulában a bal szélen, elválasztó vonal nélkül (MU-22), a pill moduljai és szélei mutatáskor helyet cserélnek (D-75), a menüsor átmenete a notch szélétől mindig 300 pontig tart (MB-32), éles kijelölt elem az ablak- és modulváltóban (AS-31), nem világosodó pill-sarkok (D-74). |
