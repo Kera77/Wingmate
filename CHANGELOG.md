@@ -5,6 +5,8 @@
 ### Changed
 
 - Modules in the pill: on opening the icons glide evenly to their exact places in the top row; the row's capsule and the selected module's background fade in around them once they are there (D-76).
+- Dev build: `dev.sh` starts Wingmate Dev in the background; it no longer brings the Claude app forward or switches Space (U-24).
+- Claude asks / Claude needs you: pointing at the line no longer brings the asking app forward, only a click does (CQ-3). User guide updated.
 
 ### Fixed
 

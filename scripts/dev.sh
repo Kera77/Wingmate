@@ -99,9 +99,8 @@ codesign --force --sign "$IDENTITY" --preserve-metadata=identifier,entitlements,
 if [[ "$MODE" == "notch" ]]; then
   open "$APP" --args -WingmateDevNotch YES
 else
-  # Opens on the Space of the Claude app, where the change is being worked on (spec U-24).
-  if osascript -e 'tell application id "com.anthropic.claudefordesktop" to activate' 2>/dev/null; then sleep 0.8; fi
-  open "$APP"
+  # In the background: the owner may be working in another app or Space (spec U-24).
+  open -g "$APP"
   # The installed Wingmate keeps the notch while the Dev build runs in its window.
   open_installed -g
 fi

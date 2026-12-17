@@ -144,18 +144,6 @@ extension NotchController {
         withAnimation(Self.animation) { model.select(.claudeChat, exact: true) }
     }
 
-    /// Hovering a question of Claude Code brings the app it runs in forward, once (spec CQ-3).
-    func bringsAskerForward(at point: CGPoint, layout: IndicatorLayout) -> Bool {
-        // With buttons the hover leaves the app alone, or the answer would go there (spec CQ-7).
-        guard let notice = notices.notice, notice.isQuestion, notice.reply == nil, let app = notice.appIdentifier,
-              model.hoveredIndicator == nil, calendar.announcement == nil, noticeArea(for: layout).contains(point)
-        else { return false }
-        guard activatedQuestion != notice.date else { return true }
-        activatedQuestion = notice.date
-        NSRunningApplication.runningApplications(withBundleIdentifier: app).first?.activate()
-        return true
-    }
-
     /// A click on a "finished" notice brings forward the app the work ran in, with the project's
     /// window, and the notice goes; a question stays until it is answered (spec CN-6, CN-7).
     func openNoticeApp() {

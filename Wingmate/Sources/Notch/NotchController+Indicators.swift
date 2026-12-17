@@ -52,7 +52,7 @@ extension NotchController {
         let shownBadges = fit.shown
         let point = NSEvent.mouseLocation
         if notifications.peek == nil, opensWhatsNew(at: point, layout: layout) || opensTrayForDownload(at: point, layout: layout)
-            || opensAnswer(at: point, layout: layout) || bringsAskerForward(at: point, layout: layout) {
+            || opensAnswer(at: point, layout: layout) {
             return
         }
         let besideMeeting = settings.noticesBeside && calendar.announcement != nil || isTrackBeside
