@@ -109,11 +109,11 @@ struct OverflowChip: View {
 }
 
 extension IndicatorItem {
-    /// Its right end is a half circle, which a round notch end can follow (spec CL-59, K-42). An
-    /// unfolded meeting ends with its X.
+    /// Its right end is a half circle, which a round notch end can follow (spec CL-59, K-42, CL-60). An
+    /// unfolded meeting or usage ends with its X.
     var endsRound: Bool {
         switch self {
-        case .sessions, .meeting(_, unfolded: false): true
+        case .sessions, .meeting(_, unfolded: false), .usage(_, unfolded: false): true
         default: false
         }
     }

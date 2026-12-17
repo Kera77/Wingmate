@@ -331,6 +331,14 @@ final class GlassPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 
+    /// Nothing in it reacts to the pointer, and hearing of it would put the arrow back (spec D-77).
+    override func sendEvent(_ event: NSEvent) {
+        switch event.type {
+        case .mouseMoved, .mouseEntered, .mouseExited, .cursorUpdate: break
+        default: super.sendEvent(event)
+        }
+    }
+
     // Like the notch panel, it may cover the menu bar.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
         frameRect

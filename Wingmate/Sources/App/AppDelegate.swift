@@ -89,12 +89,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         services.notices.sessions.startScanning()
         // Which haptics came from the trackpad: its touches are watched from launch (spec H-9).
         Multitouch.start()
-        startBadges()
+        startBadges(); MenuBarSpacerService.shared.start()
         // The Dev window leaves the system-wide parts to the Wingmate in the notch (spec U-15).
         if !AppInfo.isDevWindow {
             focusFollowsMouse.start()
             services.hud.start()
-            MenuBarSpacerService.shared.start(); MenuBarTintService.shared.start()
+            MenuBarTintService.shared.start()
             ClaudeHook.upgradeIfNeeded(); ClaudeQuestionHook.upgradeIfNeeded(); CodexHook.upgradeIfNeeded()
         }
         services.calls.start()

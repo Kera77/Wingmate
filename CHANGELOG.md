@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- Menu bar: a hiding space. Icons ⌘-dragged to its left are hidden; a click on it shows and hides them. It has the same styles as a space (also none) and an arrow that shows its state (MB-35, MB-36). Its menu and *Settings › Menu bar* list what is hidden (MB-37), and an icon you never moved, such as a new app's, stays visible (MB-38). User guide and setup text updated.
+
+### Changed
+
+- AI usage alone at the notch's round end sits as close to the edge as a session, a deploy and the music (CL-60).
+
+### Fixed
+
+- The pointer no longer flickers between the arrow and the text cursor over other apps' text fields and links: the notch's invisible window reacted to the mouse it lets through (D-77).
+- *Hide when alone* spaces show again on macOS 27 (MB-39).
+
 ## [1.70.0] - 2026-12-17
 
 Public release: the menu bar color stays as you set it.

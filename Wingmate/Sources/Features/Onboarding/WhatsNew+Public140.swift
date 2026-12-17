@@ -3,6 +3,7 @@ import Foundation
 extension WhatsNew {
     /// The 1.40 line onwards, newest first: kept here so the main list stays short.
     static let publicReleases140: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "1.71.0", sections: publicSections1710),
         WhatsNewRelease(version: "1.70.0", sections: publicSections1700),
         WhatsNewRelease(version: "1.69.0", sections: publicSections1690),
         WhatsNewRelease(version: "1.68.0", sections: publicSections1680),

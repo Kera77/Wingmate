@@ -9,6 +9,10 @@ struct MenuBarSpacer: Codable, Identifiable, Equatable, Sendable {
         case dot = "Dot"
         case dots = "Dots"
         case doubleLine = "Double line"
+        /// Points at the hidden icons; only for a hiding space (spec MB-36).
+        case arrow = "Arrow"
+
+        static func choices(hiding: Bool) -> [Style] { hiding ? [.arrow] + allCases.dropLast() : allCases.dropLast() }
     }
 
     enum Width: String, Codable, CaseIterable, Sendable {
@@ -30,16 +34,22 @@ struct MenuBarSpacer: Codable, Identifiable, Equatable, Sendable {
     var width: Width = .medium
     /// Hidden while no menu bar icon stands left of it (spec MB-14).
     var hidesWhenAlone = false
+    /// The menu bar icons left of it are hidden while it is closed (spec MB-35).
+    var hidesIcons = false
+    /// A hiding space is open: the icons behind it show.
+    var isOpen = true
 
     init() {}
 
-    // Spaces saved before MB-14 have no `hidesWhenAlone`.
+    // Spaces saved before MB-14 and MB-35 lack the later fields.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
         style = (try? container.decode(Style.self, forKey: .style)) ?? .empty
         width = (try? container.decode(Width.self, forKey: .width)) ?? .medium
         hidesWhenAlone = (try? container.decode(Bool.self, forKey: .hidesWhenAlone)) ?? false
+        hidesIcons = (try? container.decode(Bool.self, forKey: .hidesIcons)) ?? false
+        isOpen = (try? container.decode(Bool.self, forKey: .isOpen)) ?? true
     }
 }
 
@@ -58,28 +68,54 @@ final class MenuBarSpacerService: NSObject {
         }
     }
 
-    private let defaults: UserDefaults
-    @ObservationIgnored private var items: [UUID: NSStatusItem] = [:]
+    let defaults: UserDefaults
+    /// Icons behind the hiding space: hidden while it is closed (spec MB-37).
+    var hiddenIcons: [MenuBarIcon] = [] {
+        didSet { if let data = try? JSONEncoder().encode(hiddenIcons) { defaults.set(data, forKey: Self.hiddenKey) } }
+    }
+    /// Why the icons could not be hidden, or which new icon opened the space (spec MB-38).
+    var hidingNote: String?
+
+    /// The invisible items that take the room of the hidden icons (spec MB-35).
+    @ObservationIgnored var fillers: [NSStatusItem] = []
+    @ObservationIgnored var hidingTask: Task<Void, Never>?
+    @ObservationIgnored var launchObserver: (any NSObjectProtocol)?
+    /// Looks in a row at which the fillers did not stand beside the space.
+    @ObservationIgnored var misplacedLooks = 0
+    @ObservationIgnored let iconReader = MenuBarIconReader()
+    @ObservationIgnored private(set) var items: [UUID: NSStatusItem] = [:]
     @ObservationIgnored private var isStarted = false
+    @ObservationIgnored private(set) var startedAt = Date.distantPast
     /// Spaces hidden now because nothing stands left of them (spec MB-14).
     @ObservationIgnored private var alone: Set<UUID> = []
-    @ObservationIgnored private var aloneTimer: Poller?
+    @ObservationIgnored private var lookTimer: Poller?
+    @ObservationIgnored private var isLooking = false
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         spacers = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode([MenuBarSpacer].self, from: $0) } ?? []
+        hiddenIcons = defaults.data(forKey: Self.hiddenKey)
+            .flatMap { try? JSONDecoder().decode([MenuBarIcon].self, from: $0) } ?? []
         super.init()
     }
 
     func start() {
         guard !isStarted else { return }
         isStarted = true
+        startedAt = Date()
         sync()
     }
 
+    /// The one hiding space, if there is one (spec MB-35).
+    var hidingSpace: MenuBarSpacer? { spacers.first(where: \.hidesIcons) }
+
+    /// A hiding space starts open, so icons can be ⌘-dragged behind it; there is one at most.
     @discardableResult
-    func add() -> MenuBarSpacer {
-        let spacer = MenuBarSpacer()
+    func add(hidingIcons: Bool = false) -> MenuBarSpacer {
+        if hidingIcons, let hidingSpace { return hidingSpace }
+        var spacer = MenuBarSpacer()
+        spacer.hidesIcons = hidingIcons
+        if hidingIcons { spacer.style = .arrow }
         spacers.append(spacer)
         return spacer
     }
@@ -103,9 +139,18 @@ final class MenuBarSpacerService: NSObject {
         spacers[index].hidesWhenAlone = hides
     }
 
+    /// Shows or hides the icons behind the hiding space (spec MB-35).
+    func setOpen(_ open: Bool) {
+        guard let index = spacers.firstIndex(where: \.hidesIcons), spacers[index].isOpen != open else { return }
+        hidingNote = nil
+        spacers[index].isOpen = open
+    }
+
     // MARK: - Status items
 
     private func sync() {
+        // The Dev window leaves plain spaces to the installed app; a hiding one can be tried (spec U-15, MB-35).
+        let spacers = AppInfo.isDevWindow ? spacers.filter(\.hidesIcons) : spacers
         let wanted = Set(spacers.map(\.id))
         for (id, item) in items where !wanted.contains(id) {
             NSStatusBar.system.removeStatusItem(item)
@@ -116,119 +161,108 @@ final class MenuBarSpacerService: NSObject {
             let item = items[spacer.id] ?? makeItem(for: spacer)
             items[spacer.id] = item
             item.length = alone.contains(spacer.id) ? 0 : spacer.width.points
-            item.button?.image = Self.image(for: spacer.style)
+            item.button?.image = Self.image(for: spacer.style, isOpen: spacer.isOpen)
             item.button?.imagePosition = .imageOnly
-            item.menu = menu(for: spacer)
+            if spacer.hidesIcons {
+                // A click opens and closes it; its menu comes with a right or ⌥ click (spec MB-36).
+                item.button?.target = self
+                item.button?.action = #selector(hidingSpaceClicked(_:))
+                item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+                item.button?.toolTip = spacer.isOpen ? "Hide the icons left of this" : "Show the hidden icons"
+                item.button?.setAccessibilityLabel(spacer.isOpen ? "Hide menu bar icons" : "Show hidden menu bar icons")
+            } else {
+                item.menu = menu(for: spacer)
+            }
         }
-        updateAloneTimer()
+        updateHiding()
+        updateLookTimer()
     }
 
-    // MARK: Hidden while alone (spec MB-14)
+    @objc private func hidingSpaceClicked(_ button: NSStatusBarButton) {
+        guard let spacer = hidingSpace else { return }
+        let event = NSApp.currentEvent
+        if event?.type == .rightMouseUp || event?.modifierFlags.isDisjoint(with: [.option, .control]) == false {
+            menu(for: spacer).popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
+        } else {
+            setOpen(!spacer.isOpen)
+        }
+    }
 
-    private func updateAloneTimer() {
-        let wanted = spacers.contains(where: \.hidesWhenAlone)
-        if wanted, aloneTimer == nil {
-            aloneTimer = Poller.start(every: 2) { [weak self] in self?.checkAlone() }
-            checkAlone()
+    // MARK: Looking at the icons (spec MB-14, MB-37)
+
+    private func updateLookTimer() {
+        let wanted = spacers.contains { $0.hidesWhenAlone || $0.hidesIcons }
+        if wanted, lookTimer == nil {
+            lookTimer = Poller.start(every: 2) { [weak self] in self?.look() }
+            look()
         } else if !wanted {
-            aloneTimer?.invalidate()
-            aloneTimer = nil
+            lookTimer?.invalidate()
+            lookTimer = nil
+        }
+    }
+
+    private func look() {
+        checkFillers()
+        // The closed space's icons are not read: macOS keeps telling their old places.
+        let readsHiding = hidingSpace?.isOpen == true && hidingTask == nil
+        guard !isLooking, readsHiding || spacers.contains(where: \.hidesWhenAlone) else { return }
+        isLooking = true
+        Task {
+            let icons = await readIcons()
+            isLooking = false
+            guard let icons else { return }
+            checkAlone(icons)
+            if hidingSpace?.isOpen == true, hidingTask == nil { noteIconsBehind(icons) }
         }
     }
 
     /// Hides the spaces that have no other menu bar icon left of them, shows them again when one comes.
-    private func checkAlone() {
-        let own = items.values.compactMap { $0.button?.window?.frame }
-        let primaryMaxY = NSScreen.screens.first?.frame.maxY ?? 0
-        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-        let others = windows.compactMap { window -> CGRect? in
-            guard window[kCGWindowLayer as String] as? Int == MenuBarSpace.statusLayer,
-                  let bounds = window[kCGWindowBounds as String] as? NSDictionary,
-                  let rect = CGRect(dictionaryRepresentation: bounds as CFDictionary), rect.width > 0
-            else { return nil }
-            // Back to AppKit coordinates, to compare with the spaces' own windows.
-            let flipped = CGRect(x: rect.minX, y: primaryMaxY - rect.maxY, width: rect.width, height: rect.height)
-            return own.contains { abs($0.minX - flipped.minX) < 1 && abs($0.width - flipped.width) < 1 } ? nil : flipped
-        }
-        var next: Set<UUID> = []
-        for spacer in spacers where spacer.hidesWhenAlone {
-            guard let window = items[spacer.id]?.button?.window else { continue }
-            let screenMinX = window.screen?.frame.minX ?? -.greatestFiniteMagnitude
-            if !Self.hasIcon(leftOf: window.frame, among: others, screenMinX: screenMinX) { next.insert(spacer.id) }
-        }
+    private func checkAlone(_ icons: [MenuBarIconPlace]) {
+        let next = Set(spacers.filter(\.hidesWhenAlone).map(\.id).filter { id in
+            guard let place = place(of: id) else { return false }
+            return !icons.contains { $0.isLeft(of: place) }
+        })
         guard next != alone else { return }
         alone = next
         sync()
     }
 
-    /// Whether a menu bar icon stands left of a space in the same menu bar. The space's right edge
-    /// stays put while it is hidden, so that is what is measured from.
-    nonisolated static func hasIcon(leftOf space: CGRect, among icons: [CGRect], screenMinX: CGFloat) -> Bool {
-        icons.contains { icon in
-            abs(icon.midY - space.midY) < 12 && icon.maxX <= space.minX + 1 && icon.minX >= screenMinX
+    /// Where a space stands, measured from the right end of its menu bar.
+    func place(of id: UUID) -> MenuBarSpan? {
+        items[id]?.button?.window.flatMap(MenuBarSpan.init(window:))
+    }
+
+    /// Puts a space's item in the menu bar anew, at its saved place.
+    func remakeItem(_ id: UUID) {
+        if let item = items.removeValue(forKey: id) {
+            let key = "NSStatusItem Preferred Position " + Self.itemName(id)
+            let saved = defaults.object(forKey: key)
+            NSStatusBar.system.removeStatusItem(item)
+            // Removing an item may forget its place.
+            defaults.set(saved, forKey: key)
         }
+        sync()
     }
 
     private func makeItem(for spacer: MenuBarSpacer) -> NSStatusItem {
         let item = NSStatusBar.system.statusItem(withLength: spacer.width.points)
         // The place the user ⌘-drags it to is kept under this name (spec MB-3).
-        item.autosaveName = "WingmateSpacer-\(spacer.id.uuidString)"
+        item.autosaveName = Self.itemName(spacer.id)
         item.button?.title = ""
         item.button?.setAccessibilityLabel("Menu bar space")
         return item
     }
 
-    private static func image(for style: MenuBarSpacer.Style) -> NSImage? {
-        switch style {
-        case .empty: nil
-        case .line: lineImage
-        case .dot: dotImage
-        case .dots: dotsImage
-        case .doubleLine: doubleLineImage
-        }
-    }
-
-    /// A drawing tinted like the other menu bar icons.
-    private static func template(width: CGFloat, _ draw: @escaping @Sendable (NSRect) -> Void) -> NSImage {
-        let image = NSImage(size: NSSize(width: width, height: 16), flipped: false) { rect in
-            NSColor.black.setFill()
-            draw(rect)
-            return true
-        }
-        image.isTemplate = true
-        return image
-    }
-
-    /// A thin vertical line.
-    private static let lineImage = template(width: 2) { rect in
-        NSBezierPath(roundedRect: NSRect(x: 0.5, y: 1, width: 1, height: rect.height - 2), xRadius: 0.5, yRadius: 0.5).fill()
-    }
-
-    /// A small dot in the middle (spec MB-13).
-    private static let dotImage = template(width: 4) { rect in
-        NSBezierPath(ovalIn: NSRect(x: 0.5, y: rect.midY - 1.5, width: 3, height: 3)).fill()
-    }
-
-    /// Three dots, one under the other (spec MB-13).
-    private static let dotsImage = template(width: 4) { rect in
-        for offset in [-5.0, 0, 5] {
-            NSBezierPath(ovalIn: NSRect(x: 1, y: rect.midY + offset - 1, width: 2, height: 2)).fill()
-        }
-    }
-
-    /// Two thin lines side by side (spec MB-13).
-    private static let doubleLineImage = template(width: 5) { rect in
-        for left in [0.5, 3.5] {
-            NSBezierPath(roundedRect: NSRect(x: left, y: 2, width: 1, height: rect.height - 4), xRadius: 0.5, yRadius: 0.5).fill()
-        }
-    }
+    static func itemName(_ id: UUID) -> String { "WingmateSpacer-\(id.uuidString)" }
+    private static let hiddenKey = "menuBarHiddenIcons"
 
     /// A click on a space (either button): its style, width, another space, or removing it (spec MB-4).
     private func menu(for spacer: MenuBarSpacer) -> NSMenu {
         let menu = NSMenu()
+        if spacer.hidesIcons { addHidingItems(to: menu, isOpen: spacer.isOpen) }
         let styleItem = NSMenuItem(title: "Style", action: nil, keyEquivalent: "")
         let styles = NSMenu()
-        for style in MenuBarSpacer.Style.allCases {
+        for style in MenuBarSpacer.Style.choices(hiding: spacer.hidesIcons) {
             let entry = item(style.rawValue, #selector(chooseStyle(_:)), value: [spacer.id.uuidString, style.rawValue])
             entry.state = spacer.style == style ? .on : .off
             styles.addItem(entry)
@@ -244,11 +278,14 @@ final class MenuBarSpacerService: NSObject {
         }
         widthItem.submenu = widths
         menu.addItem(widthItem)
-        let alone = item("Hide When Nothing Is Left of It", #selector(toggleAlone(_:)), value: [spacer.id.uuidString])
-        alone.state = spacer.hidesWhenAlone ? .on : .off
-        menu.addItem(alone)
+        if !spacer.hidesIcons {
+            let alone = item("Hide When Nothing Is Left of It", #selector(toggleAlone(_:)), value: [spacer.id.uuidString])
+            alone.state = spacer.hidesWhenAlone ? .on : .off
+            menu.addItem(alone)
+        }
         menu.addItem(.separator())
         menu.addItem(item("Add Space", #selector(addSpace(_:)), value: []))
+        if hidingSpace == nil { menu.addItem(item("Add Hiding Space", #selector(addHidingSpace(_:)), value: [])) }
         menu.addItem(item("Remove Space", #selector(removeSpace(_:)), value: [spacer.id.uuidString]))
         menu.addItem(.separator())
         let hint = NSMenuItem(title: "⌘-drag to move it", action: nil, keyEquivalent: "")
@@ -262,6 +299,28 @@ final class MenuBarSpacerService: NSObject {
         entry.target = self
         entry.representedObject = value
         return entry
+    }
+
+    /// Open or close, and what stands behind the space (spec MB-36, MB-37).
+    private func addHidingItems(to menu: NSMenu, isOpen: Bool) {
+        menu.addItem(item(isOpen ? "Hide Icons" : "Show Hidden Icons", #selector(toggleOpen(_:)), value: []))
+        var lines = [hiddenIcons.isEmpty ? "No icons behind it" : isOpen ? "Behind it:" : "Hidden now:"]
+        lines += hiddenIcons.map { "   \($0.name)" }
+        if let hidingNote { lines.append(hidingNote) }
+        for line in lines {
+            let entry = NSMenuItem(title: line, action: nil, keyEquivalent: "")
+            entry.isEnabled = false
+            menu.addItem(entry)
+        }
+        menu.addItem(.separator())
+    }
+
+    @objc private func toggleOpen(_ sender: NSMenuItem) {
+        setOpen(hidingSpace?.isOpen == false)
+    }
+
+    @objc private func addHidingSpace(_ sender: NSMenuItem) {
+        add(hidingIcons: true)
     }
 
     @objc private func chooseStyle(_ sender: NSMenuItem) {

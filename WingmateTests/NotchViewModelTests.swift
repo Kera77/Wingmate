@@ -1,5 +1,4 @@
-import CoreGraphics
-import Foundation
+import AppKit
 import Testing
 @testable import Wingmate
 
@@ -196,8 +195,29 @@ struct NotchViewModelTests {
         )
         #expect(model.endPadding(items: [.meeting(event)]) == 2)
         #expect(model.endPadding(items: [.meeting(event, unfolded: true)]) == IndicatorLayout.padding)
+        // The AI usage alone at the end too (spec CL-60).
+        #expect(model.endPadding(items: [.usage([])]) == 2)
+        #expect(model.endPadding(items: [.usage([], unfolded: true)]) == IndicatorLayout.padding)
         #expect(model.endPadding(items: [.meeting(event), .working]) == IndicatorLayout.padding)
         model.settings.roundedNotch = false
         #expect(model.endPadding(items: [sessions]) == IndicatorLayout.padding)
+    }
+
+    /// A view entered while the mouse goes through is told later, or never if it was left (spec D-77).
+    @Test func hoversWaitWhileTheMouseGoesThrough() throws {
+        func event(_ type: NSEvent.EventType, _ number: Int) throws -> NSEvent {
+            try #require(NSEvent.enterExitEvent(
+                with: type, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
+                eventNumber: 0, trackingNumber: number, userData: nil
+            ))
+        }
+        var hovers = LetThroughHovers()
+        #expect(try !hovers.delivers(event(.mouseEntered, 1)))
+        #expect(try !hovers.delivers(event(.mouseEntered, 2)))
+        #expect(try !hovers.delivers(event(.mouseExited, 1)))
+        // Entered before the mouse went through: it must hear that the pointer left.
+        #expect(try hovers.delivers(event(.mouseExited, 3)))
+        #expect(hovers.takeMissed().map(\.trackingNumber) == [2])
+        #expect(!hovers.hasMissed)
     }
 }
