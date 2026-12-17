@@ -28,6 +28,9 @@ final class SettingsUITests: WingmateUITestCase {
             shown = tab
             tab.click()
             expect(element("settings.page." + name), "\(name) did not open")
+            if name == "menuBar" {
+                XCTAssertTrue(app.buttons["Add Hiding Space"].firstMatch.waitForExistence(timeout: 5), "no hiding space (MB-35)")
+            }
         }
     }
 

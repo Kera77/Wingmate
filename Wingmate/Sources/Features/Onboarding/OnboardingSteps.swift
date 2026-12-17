@@ -96,7 +96,7 @@ extension OnboardingPage {
         case .focus: "Focus follows mouse: the app under the pointer gets the keyboard, without raising its window."
         case .switcher: "Switch between windows from the notch, with a shortcut or a swipe."
         case .screenshots: "The screenshot shortcut, its modes, screen recording and the editor."
-        case .menuBar: "Spaces between your menu bar icons."
+        case .menuBar: "Spaces between your menu bar icons, and a hiding space: icons left of it stay out of sight until you click it."
         default: "Everything this page sets, the same as in Settings."
         }
     }

@@ -29,6 +29,7 @@ final class NotchPanel: NSPanel {
     /// AppKit's cursor updates are dropped, and after each mouse event the panel's own cursor is
     /// put back, so a text view or a hover cannot flick it to another look (spec D-37).
     override func sendEvent(_ event: NSEvent) {
+        if ignoresMouseEvents, !hovers.delivers(event) { return }
         if event.type == .cursorUpdate {
             PanelCursor.update(in: self)
             return
@@ -41,6 +42,21 @@ final class NotchPanel: NSPanel {
         default:
             break
         }
+    }
+
+    private var hovers = LetThroughHovers()
+
+    /// Taking the mouse again: the views the pointer already stands on hear about it now (spec D-77).
+    override var ignoresMouseEvents: Bool {
+        didSet {
+            guard oldValue, !ignoresMouseEvents, hovers.hasMissed else { return }
+            DispatchQueue.main.async { [weak self] in self?.tellMissedHovers() }
+        }
+    }
+
+    private func tellMissedHovers() {
+        guard !ignoresMouseEvents else { return }
+        for event in hovers.takeMissed() { super.sendEvent(event) }
     }
 
     /// The panel only takes keyboard focus while it shows the settings, so its controls look
@@ -58,6 +74,35 @@ final class NotchPanel: NSPanel {
     // Allow covering the menu bar; the default implementation pushes windows below it.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
         frameRect
+    }
+}
+
+/// A window that lets the mouse through still hears of every move over it, and AppKit puts the arrow back
+/// whenever the pointer crosses an invisible view's edge: over another app's text field the pointer
+/// flickered. So while the mouse goes through, hovers are held back (spec D-77).
+struct LetThroughHovers {
+    /// Views entered meanwhile and not left yet, by tracking number.
+    private var missed: [Int: NSEvent] = [:]
+    var hasMissed: Bool { !missed.isEmpty }
+
+    /// False: the window must not see this event. Leaving a view that was entered before goes through.
+    mutating func delivers(_ event: NSEvent) -> Bool {
+        switch event.type {
+        case .mouseMoved, .cursorUpdate:
+            return false
+        case .mouseEntered:
+            missed[event.trackingNumber] = event
+            return false
+        case .mouseExited:
+            return missed.removeValue(forKey: event.trackingNumber) == nil
+        default:
+            return true
+        }
+    }
+
+    mutating func takeMissed() -> [NSEvent] {
+        defer { missed = [:] }
+        return Array(missed.values)
     }
 }
 
