@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.72.0] - 2026-12-18
+
+Public release: the hiding space hides again, the pointer no longer stutters over other apps.
+
 ### Fixed
 
 - Menu bar: the hiding space hides again. While open and not yet placed it put itself back into the menu bar every second (macOS 27 forgets a re-added item's place), so icons could not be ⌘-dragged behind it (MB-40).
