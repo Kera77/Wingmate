@@ -159,4 +159,23 @@ struct MenuBarTintTests {
         style.kind = .off
         #expect(style.glassColor(dark: false) == nil)
     }
+
+    /// The Dev window's settings never put a strip on the real menu bar (spec MB-33).
+    @MainActor @Test func devWindowLeavesTheMenuBarAlone() throws {
+        let name = "MenuBarTintTests.dev"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let service = MenuBarTintService(defaults: defaults, tintsMenuBar: false)
+        service.style.kind = .solid
+        #expect(!NSApp.windows.contains { $0 is MenuBarTintPanel })
+    }
+
+    /// Focusing text must not recolour what the colour panel was last opened for (spec MB-34).
+    @Test func onlyTheColorPanelItselfPicksAColor() {
+        #expect(!ColorPanelBridge.isChosen(panelVisible: false, panelInUse: false, textFocusedElsewhere: true))
+        #expect(!ColorPanelBridge.isChosen(panelVisible: false, panelInUse: false, textFocusedElsewhere: false))
+        #expect(!ColorPanelBridge.isChosen(panelVisible: true, panelInUse: false, textFocusedElsewhere: true))
+        #expect(ColorPanelBridge.isChosen(panelVisible: true, panelInUse: true, textFocusedElsewhere: true))
+        #expect(ColorPanelBridge.isChosen(panelVisible: true, panelInUse: false, textFocusedElsewhere: false))
+    }
 }

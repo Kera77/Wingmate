@@ -140,7 +140,17 @@ final class ColorPanelBridge: NSObject {
         panel.orderOut(nil)
     }
 
+    /// AppKit also sets the shared panel, even a closed one, to the colour of any text that gets the
+    /// focus or a selection: that is not the owner's choice (spec MB-34).
+    nonisolated static func isChosen(panelVisible: Bool, panelInUse: Bool, textFocusedElsewhere: Bool) -> Bool {
+        panelVisible && (panelInUse || !textFocusedElsewhere)
+    }
+
     @objc private func colorChanged(_ sender: NSColorPanel) {
+        guard Self.isChosen(
+            panelVisible: sender.isVisible, panelInUse: sender.isKeyWindow || NSApp.currentEvent?.window === sender,
+            textFocusedElsewhere: NSApp.keyWindow?.firstResponder is NSTextView
+        ) else { return }
         onColor?(sender.color.usingColorSpace(.sRGB) ?? sender.color)
         guard let rgb = sender.color.usingColorSpace(.sRGB) else { return }
         onChange?(TintColor.hex(red: rgb.redComponent, green: rgb.greenComponent, blue: rgb.blueComponent))

@@ -203,6 +203,9 @@ final class MenuBarTintService {
     }
 
     private let defaults: UserDefaults
+    /// The Dev window only tints its own strip: its tint over the real menu bar hid the installed app's (spec MB-33).
+    private let tintsMenuBar: Bool
+    @ObservationIgnored private var rooms: [CGFloat] = [] // At the last update (spec MB-33).
     @ObservationIgnored private var windows: [NSWindow] = []
     /// Where each window lies; built again only when this changes, so a Space switch does not flash (spec N-69).
     @ObservationIgnored private var strips: [Strip] = []
@@ -217,8 +220,9 @@ final class MenuBarTintService {
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var isHiddenForMissionControl = false
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, tintsMenuBar: Bool = !AppInfo.isDevWindow) {
         self.defaults = defaults
+        self.tintsMenuBar = tintsMenuBar
         style = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(MenuBarTintStyle.self, from: $0) }
             .map { $0.migrated() } ?? MenuBarTintStyle()
     }
@@ -247,6 +251,7 @@ final class MenuBarTintService {
 
     /// A full-screen app hides the strip on its display; `.canJoinAllSpaces` alone kept it there (spec MB-23).
     private func checkFullScreen(_ listed: [ListedWindow]) {
+        if rooms != Self.menuBarRooms() { update() } // macOS may report a menu bar late (spec MB-33).
         let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
         let covered = strips.map {
             FullScreenDetector.hasFullScreenWindow(in: listed, screenFrame: $0.screen, primaryHeight: primaryHeight)
@@ -265,6 +270,7 @@ final class MenuBarTintService {
 
     /// On quit the original wallpaper comes back (spec MB-20).
     func stop() {
+        guard tintsMenuBar else { return }
         MenuBarWallpaper.apply(false, bars: [])
     }
 
@@ -283,6 +289,8 @@ final class MenuBarTintService {
         let height = drawn.map { min($0, room) } ?? room
         return CGRect(x: screen.minX, y: screen.maxY - height, width: screen.width, height: height)
     }
+
+    private static func menuBarRooms() -> [CGFloat] { NSScreen.screens.map { $0.frame.maxY - $0.visibleFrame.maxY } }
 
     /// Heights of the menu bar windows by their left edge.
     nonisolated private static func drawnMenuBars() -> [CGFloat: CGFloat] {
@@ -334,6 +342,8 @@ final class MenuBarTintService {
     func update() {
         let over = MenuBarTintStyle.menuBarHasBackground
         if liesOver != over { liesOver = over }
+        guard tintsMenuBar else { return }
+        rooms = Self.menuBarRooms()
         let drawn = Self.drawnMenuBars()
         var bars: [(NSScreen, CGFloat)] = []
         var wanted: [Strip] = []
