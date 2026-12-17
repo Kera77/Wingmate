@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.68.0] - 2026-12-17
+
+Public release: a search over apps, settings, files, the clipboard and more, Screen Time as a tab of System, a monochrome music player.
+
 ### Added
 
 - Search: a new module with one field over apps, settings, files, clipboard, notes, reminders, calendar, shortcuts and AI chats, grouped by source; only the search bar shows until something is found; it can have its own shortcut (SF-1…SF-8). Tour, tip and user guide updated.
