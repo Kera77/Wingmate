@@ -59,7 +59,6 @@ final class DropdownReveal {
     var opensAt: CGFloat = 0
     /// The pill's icons are on their way to the top row, which waits for them (spec D-73).
     var modulesFly = false
-    @ObservationIgnored var flight: UUID?
     /// The hovered drop-down's module is built unseen, so a pinch or click opens it at once (spec N-40).
     var prebuilds = false
     /// The modules either side of the shown one are built too (spec N-16, RF-22).

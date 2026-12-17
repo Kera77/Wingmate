@@ -33,4 +33,19 @@ extension NotchController {
         // A field selects all its text when it gets the caret: the next key would replace it.
         (view as? NSTextField)?.currentEditor()?.selectedRange = place.selection
     }
+
+    /// Activating apps and taking the panel off the screen would jolt the closing (spec D-76).
+    func giveKeyboardBackAfterClosing() {
+        panel.makeFirstResponder(nil) // Nothing typed meanwhile lands in the closed module.
+        guard !keyboardBackPending else { return }
+        keyboardBackPending = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + closingUntil.timeIntervalSinceNow) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.keyboardBackPending = false
+                guard !self.model.isExpanded || !self.model.wantsKeyboard else { return }
+                self.giveKeyboardBack(evenIfNotKey: true)
+            }
+        }
+    }
 }

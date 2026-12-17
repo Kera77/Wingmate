@@ -7,12 +7,20 @@ import SwiftUI
 struct FeatureSwitcher: View {
     let features: [FeatureID]
     let selected: FeatureID?
+    /// The row's width beside the notch.
+    let side: CGFloat
+    let isOpen: Bool
+    /// The pill's icons are on their way: they get the capsules once they are here (spec D-76).
+    let waitsForIcons: Bool
     let select: (FeatureID) -> Void
     let move: (FeatureID, Int) -> Void
 
     static let itemWidth: CGFloat = 32
     static let spacing: CGFloat = 2
     static var step: CGFloat { itemWidth + spacing }
+    /// The capsule's inset around the icons, and its margin at the panel's edge.
+    static let inset: CGFloat = 3
+    static let leading: CGFloat = 14
     private static let coordinateSpace = "FeatureSwitcher"
 
     @State private var dragged: FeatureID?
@@ -42,6 +50,15 @@ struct FeatureSwitcher: View {
         return Self.targetIndex(from: from, offset: dragOffset, count: shown.count)
     }
 
+    static func visibleWidth(side: CGFloat) -> CGFloat { side - leading - 2 * inset }
+
+    /// How far a freshly opened row is scrolled: just enough to show the selected icon.
+    static func scroll(to selected: Int?, count: Int, visible: CGFloat) -> CGFloat {
+        guard let selected else { return 0 }
+        let hidden = CGFloat(count) * step - spacing - visible
+        return max(0, min(hidden, CGFloat(selected) * step + itemWidth - visible))
+    }
+
     var body: some View {
         // Too many icons beside the notch: the row scrolls with a two-finger swipe, like the
         // buttons on the right; the swipe never switches modules (spec M-24).
@@ -59,9 +76,12 @@ struct FeatureSwitcher: View {
                 )
             }
         }
-        .padding(3)
-        .background(Capsule(style: .continuous).fill(Color.white.level(0.1)))
+        .padding(Self.inset)
+        .background(Capsule(style: .continuous).fill(Color.white.level(0.1)).modifier(comesAfterIcons))
     }
+
+    /// The capsules fade in around the icons once they have arrived; gone at once when a flight starts.
+    private var comesAfterIcons: some ViewModifier { FadesIn(isOn: !waitsForIcons) }
 
     private var row: some View {
         HStack(spacing: Self.spacing) {
@@ -83,6 +103,13 @@ struct FeatureSwitcher: View {
     /// The current module's icon is scrolled into view (spec M-9).
     private func reveal(_ feature: FeatureID?, with proxy: ScrollViewProxy, animated: Bool) {
         guard let feature, dragged == nil else { return }
+        // Opening, always scrolled the same for a module, where the pill's icons fly to (spec D-76).
+        if !isOpen || waitsForIcons {
+            let visible = Self.visibleWidth(side: side)
+            guard let index = features.firstIndex(of: feature), visible > Self.itemWidth else { return }
+            let x = CGFloat(index) * Self.step - Self.scroll(to: index, count: features.count, visible: visible)
+            return proxy.scrollTo(feature, anchor: UnitPoint(x: x / (visible - Self.itemWidth), y: 0.5))
+        }
         withAnimation(animated && !AppleStyle.reducesMotion ? Motion.quick : nil) { proxy.scrollTo(feature) }
     }
 
@@ -100,11 +127,14 @@ struct FeatureSwitcher: View {
             .font(.notch(size: 12, weight: .semibold))
             .frame(width: Self.itemWidth, height: 22)
             .foregroundStyle(color)
+            .opacity(waitsForIcons ? 0 : 1)
+            .animation(nil, value: waitsForIcons)
             // Hover is the selected capsule's shape in the old grey, never wider than the icon,
             // so it does not touch the selected one beside it (spec M-26).
             .background(
                 Capsule(style: .continuous)
                     .fill(capsuleFill(isSelected: isSelected, isDragged: isDragged, isHovered: hovered == feature))
+                    .modifier(comesAfterIcons)
             )
             .scaleEffect(isDragged ? 1.12 : 1)
             .contentShape(Rectangle())
@@ -144,5 +174,13 @@ struct FeatureSwitcher: View {
                     if target != from { move(feature, target) }
                 }
             }
+    }
+}
+
+private struct FadesIn: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        content.opacity(isOn ? 1 : 0).animation(isOn ? .easeOut(duration: 0.18) : nil, value: isOn)
     }
 }

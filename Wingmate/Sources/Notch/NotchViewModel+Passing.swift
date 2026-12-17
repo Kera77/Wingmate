@@ -32,10 +32,17 @@ extension NotchViewModel {
         }
     }
 
+    /// Closed, the next module is prepared alone (spec D-76).
+    func dropNeighbours() {
+        passing.neighbours?.cancel()
+        if reveal.buildsNeighbours { reveal.buildsNeighbours = false }
+    }
+
     /// Keeps the current module's look before it is left; a pick by click or shortcut builds the
     /// new module at once (spec M-20).
     func leavePage(passing isPassing: Bool = false) {
-        if !reveal.buildsNeighbours { reveal.buildsNeighbours = true }
+        // Closed, only the module about to open is built, not the two beside it too (spec D-76).
+        if isExpanded, !reveal.buildsNeighbours { reveal.buildsNeighbours = true }
         if liveCenter == nil, isExpanded, !isShowingSettings, !isShowingToggles,
            Date().timeIntervalSince(passing.openedAt) > 0.5, let image = passing.capture() {
             passing.snapshots[currentFeature] = image

@@ -111,6 +111,12 @@ final class NotchManager {
         }.count
     }
 
+    /// The trackpad's fingers moved up or down as far as Mission Control's swipe, or lifted after it (spec N-71).
+    /// - Parameter isUp: nil once they lifted.
+    func missionControlSwiped(isUp: Bool?) {
+        missionControl?.swiped(progress: isUp.map { $0 ? -1 : 1 } ?? 0, ended: isUp == nil)
+    }
+
     /// My Day at the first unlock of the day, on the display the pointer is on (spec MD-5).
     func openMyDay() -> Bool {
         controllerUnderPointer()?.openMyDay() ?? false

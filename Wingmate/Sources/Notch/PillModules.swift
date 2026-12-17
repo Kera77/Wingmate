@@ -11,8 +11,9 @@ enum PillModules {
     /// Opening by hover, the pointer rests this long on an icon first, so others can be passed over.
     static let hoverDelay: TimeInterval = 0.3
 
-    /// The icons' way to the top row.
-    static let flight: TimeInterval = 0.34
+    /// The icons' way to the top row. It ends exactly on time: a spring was still a few points away when
+    /// the row's own icons took over, and they jumped (spec D-76).
+    static let flight = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.34)
 
     // The modules and the pill's ends trade places in the foreground (spec D-75).
     static let swap = Animation.easeOut(duration: 0.18)
@@ -42,11 +43,18 @@ enum PillModules {
         (CGFloat(index) - CGFloat(count - 1) / 2) * step
     }
 
-    /// Its centre in the open panel's top row (`FeatureSwitcher`), from the panel's middle; the ones that
-    /// do not fit there go to the row's end. `side`: the row's width beside the notch.
-    static func openX(_ index: Int, notch: CGFloat, side: CGFloat) -> CGFloat {
-        let start = -(notch / 2 + side) + 14 + 3 + FeatureSwitcher.itemWidth / 2
-        return min(start + CGFloat(index) * FeatureSwitcher.step, -notch / 2 - FeatureSwitcher.itemWidth / 2)
+    /// Its centre in the open panel's top row (`FeatureSwitcher`), from the panel's middle, where the row
+    /// stands scrolled to the `selected` module. `side`: the row's width beside the notch.
+    static func openX(_ index: Int, selected: Int?, count: Int, notch: CGFloat, side: CGFloat) -> CGFloat {
+        let visible = FeatureSwitcher.visibleWidth(side: side)
+        return -(notch / 2 + side) + FeatureSwitcher.leading + FeatureSwitcher.inset + FeatureSwitcher.itemWidth / 2
+            + CGFloat(index) * FeatureSwitcher.step - FeatureSwitcher.scroll(to: selected, count: count, visible: visible)
+    }
+
+    /// The row has no room for it there: it fades out on its way.
+    static func fits(_ openX: CGFloat, notch: CGFloat, side: CGFloat) -> Bool {
+        let start = -(notch / 2 + side) + FeatureSwitcher.leading + FeatureSwitcher.inset
+        return openX >= start && openX <= start + FeatureSwitcher.visibleWidth(side: side)
     }
 
     /// The icon nearest to a point `offset` right of the pill's middle.
@@ -72,17 +80,11 @@ extension NotchViewModel {
 
     var rowRect: CGRect { geometry.rect(for: rowSize) }
 
-    /// Opening: the top row's own icons come only once the pill's have flown there (spec D-73).
+    /// Opening: the top row's own icons come only once the pill's have flown there, as `PillLanding` tells
+    /// (spec D-73, D-76).
     func flyPillModules(_ starts: Bool) {
         let flies = starts && !pillModules.isEmpty && !AppleStyle.reducesMotion
         if reveal.modulesFly != flies { reveal.modulesFly = flies }
-        guard flies else { return }
-        let opening = UUID()
-        reveal.flight = opening
-        Task {
-            try? await Task.sleep(for: .seconds(PillModules.flight))
-            if reveal.flight == opening { reveal.modulesFly = false }
-        }
     }
 }
 
@@ -158,22 +160,28 @@ private struct PillModulesRow: View {
         let isOpen = model.isExpanded
         let notch = model.geometry.notchSize.width
         let pointed = modules.firstIndex { $0 == model.pointedModule?.feature }
+        let current = isOpen ? modules.firstIndex(of: model.settings.hostFeature(of: model.currentFeature)) : nil
         let scale = isOpen || pointed != nil || AppleStyle.reducesMotion ? 1 : PillModules.restingScale
         ZStack {
             line(isOn: lines.left).offset(x: -model.rowSize.width / 2)
             line(isOn: lines.right).offset(x: model.rowSize.width / 2)
             ForEach(Array(modules.enumerated()), id: \.element) { index, feature in
-                let isCurrent = isOpen && feature == model.settings.hostFeature(of: model.currentFeature)
-                icon(feature, color: isCurrent ? .white : isOpen ? .white.level(0.7)
+                let openX = PillModules.openX(index, selected: current, count: modules.count, notch: notch, side: side)
+                let isGone = isOpen && !PillModules.fits(openX, notch: notch, side: side)
+                icon(feature, color: index == current ? .white : isOpen ? .white.level(0.7)
                     : .white.opacity(PillModules.brightness(index, pointed: pointed)))
+                    .opacity(isGone ? 0 : 1)
                     .environment(\.displayScale, displayScale * scale) // Drawn at its shown size, sharp on 1× (D-40).
                     .scaleEffect(scale)
-                    .sharpOffset(
-                        x: isOpen ? PillModules.openX(index, notch: notch, side: side) : PillModules.restingX(index, count: modules.count)
-                    )
+                    // Both ends are whole points; not rounded on the way, where it stuttered (spec D-76).
+                    .offset(x: isOpen ? openX : PillModules.restingX(index, count: modules.count))
                     // Slower than the notch, so they are seen swimming out; back with it, inside its edge.
-                    .animation(isOpen ? .smooth(duration: PillModules.flight) : Motion.spring, value: isOpen)
+                    .animation(isOpen ? PillModules.flight : Motion.spring, value: isOpen)
             }
+            Color.clear
+                .modifier(PillLanding(progress: isOpen ? 1 : 0) { if model.reveal.modulesFly { model.reveal.modulesFly = false } })
+                .animation(isOpen ? PillModules.flight : nil, value: isOpen)
+                .allowsHitTesting(false)
         }
         .frame(width: model.rowSize.width, height: isOpen ? model.geometry.menuBarHeight : model.rowSize.height)
         .offset(y: -trim / 2)
@@ -192,13 +200,27 @@ private struct PillModulesRow: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("pill." + feature.rawValue)
             .opacity(isShown || model.reveal.modulesFly ? 1 : 0)
-            // Arrived, it goes once the top row's own icon has come in under it (spec D-73).
-            .animation(model.isExpanded ? .linear(duration: 0.05).delay(0.1) : .easeOut(duration: 0.12),
-                       value: isShown || model.reveal.modulesFly)
+            // Arrived, the top row's own icon takes over in the same frame (spec D-76).
+            .animation(model.isExpanded ? nil : .easeOut(duration: 0.12), value: isShown || model.reveal.modulesFly)
     }
 
     private func line(isOn: Bool) -> some View {
         Rectangle().fill(Color.white.level(0.22)).frame(width: 1, height: 12).opacity(isOn && isShown ? 1 : 0)
+    }
+}
+
+/// Tells when the flying icons have arrived, in their own animation (spec D-76).
+private struct PillLanding: ViewModifier, Animatable {
+    var progress: CGFloat
+    let landed: @MainActor () -> Void
+
+    nonisolated var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.onChange(of: progress >= 1) { _, hasLanded in if hasLanded { landed() } }
     }
 }
 

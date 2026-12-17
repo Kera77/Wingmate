@@ -267,6 +267,7 @@ final class NotchViewModel {
         notificationsHeight = expanded ? stackHeight : nil
         if !expanded {
             leavePages()
+            dropNeighbours()
             tileOpening = nil
             openedFromEdge = false
             if settings.visitingFeature != nil { settings.visitingFeature = nil }

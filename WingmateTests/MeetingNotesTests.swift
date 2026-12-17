@@ -132,6 +132,11 @@ struct MeetingNotesTests {
         #expect(model.reveal.buildsNeighbours)
         // Never seen: no picture of it.
         #expect(pictures == 0)
+        // Closed, the module pointed at in the pill is prepared alone (spec D-76).
+        model.setExpanded(false)
+        #expect(!model.reveal.buildsNeighbours)
+        model.prepareOpening(.notes)
+        #expect(!model.reveal.buildsNeighbours)
     }
 
     @Test func theWingsAreNotPinned() {

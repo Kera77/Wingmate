@@ -19,15 +19,14 @@ extension NotchView {
             Spacer(minLength: 0)
             FeatureSwitcher(
                 features: settings.listedFeatures,
-                selected: model.isShowingSettings || model.isShowingToggles ? nil : settings.hostFeature(of: model.currentFeature)
+                selected: model.isShowingSettings || model.isShowingToggles ? nil : settings.hostFeature(of: model.currentFeature),
+                side: anchoredSideWidth, isOpen: model.isExpanded, waitsForIcons: model.reveal.modulesFly
             ) { feature in
                 withAnimation(NotchController.animation) { model.select(feature) }
             } move: { feature, index in
                 settings.moveActiveFeature(feature, toActiveIndex: index)
             }
-            .opacity(model.reveal.modulesFly ? 0 : 1)
-            .animation(model.reveal.modulesFly ? nil : .easeOut(duration: 0.1), value: model.reveal.modulesFly)
-            .padding(.leading, 14)
+            .padding(.leading, FeatureSwitcher.leading)
             .frame(width: anchoredSideWidth, alignment: .leading)
 
             Color.clear.frame(width: geometry.notchSize.width)
