@@ -17,6 +17,12 @@ status() { ./scripts/deploy-status.sh "$@"; }
 fail() { status fail "$1"; echo "RELEASE FAILED: $1"; exit 1; }
 installed() { plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist" 2>/dev/null || true; }
 
+# True when every job that did not pass was left by the runners (or only waited for such a CI run).
+runner_only() {
+  gh run view "$1" --json jobs -q '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")
+    | select(.conclusion != "cancelled" and .name != "Wait for CI")] | length == 0' 2>/dev/null | grep -qx true
+}
+
 # Waits for this commit's run of a workflow; a job cancelled by the runners is started again.
 wait_for() {
   local run="" state reruns=0
@@ -27,7 +33,10 @@ wait_for() {
     [[ -z "$run" ]] || state="$(gh run view "$run" --json status,conclusion -q '.status + " " + .conclusion' 2>/dev/null || true)"
     case "$state" in
       "completed success") return 0 ;;
-      "completed cancelled")
+      "completed cancelled"|"completed failure")
+        # A job no runner took ends "cancelled", and the run "failure" when another job passed; the release's
+        # "Wait for CI" job fails with that CI. Real failures stop the release.
+        [[ "$state" == "completed cancelled" ]] || runner_only "$run" || fail "$1: failure (gh run view $run --log-failed)"
         (( reruns < 2 )) || fail "$1 was cancelled three times (run $run)"
         reruns=$((reruns + 1))
         gh run rerun "$run" --failed > /dev/null 2>&1 || true ;;
