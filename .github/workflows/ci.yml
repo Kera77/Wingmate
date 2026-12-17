@@ -17,10 +17,11 @@ concurrency:
 jobs:
   lint:
     name: SwiftLint
-    runs-on: macos-26
+    # On Linux: no waiting for a free macOS runner.
+    runs-on: ubuntu-latest
+    container: ghcr.io/realm/swiftlint:0.65.1@sha256:f47e083201e47a136cda5ae847595bfe00226c444ca226fa74fa5dc648a9b057
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - run: brew install swiftlint
       - run: swiftlint --strict --reporter github-actions-logging
 
   build-test:
