@@ -1,6 +1,16 @@
 import Foundation
 
 extension WhatsNew {
+    /// The public 1.72.0 release (spec WN-4).
+    static let publicSections1720: [WhatsNewSection] = [
+        WhatsNewSection(title: "Fixed", symbol: "wrench.and.screwdriver", items: [
+            WhatsNewItem(symbol: "eye.slash", title: "Hiding space works again",
+                         text: "Icons ⌘-dragged behind it stay hidden while it is closed."),
+            WhatsNewItem(symbol: "cursorarrow", title: "No stuttering pointer",
+                         text: "Over selectable text in other apps the pointer keeps its shape.")
+        ])
+    ]
+
     /// The public 1.71.0 release (spec WN-4).
     static let publicSections1710: [WhatsNewSection] = [
         WhatsNewSection(title: "Menu bar", symbol: "menubar.rectangle", items: [
