@@ -9,7 +9,7 @@ struct StickyNotice: Equatable, Sendable {
     var opensChat = false
     /// Claude Code waits for an answer: the notice goes when it is answered (spec CQ-1).
     var isQuestion = false
-    /// The app Claude Code runs in (Terminal, VS Code…), brought forward on hover (spec CQ-3).
+    /// The app Claude Code runs in (Terminal, VS Code…), brought forward on a click (spec CQ-3).
     var appIdentifier: String?
     /// An SF Symbol instead of Claude's mark, e.g. for Wingmate's own update (spec U-5).
     var symbol: String?

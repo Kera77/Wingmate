@@ -397,7 +397,8 @@ Tell me when Claude Code asks a question and Tell me when Codex (ChatGPT) finish
 When Claude Code asks a question or needs your permission, the "Claude asks" / "Claude needs you" line
 drops down to show the whole request (the full command, file path, web address or question), with its
 options or Allow and Deny as buttons under it. With notices beside the notch, it drops down under the
-notch the same way, since it does not fit beside it.
+notch the same way, since it does not fit beside it. Click the line to bring forward the app that asks;
+pointing at it leaves you in the app you are using.
 GitHub Copilot (in the terminal) and Cursor agent sessions show in the Sessions list too, with their project and
 whether they work; click one to open Cursor or Terminal. Settings › General can tell you when each
 of them finishes.

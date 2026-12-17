@@ -97,8 +97,6 @@ final class NotchController {
     var sideArrivalSince: Date?
     /// Another icon the pointer is on while a drop-down is open, and since when (spec N-23).
     var pendingHover: (target: String, since: Date)?
-    /// The question notice whose app was already brought forward (spec CQ-3).
-    var activatedQuestion: Date?
     /// Watches for the click outside that closes the settings (spec C-6).
     var settingsClickMonitor: Any?
     /// Waits for the pointer to rest on the notch's bottom edge (spec MS-2).
