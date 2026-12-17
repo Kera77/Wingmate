@@ -2877,3 +2877,38 @@ Jelenleg nincs.
 | AU-8 | **Súgó és bemutató:** a súgó (HELP) leírja az Automations oldalt; a Settings keresője megtalálja („automation rules when trigger”). |
 | AU-9 | **Főkapcsoló:** az összes szabály egyszerre ki-be kapcsolható (alapból be); kikapcsolva egyik szabály sem fut, de a szabályok és a saját kapcsolóik megmaradnak. A főkapcsoló az Automations oldal tetején, a **Quick toggle**-ök között („Automations”, gyorsbillentyű is adható neki) és a notch jobb oldali vezérlői között érhető el. |
 | AU-10 | **Gomb a notch jobb oldalán:** a felső sor jobb oldali vezérlői között egy Automations gomb (villám-ikon, egy hajszállal nagyobb a többinél, hogy a kör alakú ikon ugyanakkorának látsszon; kék, ha a főkapcsoló be van kapcsolva, szürke, ha ki), amely, mint a Spencer gombja, menüt nyit: „Automations on” (pipa, főkapcsoló), a szabályok „Ha → akkor” sorai pipával (egyenként ki-be kapcsolhatók), „No rules yet”, ha nincs szabály, és „Automation settings…”, ami a beállításokat az Automations oldalon nyitja. A gomb a többi vezérlőhöz hasonlóan elrejthető és átrendezhető. |
+
+## 4ő-SF. Monokróm zenelejátszó, Screen Time és kereső (v1.68)
+
+### Monokróm zenelejátszó (Music)
+
+| # | Követelmény |
+|---|-------------|
+| MU-23 | (MU-3, MU-5, MU-22 kiegészítése) **Monochrome music player:** *Settings › Appearance* **Monochrome music player** kapcsoló (alapból ki; kikapcsolt Music modulnál inaktív). Bekapcsolva sehol nem látszik borítókép (becsukott notch kapszulája, lenyíló lejátszó, számváltás-bejelentés, Wings, Music modul, Home csempe). |
+| MU-24 | (MU-23) **A borító helyén hangsávok:** négy kis fehér oszlop: lejátszáskor mozognak, szünetben alacsonyan állnak. A mozgást a rendszer ablakkezelője futtatja, nem a notch újrarajzolása (mint B-21); a macOS *Reduce motion* beállításánál állnak. |
+| MU-25 | (MU-3, MU-23) **A körvonal a tint színében:** monokróm lejátszónál a kapszula körbefutó vonala, a lejátszó haladássávja és az előadó neve nem a borító színét, hanem az üveg tintjét kapja: Liquid glassnál a menüsor színét, ha az *Glass in the menu bar's color* be van kapcsolva (MB-26), különben a beállított accent színt (D-17g; alapból a rendszerét). Sötét szín annyira világosodik, hogy a fekete notchon is látszódjon. A szín változása azonnal követi a beállítást. |
+
+### Screen Time fül (System modul)
+
+| # | Követelmény |
+|---|-------------|
+| SY-21 | (MG-1, MG-9 bővítése) **Új fül: Screen Time** (`screenTime`, ikon `hourglass`) a System modulban: *System \| Batteries \| Screen Time*. Saját kapcsolója nincs, a System modullal él; átméretezhető (RS-1), saját tippje és Home csempéje (*Screen Time*: a mai idő és a legtöbbet használt appok) van. |
+| SY-22 | **Forrás:** a macOS saját Képernyőidő-adatbázisa ezen a Macen, csak olvasásra; Full Disk Access kell hozzá. A fül megnyitásakor és amíg látszik, 5 percenként olvassa; a háttérben nem. A Wingmate maga nem mér és nem tárol semmit. |
+| SY-23 | **Időszak:** *Today \| Yesterday \| 7 days*. Fent az összes képernyőidő (7 napnál a napi átlag is), alatta oszlopdiagram: egy napnál óránként, 7 napnál naponta. |
+| SY-24 | **Minden, amit az Apple rögzít a Macen:** képernyőidő, appok ideje, webhelyek ideje, kategóriák ideje, felvételek száma (*Pickups*) és az első felvétel ideje, értesítések száma appokra bontva, leghosszabb megszakítás nélküli használat. Ami az adatbázisban nincs meg, annak a helye nem látszik (nem „0”). |
+| SY-25 | **Lista:** *Apps \| Websites \| Categories \| Notifications* választó, a legtöbb elöl, arányos sávval. Appnál az app ikonja és neve (ha nincs telepítve, az azonosítója). |
+| SY-26 | **Üres állapotok:** jogosultság nélkül gomb a Full Disk Accesshez; kikapcsolt Képernyőidőnél vagy adat nélkül gomb a *System Settings › Screen Time* oldalra; ha a macOS megváltoztatta az adatbázist, ezt írja ki. |
+| SY-27 | **Adatvédelem:** a naplóba (`stats.log`) csak darabszám és hiba (táblák, oszlopok neve) kerül, app- és webhelynév nem. |
+
+### Kereső (Search)
+
+| # | Követelmény |
+|---|-------------|
+| SF-1 | **Új modul: Search** (`search`, ikon `magnifyingglass`, alapból be). Fent a modul teljes szélességében lekerekített keresőmező (nagyító, „Search”), alatta a találatok. Átméretezhető (RS-1), saját tippje és Home csempéje van. |
+| SF-2 | **Gyorsbillentyű:** a *Settings › Modules › Search* sorában rögzíthető (SC-1; alapból nincs). A notch az egér kijelzőjén a keresővel nyílik, a kurzor rögtön a mezőben áll; a mező minden nyitáskor üres. |
+| SF-3 | **Források, ebben a sorrendben, saját címmel:** *Apps* (telepített appok), *Settings* (a Wingmate beállításoldalai és moduljai), *Files* (a saját mappa fájljai és mappái név szerint, a Spotlight indexéből), *Clipboard* (előzmények és mentettek), *Notes* (a Notes modulban választott mappa jegyzetcímei, alapból minden iCloud-jegyzet), *Reminders* (nyitott teendők), *Calendar* (betöltött események), *Shortcuts*, *AI chats*. Üres forrás nem látszik; kikapcsolt modul adatában nem keres. |
+| SF-4 | **Találat:** minden beírt szónak szerepelnie kell, ékezet és kis-/nagybetű nem számít. Elöl, ami a keresett szöveggel kezdődik, utána, amiben egy szó kezdődik vele, végül a többi. Forrásonként legfeljebb 6 találat. A fájlok a gépelés után egy pillanattal érkeznek, a többi azonnal. |
+| SF-5 | **Billentyűk:** ↑ ↓ léptet a találatok között (a részeken át), Enter megnyitja a kijelöltet (alapból az elsőt), Esc bezár. Kattintás ugyanaz, mint az Enter. |
+| SF-6 | **Megnyitás:** app elindul vagy előjön; beállításoldal és modul a notchban nyílik; fájl a saját appjában; vágólap-elem **beillesztődik** az előző appba (mint a Clipboard modulban); jegyzet, AI-beszélgetés a moduljában nyílik, teendő a Reminders modult, esemény a napját nyitja a naptárban; a Shortcut lefut. Jobb gomb: fájlnál *Show in Finder*, vágólap-elemnél *Copy*. |
+| SF-8 | (SF-1 pontosítása) **Üresen csak a keresősáv:** amíg nincs találat, a notch csak a keresőmező magasságáig nyílik le; az első találatnál lefelé nő a modul rendes (vagy átméretezett) méretére, a szélessége nem változik. Törölt szövegnél visszahúzódik; ha egy keresésnek nincs eredménye, a mező jobb szélén *No results* áll. Két keresés között nem ugrál. Gépelés után a notch a következő külső kattintásig nyitva marad, akkor is, ha összehúzódva a mutató már nincs fölötte. Átméretezni csak találatokkal lehet; a tipp is az első találatoknál jelenik meg. |
+| SF-7 | **Adatvédelem:** minden a Macen marad; a keresett szöveg és a találatok nem kerülnek naplóba. Titkosnak jelölt másolat nincs az előzményekben (CB-6), így itt sem látszik. |

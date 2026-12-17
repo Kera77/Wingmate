@@ -113,6 +113,11 @@ enum OnboardingTips {
             + "a warning's drop-down lists the five apps using the most, each with its own quit.",
         "battery": "Your Mac and connected devices with their charge; click one for its week and the time left. "
             + "A low device shows beside the notch; set the limit per device in Settings › Notifications.",
+        "screenTime": "What macOS's Screen Time recorded on this Mac: pick today, yesterday or the last 7 days, and on the right "
+            + "apps, websites, categories or notifications. It needs Full Disk Access and Screen Time turned on.",
+        "search": "Type to find apps, settings, files, copied texts, notes, reminders, events, shortcuts and AI chats, "
+            + "grouped by where they are. ↑ ↓ choose, Enter opens (a copied text is pasted). "
+            + "Give it a shortcut in Settings › Modules › Search.",
         "music": "Controls any player: play, skip and drag the progress bar (shuffle, repeat and volume with Spotify). "
             + "The Mixer tab at the top sets each app's own volume and output. Swipe up on a new track's name to hide it.",
         "appleShortcuts": "Click a tile to run the shortcut; type to search and Return runs the first. Right-click "

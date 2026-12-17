@@ -22,6 +22,10 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
     case tools
     case weather
     case appleShortcuts
+    /// What macOS's Screen Time recorded, a tab of System (spec SY-21).
+    case screenTime
+    /// One search over everything (spec SF-1).
+    case search
 
     var id: String { rawValue }
 
@@ -46,6 +50,8 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
         case .tools: "Tools"
         case .weather: "Weather"
         case .appleShortcuts: "Shortcuts"
+        case .screenTime: "Screen Time"
+        case .search: "Search"
         }
     }
 
@@ -70,6 +76,8 @@ enum FeatureID: String, CaseIterable, Identifiable, Sendable {
         case .tools: "timer"
         case .weather: "cloud.sun.fill"
         case .appleShortcuts: "square.stack.3d.up.fill"
+        case .screenTime: "hourglass"
+        case .search: "magnifyingglass"
         }
     }
 }
@@ -78,7 +86,7 @@ extension FeatureID {
     /// The module this one can be merged into as a tab (spec MG-1).
     var mergeHost: FeatureID? {
         switch self {
-        case .battery: .stats
+        case .battery, .screenTime: .stats
         case .claudeUsage: .claudeChat
         case .claudeSessions: .claudeChat
         // A tab of the calendar (spec WX-1).

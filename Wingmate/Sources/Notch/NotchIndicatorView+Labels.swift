@@ -91,9 +91,10 @@ extension NotchIndicatorView {
         } else {
             // A new track: its cover, title and artist (spec MU-4).
             HStack(spacing: 10) {
-                MusicArtwork(image: glance.artwork, cornerRadius: AppleStyle.corner(5)).frame(width: 30, height: 30)
+                MusicArtwork(image: glance.artwork, isPlaying: glance.isPlaying, cornerRadius: AppleStyle.corner(5))
+                    .frame(width: 30, height: 30)
                 // Title, then every artist; a long line runs through, then it closes (spec MU-4b).
-                MusicMarquee(title: glance.title, artist: glance.artist, tint: glance.tint.color) { seconds in
+                MusicMarquee(title: glance.title, artist: glance.artist, tint: music?.shownTint ?? glance.tint.color) { seconds in
                     music?.endAnnouncement(after: seconds)
                 }
                 .id(glance.trackID)

@@ -220,22 +220,25 @@ struct MediaTileContent: View {
         switch size {
         case .small:
             VStack(alignment: .leading, spacing: 4) {
-                MusicArtwork(image: music.artwork, cornerRadius: Theme.Radius.medium).frame(width: 44, height: 44)
+                MusicArtwork(image: music.artwork, isPlaying: playing.isPlaying, cornerRadius: Theme.Radius.medium)
+                    .frame(width: 44, height: 44)
                 Text(playing.title).font(.notch(size: 11, weight: .semibold)).lineLimit(1)
             }
         case .wide:
             HStack(spacing: 8) {
-                MusicArtwork(image: music.artwork, cornerRadius: Theme.Radius.medium).frame(width: 52, height: 52)
+                MusicArtwork(image: music.artwork, isPlaying: playing.isPlaying, cornerRadius: Theme.Radius.medium)
+                    .frame(width: 52, height: 52)
                 titles(playing)
                 Spacer(minLength: 2)
                 controls(playing)
             }
         default:
             VStack(alignment: .leading, spacing: 6) {
-                MusicArtwork(image: music.artwork, cornerRadius: Theme.Radius.large).frame(width: 92, height: 92)
+                MusicArtwork(image: music.artwork, isPlaying: playing.isPlaying, cornerRadius: Theme.Radius.large)
+                    .frame(width: 92, height: 92)
                 titles(playing)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    StatsBar(fraction: music.progress(at: context.date), color: music.tint.color)
+                    StatsBar(fraction: music.progress(at: context.date), color: music.shownTint)
                 }
                 controls(playing)
             }

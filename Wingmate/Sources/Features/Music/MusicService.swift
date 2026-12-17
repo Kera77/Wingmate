@@ -79,6 +79,8 @@ final class MusicService {
     }
 
     var isOn: Bool { settings.isEnabled(.music) }
+    /// Liquid glass: its tint can come from the menu bar (spec MU-25).
+    var usesGlass: Bool { settings.design == .glass }
 
     func start() {
         let distributed = DistributedNotificationCenter.default()

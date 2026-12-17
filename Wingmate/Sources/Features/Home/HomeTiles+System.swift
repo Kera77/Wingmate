@@ -160,6 +160,8 @@ struct ToolTileContent: View {
         case .keepAwake: TogglesTileContent(toggles: .shared, settings: .shared, onlyKeepAwake: true, size: size)
         case .cleaner: CleanerTileContent(service: .shared, isWide: size.columns > 1)
         case .shortcuts: ShortcutsTileContent(store: .shared, rows: size.rows, columns: size.columns)
+        case .screenTime: ScreenTimeTileContent(size: size)
+        case .search: TileValueView(title: "", value: "Search", detail: "Apps, files, notes…")
         default: TileValueView(title: "Wingmate", value: AppInfo.version, detail: "Version")
         }
     }

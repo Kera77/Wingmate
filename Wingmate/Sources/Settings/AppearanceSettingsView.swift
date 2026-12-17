@@ -62,6 +62,15 @@ struct AppearanceSettingsView: View {
                     .foregroundStyle(.secondary)
             }
             Section {
+                // No covers anywhere, the tint's colour around the bars (spec MU-23).
+                Toggle("Monochrome music player", isOn: Bindable(MusicPlayerSettings.shared).isMonochrome)
+                    .disabled(!settings.isEnabled(.music))
+            } footer: {
+                Text("Moving bars instead of the cover, and the progress line in the glass's tint.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
                 TopRowSettingsRows()
             } header: {
                 Text("Buttons beside the notch")

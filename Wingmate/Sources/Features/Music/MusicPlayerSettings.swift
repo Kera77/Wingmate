@@ -17,6 +17,8 @@ final class MusicPlayerSettings {
     var source: MusicSource { didSet { defaults.set(source.rawValue, forKey: "musicSource") } }
     /// Opened when nothing plays; nil: the one that played last (spec MU-13).
     var preferredPlayer: String? { didSet { defaults.set(preferredPlayer, forKey: "musicPreferredPlayer") } }
+    /// No covers: bars in their place, and the tint's colour around them (spec MU-23).
+    var isMonochrome: Bool { didSet { defaults.set(isMonochrome, forKey: "musicMonochrome") } }
     /// The player that played last in this run.
     var lastPlayer: String?
 
@@ -26,6 +28,7 @@ final class MusicPlayerSettings {
         self.defaults = defaults
         source = MusicSource(rawValue: defaults.string(forKey: "musicSource") ?? "") ?? .automatic
         preferredPlayer = defaults.string(forKey: "musicPreferredPlayer")
+        isMonochrome = defaults.bool(forKey: "musicMonochrome")
     }
 
     /// The players offered: those installed of the usual ones.

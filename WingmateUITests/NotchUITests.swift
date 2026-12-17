@@ -5,7 +5,8 @@ final class NotchUITests: WingmateUITestCase {
     /// Every `FeatureID` (WingmateTests checks that none is missing).
     static let modules = [
         "home", "myDay", "calendar", "notifications", "calculator", "notes", "reminders", "claudeUsage", "claudeChat",
-        "claudeSessions", "battery", "clipboard", "tray", "music", "stats", "terminal", "tools", "weather", "appleShortcuts"
+        "claudeSessions", "battery", "clipboard", "tray", "music", "stats", "terminal", "tools", "weather", "appleShortcuts",
+        "screenTime", "search"
     ]
 
     func testOpensAndClosesOnClick() {
@@ -30,7 +31,8 @@ final class NotchUITests: WingmateUITestCase {
 
     func testEveryModuleOpensAndFillsSmallAndLarge() {
         launch()
-        for name in Self.modules {
+        // The empty search is only a bar, with its own test (spec SF-8).
+        for name in Self.modules where name != "search" {
             send("open:" + name)
             let module = element("module." + name)
             XCTAssertTrue(module.waitForExistence(timeout: 5), "\(name) did not open")
@@ -44,6 +46,22 @@ final class NotchUITests: WingmateUITestCase {
             assertFilled(module, name + " large")
             XCTAssertGreaterThanOrEqual(module.frame.width, small.width, "\(name) shrank when made larger")
         }
+    }
+
+    /// Typed text finds a module, and Enter opens it (spec SF-4…SF-6).
+    func testSearchFindsAndOpensAModule() {
+        launch()
+        send("open:search")
+        let field = element("search.field")
+        expect(field, "no search field")
+        let module = element("module.search")
+        XCTAssertLessThan(module.frame.height, 80, "more than the bar without results")
+        field.click()
+        field.typeText("batteries")
+        expect(element("search.results"), "no results")
+        XCTAssertGreaterThan(module.frame.height, 200, "no room for the results")
+        field.typeText("\n")
+        expect(element("module.battery"), "the found module did not open")
     }
 
     /// One click on the large Tray's bin only asks (spec FT-57); never a second one here: it empties the real Trash.

@@ -7,9 +7,9 @@ struct OnboardingModulesStep: View {
 
     static let groups: [(String, [FeatureID])] = [
         ("Everyday", [.myDay, .calendar, .weather, .notifications, .reminders, .notes, .calculator]),
-        ("Work", [.clipboard, .tray, .tools, .terminal, .appleShortcuts]),
+        ("Work", [.clipboard, .tray, .tools, .terminal, .appleShortcuts, .search]),
         ("AI", [.claudeChat, .claudeUsage, .claudeSessions]),
-        ("Mac", [.stats, .battery, .music, .home])
+        ("Mac", [.stats, .battery, .screenTime, .music, .home])
     ]
 
     var body: some View {

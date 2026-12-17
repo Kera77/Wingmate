@@ -109,7 +109,7 @@ numbers. A test checks this.
 ## Modules
 
 Turn modules on or off and set their order in Settings › Modules. Some modules live as tabs of
-another one (for example Weather in Calendar, Usage in AI, Batteries in System). Each module can
+another one (for example Weather in Calendar, Usage in AI, Batteries and Screen Time in System). Each module can
 also get a menu bar icon and its own keyboard shortcut there.
 
 ### Home
@@ -437,6 +437,26 @@ hides it, and Options › Tiles shows or hides each one. The Devices tile shows 
 connected keyboard, mouse, trackpad or headphones. The Batteries tab lists your Mac and connected devices with their charge;
 the low battery limit per device is in Settings › Notifications.
 
+### Screen Time
+A tab of System with what macOS's own Screen Time recorded on this Mac. Pick Today, Yesterday or 7 days:
+on the left the total, a bar for every hour (or day), the pickups, the first pickup, the notifications and
+the longest use without a break; on the right the list of Apps, Websites, Categories or Notifications, the
+most first. Wingmate measures and keeps nothing itself. It needs Full Disk Access (System Settings ›
+Privacy & Security) and App & Website Activity turned on in System Settings › Screen Time; the tab has a
+button for whichever is missing. What macOS did not record is left out. The Screen Time tile on the Home
+shows today's time.
+
+### Search
+One field that finds things everywhere. The notch shows only the search bar until something is found, then
+grows for the results, which are grouped by where they come from: Apps, Settings
+(Wingmate's settings pages and modules), Files (names in your home folder), Clipboard (copied and saved
+texts), Notes (titles in the folder chosen in Notes), Reminders, Calendar, Shortcuts and AI chats. Accents
+and capitals don't matter, and every word you type must be there. Up to six results show per group.
+To open it from any app, record a shortcut in Settings › Modules › Search. ↑ ↓ choose, Enter or a click
+opens, Esc closes. A copied text is pasted into the app you were in (right-click › Copy only copies it);
+right-click a file for Show in Finder. A module that is turned off is not searched, and nothing you type
+leaves the Mac.
+
 ### Clipboard
 Everything you copy, text and images, kept across restarts. Click an item to paste it, the star
 saves it. ⌥V pastes the last copy, hold it to choose one; ⌥⇧V opens the starred list from any app.
@@ -556,6 +576,10 @@ The Mixer tab at the top of the Music module (Player | Mixer, macOS 14.2 or late
 Wingmate remembers them per app and sets them again when the app plays next time; Reset All puts
 every app back. Right-click an app to pin it to the top. Hover the volume indicator beside the notch
 to open the Mixer under it. An app left at 100% on the system output is not touched at all.
+
+Settings › Appearance › Monochrome music player hides every cover: four white bars stand in its place, moving
+while music plays, and the progress line takes the glass's tint (the menu bar's color with Glass in the menu
+bar's color on, otherwise the accent color).
 
 ### Shortcuts
 Your shortcuts from the Shortcuts app as tiles: click one to run it, type to search and Return runs
