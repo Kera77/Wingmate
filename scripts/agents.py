@@ -167,7 +167,7 @@ def pre(event):
             print(f"Blocked (several agents work here): {reason} If the owner really wants it, ask them to run it.",
                   file=sys.stderr)
             return 2
-        if re.search(r"(^|[\s/])release\.sh\b", command):
+        if runs_release(command):
             return release_lock(session, cwd, now)
         return 0
     if tool not in EDIT_TOOLS:
@@ -184,10 +184,30 @@ def pre(event):
     return 0
 
 
+def runs_release(command):
+    """The command starts release.sh; merely naming it (grep, a commit message, an edit) does not."""
+    for segment in re.split(r"&&|\|\||[;|\n]", command):
+        try:
+            words = shlex.split(segment)
+        except ValueError:
+            words = segment.split()
+        while words and (words[0] in ("bash", "sh", "zsh", "time", "nohup", "exec", "env") or "=" in words[0]):
+            words = words[1:]
+        if words and os.path.basename(words[0]) == "release.sh":
+            return True
+    return False
+
+
+def release_running():
+    """A release.sh runs now: the lock means nothing once it has ended, even if its session stays open."""
+    return subprocess.run(["pgrep", "-f", r"release\.sh [0-9]"], capture_output=True).returncode == 0
+
+
 def release_lock(session, cwd, now):
     path = os.path.join(LOCKS, "release.json")
     held = load(path)
-    if held and held.get("session") != session and now - held.get("at", 0) <= RELEASE_FRESH:
+    if (held and held.get("session") != session and now - held.get("at", 0) <= RELEASE_FRESH
+            and release_running()):
         minutes = int((now - held["at"]) / 60)
         print(f"Blocked: another agent started a release {minutes} min ago ({held.get('cwd')}). Only one release at a "
               "time: tell the owner. A stale lock goes with `python3 scripts/agents.py unlock release`.", file=sys.stderr)
@@ -230,7 +250,7 @@ def list_agents():
             files = [os.path.relpath(p, data["root"]) for p in data.get("files", {}) if dirty(data["root"], p)]
             print(f"{describe(data)}: {', '.join(sorted(files)) or '-'}")
     lock = load(os.path.join(LOCKS, "release.json"))
-    if lock:
+    if lock and release_running():
         print(f"release lock: session {lock.get('session', '?')[:8]}, {int((now - lock.get('at', 0)) / 60)} min ago")
     return 0
 
@@ -248,6 +268,10 @@ def selftest():
     assert not risky_git("git add scripts/agents.py CLAUDE.md && git commit -m 'add a file'", False)
     assert not risky_git("git status --short; git diff --stat", False)
     assert SHARED.search("/x/docs/SPEC.md") and not SHARED.search("/x/Wingmate/Sources/Notch/NotchView.swift")
+    assert runs_release("./scripts/release.sh 1.72.0") and runs_release("cd x && bash scripts/release.sh 1.7.1")
+    assert runs_release("DEVELOPER_DIR=/x ./scripts/release.sh 1.7.1 2>&1 | tail -3")
+    assert not runs_release("grep -n x scripts/release.sh") and not runs_release("sed -n 1,9p scripts/release.sh")
+    assert not runs_release("git commit -m 'release.sh: restart a run'")
     print("AGENTS selftest ok")
     return 0
 

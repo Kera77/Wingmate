@@ -29,7 +29,6 @@ final class NotchPanel: NSPanel {
     /// AppKit's cursor updates are dropped, and after each mouse event the panel's own cursor is
     /// put back, so a text view or a hover cannot flick it to another look (spec D-37).
     override func sendEvent(_ event: NSEvent) {
-        if ignoresMouseEvents, !hovers.delivers(event) { return }
         if event.type == .cursorUpdate {
             PanelCursor.update(in: self)
             return
@@ -45,6 +44,9 @@ final class NotchPanel: NSPanel {
     }
 
     private var hovers = LetThroughHovers()
+
+    /// Asked by `WingmateApplication` for every hover: while the mouse goes through, they wait (spec D-77, D-78).
+    func takesHover(_ event: NSEvent) -> Bool { !ignoresMouseEvents || hovers.delivers(event) }
 
     /// Taking the mouse again: the views the pointer already stands on hear about it now (spec D-77).
     override var ignoresMouseEvents: Bool {

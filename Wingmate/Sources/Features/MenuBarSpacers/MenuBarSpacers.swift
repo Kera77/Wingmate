@@ -103,6 +103,7 @@ final class MenuBarSpacerService: NSObject {
         guard !isStarted else { return }
         isStarted = true
         startedAt = Date()
+        dropOldFillers()
         sync()
     }
 
@@ -230,18 +231,6 @@ final class MenuBarSpacerService: NSObject {
     /// Where a space stands, measured from the right end of its menu bar.
     func place(of id: UUID) -> MenuBarSpan? {
         items[id]?.button?.window.flatMap(MenuBarSpan.init(window:))
-    }
-
-    /// Puts a space's item in the menu bar anew, at its saved place.
-    func remakeItem(_ id: UUID) {
-        if let item = items.removeValue(forKey: id) {
-            let key = "NSStatusItem Preferred Position " + Self.itemName(id)
-            let saved = defaults.object(forKey: key)
-            NSStatusBar.system.removeStatusItem(item)
-            // Removing an item may forget its place.
-            defaults.set(saved, forKey: key)
-        }
-        sync()
     }
 
     private func makeItem(for spacer: MenuBarSpacer) -> NSStatusItem {

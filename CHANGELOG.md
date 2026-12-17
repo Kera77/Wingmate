@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Menu bar: the hiding space hides again. While open and not yet placed it put itself back into the menu bar every second (macOS 27 forgets a re-added item's place), so icons could not be ⌘-dragged behind it (MB-40).
+- The pointer no longer stutters over selectable text and other text in other apps: macOS handed the pointer updates of Wingmate's invisible windows straight to their views, past the earlier fix. Now no window of Wingmate that lets the mouse through reacts to the pointer (D-78).
+
 ## [1.71.0] - 2026-12-17
 
 Public release: menu bar icons can be hidden, AI usage at the notch's edge, no flickering pointer over other apps.

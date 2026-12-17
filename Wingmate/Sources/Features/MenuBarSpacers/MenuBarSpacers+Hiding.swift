@@ -45,7 +45,8 @@ extension MenuBarSpacerService {
     }
 
     /// Without a saved place macOS moves the space itself once the room runs out: a new one gets its place
-    /// at the left end saved, as a ⌘-drag would (spec MB-35).
+    /// at the left end saved, as a ⌘-drag would (spec MB-35). The item is not remade for it: macOS 27 forgets
+    /// a remade item's place and the space was put in anew every second, so nothing could be ⌘-dragged behind it.
     private func pin(_ id: UUID) {
         let key = Self.positionKey + Self.itemName(id)
         guard defaults.object(forKey: key) == nil, hidingTask == nil else { return }
@@ -55,7 +56,13 @@ extension MenuBarSpacerService {
             hidingTask = nil
             guard let span = place(of: id) else { return }
             defaults.set(Double(span.leading), forKey: key)
-            remakeItem(id)
+        }
+    }
+
+    /// Fillers left over from a quit or a crash: macOS would keep their names forever.
+    func dropOldFillers() {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(Self.positionKey + "WingmateFiller-") {
+            defaults.removeObject(forKey: key)
         }
     }
 
