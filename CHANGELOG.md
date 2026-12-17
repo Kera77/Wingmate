@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.71.0] - 2026-12-17
+
+Public release: menu bar icons can be hidden, AI usage at the notch's edge, no flickering pointer over other apps.
+
 ### Added
 
 - Menu bar: a hiding space. Icons ⌘-dragged to its left are hidden; a click on it shows and hides them. It has the same styles as a space (also none) and an arrow that shows its state (MB-35, MB-36). Its menu and *Settings › Menu bar* list what is hidden (MB-37), and an icon you never moved, such as a new app's, stays visible (MB-38). User guide and setup text updated.
