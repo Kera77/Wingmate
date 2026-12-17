@@ -1,6 +1,8 @@
 import AppKit
 
 MainActor.assumeIsolated {
+    // First of all: whatever asks for NSApp later gets this one (spec D-78).
+    let app = WingmateApplication.shared
     if AppInfo.isUITesting {
         // Every UI test starts from empty settings of its own (spec U-25).
         UITestFixtures.resetSettings()
@@ -10,7 +12,6 @@ MainActor.assumeIsolated {
         // An import waiting since the last quit, before anything reads the settings (spec BI-6).
         SettingsBackup.applyPendingImport()
     }
-    let app = NSApplication.shared
     let delegate = AppDelegate()
     app.delegate = delegate
     // The Dev window build has a Dock icon to quit it by (spec U-16).
