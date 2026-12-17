@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.68 elfogadva** · Utolsó módosítás: 2026-12-17 (v1.68.0)
+> Állapot: **v1.69 elfogadva** · Utolsó módosítás: 2026-12-17 (v1.69.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2591,6 +2591,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.69.0** | Publikus kiadás: simább pill, nyitás és csukás (D-76), a Mission Control azonnal elrejti a notchot (N-71), Screen Time macOS 27-en (SY-28), a kérdés sora csak kattintásra hozza előre az appot (CQ-3), a Dev app a háttérben indul (U-24) |
 | **v1.68.0** | Publikus kiadás: Search modul, üresen csak keresősáv (SF-1…SF-8), Screen Time fül a Systemben (SY-21…SY-27), egyszínű zenelejátszó (MU-23…MU-25) |
 | **v1.67.0** | Publikus kiadás: a szóló zene AI usage méretű kapszulában a bal szélen, elválasztó vonal nélkül (MU-22), a pill moduljai és szélei mutatáskor helyet cserélnek (D-75), a menüsor átmenete a notch szélétől mindig 300 pontig tart (MB-32), éles kijelölt elem az ablak- és modulváltóban (AS-31), nem világosodó pill-sarkok (D-74). |
 | **v1.66.0** | Publikus kiadás: modulok a pill közepén (D-71…D-73), a Teams értesítései és jelvénye összecsukott csevegőlistánál is (MT-24, MT-25), nem akad a nyitás *Follow the notch* mellett, beljebb kezdődő átmenet (MB-30, MB-31), kattintásra szélesebb Tray-csempe, fájlnév nélküli hover és Kuka-ürítő gomb (FT-56…FT-58), a beállítások felfelé swipe-ra csukódnak (N-70), az üveg pill sarkai Space-váltáskor (D-70). |

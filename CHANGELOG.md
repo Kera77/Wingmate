@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.69.0] - 2026-12-17
+
+Public release: smoother pill, opening and closing, Claude no longer comes forward by itself, Screen Time on macOS 27.
+
 ### Changed
 
 - Modules in the pill: on opening the icons glide evenly to their exact places in the top row; the row's capsule and the selected module's background fade in around them once they are there (D-76).
