@@ -96,6 +96,8 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
     case shortcuts = "appleShortcuts.shortcuts"
     case quickToggles = "tools.quickToggles"
     case keepAwake = "tools.keepAwake"
+    case screenTime = "screenTime.today"
+    case search = "search.search"
     case version = "home.version"
 
     var id: String { rawValue }
@@ -168,6 +170,8 @@ enum HomeTile: String, CaseIterable, Identifiable, Sendable {
         .shortcuts: Info(feature: .appleShortcuts, title: "Shortcuts", sizes: [.wide, .large, .small], keywords: "run"),
         .quickToggles: Info(feature: .tools, title: "Quick toggles", sizes: [.wide, .large, .tallLarge], keywords: "switches"),
         .keepAwake: Info(feature: .tools, title: "Keep Awake", sizes: [.small, .wide], keywords: "caffeine sleep"),
+        .screenTime: Info(feature: .screenTime, title: "Screen Time", sizes: [.small, .wide, .large], keywords: "képernyőidő usage"),
+        .search: Info(feature: .search, title: "Search", sizes: [.small, .wide], keywords: "find keresés files apps"),
         .version: Info(feature: .home, title: "Version", sizes: [.small], keywords: "wingmate")
     ]
 

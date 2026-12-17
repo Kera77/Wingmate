@@ -41,6 +41,16 @@ struct MusicTests {
         #expect(ArtworkColor.dominant(rgba: [120, 120, 120, 255, 30, 30, 30, 255]) == ArtworkColor.fallback)
     }
 
+    /// The monochrome player's line takes the glass's tint, the plain one the cover's colour (spec MU-23, MU-25).
+    @Test func theMonochromeLineFollowsTheTint() throws {
+        let defaults = try #require(UserDefaults(suiteName: "MusicTests-\(UUID().uuidString)"))
+        #expect(!MusicPlayerSettings(defaults: defaults).isMonochrome)
+        MusicPlayerSettings(defaults: defaults).isMonochrome = true
+        #expect(MusicPlayerSettings(defaults: defaults).isMonochrome)
+        // A dark tint is lightened for the black notch.
+        #expect(ArtworkColor.brightened(ArtworkColor.RGB(red: 0.1, green: 0, blue: 0)).red >= 0.74)
+    }
+
     @Test func aPausedCoverHidesAfterTheChosenTime() {
         let now = Date(timeIntervalSince1970: 1000)
         let paused = now.addingTimeInterval(-120)

@@ -1,14 +1,14 @@
 import SwiftUI
 
 /// The cover beside the closed notch in a capsule like the AI usage's, whose outline runs clockwise as
-/// the track plays, in the cover's colour (spec MU-3, MU-22).
+/// the track plays, in the cover's colour or the tint's (spec MU-3, MU-22, MU-25).
 struct MusicCoverCapsule: View {
     var service: MusicService
     let glance: MusicIndicator.Glance
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            MusicArtwork(image: glance.artwork, cornerRadius: nil)
+            MusicArtwork(image: glance.artwork, isPlaying: glance.isPlaying, cornerRadius: nil)
                 // A point of black between the cover and the line.
                 .padding(AIPillFrame.lineWidth / 2 + 1)
                 .opacity(glance.isPlaying ? 1 : 0.55)
@@ -17,21 +17,27 @@ struct MusicCoverCapsule: View {
                 .overlay(
                     ClockwiseCapsule()
                         .trim(from: 0, to: service.progress(at: context.date))
-                        .stroke(glance.tint.color, style: StrokeStyle(lineWidth: AIPillFrame.lineWidth, lineCap: .round))
+                        .stroke(service.shownTint, style: StrokeStyle(lineWidth: AIPillFrame.lineWidth, lineCap: .round))
                 )
         }
     }
 }
 
-/// The cover, or a note while it loads.
+/// The cover, a note while it loads, or the bars of the monochrome player (spec MU-24).
 struct MusicArtwork: View {
     let image: NSImage?
+    let isPlaying: Bool
     /// nil: round ends.
     let cornerRadius: CGFloat?
 
     var body: some View {
         Group {
-            if let image {
+            if MusicPlayerSettings.shared.isMonochrome {
+                ZStack {
+                    if cornerRadius != nil { Color.white.level(0.12) }
+                    MusicBars(isPlaying: isPlaying)
+                }
+            } else if let image {
                 // A wide (YouTube) picture fills the square instead of spilling over the title (spec MU-19).
                 Color.clear.overlay { Image(nsImage: image).resizable().scaledToFill() }.clipped()
             } else {
@@ -85,9 +91,9 @@ struct MusicFeatureView: View {
             let side = min(proxy.size.height - 16, proxy.size.width * 0.4)
             HStack(spacing: 16) {
                 Button { MusicPlayerSettings.openApp(of: playing) } label: {
-                    MusicArtwork(image: service.artwork, cornerRadius: AppleStyle.corner(10))
+                    MusicArtwork(image: service.artwork, isPlaying: playing.isPlaying, cornerRadius: AppleStyle.corner(10))
                         .frame(width: side, height: side)
-                        .shadow(color: service.tint.color.opacity(0.35), radius: 12)
+                        .shadow(color: service.shownTint.opacity(0.35), radius: 12)
                 }
                 .buttonStyle(.notch)
                 .help("Show the player")
@@ -132,7 +138,7 @@ struct MusicProgressBar: View {
                     let fraction = duration > 0 ? min(max(position / duration, 0), 1) : 0
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.white.level(0.15))
-                        Capsule().fill(service.tint.color).frame(width: proxy.size.width * fraction)
+                        Capsule().fill(service.shownTint).frame(width: proxy.size.width * fraction)
                     }
                     .frame(height: 4)
                     .frame(maxHeight: .infinity)
@@ -206,7 +212,7 @@ struct MusicControls: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.notch(size: 13, weight: .semibold))
-                .foregroundStyle(isOn ? service.tint.color : Color.white.level(0.45))
+                .foregroundStyle(isOn ? service.shownTint : Color.white.level(0.45))
                 .frame(width: 26, height: 24)
                 .contentShape(Rectangle())
         }
@@ -299,7 +305,8 @@ struct MusicDropdown: View {
         if let playing = service.nowPlaying {
             HStack(spacing: 12) {
                 Button { MusicPlayerSettings.openApp(of: playing) } label: {
-                    MusicArtwork(image: service.artwork, cornerRadius: AppleStyle.corner(8)).frame(width: 96, height: 96)
+                    MusicArtwork(image: service.artwork, isPlaying: playing.isPlaying, cornerRadius: AppleStyle.corner(8))
+                        .frame(width: 96, height: 96)
                 }
                 .buttonStyle(.notch)
                 .help("Show Spotify")

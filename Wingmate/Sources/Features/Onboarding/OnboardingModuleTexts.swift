@@ -48,6 +48,10 @@ enum OnboardingModuleTexts {
             + "The Batteries tab shows your connected devices and their charge.",
         .battery: "Batteries of your Mac, AirPods, mouse and other connected devices. "
             + "It lives as a tab of System, and warns beside the notch when one runs low.",
+        .screenTime: "What macOS's Screen Time recorded on this Mac: apps, websites, categories, pickups and notifications. "
+            + "It lives as a tab of System; pick today, yesterday or the last 7 days.",
+        .search: "One field that finds apps, settings, files, copied texts, notes, reminders, events and more. "
+            + "Give it a shortcut in Settings › Modules, type, and open the best hit with Enter.",
         .music: "Play, pause and skip what any player plays, with the cover and the track. "
             + "Point at the cover at the closed notch's left end for the player, swipe sideways on it to change the track; "
             + "the Mixer sets each app's own volume.",

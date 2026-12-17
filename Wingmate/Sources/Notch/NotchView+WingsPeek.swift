@@ -132,7 +132,8 @@ extension NotchView {
             meetingWingLeft(event)
         case .music(let glance):
             HStack(spacing: 6) {
-                MusicArtwork(image: glance.artwork, cornerRadius: AppleStyle.corner(3)).frame(width: 16, height: 16)
+                MusicArtwork(image: glance.artwork, isPlaying: glance.isPlaying, cornerRadius: AppleStyle.corner(3))
+                    .frame(width: 16, height: 16)
                 WingText(glance.title, bold: true)
             }
         case .notice(let notice):

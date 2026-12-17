@@ -25,6 +25,8 @@ extension NotchView {
         case .tools: toolsWingLeft
         case .weather: weatherWingLeft
         case .appleShortcuts: WingLabel(symbol: "square.stack.3d.up.fill", text: "Shortcuts")
+        case .screenTime: WingLabel(symbol: "hourglass", text: "Screen Time")
+        case .search: WingLabel(symbol: "magnifyingglass", text: "Search")
         }
     }
 
@@ -49,6 +51,8 @@ extension NotchView {
         case .tools: toolsWingRight
         case .weather: weatherWingRight
         case .appleShortcuts: WingText(AppleShortcutsWing.right(.shared), dim: true)
+        case .screenTime: WingText(ScreenTimeService.shared.todayText, dim: true)
+        case .search: WingText("Click to search", dim: true)
         }
     }
 

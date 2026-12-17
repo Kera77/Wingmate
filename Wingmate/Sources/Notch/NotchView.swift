@@ -317,7 +317,7 @@ struct NotchView: View {
                     .overlay(alignment: .bottom) {
                         FirstUseTipView(
                             feature: model.currentFeature, notificationsTab: model.notificationsTab,
-                            trayFolder: tray.selectedFolder, active: model.isExpanded && !model.isPreview && !model.showsMeetingNote
+                            trayFolder: tray.selectedFolder, active: model.showsFirstUseTip
                         )
                     }
                     .offset(x: model.bounceOffset)

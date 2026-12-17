@@ -52,6 +52,22 @@ struct ResizeTests {
         #expect(!model.canResize)
     }
 
+    /// Only the field until something is found, as wide as with results (spec SF-8).
+    @Test func theSearchIsABarUntilItFindsSomething() throws {
+        let (model, sizes) = try model()
+        defer { SearchFit.shared.showsResults = false }
+        model.select(.search)
+        let bar = model.openSize
+        #expect(!model.canResize && bar.height < model.geometry.menuBarHeight + 80)
+        SearchFit.shared.showsResults = true
+        #expect(model.canResize && model.openSize.width == bar.width && model.openSize.height > 2 * bar.height)
+        sizes.set(CGSize(width: bar.width + 100, height: 600), of: .search, on: "Built-in")
+        let wide = model.openSize.width
+        #expect(wide > bar.width)
+        SearchFit.shared.showsResults = false
+        #expect(model.openSize.width == wide && model.openSize.height == bar.height)
+    }
+
     @Test func largeViewsKeepTheirOwnSize() throws {
         let defaults = try #require(UserDefaults(suiteName: "ResizeTests-Variant-\(UUID().uuidString)"))
         let sizes = ModuleSizes(defaults: defaults)

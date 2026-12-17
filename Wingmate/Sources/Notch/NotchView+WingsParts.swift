@@ -83,11 +83,8 @@ extension NotchView {
     @ViewBuilder var musicWingLeft: some View {
         if let playing = music.nowPlaying {
             HStack(spacing: 6) {
-                if let artwork = music.artwork {
-                    Image(nsImage: artwork)
-                        .resizable()
-                        .frame(width: 18, height: 18)
-                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                if music.artwork != nil || MusicPlayerSettings.shared.isMonochrome {
+                    MusicArtwork(image: music.artwork, isPlaying: playing.isPlaying, cornerRadius: 4).frame(width: 18, height: 18)
                 }
                 WingText(playing.title, bold: true)
                 WingText(playing.artist, dim: true)

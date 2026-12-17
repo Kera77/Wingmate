@@ -37,7 +37,8 @@ extension NotchViewModel {
 
     /// Modules that take the keyboard (text fields, Space for Quick Look).
     static let typingFeatures: Set<FeatureID> = [
-        .calculator, .notes, .reminders, .notifications, .claudeChat, .clipboard, .tray, .terminal, .appleShortcuts, .tools
+        .calculator, .notes, .reminders, .notifications, .claudeChat, .clipboard, .tray, .terminal, .appleShortcuts, .tools,
+        .search
     ]
 }
 

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- Search: a new module with one field over apps, settings, files, clipboard, notes, reminders, calendar, shortcuts and AI chats, grouped by source; only the search bar shows until something is found; it can have its own shortcut (SF-1…SF-8). Tour, tip and user guide updated.
+- Screen Time: a new tab of System with what macOS recorded on this Mac: total, hours or days, apps, websites, categories, pickups and notifications (SY-21…SY-27). Tour, tip and user guide updated.
+- Monochrome music player (Settings › Appearance): moving bars instead of the cover, the progress line in the glass's tint (MU-23…MU-25). User guide updated.
+
 ## [1.67.0] - 2026-12-16
 
 Public release: the playing song in a capsule at the left end, modules in the pill step forward under the pointer, steadier gradient with Follow the notch, sharp switchers.

@@ -144,7 +144,9 @@ extension NotchView {
             detail = ClaudeSessionsWing.right(notices.sessions.sessions)
         case .appleShortcuts:
             detail = AppleShortcutsWing.right(.shared)
-        case .home, .myDay:
+        case .screenTime:
+            detail = ScreenTimeService.shared.todayText
+        case .home, .myDay, .search:
             detail = "Click or swipe down to open"
         }
         return FeaturePreview(title: feature.title, detail: detail)

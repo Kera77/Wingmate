@@ -7,7 +7,8 @@ extension NotchViewModel {
     /// (not the settings, a notification, the preview or a drop zone).
     var canResize: Bool {
         settings.resizableModules && isExpanded && !isPreview && !isShowingSettings && !isShowingToggles && !isShowingNotifications
-            && !isShowingOverlayPage && !isEditingReminder && ModuleSizes.resizable.contains(currentFeature)
+            && !isShowingOverlayPage && !isEditingReminder && !isSearchBarOnly
+            && ModuleSizes.resizable.contains(currentFeature)
             // While arranging the Home keeps its size and can be resized too; the tiles' own corners
             // resize the tiles (spec HT-65, HT-79).
     }
@@ -156,7 +157,8 @@ extension NotchViewModel {
         case .reminders where isEditingReminder: return geometry.reminderEditorSize(content: reminderEditorContentHeight)
         case .notes where isLarge, .reminders where isLarge: return feature == .notes ? geometry.notesSize : geometry.mediumSize
         // The stats' tiles and process list need the room (spec SY-1).
-        case .stats: return geometry.mediumSize
+        // Screen Time's lists and the search's results too (spec SY-21, SF-1).
+        case .stats, .screenTime, .search: return isSearchBarOnly ? searchBarSize : geometry.mediumSize
         case .tools: return geometry.toolsSize
         case .home where !isLarge: return homeSize
         default: return isLarge ? geometry.largeSize : geometry.expandedSize
