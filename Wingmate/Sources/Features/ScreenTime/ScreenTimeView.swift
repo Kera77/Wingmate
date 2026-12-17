@@ -49,7 +49,9 @@ struct ScreenTimeFeatureView: View {
     }
 
     private func content(_ summary: ScreenTimeSummary) -> some View {
-        HStack(alignment: .top, spacing: 16) {
+        // The list picked last may not be recorded on this macOS.
+        let list = lists(summary).contains(list) ? list : .apps
+        return HStack(alignment: .top, spacing: 16) {
             VStack(alignment: .leading, spacing: 10) {
                 CapsulePicker(items: ScreenTimePeriod.allCases, selection: $period, title: \.title)
                 total(summary)
@@ -59,8 +61,10 @@ struct ScreenTimeFeatureView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             VStack(alignment: .leading, spacing: 8) {
-                CapsulePicker(items: lists(summary), selection: $list, title: \.title)
-                entries(summary)
+                CapsulePicker(
+                    items: lists(summary), selection: Binding { list } set: { self.list = $0 }, title: \.title
+                )
+                entries(summary, in: list)
             }
             .frame(width: Responsive.share(0.5, of: width, in: 250...520), alignment: .topLeading)
             .frame(maxHeight: .infinity, alignment: .top)
@@ -101,10 +105,16 @@ struct ScreenTimeFeatureView: View {
     }
 
     private func lists(_ summary: ScreenTimeSummary) -> [ScreenTimeList] {
-        ScreenTimeList.allCases.filter { $0 != .notifications || summary.notificationCount != nil }
+        ScreenTimeList.allCases.filter {
+            switch $0 {
+            case .apps, .websites: true
+            case .categories: !summary.categories.isEmpty
+            case .notifications: summary.notificationCount != nil
+            }
+        }
     }
 
-    @ViewBuilder private func entries(_ summary: ScreenTimeSummary) -> some View {
+    @ViewBuilder private func entries(_ summary: ScreenTimeSummary, in list: ScreenTimeList) -> some View {
         let entries = list.entries(summary)
         if entries.isEmpty {
             Text("Nothing here")

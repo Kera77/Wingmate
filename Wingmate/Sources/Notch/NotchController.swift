@@ -80,6 +80,8 @@ final class NotchController {
     var wasExpanded = false, keyboardBackPending = false
     /// Openings, a keyboard hand-over on its way (dropped if the panel opened again, spec N-32), and where typing stood (F-22).
     var openings = 0, keyboardBackInFlight = false, typingPlace: TypingPlace?
+    /// The closing animation runs until then: the keyboard is handed over after it (spec D-76).
+    var closingUntil = Date.distantPast
     /// The pointer is on the notice under the notch: its X can be clicked (spec CN-5b).
     var isOverNotice = false
     /// The pointer is on a small notice beside the closed notch in Wings mode (spec PV-38).
@@ -253,16 +255,14 @@ final class NotchController {
         // The tour stays until it ends (spec OB-36).
         if model.showsTour { return }
         reminders.newTaskOnTop = false
-        stickyZone = nil
-        cancelClose()
-        stopHoverTimer()
-        graceUntil = nil
-        isHeldOpen = false
+        stickyZone = nil; cancelClose(); stopHoverTimer()
+        graceUntil = nil; isHeldOpen = false
         panel.ignoresMouseEvents = true
         if model.isShowingNotifications { notifications.markSeen(model.notifications) }
         // Only an open panel: Google Chat cards closed without a reply go back to unread (GW-17), the
         // answered Beeper card goes (BP-21), the filter ends (the other displays' closed panels leave it).
         if model.isExpanded {
+            closingUntil = Date().addingTimeInterval(0.23)
             notifications.allCardsClosed()
             beeper.answeringChatID = nil
             notifications.clearFocus()

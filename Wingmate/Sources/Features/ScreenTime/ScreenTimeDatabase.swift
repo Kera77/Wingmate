@@ -60,12 +60,12 @@ final class ScreenTimeDatabase {
     }
 
     init(path: String) throws {
-        do {
-            let names = try FileManager.default.contentsOfDirectory(atPath: (path as NSString).deletingLastPathComponent)
-            guard names.contains((path as NSString).lastPathComponent) else { throw ScreenTimeError.noData }
-        } catch let error as CocoaError {
-            throw error.code == .fileReadNoPermission ? ScreenTimeError.noAccess : .noData
+        // Foundation calls a folder it may not look into missing: only errno tells the two apart (spec SY-28).
+        let file = open(path, O_RDONLY)
+        guard file >= 0 else {
+            throw errno == ENOENT ? ScreenTimeError.noData : .noAccess
         }
+        close(file)
         guard sqlite3_open_v2(path, &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_NOMUTEX, nil) == SQLITE_OK else {
             sqlite3_close(handle)
             handle = nil
@@ -138,7 +138,7 @@ final class ScreenTimeDatabase {
         Set(try query("PRAGMA table_info(\(table))") { Self.text($0, 1) ?? "" })
     }
 
-    private func query<Row>(_ sql: String, row: (OpaquePointer) -> Row) throws -> [Row] {
+    func query<Row>(_ sql: String, row: (OpaquePointer) -> Row) throws -> [Row] {
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(handle, sql, -1, &statement, nil) == SQLITE_OK, let statement else { throw failure }
         defer { sqlite3_finalize(statement) }
@@ -158,12 +158,14 @@ final class ScreenTimeDatabase {
         return .layout(handle.map { String(cString: sqlite3_errmsg($0)) } ?? "no connection")
     }
 
-    private static func text(_ row: OpaquePointer, _ column: Int32) -> String? {
+    static func flag(_ row: OpaquePointer, _ column: Int32) -> Bool { sqlite3_column_int(row, column) != 0 }
+
+    static func text(_ row: OpaquePointer, _ column: Int32) -> String? {
         sqlite3_column_text(row, column).map { String(cString: $0) }
     }
 
     /// Core Data's dates count from 2001.
-    private static func date(_ row: OpaquePointer, _ column: Int32) -> Date? {
+    static func date(_ row: OpaquePointer, _ column: Int32) -> Date? {
         sqlite3_column_type(row, column) == SQLITE_NULL ? nil : Date(timeIntervalSinceReferenceDate: sqlite3_column_double(row, column))
     }
 }

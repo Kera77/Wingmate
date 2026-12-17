@@ -39,9 +39,8 @@ final class ScreenTimeService {
     }
 
     private nonisolated static func read(since start: Date) -> Result<ScreenTimeRecords, ScreenTimeError> {
-        guard let path = ScreenTimeDatabase.defaultPath else { return .failure(.noData) }
         do {
-            let records = try ScreenTimeDatabase(path: path).records(since: start)
+            let records = try ScreenTimeDatabase.read(since: start)
             return records.blocks.isEmpty ? .failure(.noData) : .success(records)
         } catch let error as ScreenTimeError {
             return .failure(error)

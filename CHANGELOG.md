@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Modules in the pill: on opening the icons glide evenly to their exact places in the top row; the row's capsule and the selected module's background fade in around them once they are there (D-76).
+
+### Fixed
+
+- Smoother opening and closing: pointing at a module in the pill builds only that one, the keyboard is handed back after the closing animation instead of during it, and long notes no longer hold the opening up (D-76).
+- Mission Control: the notch and the pill leave at once with the trackpad swipe again (N-71).
+- Screen Time shows data on macOS 27, which lets no app read Screen Time's own database: app and website use comes from macOS's other local record. Categories, pickups and notifications are not in it, so their places are hidden (SY-28). User guide updated.
+
 ## [1.68.0] - 2026-12-17
 
 Public release: a search over apps, settings, files, the clipboard and more, Screen Time as a tab of System, a monochrome music player.

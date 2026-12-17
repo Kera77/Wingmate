@@ -109,12 +109,15 @@ struct RichNoteEditor: NSViewRepresentable {
         textView.placeholder = placeholder
         textView.isEditable = isEditable
         textView.isReadOnly = isReadOnly
+        // The text comes last and only what shows is laid out at first: a long note held the opening up (spec D-76).
+        textView.layoutManager?.allowsNonContiguousLayout = true
+        let scrollView = textView.embedInScrollView()
         textView.textStorage?.setAttributedString(content)
         context.coordinator.shown = content
         textView.typingAttributes = RichNoteFormat.baseAttributes
         textView.delegate = context.coordinator
         controller.textView = textView
-        return textView.embedInScrollView()
+        return scrollView
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {

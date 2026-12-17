@@ -443,7 +443,9 @@ on the left the total, a bar for every hour (or day), the pickups, the first pic
 the longest use without a break; on the right the list of Apps, Websites, Categories or Notifications, the
 most first. Wingmate measures and keeps nothing itself. It needs Full Disk Access (System Settings ›
 Privacy & Security) and App & Website Activity turned on in System Settings › Screen Time; the tab has a
-button for whichever is missing. What macOS did not record is left out. The Screen Time tile on the Home
+button for whichever is missing. What macOS did not record is left out: on macOS 27
+only the time, the apps, the websites and the longest use can be read, so categories, pickups and
+notifications do not show, and the numbers may differ a little from System Settings. The Screen Time tile on the Home
 shows today's time.
 
 ### Search

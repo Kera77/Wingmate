@@ -43,6 +43,17 @@ enum SpaceSwipe {
         return 0
     }
 
+    /// Fingers of the system's Mission Control swipe (up and down, spec N-71); 0 if it is off.
+    static func missionControlFingers(
+        _ defaults: UserDefaults? = UserDefaults(suiteName: "com.apple.AppleMultitouchTrackpad"),
+        dock: UserDefaults? = UserDefaults(suiteName: "com.apple.dock")
+    ) -> Int {
+        guard dock?.object(forKey: "showMissionControlGestureEnabled") as? Bool ?? true else { return 0 }
+        if defaults?.integer(forKey: "TrackpadFourFingerVertSwipeGesture") == 2 { return 4 }
+        if defaults?.integer(forKey: "TrackpadThreeFingerVertSwipeGesture") == 2 { return 3 }
+        return 0
+    }
+
     /// Gesture phases: 1 began, 2 changed, 4 ended, 8 cancelled.
     static func phase(fromRaw raw: Int64) -> Phase? {
         switch raw {

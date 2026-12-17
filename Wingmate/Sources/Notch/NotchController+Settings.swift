@@ -108,6 +108,7 @@ extension NotchController {
         guard panel.isKeyWindow || evenIfNotKey else { return }
         // Switching a Focus through Control Center: an app switch would close it (spec FC-7).
         guard !ControlCenterFocus.isWorking else { return }
+        if closingUntil > Date() { return giveKeyboardBackAfterClosing() }
         rememberTypingPlace()
         panel.makeFirstResponder(nil)
         guard let front = NSWorkspace.shared.frontmostApplication, front.processIdentifier != getpid() else {

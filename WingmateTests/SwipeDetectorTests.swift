@@ -174,6 +174,12 @@ struct SpaceSwipeAndSessionGlanceTests {
         #expect(SpaceSwipe.systemFingers(defaults) == 3)
         defaults.set(2, forKey: "TrackpadFourFingerHorizSwipeGesture")
         #expect(SpaceSwipe.systemFingers(defaults) == 4)
+        // Mission Control's own count, and none with its gesture off (spec N-71).
+        #expect(SpaceSwipe.missionControlFingers(defaults, dock: defaults) == 0)
+        defaults.set(2, forKey: "TrackpadThreeFingerVertSwipeGesture")
+        #expect(SpaceSwipe.missionControlFingers(defaults, dock: defaults) == 3)
+        defaults.set(false, forKey: "showMissionControlGestureEnabled")
+        #expect(SpaceSwipe.missionControlFingers(defaults, dock: defaults) == 0)
         defaults.removePersistentDomain(forName: "wingmate.tests.trackpad")
     }
 

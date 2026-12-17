@@ -52,6 +52,16 @@ final class TrackpadSwipe: @unchecked Sendable {
         /// The system's Space-switching swipe started, and its fingers lifted (spec N-39).
         case spaceBegan
         case spaceLifted
+        /// The system's Mission Control swipe went up or down; nil: its fingers lifted (spec N-71).
+        case mission(isUp: Bool?)
+
+        /// A switcher's own swipe begins.
+        var startsSwipe: Bool {
+            switch self {
+            case .touched, .began: true
+            default: false
+            }
+        }
     }
 
     /// Fingers that make the gesture; 0 turns it off. Read on the touch thread.
@@ -62,6 +72,11 @@ final class TrackpadSwipe: @unchecked Sendable {
     nonisolated(unsafe) static var spaceFingers = 0
     nonisolated(unsafe) private static var spaceStart: (x: Float, y: Float)?
     nonisolated(unsafe) private static var isSpaceSwiping = false
+    /// Fingers of the system's Mission Control swipe (spec N-71); 0: not watched.
+    nonisolated(unsafe) static var missionFingers = 0
+    static var isWanted: Bool { fingers > 0 || upFingers > 0 || spaceFingers > 0 || missionFingers > 0 }
+    nonisolated(unsafe) private static var missionStart: (x: Float, y: Float)?
+    nonisolated(unsafe) private static var missionUp: Bool?
     nonisolated(unsafe) private static var handler: (@Sendable (Event) -> Void)?
     nonisolated(unsafe) private static var startX: Float?
     nonisolated(unsafe) private static var startY: Float = 0
@@ -176,11 +191,12 @@ final class TrackpadSwipe: @unchecked Sendable {
         lastTimestamp = timestamp
         let sideways = fingers
         let upward = upFingers
-        guard sideways > 0 || upward > 0 || spaceFingers > 0, let data else { return }
+        guard isWanted, let data else { return }
         let all = data.bindMemory(to: Touch.self, capacity: max(count, 1))
         let touches = (0..<count).map { all[$0] }.filter { downStates.contains($0.state) }
         let count = touches.count
         spaceFrame(touches)
+        missionFrame(touches)
         guard sideways > 0 || upward > 0 else { return }
         let wanted = wantedFingers(count: count, sideways: sideways, upward: upward)
         // A finger more or less: the average jumps, so the gesture starts over from here.
@@ -318,9 +334,37 @@ extension TrackpadSwipe {
             spaceStart = (x, y)
             return
         }
-        if !isSpaceSwiping, SpaceSwipe.isSideways(across: x - start.x, along: y - start.y, distance: openDistance) {
+        if !isSpaceSwiping, missionUp == nil, SpaceSwipe.isSideways(across: x - start.x, along: y - start.y, distance: openDistance) {
             isSpaceSwiping = true
             send(.spaceBegan)
+        }
+    }
+
+    /// The Mission Control swipe, also pulled back the other way before the fingers lift (spec N-71).
+    private static func missionFrame(_ touches: [Touch]) {
+        let wanted = missionFingers
+        guard wanted > 0 else { return }
+        guard touches.count == wanted else {
+            if touches.count < wanted, missionUp != nil {
+                missionUp = nil
+                send(.mission(isUp: nil))
+            }
+            missionStart = nil
+            return
+        }
+        let x = touches.reduce(0) { $0 + $1.normalizedX } / Float(wanted)
+        let y = touches.reduce(0) { $0 + $1.normalizedY } / Float(wanted)
+        guard let start = missionStart else {
+            missionStart = (x, y)
+            return
+        }
+        let rise = y - start.y
+        if missionUp == (rise > 0) {
+            missionStart = (x, y)
+        } else if !isSpaceSwiping, SpaceSwipe.isSideways(across: rise, along: x - start.x, distance: openDistance) {
+            missionStart = (x, y)
+            missionUp = rise > 0
+            send(.mission(isUp: rise > 0))
         }
     }
 }

@@ -7,27 +7,34 @@
 set -euo pipefail
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 cd "$(dirname "$0")/.."
-APP="build/dev/Wingmate Dev.app"
+# One visible place for every checkout: macOS permissions are given to it once and stay (spec U-35).
+APP="$HOME/Applications/Wingmate Dev.app"
 BUILT="build/dev/DerivedData/Build/Products/Debug/Wingmate.app"
 # Every Dev copy, also one macOS started from the build folder (e.g. "Quit & Reopen" after a permission).
-DEV_PROCS="$PWD/build/dev/.*\.app/Contents/MacOS/Wingmate"
+DEV_PROCS="^($APP|$PWD/build/dev/.*\.app)/Contents/MacOS/Wingmate"
+# The checkout the installed Dev app was built from, if that is another one and it runs (spec U-31).
+other_checkout() {
+  pgrep -f "^$APP/Contents/MacOS/Wingmate" >/dev/null || return 0
+  local from
+  from=$(defaults read "$APP/Contents/Info" WingmateDevCheckout 2>/dev/null || true)
+  [[ "$from" == "$PWD" ]] || echo "${from:-an unknown folder}"
+}
 # Opening the installed app while it runs makes it show its Settings window: only when it is not running (spec U-20).
 open_installed() {
   pgrep -f "^/Applications/Wingmate.app/Contents/MacOS/Wingmate" >/dev/null || open "$@" /Applications/Wingmate.app 2>/dev/null || true
 }
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
+other=$(other_checkout)
+if [[ -n "$other" ]]; then
+  echo "DEV BUSY: another agent's Dev app runs from $other; ask the owner before taking it over"
+  exit 1
+fi
 if [[ "${1:-}" == "stop" ]]; then
   pkill -f "$DEV_PROCS" 2>/dev/null || true
   open_installed
   echo "DEV stopped, installed Wingmate running"
   exit 0
-fi
-# One Dev app for all agents and worktrees: another checkout's running one is not replaced (spec U-31).
-other=$(ps -axo command= | grep -E "/build/dev/[^ ]*\.app/Contents/MacOS/Wingmate" | grep -vF "$PWD/build/dev/" | grep -v grep | head -1 || true)
-if [[ -n "$other" ]]; then
-  echo "DEV BUSY: another agent's Dev app runs from ${other%%/build/dev/*}; ask the owner before taking it over"
-  exit 1
 fi
 mkdir -p build/dev
 if ! mkdir build/dev/.building 2>/dev/null; then
@@ -64,7 +71,10 @@ fi
 [[ "$MODE" == "notch" ]] && { osascript -e 'quit app id "com.peterkereki.Wingmate"' 2>/dev/null || true; }
 pkill -f "$DEV_PROCS" 2>/dev/null || true
 sleep 1
-rm -rf "$APP" build/dev/Wingmate.app
+# The copies earlier versions of this script left in the build folder would only confuse macOS.
+"$LSREGISTER" -u "$PWD/build/dev/Wingmate Dev.app" 2>/dev/null || true
+rm -rf "$APP" build/dev/Wingmate.app "build/dev/Wingmate Dev.app"
+mkdir -p "$HOME/Applications"
 
 if [[ "${1:-}" == "copy" ]]; then
   # The whole settings domain is replaced; only the Dev window's own place is kept (spec U-13).
@@ -78,6 +88,7 @@ ditto "$BUILT" "$APP"
 # Its own name in System Settings' permission lists (Full Disk Access…), next to the installed Wingmate.
 plutil -replace CFBundleName -string "Wingmate Dev" "$APP/Contents/Info.plist"
 plutil -replace CFBundleDisplayName -string "Wingmate Dev" "$APP/Contents/Info.plist"
+plutil -replace WingmateDevCheckout -string "$PWD" "$APP/Contents/Info.plist"
 printf '"CFBundleDisplayName" = "Wingmate Dev";\n"CFBundleName" = "Wingmate Dev";\n' \
   > "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
 codesign --force --sign "$IDENTITY" --preserve-metadata=identifier,entitlements,requirements,flags,runtime "$APP" 2>/dev/null \
@@ -94,4 +105,4 @@ else
   # The installed Wingmate keeps the notch while the Dev build runs in its window.
   open_installed -g
 fi
-echo "DEV running $(defaults read "$PWD/$APP/Contents/Info" CFBundleShortVersionString) in the $MODE ($APP)"
+echo "DEV running $(defaults read "$APP/Contents/Info" CFBundleShortVersionString) in the $MODE ($APP)"

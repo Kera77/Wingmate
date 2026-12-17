@@ -53,6 +53,10 @@ struct ScreenTimeTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let path = folder.appendingPathComponent("RMAdminStore-Local.sqlite").path
         #expect(throws: ScreenTimeError.noData) { try ScreenTimeDatabase(path: path) }
+        // A folder closed to the app is not an empty Screen Time (spec SY-28).
+        #expect(chmod(folder.path, 0) == 0)
+        #expect(throws: ScreenTimeError.noAccess) { try ScreenTimeDatabase(path: path) }
+        #expect(chmod(folder.path, 0o700) == 0)
         let start = Int(hour(9).timeIntervalSinceReferenceDate)
         var handle: OpaquePointer?
         sqlite3_open(path, &handle)
@@ -76,5 +80,35 @@ struct ScreenTimeTests {
         #expect(records.timed == [.init(start: hour(9), app: "com.apple.dt.Xcode", seconds: 600)])
         #expect(records.categories.map(\.identifier) == ["DH1005"])
         #expect(records.counted == nil)
+    }
+    /// Screen Time's store closed: app and website use comes from macOS's other record (spec SY-28).
+    @Test func theOtherRecordIsReadWhenTheStoreIsClosed() throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("knowledge-\(UUID().uuidString).db").path
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        func time(_ from: Int, _ minute: Int) -> Int { Int(hour(from).timeIntervalSinceReferenceDate) + minute * 60 }
+        var handle: OpaquePointer?
+        sqlite3_open(path, &handle)
+        let code = sqlite3_exec(handle, """
+            CREATE TABLE ZSOURCE (Z_PK INTEGER, ZDEVICEID VARCHAR);
+            CREATE TABLE ZSTRUCTUREDMETADATA (Z_PK INTEGER, Z_DKDIGITALHEALTHMETADATAKEY__WEBDOMAIN VARCHAR);
+            CREATE TABLE ZOBJECT (ZSTREAMNAME VARCHAR, ZVALUESTRING VARCHAR, ZSTARTDATE TIMESTAMP, ZENDDATE TIMESTAMP,
+                ZSOURCE INTEGER, ZSTRUCTUREDMETADATA INTEGER);
+            INSERT INTO ZSOURCE VALUES (1, 'phone');
+            INSERT INTO ZSTRUCTUREDMETADATA VALUES (1, 'example.com');
+            INSERT INTO ZOBJECT VALUES ('/app/usage', 'a', \(time(9, 50)), \(time(10, 10)), NULL, NULL),
+                ('/app/usage', 'b', \(time(10, 5)), \(time(10, 20)), NULL, NULL),
+                ('/app/usage', 'phone', \(time(9, 0)), \(time(10, 0)), 1, NULL),
+                ('/app/webUsage', 'browser', \(time(10, 0)), \(time(10, 3)), NULL, 1),
+                ('/display/isBacklit', NULL, \(time(8, 0)), \(time(12, 0)), NULL, NULL);
+            """, nil, nil, nil)
+        sqlite3_close(handle)
+        #expect(code == SQLITE_OK)
+        let records = try ScreenTimeDatabase.read(since: hour(0), now: now, store: path + ".missing", knowledge: path)
+        let today = ScreenTimeSummary(records, period: .today, now: now)
+        // Two apps at once count once; the hour's end cuts a use in two.
+        #expect(today.total == 1800 && today.bars[9].seconds == 600 && today.bars[10].seconds == 1200)
+        #expect(today.apps == [.init(id: "a", amount: 1200), .init(id: "b", amount: 900)])
+        #expect(today.websites == [.init(id: "example.com", amount: 180)])
+        #expect(today.longestSession == 1800 && today.categories.isEmpty && today.notificationCount == nil)
     }
 }

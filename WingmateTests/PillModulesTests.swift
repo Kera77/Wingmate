@@ -30,10 +30,17 @@ struct PillModulesTests {
         #expect((0..<6).allSatisfy { PillModules.brightness($0, pointed: 0, contrast: true) >= 0.6 })
     }
 
-    /// The first icon lands 14 + 3 pt in from the panel's side; none lands in the gap of the notch.
+    /// The first icon lands 14 + 3 pt in from the panel's side, the others beside it.
     @Test func iconsFlyToTheTopRow() {
-        #expect(PillModules.openX(0, notch: 186, side: 200) == CGFloat(-260))
-        #expect(PillModules.openX(1, notch: 186, side: 200) - PillModules.openX(0, notch: 186, side: 200) == FeatureSwitcher.step)
-        #expect(PillModules.openX(20, notch: 186, side: 200) == CGFloat(-109))
+        func place(_ index: Int, selected: Int = 0, count: Int) -> CGFloat {
+            PillModules.openX(index, selected: selected, count: count, notch: 186, side: 200)
+        }
+        #expect(place(0, count: 4) == CGFloat(-260))
+        #expect(place(1, count: 4) - place(0, count: 4) == FeatureSwitcher.step)
+        // Six do not fit: the row stands scrolled to the selected one, and the icons fly to where it shows them.
+        #expect(place(0, selected: 5, count: 6) == CGFloat(-282))
+        #expect(place(5, selected: 5, count: 6) == CGFloat(-112))
+        #expect(!PillModules.fits(place(5, count: 6), notch: 186, side: 200))
+        #expect(PillModules.fits(place(5, selected: 5, count: 6), notch: 186, side: 200))
     }
 }

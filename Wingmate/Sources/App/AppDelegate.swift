@@ -215,19 +215,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             TrackpadSwipe.upFingers = settings.moduleSwitcherOn ? settings.moduleFingers : 0
             // The Space swipe draws the notch in (spec N-39); not needed with Reduce motion.
             TrackpadSwipe.spaceFingers = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : SpaceSwipe.systemFingers()
-            // The trackpad is only listened to while a switcher or the Space swipe uses it (spec AS-12, QS-1, N-39).
-            guard TrackpadSwipe.fingers > 0 || TrackpadSwipe.upFingers > 0 || TrackpadSwipe.spaceFingers > 0 else { return }
+            TrackpadSwipe.missionFingers = SpaceSwipe.missionControlFingers()
+            // The trackpad is only listened to while something uses it (spec AS-12, QS-1, N-39, N-71).
+            guard TrackpadSwipe.isWanted else { return }
             let modules = switcher.modules
             TrackpadSwipe.start { [weak manager] event in
                 MainActor.assumeIsolated {
                     // Moves and ends go to both: each acts only on its own gesture.
                     // A swipe starts only in the Wingmate the pointer is on (spec U-22).
-                    if case .touched = event, !DevPointer.ownsInput { return }
-                    if case .began = event, !DevPointer.ownsInput { return }
+                    if event.startsSwipe, !DevPointer.ownsInput { return }
                     switch event {
                     case .touched(let mode): switcher.warmUp(for: mode)
                     case .spaceBegan: manager?.spaceSwipe(.began)
                     case .spaceLifted: manager?.spaceSwipe(.ended)
+                    case .mission(let isUp): manager?.missionControlSwiped(isUp: isUp)
                     case .began(.sideways, let latency): switcher.swipeBegan(latency: latency)
                     case .began(.upward, _): modules.swipeBegan()
                     case .moved(let travel):

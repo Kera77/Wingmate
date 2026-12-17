@@ -77,7 +77,7 @@ final class MissionControlWatcher {
     }
 
     private func received(_ name: String) {
-        set(Self.isShowing(after: name))
+        set(Self.isShowing(after: name), by: "Dock notice")
         watchClosely()
     }
 
@@ -105,9 +105,9 @@ final class MissionControlWatcher {
         swipeHold = true
         watchClosely()
         if progress <= -Self.swipeThreshold, !isShown {
-            set(true)
+            set(true, by: "swipe")
         } else if progress >= Self.swipeThreshold, isShown {
-            set(false)
+            set(false, by: "swipe")
         }
         guard ended else { return }
         verifyTask?.cancel()
@@ -123,14 +123,14 @@ final class MissionControlWatcher {
     private func poll(_ windows: [ListedWindow]) {
         defer { updateInterval() }
         guard !swipeHold else { return }
-        set(Self.isMissionControl(windows, screens: NSScreen.screens.map(\.frame)))
+        set(Self.isMissionControl(windows, screens: NSScreen.screens.map(\.frame)), by: "window list")
     }
 
-    private func set(_ shown: Bool) {
+    private func set(_ shown: Bool, by source: String) {
         guard shown != isShown else { return }
         isShown = shown
         updateInterval()
-        DiagnosticsLog.append("spaces", shown ? "Mission Control shown" : "Mission Control closed")
+        DiagnosticsLog.append("spaces", (shown ? "Mission Control shown" : "Mission Control closed") + " (\(source))")
         changed(shown)
     }
 
