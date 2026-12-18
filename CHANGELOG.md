@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Menu bar: an icon right behind the hiding space is hidden too. macOS can sort the space by another number than the saved one, so the icon stayed between the space and the invisible items that hide it; the right place is now searched for (MB-41).
+
 ## [1.72.0] - 2026-12-18
 
 Public release: the hiding space hides again, the pointer no longer stutters over other apps.

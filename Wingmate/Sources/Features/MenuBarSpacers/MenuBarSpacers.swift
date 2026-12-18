@@ -82,6 +82,8 @@ final class MenuBarSpacerService: NSObject {
     @ObservationIgnored var launchObserver: (any NSObjectProtocol)?
     /// Looks in a row at which the fillers did not stand beside the space.
     @ObservationIgnored var misplacedLooks = 0
+    /// The sorting number that last put the fillers right beside the space (spec MB-41).
+    @ObservationIgnored var lastSpot: Double?
     @ObservationIgnored let iconReader = MenuBarIconReader()
     @ObservationIgnored private(set) var items: [UUID: NSStatusItem] = [:]
     @ObservationIgnored private var isStarted = false

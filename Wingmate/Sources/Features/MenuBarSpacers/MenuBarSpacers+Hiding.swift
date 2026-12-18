@@ -73,26 +73,60 @@ extension MenuBarSpacerService {
         guard !Task.isCancelled else { return }
         if let icons { noteIconsBehind(icons, keepsAbsent: true) }
         guard let span = place(of: id) else { return giveUp("the space has no place") }
-        // macOS sorts the icons by a saved number, about their distance from the right end.
-        let saved = defaults.object(forKey: Self.positionKey + Self.itemName(id)) as? Double
-        let spots = [saved.map { $0 + 0.5 }, span.leading + 0.5, (span.leading + span.trailing) / 2].compactMap { $0 }
-        for spot in spots {
-            addFillers(at: spot)
-            try? await Task.sleep(for: .milliseconds(500))
-            guard !Task.isCancelled else { return }
-            // Any filler right of the space pushes it left by its own width.
-            let moved = (place(of: id)?.trailing ?? .infinity) - span.trailing
-            if fillersStand(beside: id), moved < fillerPlan.width {
-                if let icons { await dropStillShown(before: icons, space: id) }
-                DiagnosticsLog.append("menubar", "hidden: \(hiddenIcons.count) icons, \(fillers.count) fillers")
-                return
-            }
+        guard let spot = await findSpot(beside: id, near: span) else { return }
+        addFillers(at: spot)
+        try? await Task.sleep(for: .milliseconds(500))
+        guard !Task.isCancelled else { return }
+        // Any filler right of the space pushes it left by its own width.
+        let moved = (place(of: id)?.trailing ?? .infinity) - span.trailing
+        guard fillersStand(beside: id), moved < fillerPlan.width else {
             DiagnosticsLog.append("menubar", "missed: \(placesText(id)), tried \(spot)")
             removeFillers()
-            try? await Task.sleep(for: .milliseconds(300))
-            guard !Task.isCancelled else { return }
+            return giveUp("the fillers did not get beside the space")
         }
-        giveUp("the fillers did not get beside the space")
+        if let icons { await dropStillShown(before: icons, space: id) }
+        DiagnosticsLog.append("menubar", "hidden: \(hiddenIcons.count) icons, \(fillers.count) fillers")
+    }
+
+    /// macOS sorts the icons by a number it keeps to itself: the saved one can be another, and then an icon
+    /// stood between the space and the fillers and stayed visible (spec MB-41). A narrow item put in at
+    /// different numbers finds the one right beside the space. Nil when cancelled or given up.
+    private func findSpot(beside id: UUID, near span: MenuBarSpan) async -> Double? {
+        let saved = defaults.object(forKey: Self.positionKey + Self.itemName(id)) as? Double
+        var search = MenuBarSpotSearch(first: lastSpot ?? (saved ?? Double(span.leading)) + 0.5)
+        while let spot = search.spot {
+            addFillers(at: spot, plan: (1, 1))
+            await settle(id)
+            guard !Task.isCancelled else { return nil }
+            let isBeside = fillersStand(beside: id)
+            let probe = fillers.first?.button?.window.flatMap(MenuBarSpan.init(window:))
+            // Without a place it found no room, at the far left.
+            let isLeft = probe.flatMap { probe in place(of: id).map(probe.isLeft(of:)) } ?? true
+            removeFillers()
+            await settle(id)
+            guard !Task.isCancelled else { return nil }
+            if isBeside {
+                lastSpot = spot
+                return spot
+            }
+            search.missed(isLeft: isLeft)
+        }
+        lastSpot = nil
+        giveUp("no place found beside the space, \(placesText(id))")
+        return nil
+    }
+
+    /// Waits until the space and the fillers stand still, 1.5 s at most.
+    private func settle(_ id: UUID) async {
+        var last = ""
+        var still = 0
+        for _ in 0..<30 where still < 4 {
+            try? await Task.sleep(for: .milliseconds(50))
+            guard !Task.isCancelled else { return }
+            let now = placesText(id)
+            still = now == last ? still + 1 : 0
+            last = now
+        }
     }
 
     private func giveUp(_ reason: String) {
@@ -104,8 +138,8 @@ extension MenuBarSpacerService {
 
     // MARK: - Fillers
 
-    private func addFillers(at spot: Double) {
-        let plan = fillerPlan
+    private func addFillers(at spot: Double, plan: (count: Int, width: CGFloat)? = nil) {
+        let plan = plan ?? fillerPlan
         for index in 0..<plan.count {
             // macOS remembers places by name and would put a known filler back where it was: always a new name.
             let name = "WingmateFiller-\(UUID().uuidString)"
@@ -128,12 +162,13 @@ extension MenuBarSpacerService {
         fillers = []
     }
 
-    /// One of the fillers touches the space's left side: nothing stands between them.
+    /// One of the fillers stands at the space's left side with no icon between them. macOS places the items
+    /// that no longer fit 8 points further, at its « button; the narrowest icon takes 17 (spec MB-41).
     private func fillersStand(beside id: UUID) -> Bool {
         guard let space = place(of: id) else { return false }
         return fillers.contains { item in
             guard let span = item.button?.window.flatMap(MenuBarSpan.init(window:)) else { return false }
-            return abs(span.trailing - space.leading) < 2
+            return abs(span.trailing - space.leading) < 12
         }
     }
 
@@ -239,5 +274,21 @@ extension MenuBarSpacerService {
         DiagnosticsLog.append("menubar", "opened for \(new.count) new icons")
         setOpen(true)
         hidingNote = "New: " + Set(new.map(\.name)).sorted().joined(separator: ", ")
+    }
+}
+
+/// Halves the range of macOS's sorting numbers until an item lands right beside the space (spec MB-41).
+struct MenuBarSpotSearch {
+    private(set) var spot: Double?
+    private var low = 0.0
+    private var high = 100_000.0
+
+    init(first: Double) { spot = first }
+
+    /// - Parameter isLeft: the item landed left of the space, with an icon between them.
+    mutating func missed(isLeft: Bool) {
+        guard let tried = spot else { return }
+        if isLeft { high = min(high, tried) } else { low = max(low, tried) }
+        spot = high - low > 0.01 ? (low + high) / 2 : nil
     }
 }
