@@ -48,6 +48,22 @@ struct MenuBarSpacerTests {
         #expect(MenuBarSpacerService.fillerPlan(displayWidths: []) == (0, 0))
     }
 
+    /// The space's real number is not the saved one, and an icon stands right behind it (spec MB-41).
+    @Test func spotBesideTheSpaceIsFound() {
+        for (space, icon) in [(300.0, 301.0), (12, 443), (5000, 5000.5), (10_790, 50_000)] {
+            var search = MenuBarSpotSearch(first: 443.5)
+            while let spot = search.spot, !(spot > space && spot < icon) { search.missed(isLeft: spot >= icon) }
+            #expect(search.spot != nil)
+        }
+        var endless = MenuBarSpotSearch(first: 443.5)
+        var tries = 0
+        while endless.spot != nil, tries < 100 {
+            endless.missed(isLeft: true)
+            tries += 1
+        }
+        #expect(tries < 30)
+    }
+
     @Test func thereIsOneHidingSpaceAndItsStateIsKept() {
         let defaults = UserDefaults(suiteName: "MenuBarSpacerTests-\(UUID().uuidString)") ?? .standard
         let service = MenuBarSpacerService(defaults: defaults)
