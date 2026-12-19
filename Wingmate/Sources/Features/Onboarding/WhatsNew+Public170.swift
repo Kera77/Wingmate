@@ -1,6 +1,14 @@
 import Foundation
 
 extension WhatsNew {
+    /// The public 1.74.0 release (spec WN-4).
+    static let publicSections1740: [WhatsNewSection] = [
+        WhatsNewSection(title: "Fixed", symbol: "wrench.and.screwdriver", items: [
+            WhatsNewItem(symbol: "eye.slash", title: "Everything left of the hiding space hides",
+                         text: "Also icons you ⌘-drag beside it while it is closed, and icons of new apps.")
+        ])
+    ]
+
     /// The public 1.73.0 release (spec WN-4).
     static let publicSections1730: [WhatsNewSection] = [
         WhatsNewSection(title: "Fixed", symbol: "wrench.and.screwdriver", items: [

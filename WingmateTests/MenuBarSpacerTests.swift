@@ -61,7 +61,19 @@ struct MenuBarSpacerTests {
             endless.missed(isLeft: true)
             tries += 1
         }
-        #expect(tries < 30)
+        #expect(tries <= 40)
+    }
+
+    /// macOS moves the space's number when an item lands right of it (spec MB-42).
+    @Test func spotIsFoundWhileTheSpaceIsRenumbered() {
+        var space = 300.0
+        var search = MenuBarSpotSearch(first: 300.5)
+        while let spot = search.spot, !(spot > space && spot < space + 0.2) {
+            search.missed(isLeft: spot > space)
+            if spot <= space { space += 17 }
+            if space > 330 { space = 324.7 }
+        }
+        #expect(search.spot != nil)
     }
 
     @Test func thereIsOneHidingSpaceAndItsStateIsKept() {

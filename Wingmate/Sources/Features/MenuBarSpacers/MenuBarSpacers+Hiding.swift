@@ -73,19 +73,28 @@ extension MenuBarSpacerService {
         guard !Task.isCancelled else { return }
         if let icons { noteIconsBehind(icons, keepsAbsent: true) }
         guard let span = place(of: id) else { return giveUp("the space has no place") }
-        guard let spot = await findSpot(beside: id, near: span) else { return }
-        addFillers(at: spot)
-        try? await Task.sleep(for: .milliseconds(500))
-        guard !Task.isCancelled else { return }
-        // Any filler right of the space pushes it left by its own width.
-        let moved = (place(of: id)?.trailing ?? .infinity) - span.trailing
-        guard fillersStand(beside: id), moved < fillerPlan.width else {
-            DiagnosticsLog.append("menubar", "missed: \(placesText(id)), tried \(spot)")
-            removeFillers()
-            return giveUp("the fillers did not get beside the space")
-        }
+        guard await placeFillers(beside: id, near: span) else { return }
         if let icons { await dropStillShown(before: icons, space: id) }
         DiagnosticsLog.append("menubar", "hidden: \(hiddenIcons.count) icons, \(fillers.count) fillers")
+    }
+
+    /// Fills the room left of the space, in three tries at most (spec MB-42). False when cancelled or given up.
+    private func placeFillers(beside id: UUID, near span: MenuBarSpan) async -> Bool {
+        for attempt in 1...3 {
+            guard let spot = await findSpot(beside: id, near: span) else { return false }
+            addFillers(at: spot)
+            await settle(id)
+            guard !Task.isCancelled else { return false }
+            // A filler right of the space pushes it left by its own width, an icon that changed sides by less.
+            let moved = (place(of: id)?.trailing ?? .infinity) - span.trailing
+            if fillersStand(beside: id), moved < (attempt < 3 ? 12 : fillerPlan.width) { return true }
+            DiagnosticsLog.append("menubar", "missed: \(placesText(id)), moved \(moved), tried \(spot)")
+            removeFillers()
+            await settle(id)
+            guard !Task.isCancelled else { return false }
+        }
+        giveUp("the fillers did not get beside the space")
+        return false
     }
 
     /// macOS sorts the icons by a number it keeps to itself: the saved one can be another, and then an icon
@@ -248,7 +257,7 @@ extension MenuBarSpacerService {
 
     // MARK: - New icons (spec MB-38)
 
-    /// A new app's icon that did end up behind the closed space opens it.
+    /// A new app's icon that ends up behind the closed space stays hidden, but is listed (spec MB-42).
     private func watchLaunches() {
         guard launchObserver == nil else { return }
         launchObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -271,24 +280,38 @@ extension MenuBarSpacerService {
         guard let id = hidingSpace?.id, let space = place(of: id) else { return }
         let new = icons.filter { !known.contains($0.icon.id) && !space.isLeft(of: $0.span) }.map(\.icon)
         guard !new.isEmpty, hidingSpace?.isOpen == false else { return }
-        DiagnosticsLog.append("menubar", "opened for \(new.count) new icons")
-        setOpen(true)
+        knownIcons.formUnion(new.map(\.id))
+        hiddenIcons += new.filter { icon in !hiddenIcons.contains { $0.id == icon.id } }
         hidingNote = "New: " + Set(new.map(\.name)).sorted().joined(separator: ", ")
     }
 }
 
-/// Halves the range of macOS's sorting numbers until an item lands right beside the space (spec MB-41).
+/// Steps toward the number at which an item lands right beside the space (spec MB-41). macOS renumbers the
+/// space when an item lands right of it, so no bound found earlier is kept: the search follows it (spec MB-42).
 struct MenuBarSpotSearch {
     private(set) var spot: Double?
-    private var low = 0.0
-    private var high = 100_000.0
+    private var step = 1.0
+    private var wasLeft: Bool?
+    private var hasTurned = false
+    private var sameWay = 0
+    private var tries = 0
 
     init(first: Double) { spot = first }
 
     /// - Parameter isLeft: the item landed left of the space, with an icon between them.
     mutating func missed(isLeft: Bool) {
         guard let tried = spot else { return }
-        if isLeft { high = min(high, tried) } else { low = max(low, tried) }
-        spot = high - low > 0.01 ? (low + high) / 2 : nil
+        tries += 1
+        if let wasLeft, wasLeft != isLeft {
+            hasTurned = true
+            sameWay = 0
+            step = max(step / 2, 0.005)
+        } else {
+            sameWay += 1
+            // Far away, or the space moved on since the last turn.
+            if !hasTurned || sameWay > 1 { step *= 2 }
+        }
+        wasLeft = isLeft
+        spot = tries < 40 ? max(tried + (isLeft ? -step : step), 0) : nil
     }
 }

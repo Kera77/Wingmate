@@ -73,7 +73,7 @@ final class MenuBarSpacerService: NSObject {
     var hiddenIcons: [MenuBarIcon] = [] {
         didSet { if let data = try? JSONEncoder().encode(hiddenIcons) { defaults.set(data, forKey: Self.hiddenKey) } }
     }
-    /// Why the icons could not be hidden, or which new icon opened the space (spec MB-38).
+    /// Why the icons could not be hidden, or which new icon is hidden behind the space (spec MB-42).
     var hidingNote: String?
 
     /// The invisible items that take the room of the hidden icons (spec MB-35).

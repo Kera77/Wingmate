@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.73 elfogadva** · Utolsó módosítás: 2026-12-18 (v1.73.0)
+> Állapot: **v1.74 elfogadva** · Utolsó módosítás: 2026-12-19 (v1.74.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -1457,6 +1457,7 @@ Ablakváltó a notchban, a ⌘⇥-hoz hasonlóan, de Space-szel, swipe-pal és t
 | MB-39 | (v1.71.0, hiba, MB-14 javítása) **macOS 27:** az ikonoknak nincs többé saját ablakuk, ezért a *Hide when alone* hézag mindig egyedül látta magát, és sosem jelent meg. Az ikonok helyét a Kisegítő lehetőségeken át olvassa. |
 | MB-40 | (v1.72.0, hiba, MB-35 javítása) **A rejtő hézag nem rakja be magát újra és újra:** a nyitott, még helyet nem mentett hézag helyét a Wingmate úgy mentette, hogy kivette és újra betette a menüsorba; a macOS 27 egy újra betett elem mentett helyét elfelejti, ezért ez másodpercenként ismétlődött, és közben ikont nem lehetett mögé ⌘-húzni, így elrejteni sem. A helyet most az elem kivétele nélkül menti (a következő indításnál érvényes), egyszer. Egy kilépéskor vagy összeomláskor ott maradt láthatatlan kitöltő mentett helyét induláskor törli. |
 | MB-41 | (v1.73.0, hiba, MB-35 javítása) **A közvetlenül a rejtő hézag mögött álló ikon is eltűnik:** a macOS a hézagot nem mindig a mentett szám szerint rendezi; ilyenkor a kitöltők az ikonon túlra kerültek, az ikon látszott maradt, és a hézag visszanyílt. A Wingmate most egy keskeny láthatatlan próbaelemmel, felezéssel keresi meg a hézag melletti helyet, és a megtaláltat a következő csukáskor először próbálja. |
+| MB-42 | (v1.74.0, hiba, MB-41 javítása, MB-38 módosítása) **Minden eltűnik, ami a rejtő hézagtól balra van:** a csukott hézag mellé ⌘-húzott ikon is, néhány másodpercen belül. A macOS a hézagot a hely keresése közben átszámozza, ezért a rögzített határok közti felezés eredmény nélkül érhetett véget, és minden ikon látszott maradt; a keresés most követi a hézagot, és ha a kitöltők mégsem mellé kerülnek, összesen háromszor próbálja. Új app ikonja a csukott hézag mögött rejtve marad (eddig kinyitotta a hézagot); a menüje megnevezi (*New: …*). |
 
 ## 4ő++. Modulok összevonása (v0.66)
 
@@ -2603,6 +2604,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.74.0** | Publikus kiadás: a rejtő hézag mindent elrejt, ami tőle balra van (MB-42) |
 | **v1.73.0** | Publikus kiadás: a rejtő hézag a közvetlenül mögötte álló ikont is elrejti (MB-41) |
 | **v1.72.0** | Publikus kiadás: a rejtő hézag újra elrejt (MB-40), sehol nem akad az egérmutató más appok fölött (D-78) |
 | **v1.71.0** | Publikus kiadás: rejtő hézag a menüsorban (MB-35…MB-38), a *Hide when alone* hézag macOS 27-en is megjelenik (MB-39), az AI usage a kerek vég szélén (CL-60), nem ugrál az egérmutató más appok fölött (D-77) |

@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.74.0] - 2026-12-19
+
+Public release: the hiding space hides everything left of it.
+
+### Changed
+
+- Menu bar: a new app's icon that appears behind the closed hiding space stays hidden and is listed in its menu; it no longer opens the space (MB-42).
+
+### Fixed
+
+- Menu bar: the hiding space hides every icon left of it, also one dropped beside it while it is closed. macOS renumbers the space while the place beside it is searched for, so the search could end without a result and every icon stayed visible; it now follows the space (MB-42).
+
 ## [1.73.0] - 2026-12-18
 
 Public release: the hiding space also hides the icon right behind it.
