@@ -656,9 +656,9 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   Hold ⌘ and drag the icons you do not want to see to its left, then click the arrow: they are hidden until
   you click it again. Icons right of it always show. Right-click (or ⌥-click) it for its menu, which lists
   what is hidden and sets its look (arrow, line, dots or nothing at all) and width; Settings › Menu bar lists
-  the hidden icons too (the list needs the Accessibility permission). An icon you have never moved stays
-  visible, also that of a new app: drag it left of the space with ⌘ once, and from then on it is hidden
-  with the others. While icons are hidden, macOS may show its own « button in the menu bar; it shows them
+  the hidden icons too (the list needs the Accessibility permission). Everything left of it is hidden,
+  also a new app's icon that appears there. An icon dropped right beside the closed space is hidden within
+  a few seconds. While icons are hidden, macOS may show its own « button in the menu bar; it shows them
   too. When Wingmate quits, every icon comes back.
 - Menu bar: spaces between the menu bar icons and a menu bar colour (Settings › Menu bar). The
   menu bar colour stays off a display while a full-screen app is in front there. With the
