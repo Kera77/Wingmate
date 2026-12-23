@@ -312,7 +312,10 @@ the list closes.
 
 ### AI
 - Ask Claude, ChatGPT, Gemini or Apple without leaving the app you are in. The header picks the
-  service, the model, Think harder (the brain) and a template. They use the account already signed in
+  service, the model, Think harder (the brain) and a template. Claude's models are always the newest of each
+  kind (Fable, Opus, Sonnet and Haiku): a new one shows by itself within a few hours, without an update of
+  Wingmate, and an older version you had chosen becomes the newest one. ChatGPT's and Gemini's models are the ones
+  their own programs list. They use the account already signed in
   on the Mac; no key is needed. Claude needs Claude Code installed; ChatGPT needs the ChatGPT app;
   Gemini needs Google's Antigravity command line tool (agy), signed in once with Settings › General › AI › Sign in
   to Gemini. The Antigravity app alone is not enough: the command line tool is a separate install. Without it the
@@ -322,6 +325,11 @@ the list closes.
   and it does not read attachments; Wingmate Help with Apple opens the guide instead. It cannot see
   your calendar, mail, files, the web or the weather, and says so when you ask for them. Its icon is
   the Apple Intelligence mark.
+- With several Claude accounts, the person button in the header (only with Claude chosen) picks which account
+  answers; it is blue while an added one does. The same choice is Claude account in Settings › General › AI. Add
+  accounts in Settings › General › AI usage accounts › Add account…. The choice counts from the next question, also
+  in an open chat and in Wingmate Help, and stays until you change it. If the account is signed out, the answer says so:
+  sign in again there. A chat continued in Terminal uses Claude Code's own sign-in. ChatGPT and Gemini have one account each.
 - ChatGPT can answer in the notch (Codex mode) or open the question on chatgpt.com.
 - Above the field: add the clipboard, the selected text of the front app, or a file (drop it on the
   field too). The microphone starts dictation.
@@ -342,7 +350,7 @@ the list closes.
   no AI on the Mac the guide opens by itself.
 - Settings › General › AI: which services the AI module shows (Services in the AI module, at least
   one stays) and the default service. Below it only the chosen service's settings show: its default model,
-  for ChatGPT the answer mode and account, for Gemini the account. AI Usage shows Claude, ChatGPT
+  for Claude the account when there are several, for ChatGPT the answer mode and account, for Gemini the account. AI Usage shows Claude, ChatGPT
   and Gemini; Apple has no limits.
 
 ### AI Usage
@@ -686,6 +694,164 @@ closes when the pointer leaves, or on a two-finger swipe up over the top row or 
   Settings › Appearance.
 - Permissions: Settings › Permissions lists what each module needs; nothing is required, and
   Wingmate only asks for what your modules need.
+
+## Settings, page by page
+
+Every setting by its name, and what it does. The pages are on the left of the settings, with a search field.
+
+### Settings: General
+- Onboarding: Replay tour shows the first-launch tour again, with the modules' first-use tips; End tour stops
+  it and turns the tips off. Backup: Export Settings…, Import Settings…, Include notes, Restore previous settings.
+- Launch at login starts Wingmate with the Mac.
+- Volume and brightness next to the notch replaces the macOS overlay (needs Accessibility).
+- Displays: a brightness slider and a name for each display; Dim with software when hardware control is missing
+  darkens a monitor that cannot be set directly.
+- Open the notch with a swipe down (off: it opens as soon as you point at it) and Close delay, how long it stays
+  open after the pointer leaves. Open notifications with a swipe down keeps a new notification small on hover until you swipe.
+- Trackpad: Trackpad edge sliders, with Left edge: volume, Right edge: display brightness and Top edge: keyboard
+  backlight, each on its own. Steps: macOS steps (16, with a tap each) or 1% steps for an exact level.
+- Incoming calls in the notch, Keep the Phone app in the Dock during calls, and Hide the macOS call banner.
+- Low battery: for each device the level at which it shows beside the notch, or Off.
+- Haptic feedback on the trackpad.
+- Tasks: Tasks counter next to the notch; Its × hides it for 15 minutes, 30 minutes, 1 hour, 2 hours or Until tomorrow.
+- AI: Services in the AI module, Default service, then the chosen service's own settings: the model, Claude account
+  (with several), ChatGPT answers (in the notch or on chatgpt.com), ChatGPT account with Sign in to ChatGPT…,
+  Gemini account with Sign in to Gemini….
+- AI usage: AI usage indicator next to the notch; Follow Claude Code sessions at the indicator (the sessions beside
+  the usage number); Drop down when a new session starts; Track deploys in every project; Notify above 70% (again every 10%).
+- AI usage accounts: the Claude accounts, whose names you can edit; Add account… signs in in your browser, Sign in
+  again renews a signed-out one, Remove takes it away.
+- Tell me when Claude Code finishes a task, Tell me when Codex (ChatGPT) finishes, Tell me when Claude Code asks a question.
+
+### Settings: Appearance
+- Design: Black, Liquid glass, Black to glass or Black over glass. Open panel opacity sets how see-through the open notch is.
+- Accent colour in the glass, Accent strength (how much of it), Glass in the menu bar's color (Liquid glass only)
+  and the notch's own Accent colour. With Black these are off.
+- Crisp look: a stronger blur, lighter fills and brighter text. Resize modules from the bottom right corner.
+- Displays without a notch: Notch or Pill; for the pill also Glass pill, Raised pill and Modules in the pill.
+- Monochrome music player: moving bars instead of the cover.
+- Buttons beside the notch: which buttons the top row has and their order: iPad as a display, Spencer window layouts,
+  Cleaner, Focus follows the mouse, Keyboard lock, Pin the notch open, Quick toggles, Automations, Keep Awake, Focus
+  and Wingmate Help. Settings always stays.
+- Open settings: In the notch or In a window.
+- Rounded notch, like the Dynamic Island; Round only the sides with something shown; Hide the notch over full-screen
+  apps (nothing shows there, not even notifications; move the pointer to the very top edge to open it).
+- Wingmate Wings: hovering spreads the notch into wings with the current module at a glance; a click or a swipe down
+  opens it fully. Small notices beside the notch puts notifications and pop-ups in the notch's line instead of under it.
+- Smart opening: which module shows when you open the notch by hover, the first that fits: Calendar while a meeting is
+  starting or on; The module of the latest notification (Latest notification for so many minutes); Reminders when one is
+  due within 15 minutes; Clipboard with a code just copied; Calculator with a calculation just copied; Tray with a file
+  just downloaded; Batteries when a device runs low; AI usage above 90%. Otherwise the last one used.
+
+### Settings: Modules
+- Each row turns a module on or off; drag to reorder. The eye hides it from the modules (it still opens with its
+  shortcut), the lock pins it. The arrow opens its options: Shortcut, Pin when opened with the shortcut or swipe-up,
+  Among the modules, Menu bar icon (for some modules) and its pop-ups. Collapse all closes every module's options.
+  Home has its tiles there (Remove from Home takes one off), Music has Cover beside the notch, Terminal its saved
+  commands, Calculator Auto-sum blocks and the currency rates.
+- Pin the notch open / release it: a shortcut for the lock. Notes checkboxes: adds the helper shortcut.
+- Quick shortcuts: one shortcut steps through the ticked modules while you hold its keys; let go to open the chosen one.
+- Module switcher: Swipe up with 3 fingers or 4 fingers, and Swipe-up modules, which ones it shows and in what order.
+- Module strip: Show the modules when resting at the notch's bottom edge, Show after (the wait), Bottom edge (how much
+  of the notch counts), Open a module when resting on its icon, Open after (that wait) and Modules in the strip.
+- Swipe directions: the module for Left (short), Left (long), Left (longest), Down-left, Down (long), Down-right,
+  Right (short), Right (long) and Right (longest). Needs Open the notch with a swipe down.
+
+### Settings: Calendar
+- Meeting countdown next to the notch and Show before start, how many minutes before. Default calendar for blocked time.
+- Meeting notes: the Notes folder for each calendar.
+- Weather: Weather tab, Location (Current location or Saved place), Open My Day on the first unlock and Not before,
+  the earliest time for it.
+
+### Settings: Notifications
+- Hide after: how long a pop-up stays. Apps and Websites: which ones show, each with its own rules.
+- Pop-ups, each with Pop up, Quiet or Off: Low memory; Swap above the limit; Disk full, Mac slowing down; AI usage;
+  Batteries charged; Answer ready; AI session finished; New track; Meeting soon; Download finished; Download progress;
+  Watched area; Timer finished; Pomodoro phase done; Command finished; Layout switch; Wingmate updated.
+- Connected devices: Show devices that connect, Also when they disconnect, and the kinds: Bluetooth devices, USB
+  devices, Displays, Drives and disk images, Sound output.
+- Native notifications: Message lines in pop-ups, Hide native macOS banners, and Open macOS Notification Settings.
+
+### Settings: Chats
+- Notifications: each chat's own rules. Beeper: paste the token from Beeper (Beeper's Settings › Integrations, + next to
+  Approved connections) to reply from the notch; Keep unread Beeper chats in the notch, Show the chat list in the
+  Beeper tab, Highlighted networks.
+- Google Chat: Read from the Google Chat web app, Check every (how often), Status, and the Google Chat app's download.
+- Teams: Read the web Teams, Status, Move Teams to its own window, Show the chat list in Teams, Mute shortcut and Warn
+  when I talk while muted.
+- Gmail: Source (Notifications or Apple Mail). With Apple Mail: Status, the accounts, Gmail Primary label (count only the
+  mail with this label), Check every, Keep Mail running in the background, and Mail's own alerts, whose Open Notification
+  Settings… button lets you silence Mail itself.
+
+### Settings: App badges
+Next to the notch lists the chosen apps; drag to reorder, and pick another icon for one (App icon or Choose image…).
+Add an app adds one from the list; the minus removes it.
+
+### Settings: Clipboard
+Clipboard items and Saved items are the two shortcuts; Keep is how many items stay; Show the items after is how
+quickly they show while you hold the keys. Not kept from these apps: Add App… leaves an app out. Copy the page link
+too, Clean links when copied and Link cleaning rules are here as well.
+
+### Settings: Tray
+Files leave the tray (Never or after some days), Keep downloads in the tray, Downloads leave the tray, and Tray folder
+with Show in Finder.
+
+### Settings: Focus
+Focus follows mouse and Delay before switching, how long the pointer rests on a window before it gets the keyboard.
+A Focus such as Do Not Disturb is not here: use the moon in the top row.
+
+### Settings: Switcher
+- Window snapping: Snap by dragging to screen edges, Gap (space around the windows), Snapping shortcuts and Not snapped
+  in these apps. The shortcuts: Left Half, Right Half, Top Half, Bottom Half, Top Left Quarter, Top Right Quarter,
+  Bottom Left Quarter, Bottom Right Quarter, Left Third, Center Third, Right Third, Left Two Thirds, Right Two Thirds,
+  Fill the Screen, Center, Restore, Previous Display and Next Display.
+- Window switcher. Look: View (Thumbnails, App Icons or Titles), Size and Window previews (needs Screen Recording).
+- Windows: Show (Current Space or All apps), Group windows by app, Minimized windows, Hidden apps, Only the display under the
+  pointer, Only covered windows with Covered by (Focused app or Any window) and Covered at least.
+- Keyboard: Shortcut, and After the keys are released: Switch or Stay open.
+- Trackpad: Swipe (Off, 3 fingers or 4 fingers), Distance per window, Show switcher after, Short swipe switches to the
+  previous app, and Open Trackpad Settings….
+
+### Settings: Screenshots
+- Screenshots, Shortcut and Show modes after. Hold the keys and press again to step to the next mode; letting go takes it.
+- Modes, in the order of the key presses: Area, Window, Full Screen, Scrolling, Screen Recording, Area Recording, Text,
+  QR Code, Color and Watch; each can be off, drag to reorder. Color format: HEX and others.
+- Screen recording: Ask about sound before recording, Record the Mac's sound, Record the microphone.
+- Open editor in a window, and Editor tools, each on or off: Copy, Save, Crop, Text, Arrow, Rectangle, Ellipse, Line,
+  Pencil, Highlighter, Pixelate, Blur, Magnifier, Redact and Numbered Step.
+
+### Settings: Tools
+- Timer: Presets (minutes, separated by commas) and Sound. Stopwatch: Show beside the notch until reset.
+- Pomodoro: the lengths, Start breaks by themselves, Start the next focus by itself, Run at focus start and Run at focus
+  end (a shortcut of yours, for example to turn on a Focus).
+- Quick toggles, each can be hidden, moved and given a shortcut: Keep Awake, Do Not Disturb, Dark Mode, Mute Microphone,
+  Night Shift, Lock Screen, Hide Dock, Display Sleep, Empty Trash, Eject Disks, Focus Follows Mouse, Keyboard Lock, Pin
+  the Notch, iPad Display, Spencer Layouts, Cleaner, Focus, Settings, Mixer, Shortcut and Automations. Do Not Disturb on
+  and Do Not Disturb off pick the shortcuts that toggle runs. Muted microphone beside the notch shows when the
+  microphone is muted.
+- Keep Awake: Keep the display awake too, Keep Awake beside the notch, Turn off on battery and below which level.
+- HUD announcements, short notes beside the notch: Charger connected or disconnected, Focus on or off, Caps Lock, Low
+  Power Mode, Quick toggle changed by its shortcut, Keep Awake turned off by itself.
+
+### Settings: Automations, Permissions and About
+- Automations: the rules, Automations on, and Design on external displays.
+- Permissions: Full Disk Access, Accessibility, Calendars, Reminders, Contacts, Bluetooth, Screen Recording and System
+  Audio Recording, with what each is for; Allowed means it is granted.
+- About: the version, Install updates automatically, Beta updates, Check Now, Copy Diagnostics and Quit Wingmate.
+
+### Settings: Menu bar
+- Menu bar spaces: Add Space puts an empty space among the menu bar icons (⌘-drag it to its place), with a Style, a
+  Width and Hide when alone (hidden while no icon stands left of it). Add Hiding Space hides the icons left of it.
+- Menu bar color: Color (off, one color or a gradient), Direction, Same in Light and Dark, Follow the notch, Color stops,
+  Opacity and Presets.
+
+### Options inside the modules
+- Reminders: Auto suggest today as date gives a new task today's date; Remove parsed date from title takes the
+  words of the date (such as "tomorrow 9") out of the title. Each column has its Sort.
+- Music: Source, Open when nothing plays, and in the eye menu Hide After a Pause.
+- System: Options has Notify When Swap Is Above, the limit for the swap warning.
+- Shortcuts: Pinned and Recent shows those shortcuts on top.
+- Tray: Sort by, in the large view.
 
 ## Backup: export and import settings
 

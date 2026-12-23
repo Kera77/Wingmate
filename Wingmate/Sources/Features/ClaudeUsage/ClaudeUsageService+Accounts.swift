@@ -4,6 +4,14 @@ import AppKit
 extension ClaudeUsageService {
     /// An added account's token, renewed by Wingmate shortly before it expires (spec CL-8, CL-9).
     func accountToken(_ id: String) async -> String? {
+        if let running = tokenReads[id] { return await running.value }
+        let read = Task { await readAccountToken(id) }
+        tokenReads[id] = read
+        defer { tokenReads[id] = nil }
+        return await read.value
+    }
+
+    private func readAccountToken(_ id: String) async -> String? {
         if storedTokens[id] == nil {
             storedTokens[id] = await Task.detached { ClaudeAccountKeychain.read(id) }.value
         }

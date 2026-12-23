@@ -26,7 +26,7 @@ enum SettingsBackup {
 
     /// State, content and anything tied to a sign-in: never in the file (BI-4).
     static let excludedKeys: Set<String> = [
-        "announcedMeetings", "askedAccessibility", "calculatorText", "claudeIndicatorDismissed",
+        "aiClaudeAccount", "aiClaudeModels", "announcedMeetings", "askedAccessibility", "calculatorText", "claudeIndicatorDismissed",
         "claudeSessionPinned", "gptSessionPinned", "gemSessionPinned",
         "claudeUsageAccounts", "claudeUsageAlertState", "claudeUsageNotified",
         "dismissedCountdowns", "keepAwakeLast", "keepAwakeResume", "lastFeature", "lastRunVersion", "moduleHistory",

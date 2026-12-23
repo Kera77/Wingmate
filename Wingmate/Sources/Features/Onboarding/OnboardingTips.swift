@@ -85,7 +85,7 @@ enum OnboardingTips {
             + "An overdue task stays in a thin row under the closed notch until you complete it, dismiss it or click Later; "
             + "swipe it up to hide it for 30 minutes.",
         "claudeChat": "Ask Claude, ChatGPT, Gemini or Apple's on-device model; the header picks the provider, the model "
-            + "and a template. Add the "
+            + "(always the newest ones), the Claude account when you have several, and a template. Add the "
             + "clipboard, selected text or a file above the field. ⌃⌥A opens it from anywhere, Insert pastes an answer. "
             + "The i on the right of the header (also before the gear in the top row) asks Wingmate Help how anything in Wingmate works, "
             + "a second click goes back to a new chat; "

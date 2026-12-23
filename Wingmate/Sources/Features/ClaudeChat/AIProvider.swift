@@ -31,17 +31,12 @@ enum AIProvider: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    /// The models to choose from (spec AI-2): Claude's exact models, ChatGPT's from the list Codex
+    /// The models to choose from (spec AI-2): Claude's from Anthropic's list (spec AI-52), ChatGPT's from the one Codex
     /// keeps for the signed-in account.
     func models() -> [AIModel] {
         switch self {
         case .claude:
-            // Exact models with their version (spec AI-2b); a new one is added here.
-            [
-                AIModel(id: "claude-opus-5-5", title: "Opus 5.5"),
-                AIModel(id: "claude-sonnet-5-5", title: "Sonnet 5.5"),
-                AIModel(id: "claude-haiku-5-5", title: "Haiku 5.5")
-            ]
+            ClaudeModels.list()
         case .chatgpt:
             CodexCLI.models()
         case .gemini:
@@ -56,11 +51,9 @@ struct AIModel: Identifiable, Equatable, Sendable {
     let id: String
     let title: String
 
-    /// Claude's aliases kept by older chats and settings, as the exact model they stand for.
-    static let aliases = ["opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "haiku": "claude-haiku-5-5"]
-
+    /// The chosen Claude model as the newest of its family (spec AI-52); any other service's as it is.
     static func current(_ id: String?) -> String? {
-        id.map { aliases[$0] ?? $0 }
+        id.map { ClaudeModels.current($0, in: ClaudeModels.list()) }
     }
 }
 

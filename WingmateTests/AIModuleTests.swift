@@ -32,10 +32,53 @@ struct AIModuleTests {
         """
         try Data(json.utf8).write(to: file)
         #expect(CodexCLI.models(in: file) == [AIModel(id: "gpt-a", title: "GPT-A")])
-        #expect(AIProvider.claude.models().map(\.id) == ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"])
-        // Older chats' aliases mean the exact model.
-        #expect(AIModel.current("opus") == "claude-opus-5-5")
-        #expect(AIModel.current("gpt-5") == "gpt-5")
+    }
+
+    // MARK: - AI-52
+
+    @Test func claudesNewestModelOfEachFamily() {
+        let json = """
+        {"data":[{"id":"claude-opus-5-10","display_name":"Claude Opus 5.10"},{"id":"claude-opus-5-6","display_name":"Claude Opus 5.6"},
+        {"id":"claude-haiku-4-5-20251001","display_name":"Claude Haiku 4.5"},{"id":"claude-3-5-haiku-20241022","display_name":"Old"},
+        {"id":"claude-nova-1","display_name":"Claude Nova 1"}]}
+        """
+        let models = ClaudeModels.newest(of: ClaudeModels.parse(Data(json.utf8)) + ClaudeModels.builtIn)
+        #expect(models.map(\.title) == ["Fable 5.2", "Opus 5.10", "Sonnet 5.6", "Haiku 5.5", "Nova 1"])
+        #expect(ClaudeModels.parse(Data("nope".utf8)).isEmpty)
+    }
+
+    @Test func anEarlierChoiceBecomesTheFamilysNewest() {
+        let models = ClaudeModels.builtIn
+        #expect(ClaudeModels.current("opus", in: models) == "claude-opus-5-6")
+        #expect(ClaudeModels.current("claude-opus-5-5", in: models) == "claude-opus-5-6")
+        // Newer than the list knows, or another service's: kept.
+        #expect(ClaudeModels.current("claude-opus-6", in: models) == "claude-opus-6")
+        #expect(ClaudeModels.current("gpt-5", in: models) == "gpt-5")
+    }
+
+    // MARK: - AI-53
+
+    @Test @MainActor func theChosenClaudeAccountAnswers() throws {
+        let name = "AIModuleTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("chats-\(UUID().uuidString).json")
+        let chat = ClaudeChatService(file: file, defaults: defaults)
+        let usage = ClaudeUsageService(settings: AppSettings(defaults: defaults)) { _, _ in }
+        chat.claudeUsage = usage
+        #expect(chat.claudeAccount.isClaudeCode)
+        let work = ClaudeAccount(id: "work", name: "Work")
+        usage.accounts.append(work)
+        chat.claudeAccount = work
+        #expect(chat.claudeAccount == work)
+        // Removed: Claude Code's login answers again.
+        usage.accounts.removeAll { $0.id == "work" }
+        #expect(chat.claudeAccount.isClaudeCode)
+    }
+
+    @Test func anAddedAccountsTokenComesBeforeAnyKey() {
+        let base = ["ANTHROPIC_API_KEY": "k", "HOME": "/x"]
+        #expect(ClaudeChatService.environment(base, accountToken: nil) == base)
+        #expect(ClaudeChatService.environment(base, accountToken: "t") == ["CLAUDE_CODE_OAUTH_TOKEN": "t", "HOME": "/x"])
     }
 
     @Test func codexRunsReadOnlyAndResumes() {

@@ -126,6 +126,49 @@ struct BackupHelpTests {
         }
     }
 
+    /// The guide names every setting as the app shows it (spec AI-51): a new or renamed one fails here until
+    /// `docs/HELP.md` has it.
+    @Test func everySettingIsInTheGuide() throws {
+        func plain(_ text: String) -> String {
+            text.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
+        }
+        let guide = plain(WingmateHelp.guide())
+        // Not in user terms: the guide describes them in other words.
+        let described: Set<String> = ["Beeper Desktop API", "Install Antigravity CLI…"]
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Wingmate/Sources")
+        let controls = "Toggle|Picker|DatePicker|LabeledContent|DisclosureGroup|SettingsSlider|SettingsRowLabel|ShortcutChoice"
+        let everywhere = try NSRegularExpression(pattern: #"\b(?:"# + controls + #")\(\s*(?:title: )?"([^"\\]+)""#)
+        let onPages = try NSRegularExpression(pattern: #"\b(?:Section|Button|sectionHeader)\(\s*"([^"\\]{4,})""#)
+        let enumerator = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        var checked = 0
+        for case let file as URL in enumerator where file.pathExtension == "swift" {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            let isPage = file.path.contains("/Sources/Settings/")
+            for pattern in isPage ? [everywhere, onPages] : [everywhere] {
+                for match in pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                    guard let range = Range(match.range(at: 1), in: text) else { continue }
+                    let name = String(text[range])
+                    checked += 1
+                    let shown = plain(name.hasSuffix("…") ? String(name.dropLast()) : name)
+                    #expect(described.contains(name) || guide.contains(shown), "\(file.lastPathComponent): \(name)")
+                }
+            }
+        }
+        #expect(checked > 150)
+    }
+
+    /// The names that come from lists, not from one control each (spec AI-51).
+    @Test func everyListedChoiceIsInTheGuide() {
+        let guide = WingmateHelp.guide().split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
+        let names = SettingsTab.allCases.map(\.title) + SmartRule.allCases.map(\.title) + SnapAction.allCases.map(\.title)
+            + AnnouncementKind.allCases.map(\.title) + QuickToggle.allCases.map(\.title) + CaptureMode.allCases.map(\.title)
+            + EditorTool.allCases.map(\.title) + WingmateAlert.allCases.map(\.title) + NotchDesign.allCases.map(\.title)
+            + TopRowControl.allCases.map(\.title) + Permission.allCases.map(\.title) + DeviceEvent.Category.allCases.map(\.title)
+            + SwipeDial.Slot.allCases.map(\.title)
+        for name in names { #expect(guide.contains(name.lowercased()), "\(name)") }
+    }
+
     @Test func claudeGetsNoToolsAndNoUserSettings() {
         let arguments = WingmateHelp.claudeArguments(prompt: "How?", sessionID: nil, model: nil, guide: "G")
         let tools = arguments.firstIndex(of: "--tools").map { arguments[$0 + 1] }

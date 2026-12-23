@@ -64,6 +64,16 @@ final class NotchUITests: WingmateUITestCase {
         expect(element("module.battery"), "the found module did not open")
     }
 
+    /// The AI module's account menu shows only with a second Claude account (spec AI-53).
+    func testAccountMenuNeedsASecondClaudeAccount() {
+        launch()
+        send("open:claudeChat")
+        expect(element("module.claudeChat"), "the AI module did not open")
+        XCTAssertFalse(element("ai.account").exists, "an account menu with one account")
+        send("account")
+        expect(element("ai.account"), "no account menu with two accounts")
+    }
+
     /// One click on the large Tray's bin only asks (spec FT-57); never a second one here: it empties the real Trash.
     func testEmptyTrashAsksFirst() {
         launch(["-trayLarge", "YES"])

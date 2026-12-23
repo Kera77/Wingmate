@@ -27,7 +27,7 @@ struct ClaudeAccountsSection: View {
                 + "your browser; Wingmate keeps and renews that sign-in in its own keychain item and never touches "
                 + "the desktop app's login; Claude Code's login it only renews "
                 + "when it has expired. With several accounts the AI Usage view shows the one "
-                + "in use (Auto) or the one you pick.")
+                + "in use (Auto) or the one you pick, and the AI module's header picks which one answers.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

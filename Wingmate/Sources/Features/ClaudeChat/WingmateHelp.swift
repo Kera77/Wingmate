@@ -136,7 +136,7 @@ extension ClaudeChatService {
                 return
             }
             let arguments = WingmateHelp.claudeArguments(prompt: prompt, sessionID: chat?.sessionID, model: model, guide: guide)
-            launch(program, arguments: arguments, folder: WingmateHelp.folder, chatID: chatID, parse: ClaudeStream.event(fromLine:))
+            launchClaude(program, arguments: arguments, folder: WingmateHelp.folder, chatID: chatID)
         case .chatgpt where chatGPTMode == .web:
             finish(chatID, text: WingmateHelp.webModeMessage, sessionID: nil, isError: true)
         case .chatgpt:

@@ -72,6 +72,8 @@ the affected tour step and the module's tip in the same change, without being as
 this). Mention it in the CHANGELOG entry.
 The user guide `docs/HELP.md` (what Wingmate Help answers from, spec AI-23) must match the app too:
 update it in the same change, in user terms only (no code, paths, frameworks or row numbers; a test checks).
+Every new, changed or removed feature counts: its module's section, and each setting by its visible name in
+*Settings, page by page* (SPEC AI-51; a test fails on a setting the guide does not name). Delete what no longer holds.
 Every user-visible new feature or change also gets a short line (icon, title, one sentence) in
 `WhatsNew.releases` under the version being released (SPEC WN-4): after an update the app shows
 these once as "What's new". A test fails if the running version has no entry.

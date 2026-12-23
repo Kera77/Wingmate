@@ -1,6 +1,18 @@
 import Foundation
 
 extension WhatsNew {
+    /// The public 1.76.0 release (spec WN-4).
+    static let publicSections1760: [WhatsNewSection] = [
+        WhatsNewSection(title: "AI", symbol: "sparkles", items: [
+            WhatsNewItem(symbol: "arrow.triangle.2.circlepath", title: "Always the newest Claude models",
+                         text: "Opus 5.6 and every later model show in the AI module by themselves."),
+            WhatsNewItem(symbol: "person.crop.circle", title: "Choose the Claude account",
+                         text: "With several accounts, pick in the AI module's header which one answers."),
+            WhatsNewItem(symbol: "info.circle", title: "Wingmate Help knows every setting",
+                         text: "Ask what any setting does and where it is.")
+        ])
+    ]
+
     /// The public 1.75.0 release (spec WN-4).
     static let publicSections1750: [WhatsNewSection] = [
         WhatsNewSection(title: "Changed", symbol: "arrow.triangle.2.circlepath", items: [

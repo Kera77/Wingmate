@@ -34,11 +34,13 @@ enum UITestFixtures {
         ])
     }
 
-    /// The tests' commands: `ask`, `spencer`, `download`, `open:<FeatureID>` (WingmateUITestCase.send).
+    /// The tests' commands: `account`, `ask`, `spencer`, `download`, `open:<FeatureID>` (WingmateUITestCase.send).
     static let commandName = Notification.Name("com.peterkereki.Wingmate.uitest.command")
 
     static func handle(_ command: String, services: AppServices, manager: NotchManager?) {
         switch command {
+        // A second Claude account, for the AI module's account menu (spec AI-53).
+        case "account": services.claudeUsage.accounts.append(ClaudeAccount(id: "uitest-work", name: "Work"))
         case "ask": services.notices.showQuestion(askNotice())
         case "spencer": services.notices.show(spencerNotice())
         case "download": services.notices.showDownload(FileManager.default.temporaryDirectory.appending(path: "Wingmate UITest.zip"))
@@ -76,6 +78,7 @@ extension AppDelegate {
         wirePopUpLevels(notices, services: services)
         NSApp.mainMenu = EditMenu.make()
         UITestFixtures.load(into: services)
+        services.chat.claudeUsage = services.claudeUsage
         let manager = NotchManager(services: services) { [weak self] in self?.settingsWindow.show() }
         manager.start()
         notchManager = manager

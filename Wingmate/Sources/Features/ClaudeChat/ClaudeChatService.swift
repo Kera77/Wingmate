@@ -76,8 +76,10 @@ final class ClaudeChatService {
 
     private let file: URL
     @ObservationIgnored var process: Process?
-    /// Apple's on-device answer being written (spec AI-41).
-    @ObservationIgnored var appleTask: Task<Void, Never>?
+    /// The Claude accounts and their tokens (spec AI-53); set by the app.
+    @ObservationIgnored var claudeUsage: ClaudeUsageService?
+    /// Apple's on-device answer being written (spec AI-41), or an account's token being read (spec AI-53).
+    @ObservationIgnored var pendingTask: Task<Void, Never>?
     /// Called when an answer is ready while the chat is not on screen (spec CC-5).
     @ObservationIgnored var onAnswerReady: (ClaudeChat) -> Void = { _ in }
 
@@ -294,7 +296,7 @@ final class ClaudeChatService {
         guard workingID == chatID else { return }
         workingID = nil
         process = nil
-        appleTask = nil
+        pendingTask = nil
         update(chatID) { chat in
             if let last = chat.messages.indices.last, chat.messages[last].role == .assistant {
                 // The result repeats the streamed text; an error replaces it.
@@ -327,12 +329,13 @@ extension ClaudeChatService {
         let arguments = ClaudeCLI.arguments(
             prompt: prompt, sessionID: chat?.sessionID, fork: chat?.needsFork == true, model: AIModel.current(chat?.model), canRead: canRead
         )
-        launch(program, arguments: arguments, folder: folder, chatID: chatID, parse: ClaudeStream.event(fromLine:))
+        launchClaude(program, arguments: arguments, folder: folder, chatID: chatID)
     }
 
     /// Runs Claude Code or Codex and feeds its lines to the chat.
     func launch(
-        _ program: URL, arguments: [String], folder: URL, chatID: UUID, parse: @escaping @Sendable (String) -> ClaudeStream.Event?
+        _ program: URL, arguments: [String], folder: URL, chatID: UUID, accountToken: String? = nil,
+        parse: @escaping @Sendable (String) -> ClaudeStream.Event?
     ) {
         // More thinking for Claude (spec AI-2); Codex gets it as an argument.
         let extra = thinksHarder && chats.first(where: { $0.id == chatID })?.service == .claude ? ["MAX_THINKING_TOKENS": "16000"] : [:]
@@ -340,7 +343,7 @@ extension ClaudeChatService {
         process.executableURL = program
         process.arguments = arguments
         process.currentDirectoryURL = folder
-        var environment = ProcessInfo.processInfo.environment.merging(extra) { $1 }
+        var environment = Self.environment(ProcessInfo.processInfo.environment.merging(extra) { $1 }, accountToken: accountToken)
         // The login is looked up by user name.
         environment["USER"] = environment["USER"] ?? NSUserName()
         environment["LOGNAME"] = environment["LOGNAME"] ?? NSUserName()

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- AI: with several Claude accounts (Settings › General › AI usage accounts) an account button in the AI module's header, and Claude account in Settings › General › AI, pick which one answers, in Wingmate Help too. The module's tip says so (AI-53).
+- Wingmate Help: the guide has a new part, Settings, page by page, with every setting by its name. A test fails when a new or renamed setting is not in the guide (AI-51).
+
+### Changed
+
+- AI: Claude's models are always the newest of each family (now Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5). The list comes from Anthropic at most every six hours, so a new model needs no update of Wingmate; an older version chosen before becomes the newest one (AI-52).
+
 ## [1.75.0] - 2026-12-23
 
 Public release: Claude's usage shows beside the notch while you chat too.

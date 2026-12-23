@@ -65,7 +65,7 @@ extension ClaudeChatService {
     func stop() {
         guard let id = workingID else { return }
         process?.terminate()
-        appleTask?.cancel()
+        pendingTask?.cancel()
         let partial = chats.first { $0.id == id }?.messages.last?.text ?? ""
         finish(id, text: partial.isEmpty ? "Stopped." : partial, sessionID: nil, isError: false)
     }
@@ -82,7 +82,7 @@ extension ClaudeChatService {
         }
         // The question and the empty answer just added are not history.
         let earlier = Array((chats.first { $0.id == chatID }?.messages ?? []).dropLast(2))
-        appleTask = Task { [weak self] in
+        pendingTask = Task { [weak self] in
             do {
                 try await AppleOnDevice.answer(prompt, after: earlier) { text in self?.apply(.replace(text), to: chatID) }
                 guard !Task.isCancelled else { return }

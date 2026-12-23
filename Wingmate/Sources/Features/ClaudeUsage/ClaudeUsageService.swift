@@ -54,6 +54,8 @@ final class ClaudeUsageService {
     @ObservationIgnored var rejectedAccess: String?
     /// Tokens of the added accounts, read from Wingmate's keychain item once.
     @ObservationIgnored var storedTokens: [String: StoredClaudeToken] = [:]
+    /// Token reads under way: a refresh token works only once, so the chat and the poll share one (spec AI-53).
+    @ObservationIgnored var tokenReads: [String: Task<String?, Never>] = [:]
 
     private static let refreshInterval: TimeInterval = 5 * 60
     private static let minimumInterval: TimeInterval = 60
@@ -243,6 +245,7 @@ final class ClaudeUsageService {
                 return
             }
             try handle(data: data, status: status, for: id)
+            if status == 200 { await ClaudeModels.refreshIfDue(token: token) }
         } catch {
             usage[id, default: AccountUsage()].state = .failed(error.localizedDescription)
         }

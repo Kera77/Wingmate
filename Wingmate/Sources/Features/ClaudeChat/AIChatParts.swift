@@ -28,6 +28,7 @@ struct AIChatHeader: View {
                 title: \.title
             )
             if service.shownProvider == .chatgpt { chatGPTModeMenu } else if service.shownProvider != .apple { modelMenu }
+            if service.shownProvider == .claude, service.claudeAccounts.count > 1 { ClaudeAccountMenu(service: service) }
             if service.shownProvider != .apple { thinkButton }
             Spacer(minLength: 4)
             // Right of the gap, so it unfolds to the left into it and nothing else moves (spec AI-34).

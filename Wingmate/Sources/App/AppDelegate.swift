@@ -101,7 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // A file a shortcut hands back goes into the Tray (spec AK-9).
         AppleShortcutsStore.shared.keepFile = { [tray = services.tray] in tray.add([$0]) }
         startDeviceAndMediaModules()
-        services.updates.start()
+        services.updates.start(); services.chat.claudeUsage = services.claudeUsage
         let notices = services.notices
         wirePopUpLevels(notices, services: services)
         services.chat.onAnswerReady = { notices.show(.answered(by: $0.service.title, in: $0.title)) }

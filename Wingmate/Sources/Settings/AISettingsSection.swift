@@ -64,7 +64,17 @@ struct AISettingsSection: View {
                     Button("Sign in to Gemini…", action: GeminiCLI.signIn)
                 }
             }
-        case .claude, .apple:
+        case .claude:
+            // Which account answers, once there are several (spec AI-53).
+            if chat.claudeAccounts.count > 1 {
+                Picker("Claude account", selection: Binding(
+                    get: { chat.claudeAccount.id },
+                    set: { id in chat.claudeAccounts.first { $0.id == id }.map { chat.claudeAccount = $0 } }
+                )) {
+                    ForEach(chat.claudeAccounts) { Text($0.name).tag($0.id) }
+                }
+            }
+        case .apple:
             EmptyView()
         }
     }
@@ -72,7 +82,8 @@ struct AISettingsSection: View {
     private func footer(_ provider: AIProvider) -> String {
         switch provider {
         case .claude:
-            "Claude runs through Claude Code, with the account this Mac is signed in with."
+            "Claude runs through Claude Code, with the account this Mac is signed in with, or with one added under AI usage "
+                + "accounts. New models appear by themselves."
         case .chatgpt:
             "ChatGPT runs through Codex in the ChatGPT app, with the account this Mac is signed in with. Codex answers "
                 + "in the notch (sign in once with the button, or open Codex in the ChatGPT app); with a free account "
