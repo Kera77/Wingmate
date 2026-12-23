@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.76.0] - 2026-12-23
+
+Public release: always the newest Claude models, a Claude account choice in the AI module, and a help that knows every setting.
+
 ### Added
 
 - AI: with several Claude accounts (Settings › General › AI usage accounts) an account button in the AI module's header, and Claude account in Settings › General › AI, pick which one answers, in Wingmate Help too. The module's tip says so (AI-53).
