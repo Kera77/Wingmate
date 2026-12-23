@@ -10,6 +10,8 @@ struct UsageLimit: Identifiable, Equatable, Sendable {
     let resetsAt: Date?
     /// The account's name when several are signed in (spec CL-13).
     var account: String?
+    /// The unrounded percent when the response has it: a short chat grows less than 1 % (spec CL-61).
+    var precise: Double?
 
     var level: UsageLevel { UsageLevel(utilization: utilization) }
 
@@ -65,7 +67,8 @@ enum ClaudeUsageParser {
             id: id.isEmpty ? UUID().uuidString : id,
             title: title(kind: kind, group: group, scope: entry["scope"] as? String),
             utilization: min(max(percent, 0), 100),
-            resetsAt: (entry["resets_at"] as? String).flatMap(date(from:))
+            resetsAt: (entry["resets_at"] as? String).flatMap(date(from:)),
+            precise: (entry["percent_precise"] as? NSNumber)?.doubleValue
         )
     }
 

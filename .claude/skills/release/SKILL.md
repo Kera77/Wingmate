@@ -36,7 +36,7 @@ CS-16). `release.sh` reports the rest. If you stop earlier: `./scripts/deploy-st
 3. `./scripts/release.sh X.Y.Z` **in the background** (15–30 min, longer when GitHub has no free runner), then end the turn: you are woken
    when it finishes. Do not poll it. It runs preflight, pushes `main` and the tag, waits for CI and
    the release build, restarts the app so it updates itself, checks that it keeps running, and
-   prints `RELEASE ok` or `RELEASE FAILED: <reason>`. The UI tests are not part of it: run them
+   prints `RELEASE ok` or `RELEASE FAILED: <reason>`. With `--no-install` it stops once published (the owner installs later). The UI tests are not part of it: run them
    (`./scripts/uitest.sh github` after the release commit, before `release.sh`) only when the owner
    explicitly asks for them (spec U-28); a failing one then stops the release. After a failure: fix, commit and run it again.
    If the tag is already pushed, do not change the code for a runner problem: run it again as it is.

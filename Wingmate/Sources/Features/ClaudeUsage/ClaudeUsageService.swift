@@ -145,6 +145,8 @@ final class ClaudeUsageService {
     static let gemPinnedKey = "gemSessionPinned"
     /// A Claude Code session is working or waiting; nil while unknown (set by the app, spec CL-20, CL-24).
     @ObservationIgnored var claudeCodeBusy: () -> Bool? = { nil }
+    /// When a Claude Code session was last seen at work (spec CL-61).
+    @ObservationIgnored var lastCodeUse = Date.distantPast
     /// What the ring showed at the last look; a change redraws the notch (spec CL-24).
     var ringState = RingState()
     @ObservationIgnored var ringPollers: [Poller] = []
@@ -274,13 +276,16 @@ final class ClaudeUsageService {
 
     func apply(_ limits: [UsageLimit], for id: String, now: Date = Date()) {
         var entry = usage[id] ?? AccountUsage()
-        let before = entry.session?.utilization
+        let before = entry.session.map { $0.precise ?? $0.utilization }
+        let lastRead = entry.lastUpdated ?? .distantPast
+        noteCodeUse(now: now)
         entry.limits = limits
         entry.lastUpdated = now
         entry.state = .loaded
         // Its session grew: this account is being used (spec CL-10).
-        if let before, let after = entry.session?.utilization, after > before {
+        if let before, let after = entry.session.map({ $0.precise ?? $0.utilization }), after > before {
             entry.lastGrowth = now
+            if lastCodeUse < lastRead { entry.chatGrowth = now }
             activeID = id
         }
         usage[id] = entry

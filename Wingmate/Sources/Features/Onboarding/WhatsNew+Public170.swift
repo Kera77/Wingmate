@@ -1,6 +1,14 @@
 import Foundation
 
 extension WhatsNew {
+    /// The public 1.75.0 release (spec WN-4).
+    static let publicSections1750: [WhatsNewSection] = [
+        WhatsNewSection(title: "Changed", symbol: "arrow.triangle.2.circlepath", items: [
+            WhatsNewItem(symbol: "bubble.left.and.text.bubble.right", title: "AI usage while you chat",
+                         text: "Claude's usage also shows beside the notch while you chat in the Claude app or on claude.ai.")
+        ])
+    ]
+
     /// The public 1.74.0 release (spec WN-4).
     static let publicSections1740: [WhatsNewSection] = [
         WhatsNewSection(title: "Fixed", symbol: "wrench.and.screwdriver", items: [

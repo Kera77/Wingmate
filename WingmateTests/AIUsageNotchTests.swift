@@ -38,6 +38,32 @@ struct AIUsageNotchTests {
         #expect(service.notchLimits == nil)
     }
 
+    /// Spec CL-61: a chat (usage growing without Claude Code) shows the ring; Claude Code's own growth does not hold it.
+    @Test @MainActor func chatShowsTheRing() {
+        let defaults = UserDefaults(suiteName: "WingmateTests-\(UUID().uuidString)") ?? .standard
+        let service = ClaudeUsageService(settings: AppSettings(defaults: defaults)) { _, _ in }
+        let id = ClaudeAccount.claudeCodeID
+        func read(_ precise: Double, at now: Date) {
+            let limit = UsageLimit(id: "session", title: "Session (5 hr)", utilization: 20, resetsAt: nil, precise: precise)
+            service.apply([limit], for: id, now: now)
+        }
+        service.togglePinned(.claude)
+        let start = Date()
+        service.claudeCodeBusy = { true }
+        read(20.1, at: start)
+        read(20.2, at: start.addingTimeInterval(300))
+        // Claude Code stopped since the last reading: the growth may still be its own.
+        service.claudeCodeBusy = { false }
+        read(20.3, at: start.addingTimeInterval(600))
+        #expect(!service.isActive(.claude, now: start.addingTimeInterval(600)))
+        // Growing on without it: a chat, though the whole percent stayed the same.
+        read(20.4, at: start.addingTimeInterval(900))
+        #expect(service.isActive(.claude, now: start.addingTimeInterval(900)))
+        #expect(service.shownAIs(now: start.addingTimeInterval(900)) == [.claude])
+        read(20.4, at: start.addingTimeInterval(1200))
+        #expect(!service.isActive(.claude, now: start.addingTimeInterval(900 + 12 * 60)))
+    }
+
     /// Spec AI-49, AI-50: Gemini's weekly bucket from `agy usage --json` is its session, a third ring.
     @Test @MainActor func geminiWeeklyStandsAsItsRing() throws {
         let json = #"{"command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[{"id":"gemini-weekly","#

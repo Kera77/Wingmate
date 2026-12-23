@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.75.0] - 2026-12-23
+
+Public release: Claude's usage shows beside the notch while you chat too.
+
+### Changed
+
+- AI usage: Claude's number beside the notch also shows while you chat in the Claude app or on claude.ai, not only while Claude Code works. It appears within about five minutes, once the usage has grown, and goes about twelve minutes after it last grew. The help and the module's tip say so (CL-61).
+
 ## [1.74.0] - 2026-12-19
 
 Public release: the hiding space hides everything left of it.

@@ -4,7 +4,7 @@
 # Run it only after the owner has approved the deploy. If it stops, fix the cause and run it again:
 # a version that is already tagged continues with the builds.
 #
-# Usage: ./scripts/release.sh X.Y.Z
+# Usage: ./scripts/release.sh X.Y.Z [--no-install]   (--no-install: publish only, leave this Mac's app alone)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -67,6 +67,12 @@ fi
 status step 5 "CI and release build" --ci
 wait_for CI
 wait_for Release
+
+if [[ "${2:-}" == --no-install ]]; then
+  status "done"
+  echo "RELEASE ok: $VERSION published, not installed"
+  exit 0
+fi
 
 status step 6 "Install"
 MARK="$(mktemp)"

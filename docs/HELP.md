@@ -349,12 +349,13 @@ the list closes.
 The Usage tab of the AI module shows how much of your Claude, ChatGPT or Gemini limits is used and when they
 reset. Gemini's limits come from the Antigravity command line tool once it is signed in; Gemini has only a
 weekly limit, so its ring shows the week. The ring beside the closed notch follows the AI you are using: Claude
-while a Claude Code session works, ChatGPT while Codex does, Gemini while the Antigravity command line tool does;
+while a Claude Code session works or you chat in the Claude app or on claude.ai, ChatGPT while Codex works, Gemini while the Antigravity command line tool does;
 above 70% it shows there by itself. Show at notch keeps the ring there below 70% too for the AI whose tab is
 open, each AI on its own. When several are in use or pinned, their rings stand side by side: Claude, ChatGPT,
 Gemini. Keep awake's Until session ends waits for Gemini sessions too. The number in the ring is white, orange
 from 70% and red from 90%. The ring goes after two minutes without a working
-session and comes back with the next one. In Wings, the AI tab shows the session's
+session and comes back with the next one. A chat has no session to follow: its ring appears within about five
+minutes, once your usage has grown, and goes about twelve minutes after it last grew. In Wings, the AI tab shows the session's
 percentage on the left and the weekly limit on the right.
 Beside the closed notch the AI looks like a meeting countdown: the usage number sits in a small capsule
 whose outline fills clockwise from the top as the usage grows. Right after it, every running Claude Code

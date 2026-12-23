@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.74 elfogadva** · Utolsó módosítás: 2026-12-19 (v1.74.0)
+> Állapot: **v1.75 elfogadva** · Utolsó módosítás: 2026-12-23 (v1.75.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -582,6 +582,7 @@ Az [AutoRaise](https://github.com/sbmpost/AutoRaise) „focus without raise” m
 | CL-58 | (hiba, CL-8, CL-19 javítása) **Nincs kulcskarika-kérés minden frissítés után:** a hozzáadott Claude-fiókok bejelentkezését is a `/usr/bin/security` eszköz tárolja és olvassa („Wingmate Claude sign-in” elem), mint a Claude Code-ét (CL-1). Az app által létrehozott elemet a macOS a saját aláírású app egyetlen buildjéhez köti, ezért az „Always Allow” ellenére minden új verziónál jelszót kért. A régi („Wingmate Claude account”) elemet az első olvasáskor átveszi, ekkor a macOS **utoljára egyszer** kérdezhet; a régit csak akkor törli, ha az új elem visszaolvasható. A Dev build a régi elemhez nem nyúl. |
 | CL-59 | (CL-57 módosítása) **A munkamenetek a kerek vég szélén:** ha a becsukott notch vége kerek (*Rounded notch* bekapcsolva, vagy pill külső kijelzőn), és a jobb oldal utolsó eleme a munkamenetek félköre, a jobb szélen nincs a szokásos 8 pt-es üres rész: a félkör ugyanakkora réssel követi a notch ívét, mint fent és lent (pl. 32 pt-es notchnál 2 pt), így a két ív koncentrikus. Más utolsó elemnél és szögletes notchnál a 8 pt marad. |
 | CL-60 | (v1.71.0, CL-59 és K-42 módosítása) **Az AI usage a kerek vég szélén:** ha a becsukott notch vége kerek, és a jobb oldal utolsó eleme az AI usage kapszulája, ugyanakkora réssel áll a szélen, mint a munkamenet, a deploy és a zene (pl. 32 pt-es notchnál 2 pt). Kinyílt usage-nél (PV-58) és szögletes notchnál a 8 pt marad. |
+| CL-61 | (v1.75.0, CL-20, CL-24 és CL-27 módosítása) **A sima chat is használat:** a Claude usage a notch mellett akkor is látszik (kitűzve, vagy 70% felett), ha nem Claude Code dolgozik, hanem a Claude appban vagy a claude.ai-on chatelsz. A chatnek nincs követhető munkamenete, ezért a jele az, hogy valamelyik fiók sessionje két lekérdezés (5 perc) között **nőtt**, miközben Claude Code nem dolgozott; a növekedést a válasz pontos (nem kerekített) százaléka adja. Így legfeljebb kb. 5 perc késéssel jelenik meg, és az utolsó növekedés után **12 perccel** tűnik el. A Claude Code saját fogyasztása nem tartja kint: utána marad a 2 perc (CL-27). |
 
 ---
 
@@ -2604,6 +2605,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.75.0** | Publikus kiadás: a Claude usage a sima chat használatakor is látszik a notch mellett (CL-61) |
 | **v1.74.0** | Publikus kiadás: a rejtő hézag mindent elrejt, ami tőle balra van (MB-42) |
 | **v1.73.0** | Publikus kiadás: a rejtő hézag a közvetlenül mögötte álló ikont is elrejti (MB-41) |
 | **v1.72.0** | Publikus kiadás: a rejtő hézag újra elrejt (MB-40), sehol nem akad az egérmutató más appok fölött (D-78) |

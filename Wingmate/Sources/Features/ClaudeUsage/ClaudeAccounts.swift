@@ -21,6 +21,8 @@ struct AccountUsage: Equatable, Sendable {
     var lastUpdated: Date?
     /// Last time its session grew between two refreshes.
     var lastGrowth: Date?
+    /// Last time it grew while no Claude Code session worked: a chat used it (spec CL-61).
+    var chatGrowth: Date?
 
     var session: UsageLimit? { limits.first { $0.title.hasPrefix("Session") } }
 }

@@ -25,7 +25,12 @@ extension ClaudeUsageService {
         var deploying: Set<AIProvider> = []
     }
 
+    func noteCodeUse(now: Date = Date()) {
+        if claudeCodeBusy() == true { lastCodeUse = now }
+    }
+
     func checkRing() {
+        noteCodeUse()
         let next = RingState(shown: shownAIs(), deploying: deployingAIs())
         if next != ringState { ringState = next }
     }
@@ -87,15 +92,20 @@ extension ClaudeUsageService {
         }
     }
 
-    /// The AI in use within the last five minutes: a Claude Code session at work (Claude's usage
-    /// growing while no session has reported in), Codex writing its log (spec CL-20, CL-24).
+    /// The AI in use: a Claude Code session at work or a chat in the Claude app or on claude.ai (Claude's
+    /// usage growing without a session, spec CL-61), Codex writing its log (spec CL-20, CL-24).
     func isActive(_ provider: AIProvider, now: Date = Date()) -> Bool {
         switch provider {
-        case .claude: claudeCodeBusy() ?? accounts.contains { isConsuming($0.id, now: now) }
+        case .claude: claudeCodeBusy() == true || accounts.contains { isChatting($0.id, now: now) }
         case .chatgpt: gptActivity.map { now.timeIntervalSince($0) < ClaudeSessionService.idleAfter } ?? false
         case .gemini: gemActivity.map { now.timeIntervalSince($0) < ClaudeSessionService.idleAfter } ?? false
         case .apple: false
         }
+    }
+
+    /// A chat used this account within the last refreshes (spec CL-61).
+    private func isChatting(_ id: String, now: Date) -> Bool {
+        usage[id]?.chatGrowth.map { now.timeIntervalSince($0) < Self.consumingWindow } ?? false
     }
 
     func isPinned(_ provider: AIProvider) -> Bool {
