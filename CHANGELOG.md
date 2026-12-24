@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.78.0] - 2026-12-24
+
+Public release: the Tray works with several files at once, and does more of what the Finder does.
+
 ### Added
 
 - Tray: double-click one of several picked files to open them all, also with ⌘O or right-click › Open N Items. Zips are unzipped one after the other, folders are left out, more than 10 items ask first (FT-65).
