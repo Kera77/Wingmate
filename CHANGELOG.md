@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.77.0] - 2026-12-24
+
+Public release: delete several Tray files at once, or by dragging, and calmer strips while you drag.
+
 ### Added
 
 - Tray: pick several files (⌘-click, ⇧-click for a range, ⌘A) and delete them together with ⌫, the bar under the files or a right click, in the small and the large view. Tray files only leave the tray; files of a folder or Screenshots go to the Trash. A file in a folder's tab also has Move to Trash in its right-click menu. The module's tip and the help say so (FT-59).
