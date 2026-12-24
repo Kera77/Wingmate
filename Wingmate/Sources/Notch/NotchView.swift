@@ -244,7 +244,7 @@ struct NotchView: View {
         .offset(y: model.isHiddenForMissionControl ? -(size.height + 12) : 0)
         .opacity(model.isHiddenForMissionControl ? 0 : 1)
         .animation(Self.missionControlAnimation, value: model.isHiddenForMissionControl)
-        .padding(.top, isPill ? Self.pillGap : 0)
+        .padding(.top, isPill ? geometry.pillGap : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .top) {
             if layer == .content, showsStrip {
@@ -255,7 +255,7 @@ struct NotchView: View {
                     hoverSwitchDelay: settings.moduleStripHoverDelay
                 )
                     // Under whatever hangs below the Wings (spec PV-29).
-                    .padding(.top, stripTop + NotchGeometry.stripGap + (isPill ? Self.pillGap : 0))
+                    .padding(.top, stripTop + NotchGeometry.stripGap + (isPill ? geometry.pillGap : 0))
             }
         }
         .overlay(alignment: .top) { swipeDial }

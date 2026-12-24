@@ -329,7 +329,16 @@ extension NotchController {
             safeAreaTop: screen.safeAreaInsets.top,
             auxiliaryLeftWidth: screen.auxiliaryTopLeftArea?.width,
             auxiliaryRightWidth: screen.auxiliaryTopRightArea?.width,
-            menuBarHeight: screen.frame.maxY - screen.visibleFrame.maxY
+            menuBarHeight: screen.frame.maxY - screen.visibleFrame.maxY,
+            isNotchlessMac: isNotchlessMac
         )
+    }
+
+    /// The Mac's own display is on and has no notch (spec D-79). shortcut: with the lid closed its external
+    /// displays keep the usual sizes, look up the Mac's model if that matters.
+    static var isNotchlessMac: Bool {
+        NSScreen.screens.contains { screen in
+            screen.safeAreaInsets.top == 0 && ScreenCapture.displayID(of: screen).map { CGDisplayIsBuiltin($0) != 0 } == true
+        }
     }
 }

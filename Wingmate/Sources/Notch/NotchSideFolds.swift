@@ -154,8 +154,8 @@ extension NotchViewModel {
     var roundEndGap: CGFloat {
         let isPill = settings.externalStyle == .pill && !geometry.hasPhysicalNotch
         guard settings.roundedNotch || isPill else { return IndicatorLayout.padding }
-        let row = geometry.notchSize.height / geometry.indicatorScale - (isPill ? 2 * NotchView.pillGap : 0)
-        return max(((row - NotchView.ringDiameter(isPill: isPill, notchHeight: geometry.notchSize.height)) / 2).rounded(), 1)
+        let row = geometry.notchSize.height / geometry.indicatorScale - (isPill ? 2 * geometry.pillGap : 0)
+        return max(((row - geometry.ringDiameter(isPill: isPill)) / 2).rounded(), 1)
     }
 }
 

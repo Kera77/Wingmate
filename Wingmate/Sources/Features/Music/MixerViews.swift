@@ -193,7 +193,9 @@ final class MixerHUDPanel {
 
     /// The closed notch with the HUD's sides (spec H-1).
     static func hudArea(on screen: NSScreen) -> NSRect {
-        let top = max(screen.safeAreaInsets.top, 32)
+        // On a Mac without a notch the row is only as tall as its thin menu bar (spec D-79).
+        let top = NotchController.isNotchlessMac
+            ? NotchController.geometry(for: screen).notchSize.height : max(screen.safeAreaInsets.top, 32)
         let left = screen.auxiliaryTopLeftArea?.width ?? 0, right = screen.auxiliaryTopRightArea?.width ?? 0
         let notch = left > 0 && right > 0 ? screen.frame.width - left - right : 180
         let width = notch + 2 * HUDView.sideWidth

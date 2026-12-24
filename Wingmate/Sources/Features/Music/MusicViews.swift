@@ -5,6 +5,7 @@ import SwiftUI
 struct MusicCoverCapsule: View {
     var service: MusicService
     let glance: MusicIndicator.Glance
+    var height = IndicatorLayout.capsuleHeight
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -12,7 +13,7 @@ struct MusicCoverCapsule: View {
                 // A point of black between the cover and the line.
                 .padding(AIPillFrame.lineWidth / 2 + 1)
                 .opacity(glance.isPlaying ? 1 : 0.55)
-                .frame(width: IndicatorLayout.ringSlotWidth - 2, height: IndicatorLayout.capsuleHeight)
+                .frame(width: IndicatorLayout.ringSlotWidth - 2, height: height)
                 .background(ClockwiseCapsule().stroke(AIPillFrame.color, lineWidth: AIPillFrame.lineWidth))
                 .overlay(
                     ClockwiseCapsule()

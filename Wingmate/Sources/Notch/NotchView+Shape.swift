@@ -53,7 +53,7 @@ extension NotchView {
     var design: NotchDesign { DisplayLook.shared.design(settings.design, hasNotch: geometry.hasPhysicalNotch) }
 
     /// Black over glass: the black reaches the menu bar's line; a pill's panel starts a gap lower (spec D-55).
-    var splitRow: CGFloat { geometry.blackRowHeight - (isPill ? Self.pillGap : 0) }
+    var splitRow: CGFloat { geometry.blackRowHeight - (isPill ? geometry.pillGap : 0) }
 
     /// The resting pill in the open panel's liquid glass instead of black (spec D-57).
     var isGlassPill: Bool { isPill && isRestingPill && design == .glass && DisplayLook.shared.glassPill }
@@ -67,12 +67,9 @@ extension NotchView {
         !isPill && isRestingPill && design == .glass && collapsedSize.width > geometry.notchSize.width
     }
 
-    /// The gap between a pill and the top edge, and between it and the menu bar's bottom.
-    static var pillGap: CGFloat { 3 }
-
     /// A resting pill sits in the middle of the menu bar, with the same gap above and below: it
     /// is two gaps shorter than the notch row, its content centred (spec D-7).
-    var pillTrim: CGFloat { isPill && !model.isExpanded && !isTall ? 2 * Self.pillGap : 0 }
+    var pillTrim: CGFloat { isPill && !model.isExpanded && !isTall ? 2 * geometry.pillGap : 0 }
 
     var capsule: NotchCorners.Capsule {
         guard isCapsule, !isPill else { return NotchCorners.Capsule(width: size.width, shift: 0) }

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Macs without a notch (for example an M1 MacBook Air): everything beside the closed notch fits their thinner menu bar, as a drawn notch and as a pill; the battery ring and, in a pill, the AI usage, countdown and song capsules were cut off. The mixer under the volume display opens right below the notch. Macs with a notch are unchanged (D-79).
+
+### Development
+
+- The Dev window can stand in for a MacBook without a notch: Display › MacBook Without a Notch, ⌥⌘M (U-36).
+
 ## [1.78.0] - 2026-12-24
 
 Public release: the Tray works with several files at once, and does more of what the Finder does.

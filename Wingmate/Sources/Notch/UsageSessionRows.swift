@@ -249,7 +249,7 @@ extension NotchIndicatorView {
             SessionGlanceCapsule(
                 rings: rings, hidden: all.count - rings.count,
                 text: IndicatorLayout.sessionsGlanceText(sessions, codex: codex, now: now), unfolded: unfolded,
-                now: now, joinsUsage: joined != nil
+                diameter: capsuleHeight, now: now, joinsUsage: joined != nil
             )
             .frame(width: joined.map { IndicatorLayout.slotWidths(items)[$0] } ?? item.slotWidth, height: ringDiameter, alignment: .leading)
         default:

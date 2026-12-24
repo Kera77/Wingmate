@@ -195,10 +195,6 @@ struct AIPillBridge: Shape {
         }
         return lines.strokedPath(style).subtracting(ends.strokedPath(style))
     }
-
-    static var betweenUsages: some View {
-        AIPillBridge(radius: IndicatorLayout.capsuleHeight / 2).fill(AIPillFrame.color)
-    }
 }
 
 /// A session's frame (spec CL-57), from its left neighbour's line (the rect's left edge) to its own half

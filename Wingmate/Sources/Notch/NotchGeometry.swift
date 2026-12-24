@@ -25,6 +25,8 @@ struct NotchGeometry: Equatable, Sendable {
     let hasPhysicalNotch: Bool
     /// The display's own menu bar, from the top of the screen to the top of its visible frame (spec D-26).
     var systemMenuBarHeight: CGFloat = 0
+    /// A Mac whose own display has no notch, e.g. an M1 MacBook Air: its thin menu bar needs a smaller row (spec D-79).
+    var isNotchlessMac = false
 
     /// - Parameters:
     ///   - safeAreaTop: `NSScreen.safeAreaInsets.top` (0 on screens without a notch).
@@ -35,7 +37,8 @@ struct NotchGeometry: Equatable, Sendable {
         safeAreaTop: CGFloat,
         auxiliaryLeftWidth: CGFloat?,
         auxiliaryRightWidth: CGFloat?,
-        menuBarHeight: CGFloat
+        menuBarHeight: CGFloat,
+        isNotchlessMac: Bool = false
     ) -> NotchGeometry {
         if safeAreaTop > 0, let left = auxiliaryLeftWidth, let right = auxiliaryRightWidth {
             let width = screenFrame.width - left - right
@@ -52,12 +55,30 @@ struct NotchGeometry: Equatable, Sendable {
             screenFrame: screenFrame,
             notchSize: CGSize(width: virtualNotchWidth, height: max(menuBarHeight, minimumVirtualNotchHeight)),
             hasPhysicalNotch: false,
-            systemMenuBarHeight: menuBarHeight
+            systemMenuBarHeight: menuBarHeight,
+            isNotchlessMac: isNotchlessMac
         )
     }
 
     /// The row's enlargement beside a tall notch: off, a stretched row is never sharp (spec N-65, was N-62).
     var indicatorScale: CGFloat { 1 }
+
+    /// The gap between a pill and the top edge, and between it and the menu bar's bottom; a thin
+    /// menu bar leaves room only for a small one (spec D-7, D-79).
+    var pillGap: CGFloat { isNotchlessMac && notchSize.height < 28 ? 1 : 3 }
+
+    /// The AI pill's room in the row: inside a pill's black, a point clear of its edges (spec D-31);
+    /// on a Mac without a notch inside the drawn notch too (spec D-79).
+    func ringDiameter(isPill: Bool) -> CGFloat {
+        guard isPill || isNotchlessMac else { return LevelRing.size }
+        return min(LevelRing.size, notchSize.height - (isPill ? 2 * pillGap : 0) - 2)
+    }
+
+    /// The outlined capsules' height, their line inside the row too (spec D-79).
+    func capsuleHeight(isPill: Bool) -> CGFloat {
+        guard isNotchlessMac else { return IndicatorLayout.capsuleHeight }
+        return min(IndicatorLayout.capsuleHeight, ringDiameter(isPill: isPill) - NotchIndicatorView.lineWidth)
+    }
 
     /// The notch itself.
     var notchRect: CGRect {

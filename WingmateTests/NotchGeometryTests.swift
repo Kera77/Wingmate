@@ -26,6 +26,33 @@ struct NotchGeometryTests {
         #expect(geometry.notchSize == CGSize(width: NotchGeometry.virtualNotchWidth, height: 24))
     }
 
+    /// Everything with an outline stays inside the row on a Mac without a notch, and only there (spec D-79).
+    @Test(arguments: [24, 25, 30, 37] as [CGFloat], [true, false])
+    func notchlessMacsRowFitsItsMenuBar(bar: CGFloat, isPill: Bool) {
+        func make(_ isNotchlessMac: Bool) -> NotchGeometry {
+            NotchGeometry.make(
+                screenFrame: screen, safeAreaTop: 0, auxiliaryLeftWidth: nil, auxiliaryRightWidth: nil,
+                menuBarHeight: bar, isNotchlessMac: isNotchlessMac
+            )
+        }
+        let mac = make(true), other = make(false)
+        let row = bar - (isPill ? 2 * mac.pillGap : 0)
+        #expect(mac.ringDiameter(isPill: isPill) <= row - 2)
+        #expect(mac.capsuleHeight(isPill: isPill) + NotchIndicatorView.lineWidth <= row - 2)
+        #expect(mac.capsuleHeight(isPill: isPill) >= 18)
+        // Every other Mac keeps its sizes.
+        #expect(other.pillGap == 3 && other.capsuleHeight(isPill: isPill) == IndicatorLayout.capsuleHeight)
+        #expect(other.ringDiameter(isPill: isPill) == (isPill ? min(LevelRing.size, bar - 8) : LevelRing.size))
+    }
+
+    @Test func physicalNotchIsNeverANotchlessMac() {
+        let geometry = NotchGeometry.make(
+            screenFrame: screen, safeAreaTop: 32, auxiliaryLeftWidth: 663.5, auxiliaryRightWidth: 663.5,
+            menuBarHeight: 32, isNotchlessMac: true
+        )
+        #expect(!geometry.isNotchlessMac && geometry.ringDiameter(isPill: false) == LevelRing.size)
+    }
+
     @Test func expandedPanelIsTopCenteredAndWiderThanNotch() {
         let geometry = NotchGeometry.make(
             screenFrame: screen, safeAreaTop: 32,

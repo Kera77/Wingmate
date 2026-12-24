@@ -225,8 +225,10 @@ extension NotchIndicatorView {
     /// it opens to the right (spec PV-69).
     @ViewBuilder
     func batteryCapsule(_ item: IndicatorItem, device: BatteryDevice, unfolded: Bool) -> some View {
-        let ring = LevelRing(fraction: Double(device.level) / 100, color: BatteryFeatureView.red, label: "\(device.level)")
-            .frame(width: IndicatorLayout.batterySlotWidth, height: LevelRing.size)
+        let ring = LevelRing(
+            fraction: Double(device.level) / 100, color: BatteryFeatureView.red, label: "\(device.level)", diameter: levelRing
+        )
+            .frame(width: IndicatorLayout.batterySlotWidth, height: levelRing)
         if unfolded {
             unfoldedBattery(item, device: device, ring: ring)
         } else {

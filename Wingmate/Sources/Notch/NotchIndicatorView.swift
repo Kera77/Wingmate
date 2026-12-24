@@ -75,6 +75,9 @@ struct NotchIndicatorView: View {
 
     /// The usage ring's size: smaller in a pill, so it stays inside it (spec D-31).
     var ringDiameter: CGFloat = LevelRing.size
+    /// The outlined capsules' height and the round rings' size, smaller in a thin row (spec D-79).
+    var capsuleHeight = IndicatorLayout.capsuleHeight
+    var levelRing = LevelRing.size
     var endPadding = IndicatorLayout.padding
     var musicGap = IndicatorLayout.padding
     @Environment(\.displayScale) private var displayScale
@@ -161,7 +164,7 @@ struct NotchIndicatorView: View {
         } else if layout.baseLeftWidth > 0 {
             HStack(spacing: IndicatorLayout.badgeSpacing) {
                 if let slot = layout.musicSlot, let music, case .music(let glance) = items[slot] {
-                    MusicCoverCapsule(service: music, glance: glance)
+                    MusicCoverCapsule(service: music, glance: glance, height: capsuleHeight)
                         .frame(width: IndicatorLayout.ringSlotWidth)
                         .hoverLook(hoveredIndex, is: slot, grows: false)
                 }
@@ -267,7 +270,7 @@ struct NotchIndicatorView: View {
                     .foregroundStyle(UsageLevelStyle.color(level, normal: .white))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .frame(width: slot - 2, height: IndicatorLayout.capsuleHeight)
+                    .frame(width: slot - 2, height: capsuleHeight)
                     .background(ClockwiseCapsule().stroke(AIPillFrame.color, lineWidth: Self.lineWidth))
                     .overlay(
                         ClockwiseCapsule()
@@ -276,7 +279,7 @@ struct NotchIndicatorView: View {
                     )
                     .frame(width: slot, height: ringDiameter)
                     // Joined to the AI's capsule before it (spec CL-34).
-                    .background { if index > 0 { AIPillBridge.betweenUsages } }
+                    .background { if index > 0 { AIPillBridge(radius: capsuleHeight / 2).fill(AIPillFrame.color) } }
             }
         }
     }
@@ -286,7 +289,7 @@ struct NotchIndicatorView: View {
             .font(.notch(size: 11, weight: .semibold, design: .rounded))
             .monospacedDigit()
             .foregroundStyle(color)
-            .frame(width: IndicatorLayout.slotWidth, height: IndicatorLayout.capsuleHeight)
+            .frame(width: IndicatorLayout.slotWidth, height: capsuleHeight)
             .background(ClockwiseCapsule().stroke(Color.white.level(0.14), lineWidth: Self.lineWidth))
             .overlay(
                 ClockwiseCapsule()

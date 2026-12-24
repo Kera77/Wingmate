@@ -123,7 +123,7 @@ extension NotchView {
             let shift = collapsedOffset + capsule.shift
             SwipeDialView(modules: dialModules(toward: direction), aim: model.reveal.dialAim, notch: notch, middle: -shift)
                 .sharpOffset(x: shift)
-                .padding(.top, isPill ? Self.pillGap : 0)
+                .padding(.top, isPill ? geometry.pillGap : 0)
                 .transition(.opacity)
         }
     }

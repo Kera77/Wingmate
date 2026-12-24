@@ -44,6 +44,7 @@ extension NotchController {
 /// with a tick in it.
 struct CleanerGlanceView: View {
     let glance: CleanerService.NotchGlance
+    var diameter = LevelRing.size
 
     @State private var turning = false
     private static let lineWidth: CGFloat = 3
@@ -63,8 +64,8 @@ struct CleanerGlanceView: View {
                 .contentTransition(.symbolEffect(.replace))
         }
         .padding(Self.lineWidth / 2)
-        .frame(width: LevelRing.size, height: LevelRing.size)
-        .frame(width: IndicatorLayout.ringSlotWidth, height: LevelRing.size)
+        .frame(width: diameter, height: diameter)
+        .frame(width: IndicatorLayout.ringSlotWidth, height: diameter)
         .animation(Motion.quick, value: done)
         .onAppear { turning = !done }
         .onChange(of: done) { _, isDone in turning = !isDone }

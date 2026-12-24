@@ -266,7 +266,7 @@ extension NotchView {
 extension NotchController {
     /// A pill floats a little below the top edge: its zones reach that much further (spec D-7).
     var pillGap: CGFloat {
-        settings.externalStyle == .pill && !model.geometry.hasPhysicalNotch ? NotchView.pillGap : 0
+        settings.externalStyle == .pill && !model.geometry.hasPhysicalNotch ? model.geometry.pillGap : 0
     }
 
     func reachingDown(_ zone: CGRect) -> CGRect {

@@ -25,14 +25,16 @@ enum EditMenu {
         return main
     }
 
-    /// The Dev window: notched or external display (spec U-23).
+    /// The Dev window: notched, external or a notchless MacBook's display (spec U-23, U-36).
     private static func displayMenu() -> NSMenuItem {
         let window = DevNotchWindow.shared
         let toggle = item("External Display (No Notch)", #selector(DevNotchWindow.toggleExternal(_:)), "e", [.command, .option])
         toggle.target = window
-        toggle.state = window.isExternal ? .on : .off
+        let notchless = item("MacBook Without a Notch", #selector(DevNotchWindow.toggleNotchlessMac(_:)), "m", [.command, .option])
+        notchless.target = window
         let menu = NSMenu(title: "Display")
         menu.addItem(toggle)
+        menu.addItem(notchless)
         // A main menu item shows only with a title.
         let display = NSMenuItem(title: "Display", action: nil, keyEquivalent: "")
         display.submenu = menu

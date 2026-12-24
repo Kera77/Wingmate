@@ -61,7 +61,7 @@ extension NotchView {
         row.showsBadgeList = showsBadgeList && model.shownBadge != nil
         (row.folds, row.isBehindModules) = (sideFolds, model.pointedModule != nil)
         row.scale = geometry.indicatorScale
-        row.ringDiameter = Self.ringDiameter(isPill: isPill, notchHeight: geometry.notchSize.height)
+        row.fit(geometry, isPill: isPill)
         (row.endPadding, row.musicGap) = (model.endPadding(items: indicatorItems), model.roundEndGap)
         row.stopRecording = { screenshots.stopRecording() }
         row.recordingHovered = isRecordingHovered
@@ -81,11 +81,6 @@ extension NotchView {
         row.newTask = newTaskFromRow
         row.removeSession = { session in withAnimation(Self.quickAnimation) { notices.sessions.removeFromNotch(session) } }
         return row
-    }
-
-    /// Inside the pill's black, a point clear of its edges (spec D-31).
-    static func ringDiameter(isPill: Bool, notchHeight: CGFloat) -> CGFloat {
-        isPill ? min(LevelRing.size, notchHeight - 2 * pillGap - 2) : LevelRing.size
     }
 
     /// After the fold: a row reopening mid-fold would jump the closing drop-down (spec N-42).
@@ -190,5 +185,14 @@ extension NotchView {
         guard let tab else { return openQuickToggles() }
         ToolsSettings.shared.tab = tab
         openModule(.tools)
+    }
+}
+
+extension NotchIndicatorView {
+    /// Its rings and capsules stay inside the row (spec D-31, D-79).
+    mutating func fit(_ geometry: NotchGeometry, isPill: Bool) {
+        ringDiameter = geometry.ringDiameter(isPill: isPill)
+        capsuleHeight = geometry.capsuleHeight(isPill: isPill)
+        if geometry.isNotchlessMac { levelRing = ringDiameter }
     }
 }

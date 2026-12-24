@@ -68,7 +68,7 @@ numbers. A test checks this.
   it in the Hex field (for example #1E90FF), and Reset to Default goes back to the Mac's colour.
   A very light colour is dimmed in the glass, so the white text stays readable.
 - Displays without a notch get a notch-like panel at the top too (Settings › Appearance), joined to the
-  top edge or as a pill. With the Liquid glass design there, Glass pill gives the resting pill the open panel's
+  top edge or as a pill. On a MacBook without a notch, what stands beside it is a little smaller, to fit the thinner menu bar. With the Liquid glass design there, Glass pill gives the resting pill the open panel's
   glass with its soft rim instead of black. The resting pill looks raised a little off the menu bar, with the
   same soft rim as an open module and a faint shadow under it; turn Raised pill off for the flat pill.
   Modules in the pill (off by default, not with Wings) puts the top row's modules in the middle of the resting

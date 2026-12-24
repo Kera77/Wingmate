@@ -17,7 +17,7 @@ extension NotchIndicatorView {
         switch item {
         case .tools(let glance): toolsCapsule(glance, now: now)
         case .teams(let meeting, let since): TeamsMeetingSlot(meeting: meeting, since: since, now: now)
-        case .cleaner(let glance): CleanerGlanceView(glance: glance)
+        case .cleaner(let glance): CleanerGlanceView(glance: glance, diameter: levelRing)
         case .focus(let active): FocusSlot(active: active)
         case .watch(let glance): WatchSlot(glance: glance)
         default: EmptyView()
