@@ -1,6 +1,20 @@
 import Foundation
 
 extension WhatsNew {
+    /// The public 1.77.0 release (spec WN-4).
+    static let publicSections1770: [WhatsNewSection] = [
+        WhatsNewSection(title: "Tray", symbol: "tray", items: [
+            WhatsNewItem(symbol: "checkmark.circle", title: "Delete several files at once",
+                         text: "⌘-click files in the Tray (⇧-click for a range, ⌘A for all), then press ⌫ or use the bar below."),
+            WhatsNewItem(symbol: "trash", title: "Drag a file to delete it",
+                         text: "While you drag a file in the Tray, let go on the strip at the bottom to delete it."),
+            WhatsNewItem(symbol: "sidebar.right", title: "Convert and AirDrop in the large Tray",
+                         text: "Drag a file there and both show on the right, under each other."),
+            WhatsNewItem(symbol: "arrow.left.and.right", title: "Only one side opens",
+                         text: "Dragging a file out opens only the side it is over: Convert or AirDrop.")
+        ])
+    ]
+
     /// The public 1.76.0 release (spec WN-4).
     static let publicSections1760: [WhatsNewSection] = [
         WhatsNewSection(title: "AI", symbol: "sparkles", items: [

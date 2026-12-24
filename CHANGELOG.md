@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- Tray: pick several files (⌘-click, ⇧-click for a range, ⌘A) and delete them together with ⌫, the bar under the files or a right click, in the small and the large view. Tray files only leave the tray; files of a folder or Screenshots go to the Trash. A file in a folder's tab also has Move to Trash in its right-click menu. The module's tip and the help say so (FT-59).
+- Tray: while you drag a file, a delete strip like Convert and AirDrop shows under the module, in the small and the large view. Let go on it to take the file out of the Tray, or in a folder to move it to the Trash; a picked file takes the other picked ones with it (FT-61).
+
+### Changed
+
+- Tray: while a file is dragged out, only the side it is over opens wide (Convert or AirDrop); the other stays narrow (FT-60).
+- Tray: the strips open and close in one smooth motion, and their text shows only inside its box (FT-62). The edge around them is thinner (FT-63).
+
+### Fixed
+
+- Tray: the large view grew empty edges while a file was dragged out; now Convert and AirDrop are there, under each other on the right (FT-64). Its files were also laid out 40 points wider than their place.
+
 ## [1.76.0] - 2026-12-23
 
 Public release: always the newest Claude models, a Claude account choice in the AI module, and a help that knows every setting.

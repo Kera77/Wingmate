@@ -9,6 +9,8 @@ struct TrayFileCell: View {
     /// Clicked: the icon stays larger and the tile is wide enough for the whole name (spec FT-58).
     var isEnlarged = false
     var nameWidth: CGFloat = 90
+    /// Picked with others, to delete them together (spec FT-59).
+    var selection: TraySelection?
     /// One line with a small icon (list), or a tile.
     var isRow = false
     /// The large list's columns and the row's details; the space before the cell (spec FT-50, FT-53).
@@ -35,17 +37,29 @@ struct TrayFileCell: View {
             .background(
                 RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous)
                     // In the grid the hovered file is the chosen one (spec FT-8c): only its icon grows, no grey (spec FT-19).
-                    .fill(Color.white.level(isChosen && isRow ? 0.16 : 0))
+                    .fill(Color.white.level(isSelected || (isChosen && isRow) ? 0.16 : 0))
             )
+            .overlay(alignment: isRow ? .trailing : .topTrailing) {
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.notch(size: 13))
+                        .foregroundStyle(Theme.blue)
+                        .padding(4)
+                }
+            }
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
             .contentShape(Rectangle())
             // Dragged out as the file itself, into Finder, a browser or web mail (spec FT-12, FT-20).
             .overlay {
                 // The name field takes the clicks while it is edited.
                 if !isRenaming {
-                    TrayDragSource(url: url, move: move, moved: moved) { clicks in
-                        if clicks >= 2 {
+                    TrayDragSource(url: url, move: move, moved: moved) { clicks, keys in
+                        if let selection, !keys.isDisjoint(with: [.command, .shift]) {
+                            selection.click(url, range: keys.contains(.shift))
+                        } else if clicks >= 2 {
                             if let open { open() } else { NSWorkspace.shared.open(url) }
                         } else {
+                            selection?.clear(anchor: url)
                             choose()
                         }
                     }
@@ -62,6 +76,8 @@ struct TrayFileCell: View {
     }
 
     private var isDragging: Bool { TrayDragSides.shared.file != nil }
+
+    private var isSelected: Bool { selection?.urls.contains(url) == true }
 
     private var isRenaming: Bool { actions?.state == .renaming(url) }
 

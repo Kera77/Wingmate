@@ -35,7 +35,7 @@ extension NotchController {
     /// The pointer is on the visible notch: the open panel, or a drop-down, notice or
     /// notification of the closed one. Focus does not follow it to the windows below (spec F-19).
     func holdsPointer(_ point: CGPoint) -> Bool {
-        if model.isExpanded { return model.geometry.rect(for: model.openSize).contains(point) }
+        if model.isExpanded { return model.openRect.contains(point) }
         if hoverZone.contains(point) { return true }
         return !panel.ignoresMouseEvents && (model.hoveredIndicator != nil || model.hoveredBadge != nil || isOverNotice)
     }

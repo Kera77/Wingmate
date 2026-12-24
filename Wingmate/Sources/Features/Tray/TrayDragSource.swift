@@ -53,13 +53,13 @@ final class TrayDragOutSession: NSObject, NSDraggingSource {
     }
 }
 
-/// Over a tray cell: a drag starts the file promise; clicks go to `click` (1 or 2); right
+/// Over a tray cell: a drag starts the file promise; clicks go to `click` (1 or 2, with its modifier keys); right
 /// clicks fall through to the cell's context menu.
 struct TrayDragSource: NSViewRepresentable {
     let url: URL
     let move: Bool
     let moved: @MainActor () -> Void
-    let click: (Int) -> Void
+    let click: (Int, NSEvent.ModifierFlags) -> Void
 
     func makeNSView(context: Context) -> TrayDragSourceView {
         let view = TrayDragSourceView()
@@ -83,7 +83,7 @@ final class TrayDragSourceView: NSView {
     var url: URL?
     var move = false
     var moved: @MainActor () -> Void = {}
-    var click: (Int) -> Void = { _ in }
+    var click: (Int, NSEvent.ModifierFlags) -> Void = { _, _ in }
 
     private var downEvent: NSEvent?
 
@@ -117,6 +117,6 @@ final class TrayDragSourceView: NSView {
     override func mouseUp(with event: NSEvent) {
         guard downEvent != nil else { return }
         downEvent = nil
-        click(event.clickCount)
+        click(event.clickCount, event.modifierFlags)
     }
 }

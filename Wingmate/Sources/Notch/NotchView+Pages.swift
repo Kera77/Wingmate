@@ -104,11 +104,13 @@ extension NotchView {
     @ViewBuilder private var trayPage: some View {
         if model.isLarge {
             TrayBrowserView(
-                store: tray, edit: editScreenshot, collapse: { setTrayLarge(false) },
-                panelWidth: model.openSize.width - 2 * model.traySideWidth
+                store: tray, edit: editScreenshot, airDrop: sendWithAirDrop, collapse: { setTrayLarge(false) },
+                // Where the panel cannot grow enough, the column takes its room from the files.
+                panelWidth: model.openSize.width - TrayDragSides.shared.columnAdded
             )
+            .equatable()
         } else {
-            TrayFeatureView(store: tray, edit: editScreenshot, airDrop: sendWithAirDrop) { setTrayLarge(true) }
+            TrayFeatureView(store: tray, edit: editScreenshot, airDrop: sendWithAirDrop) { setTrayLarge(true) }.equatable()
         }
     }
 
@@ -268,6 +270,9 @@ extension NotchView {
 }
 
 extension NotchView {
+    /// Left and right of every module.
+    static var pageMargin: CGFloat { 20 }
+
     /// All features sit side by side and the row slides (spec S-5): switching to the next feature
     /// moves the current one out to the left while the new one comes in from the right, and
     /// the other way round.
@@ -279,6 +284,8 @@ extension NotchView {
         // While a swipe passes, the pages stay built around where it started (spec M-20).
         let center = model.liveCenter.flatMap { features.firstIndex(of: $0) } ?? index
         let pageWidth = model.openSize.width
+        // The hidden neighbours are not laid out again on every frame of a Tray strip's opening (spec FT-62).
+        let restWidth = pageWidth - model.traySides.left - model.traySides.right
         return HStack(spacing: 0) {
             // Keyed by the host: a merged module's tab is replaced in place, sliding (spec D-29).
             ForEach(Array(features.map { (settings.hostFeature(of: $0), $0) }.enumerated()), id: \.element.0) { position, entry in
@@ -288,8 +295,9 @@ extension NotchView {
                     page(for: feature)
                         .uiTestGroup("module." + feature.rawValue)
                         .environment(\.openCleaner, cleanerOpener)
-                        .padding(.horizontal, 20)
+                        .padding(.horizontal, Self.pageMargin)
                         .padding(.bottom, 12)
+                        .frame(width: feature == model.currentFeature ? pageWidth : restWidth)
                         .frame(width: pageWidth)
                         // A module taller than its room is cut here, the top row stays (spec N-26).
                         .frame(minHeight: 0, maxHeight: .infinity)

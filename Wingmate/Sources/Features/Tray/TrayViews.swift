@@ -55,12 +55,7 @@ struct TrayFeatureView: View {
     private var files: [URL] { store.shownFiles }
 
     var body: some View {
-        let side = TrayDragSides.shared.sideWidth
-        HStack(spacing: 0) {
-            if side > 0 { TrayDragSideView(side: .convert, store: store, airDrop: airDrop).frame(width: side) }
-            module
-            if side > 0 { TrayDragSideView(side: .airDrop, store: store, airDrop: airDrop).frame(width: side) }
-        }
+        TrayDragFrame(store: store, isLarge: false, airDrop: airDrop) { module }
     }
 
     private var module: some View {
@@ -79,12 +74,18 @@ struct TrayFeatureView: View {
                         TrayRenameCard(actions: store.fileActions, url: url, space: renameSpace)
                     }
                 }
+            if !store.selection.isEmpty { TraySelectionBar(store: store) }
             if store.fileActions.showsBar {
                 TrayFileActionsBar(actions: store.fileActions)
             }
         }
         .animation(.smooth(duration: 0.2), value: store.fileActions.state == .idle)
         .animation(Motion.spring, value: store.fileActions.renamingURL)
+        .animation(Motion.quick, value: store.selection.isEmpty)
+        .onChange(of: files, initial: true) { store.selection.show(files, isTray: store.shownTab == nil) }
+        .onChange(of: store.shownTab) { store.selection.show(files, isTray: store.shownTab == nil) }
+        .onChange(of: store.selectedFolder) { store.selection.clear() }
+        .onDisappear { store.selection.clear() }
         .padding(.horizontal, 16)
         .padding(.top, 6)
         .padding(.bottom, 10)
@@ -165,8 +166,8 @@ struct TrayFeatureView: View {
         let trayItem = selected == nil ? store.trayItemByURL[url] : nil
         // Out of the tray a file moves; out of an attached folder it is copied (spec FT-12b).
         return TrayFileCell(
-            url: url, isChosen: chosen == url, isEnlarged: enlarged == url, nameWidth: nameWidth, isRow: store.showsList,
-            move: trayItem != nil, actions: store.fileActions, renameSpace: renameSpace,
+            url: url, isChosen: chosen == url, isEnlarged: enlarged == url, nameWidth: nameWidth,
+            selection: store.selection, isRow: store.showsList, move: trayItem != nil, actions: store.fileActions, renameSpace: renameSpace,
             moved: { if let trayItem { store.remove(trayItem) } },
             // A double click opens a shot in the editor (spec SH-11).
             // A folder or a zip opens in the large view, never a Finder window (spec FT-44…FT-46).
@@ -184,42 +185,16 @@ struct TrayFeatureView: View {
             }
         )
         .contextMenu {
-            Self.fileMenu(url, store: store, edit: isScreenshots && ScreenshotFiles.isEditable(url) ? edit : nil,
-                          open: opener(url, inTray: trayItem != nil))
-            if let trayItem {
-                Button("Remove from Tray") { store.remove(trayItem) }
-            }
-        }
-    }
-
-    /// A file's right-click menu, in the small view and the browser (spec FT-5, FT-24…FT-27, FT-41).
-    /// A folder's or a zip's Open stays in the Tray (spec FT-44).
-    @ViewBuilder
-    static func fileMenu(_ url: URL, store: TrayStore, edit: ((URL) -> Void)?, open: (() -> Void)? = nil) -> some View {
-        if let edit {
-            Button("Edit") { edit(url) }
-        }
-        Button("Quick Look") { TrayQuickLook.shared.toggle(url) }
-        Button("Open") { if let open { open() } else { NSWorkspace.shared.open(url) } }
-        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-        Divider()
-        // spec FT-24, FT-25, FT-27
-        Button("Rename") { store.fileActions.startRenaming(url) }
-        let extensions = FileConversion.otherExtensions(for: url)
-        if !extensions.isEmpty {
-            Menu("Change Extension") {
-                ForEach(extensions, id: \.self) { ext in
-                    Button(".\(ext)") { store.fileActions.changeExtension(of: url, to: ext) }
-                }
-            }
-        }
-        let targets = FileConversion.targets(for: url)
-        if !targets.isEmpty {
-            Menu("Convert To") {
-                ForEach(targets, id: \.self) { target in
-                    Button(url.pathExtension.lowercased() == "gif" ? "\(target.title) (first frame)" : target.title) {
-                        store.fileActions.convert(url, to: target, store: store)
-                    }
+            if store.selection.urls.count > 1, store.selection.urls.contains(url) {
+                Button(store.selection.deleteTitle) { store.deleteSelected() }
+            } else {
+                Self.fileMenu(url, store: store, edit: isScreenshots && ScreenshotFiles.isEditable(url) ? edit : nil,
+                              open: opener(url, inTray: trayItem != nil))
+                Divider()
+                if let trayItem {
+                    Button("Remove from Tray") { store.remove(trayItem) }
+                } else {
+                    Button("Move to Trash") { store.moveToTrash([url]) }
                 }
             }
         }
@@ -306,4 +281,45 @@ extension TrayFeatureView {
             TrayBrowser.shared.go(to: folder)
         }
     }
+}
+
+extension TrayFeatureView {
+    /// A file's right-click menu, in the small view and the browser (spec FT-5, FT-24…FT-27, FT-41).
+    /// A folder's or a zip's Open stays in the Tray (spec FT-44).
+    @ViewBuilder
+    static func fileMenu(_ url: URL, store: TrayStore, edit: ((URL) -> Void)?, open: (() -> Void)? = nil) -> some View {
+        if let edit {
+            Button("Edit") { edit(url) }
+        }
+        Button("Quick Look") { TrayQuickLook.shared.toggle(url) }
+        Button("Open") { if let open { open() } else { NSWorkspace.shared.open(url) } }
+        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+        Divider()
+        // spec FT-24, FT-25, FT-27
+        Button("Rename") { store.fileActions.startRenaming(url) }
+        let extensions = FileConversion.otherExtensions(for: url)
+        if !extensions.isEmpty {
+            Menu("Change Extension") {
+                ForEach(extensions, id: \.self) { ext in
+                    Button(".\(ext)") { store.fileActions.changeExtension(of: url, to: ext) }
+                }
+            }
+        }
+        let targets = FileConversion.targets(for: url)
+        if !targets.isEmpty {
+            Menu("Convert To") {
+                ForEach(targets, id: \.self) { target in
+                    Button(url.pathExtension.lowercased() == "gif" ? "\(target.title) (first frame)" : target.title) {
+                        store.fileActions.convert(url, to: target, store: store)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Its closures always do the same, so the panel's own redraws (each frame of a side strip's
+/// opening) do not build the files again (spec FT-62).
+extension TrayFeatureView: @MainActor Equatable {
+    static func == (left: Self, right: Self) -> Bool { left.store === right.store }
 }

@@ -486,7 +486,10 @@ a site with a path only the pages under it.
 
 ### Tray
 Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into any
-app, a browser or web mail such as a Gmail attachment (dropped in a Finder folder on the same disk the file moves out of the tray, anywhere else it is copied), press Space for Quick Look on the file under the pointer, whose icon grows. In tiles, one click makes a file's tile wider, so its whole name fits; click again to put it back. The + adds a folder as its own tab; right-click a tab to
+app, a browser or web mail such as a Gmail attachment (dropped in a Finder folder on the same disk the file moves out of the tray, anywhere else it is copied), press Space for Quick Look on the file under the pointer, whose icon grows. In tiles, one click makes a file's tile wider, so its whole name fits; click again to put it back.
+To delete several files at once, ⌘-click each one (⇧-click picks everything in between, ⌘A all of them), then press ⌫,
+use the button in the bar under the files, or right-click one of them. In the Tray's own tab the files only leave the
+Tray and stay where they are on the Mac; in a folder's tab and in Screenshots they go to the Trash. Esc or a plain click ends the selection. The + adds a folder as its own tab; right-click a tab to
 change its colour. Downloads can land here too; how long files stay is in Settings › Tray. Right after
 a download the next opening of the notch shows the Tray first, with the file on top (turn it off under
 Smart opening).
@@ -511,11 +514,14 @@ going up, again for going down, a third time to go back to the usual order; drag
 title to make the column wider or narrower. The arrow left of a folder opens its contents beneath it,
 one step in, and closes them again. Files drag in and out as in the small Tray; right-click a file for the usual menu
 plus Move to Trash, or the empty space for New Folder. The large view can be resized from its corner.
+While you drag a file, a strip with a bin shows under the files, in the small and the large Tray, and opens when the file is over it: let go on it to delete
+the file. In the Tray's own tab it only leaves the Tray, elsewhere it goes to the Trash; if the file is one of several
+picked, all of them go. Dragging across the strip without letting go does nothing.
 While you drag a file out of the Tray, the open notch grows a little on both sides: Convert on the
-left, AirDrop on the right. Drag onto either and both open wider: let go on AirDrop to send the file
-with AirDrop, or on one of the formats listed on the left to convert it to that format. No green + shows there.
-The sides open under the top row, which keeps its width and place. The notch takes its new size at once,
-so it keeps its see-through look, and the sides' content slides out and opens softly.
+left, AirDrop on the right. Drag onto one and only that side opens wider: let go on AirDrop to send the file
+with AirDrop, or on one of the formats listed on Convert to convert it to that format. No green + shows there.
+In the large Tray both are on the right, Convert over AirDrop.
+The sides open smoothly under the top row, which keeps its width and place.
 Files you drag over do not light up; that happens only on a plain hover.
 Right-click a file › Rename lifts the file to the middle, the others blurred behind it, with its whole
 name below; only the name is selected, as in Finder, so typing keeps the extension (select the

@@ -283,6 +283,12 @@ extension NotchController {
 // MARK: - Keyboard in the notch (spec N-15)
 
 extension NotchController {
+    /// The Tray itself is on show, nothing over it (spec FT-59).
+    private var takesTrayKeys: Bool {
+        model.currentFeature == .tray && !model.isPreview && !model.isShowingSettings && !model.isShowingToggles
+            && !model.isShowingOverlayPage && !model.isShowingNotifications
+    }
+
     /// Esc closes, ⌘1–9 picks a module, ← → step through them (not while typing in a field).
     func handleKey(_ event: NSEvent) -> Bool {
         if model.showsTour { return handleTourKey(event) }
@@ -292,6 +298,7 @@ extension NotchController {
         if panel.firstResponder is NotchTerminalView { return false }
         let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
         let isTyping = panel.firstResponder is NSText
+        if takesTrayKeys, !isTyping, tray.handleKey(event) { return true }
         switch Int(event.keyCode) {
         case kVK_Escape where !model.isShowingOverlayPage:
             collapse()

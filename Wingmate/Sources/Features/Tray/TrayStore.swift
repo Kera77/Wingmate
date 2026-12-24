@@ -29,6 +29,8 @@ final class TrayStore {
     }
     /// The picked tab's files, read off the main thread and only when something changed (spec FT-16).
     private(set) var shownFiles: [URL] = []
+    /// The tab `shownFiles` belong to: a slow folder shows the previous tab's until it is read (spec FT-59).
+    private(set) var shownTab: UUID?
     /// The tray item behind each shown file of the tray tab.
     private(set) var trayItemByURL: [URL: TrayItem] = [:]
     /// Each item's place, resolved from its bookmark once (spec FT-16).
@@ -107,6 +109,8 @@ final class TrayStore {
     let folder: URL
     /// Rename, Change Extension and Convert To (spec FT-24…FT-27).
     let fileActions = TrayFileActions()
+    /// The files picked to delete together (spec FT-59).
+    let selection = TraySelection()
 
     init(defaults: UserDefaults = .standard, folder: URL? = nil) {
         self.defaults = defaults
@@ -163,8 +167,11 @@ final class TrayStore {
         add([url], download: true)
     }
 
-    func remove(_ item: TrayItem) {
-        items.removeAll { $0.id == item.id }
+    func remove(_ item: TrayItem) { remove([item]) }
+
+    func remove(_ removed: [TrayItem]) {
+        let ids = Set(removed.map(\.id))
+        items.removeAll { ids.contains($0.id) }
         persist()
     }
 
@@ -351,6 +358,7 @@ extension TrayStore {
             let files = trayFiles
             trayItemByURL = Dictionary(files.map { ($0.url, $0.item) }, uniquingKeysWith: { first, _ in first })
             shownFiles = files.map(\.url)
+            shownTab = nil
             return
         }
         trayItemByURL = [:]
@@ -363,6 +371,7 @@ extension TrayStore {
             }.value
             guard !Task.isCancelled, let self, self.selectedFolder == tab else { return }
             if self.shownFiles != found { self.shownFiles = found }
+            if self.shownTab != tab { self.shownTab = tab }
         }
     }
 }

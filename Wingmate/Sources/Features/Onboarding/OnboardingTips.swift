@@ -139,12 +139,13 @@ enum OnboardingTips {
             + "⌥⇧V opens this list from any app.",
         "tray.tray": "Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into "
             + "any app (⌥ moves), press Space for Quick Look, click a tile to see its whole name. "
-            + "While you drag one, Convert opens on the left and AirDrop on the right. "
+            + "While you drag one, Convert is on the left, AirDrop on the right and a bin at the bottom. "
+            + "⌘-click several and press ⌫ to remove them together. "
             + "Right-click a file to rename it, change its extension or convert it. "
             + "The + adds a folder as its own tab; the enlarge button at the right browses any folder.",
         "tray.screenshots": "Your latest screenshots; open one to mark it up in the editor (Redact blurs e-mails and "
             + "numbers), or drag it into any app. The Text, QR Code, Color and Watch modes copy or watch what is on screen.",
-        "tray.folder": "A folder you added with +, always up to date. Drag files in and out, press Space for Quick Look; "
-            + "right-click the tab to change its colour."
+        "tray.folder": "A folder you added with +, always up to date. Drag files in and out, press Space for Quick Look, "
+            + "⌘-click several and press ⌫ to move them to the Trash; right-click the tab to change its colour."
     ]
 }

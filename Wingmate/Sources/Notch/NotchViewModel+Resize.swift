@@ -101,7 +101,11 @@ extension NotchViewModel {
         size.width = geometry.sharp(size.width)
         size.height = size.height.rounded()
         // A tray file dragged out: Convert and AirDrop beside the module (spec FT-29).
-        size.width = min(size.width + 2 * traySideWidth, geometry.windowSize.width)
+        size.width += traySides.left + traySides.right
+        // The delete strip under it (spec FT-61).
+        if isExpanded, !isPreview {
+            size.height = max(size.height, min(size.height + TrayDragSides.shared.added(by: .delete), geometry.windowSize.height))
+        }
         return isClipboardInline ? CGSize(width: size.width, height: size.height + Self.inlinePickerHeight) : size
     }
 
@@ -182,12 +186,15 @@ extension NotchViewModel {
 // MARK: - Tray side strips (spec FT-29, FT-34)
 
 extension NotchViewModel {
-    var traySideWidth: CGFloat { isExpanded && !isPreview ? TrayDragSides.shared.sideWidth : 0 }
-
-    /// How far each Tray side strip reaches beside the top row, which keeps its width (spec FT-34).
-    var traySideInset: CGFloat {
-        guard traySideWidth > 0 else { return 0 }
-        return max((openSize.width - geometry.sharp(fitted(resizeBase).width)) / 2, 0)
+    /// What the Tray's side strips add on each side while a file is dragged out; only the one under
+    /// the file is wide (spec FT-60). The top row keeps its width and place (spec FT-34).
+    /// The large Tray has both in one column on the right (spec FT-64).
+    var traySides: WingsSides {
+        let strips = TrayDragSides.shared
+        guard isExpanded, !isPreview, strips.file != nil else { return WingsSides(left: 0, right: 0) }
+        let room = max((geometry.windowSize.width - geometry.sharp(fitted(resizeBase).width)) / 2, 0)
+        if isLarge { return WingsSides(left: 0, right: min(strips.columnAdded, room)) }
+        return WingsSides(left: min(strips.added(by: .convert), room), right: min(strips.added(by: .airDrop), room))
     }
 }
 

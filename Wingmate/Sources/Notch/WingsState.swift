@@ -74,9 +74,10 @@ extension NotchViewModel {
         geometry.wingsSides(left: wingsLasting.peekNeeds.left, right: wingsLasting.peekNeeds.right)
     }
 
-    /// How far the open panel's middle moves from the notch's: only the Wings are asymmetric.
+    /// How far the open panel's middle moves from the notch's: the Wings are asymmetric, and
+    /// the panel while one Tray side strip is open (spec FT-60).
     var openOffset: CGFloat {
-        isExpanded && isPreview && !isShowingDropZone ? wingsSides.offset : 0
+        isExpanded && isPreview && !isShowingDropZone ? wingsSides.offset : traySides.offset
     }
 
     /// The open panel on the display, the Wings' asymmetry included.

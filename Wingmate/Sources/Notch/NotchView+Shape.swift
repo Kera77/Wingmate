@@ -133,7 +133,7 @@ extension NotchView {
     /// The panel's outline; while a tray file is dragged out, the top row keeps its width (spec FT-34).
     var shape: NotchPanelShape {
         NotchPanelShape(
-            base: baseShape, sideInset: model.traySideInset,
+            base: baseShape, sides: model.traySides,
             topRow: design == .split ? splitRow : geometry.menuBarHeight, radius: cornerRadius
         )
     }
@@ -204,7 +204,8 @@ extension NotchView {
     @ViewBuilder var notchBandReporter: some View {
         if layer == .content, MenuBarTintService.shared.style.isFollowingNotch {
             Color.clear.modifier(NotchBandReporter(
-                offset: collapsedOffset + capsule.shift, width: capsule.width - 2 * model.traySideInset, screen: geometry.screenFrame
+                offset: collapsedOffset + capsule.shift - model.traySides.offset,
+                width: capsule.width - model.traySides.left - model.traySides.right, screen: geometry.screenFrame
             ))
         }
     }
@@ -220,7 +221,8 @@ extension NotchView {
 /// without them and the strips hang beside it from under the row, with round outer corners (spec FT-34).
 struct NotchPanelShape: Shape {
     var base: UnevenRoundedRectangle
-    var sideInset: CGFloat = 0
+    /// How far the body reaches beside the top row (spec FT-34, FT-60).
+    var sides = WingsSides(left: 0, right: 0)
     var topRow: CGFloat = 0
     var radius: CGFloat = 0
 
@@ -231,8 +233,9 @@ struct NotchPanelShape: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        guard sideInset > 0, rect.width > 2 * sideInset, rect.height > topRow + radius else { return base.path(in: rect) }
-        let row = CGRect(x: rect.minX + sideInset, y: rect.minY, width: rect.width - 2 * sideInset, height: topRow + radius)
+        let added = sides.left + sides.right
+        guard added > 0, rect.width > added, rect.height > topRow + radius else { return base.path(in: rect) }
+        let row = CGRect(x: rect.minX + sides.left, y: rect.minY, width: rect.width - added, height: topRow + radius)
         let body = CGRect(x: rect.minX, y: rect.minY + topRow, width: rect.width, height: rect.height - topRow)
         let top = UnevenRoundedRectangle(
             topLeadingRadius: base.cornerRadii.topLeading, topTrailingRadius: base.cornerRadii.topTrailing, style: .continuous

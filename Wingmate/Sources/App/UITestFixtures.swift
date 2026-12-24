@@ -34,7 +34,15 @@ enum UITestFixtures {
         ])
     }
 
-    /// The tests' commands: `account`, `ask`, `spencer`, `download`, `open:<FeatureID>` (WingmateUITestCase.send).
+    private static func addTrayFiles(to tray: TrayStore) {
+        tray.add(["One", "Two", "Three"].map { name in
+            let url = FileManager.default.temporaryDirectory.appending(path: "Wingmate UITest \(name).txt")
+            try? Data(name.utf8).write(to: url)
+            return url
+        })
+    }
+
+    /// The tests' commands: `account`, `ask`, `spencer`, `download`, `trayFiles`, `open:<FeatureID>` (WingmateUITestCase.send).
     static let commandName = Notification.Name("com.peterkereki.Wingmate.uitest.command")
 
     static func handle(_ command: String, services: AppServices, manager: NotchManager?) {
@@ -44,6 +52,8 @@ enum UITestFixtures {
         case "ask": services.notices.showQuestion(askNotice())
         case "spencer": services.notices.show(spencerNotice())
         case "download": services.notices.showDownload(FileManager.default.temporaryDirectory.appending(path: "Wingmate UITest.zip"))
+        // Three files to pick together in the Tray (spec FT-59).
+        case "trayFiles": addTrayFiles(to: services.tray)
         default:
             guard command.hasPrefix("open:"), let feature = FeatureID(rawValue: String(command.dropFirst(5))) else { return }
             manager?.open(feature, pinned: true)

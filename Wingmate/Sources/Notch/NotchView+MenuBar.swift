@@ -5,7 +5,7 @@ import SwiftUI
 extension NotchView {
     var sideWidth: CGFloat {
         // The Tray's side strips leave the top row as it was (spec FT-34).
-        (model.openSize.width - geometry.notchSize.width) / 2 - model.traySideInset
+        (model.openSize.width - model.traySides.left - model.traySides.right - geometry.notchSize.width) / 2
     }
 
     /// The top row's sides keep the normal panel's width beside the notch, however large the
@@ -64,6 +64,9 @@ extension NotchView {
             Spacer(minLength: 0)
         }
         .frame(height: geometry.menuBarHeight)
+        // One side strip open: the row stays around the notch (spec FT-60).
+        // Not rounded: half a point here makes up for the panel's own while it grows.
+        .offset(x: -model.traySides.offset)
     }
 }
 

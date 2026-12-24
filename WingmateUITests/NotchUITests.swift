@@ -85,6 +85,39 @@ final class NotchUITests: WingmateUITestCase {
         wait(for: [expectation(for: asking, evaluatedWith: button)], timeout: 2)
     }
 
+    /// ⌘A picks every file, the bar's button takes them out of the Tray (spec FT-59).
+    func testTraySelectionIsRemovedTogether() {
+        launch()
+        send("open:tray")
+        send("trayFiles")
+        let name = app.staticTexts.matching(
+            NSPredicate(format: "value BEGINSWITH %@ OR label BEGINSWITH %@", "Wingmate UITest One", "Wingmate UITest One")
+        ).firstMatch
+        expect(name, "the files are not in the Tray")
+        name.hover()
+        app.typeKey("a", modifierFlags: .command)
+        let button = element("tray.deleteSelected")
+        expect(button, "no bar for the picked files")
+        button.click()
+        XCTAssertTrue(waitGone(name), "the picked files stayed in the Tray")
+    }
+
+    /// A file let go on the strip under the module leaves the Tray (spec FT-61).
+    func testDraggingToTheBottomRemovesTheFile() {
+        launch()
+        send("open:tray")
+        send("trayFiles")
+        let name = app.staticTexts.matching(
+            NSPredicate(format: "value BEGINSWITH %@ OR label BEGINSWITH %@", "Wingmate UITest One", "Wingmate UITest One")
+        ).firstMatch
+        expect(name, "the files are not in the Tray")
+        // The strip opens below the panel's edge once the drag runs.
+        let bottom = panel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1)).withOffset(CGVector(dx: 0, dy: 20))
+        name.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.2, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertTrue(waitGone(name), "the dragged file stayed in the Tray")
+    }
+
     /// The top row's modules stand in the pill, and a click there opens one (spec D-71, D-72).
     func testPillShowsTheModules() {
         launch(["-WingmateDevExternal", "YES", "-externalStyle", "pill", "-pillModules", "YES"])

@@ -300,10 +300,4 @@ final class TrayBrowser {
         reload()
         actions.startRenaming(folder)
     }
-
-    func moveToTrash(_ url: URL) {
-        NSWorkspace.shared.recycle([url]) { [weak self] _, _ in
-            Task { @MainActor in self?.reload() }
-        }
-    }
 }
