@@ -38,23 +38,26 @@ final class TrayQuickLook: NSObject, QLPreviewPanelDataSource {
         shownChanged(shown)
     }
 
-    func toggle(_ url: URL) {
+    func toggle(_ url: URL) { toggle([url]) }
+
+    /// Several picked files: the arrows step through them, from `first` (spec FT-68).
+    func toggle(_ shown: [URL], first: URL? = nil) {
         guard let panel = QLPreviewPanel.shared() else { return }
-        if panel.isVisible, urls == [url] {
+        if panel.isVisible, urls == shown {
             panel.orderOut(nil)
             return
         }
-        urls = [url]
+        urls = shown
         panel.dataSource = self
         panel.reloadData()
-        panel.currentPreviewItemIndex = 0
+        panel.currentPreviewItemIndex = first.flatMap(shown.firstIndex(of:)) ?? 0
         panel.makeKeyAndOrderFront(nil)
         follow()
     }
 
-    /// While the preview is open, the file under the mouse takes its place (spec FT-8c).
+    /// While one file's preview is open, the file under the mouse takes its place (spec FT-8c, FT-68).
     func follow(_ url: URL) {
-        guard isShown, urls != [url], QLPreviewPanel.sharedPreviewPanelExists(),
+        guard isShown, urls.count < 2, urls != [url], QLPreviewPanel.sharedPreviewPanelExists(),
               let panel = QLPreviewPanel.shared(), panel.isVisible
         else { return }
         urls = [url]

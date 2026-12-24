@@ -15,7 +15,6 @@ struct TrayFeatureView: View {
 
     /// The file Space shows in Quick Look (spec FT-8).
     @State private var chosen: URL?
-    @State private var enlarged: URL?
     @FocusState private var isFocused: Bool
 
     /// The folder dots; new colours go at the end so stored indices keep their colour (spec FT-4b).
@@ -164,17 +163,16 @@ struct TrayFeatureView: View {
 
     private func cell(_ url: URL, nameWidth: CGFloat = 90) -> some View {
         let trayItem = selected == nil ? store.trayItemByURL[url] : nil
-        // Out of the tray a file moves; out of an attached folder it is copied (spec FT-12b).
         return TrayFileCell(
-            url: url, isChosen: chosen == url, isEnlarged: enlarged == url, nameWidth: nameWidth,
-            selection: store.selection, isRow: store.showsList, move: trayItem != nil, actions: store.fileActions, renameSpace: renameSpace,
-            moved: { if let trayItem { store.remove(trayItem) } },
+            url: url, isChosen: chosen == url, isEnlarged: store.selection.enlarged == url, nameWidth: nameWidth,
+            selection: store.selection, isRow: store.showsList, actions: store.fileActions, renameSpace: renameSpace,
+            drag: { store.drag(from: url) }, openPicked: { store.open(store.selection.ordered) },
             // A double click opens a shot in the editor (spec SH-11).
             // A folder or a zip opens in the large view, never a Finder window (spec FT-44…FT-46).
             open: isScreenshots && ScreenshotFiles.isEditable(url) ? { edit(url) } : opener(url, inTray: trayItem != nil),
             choose: {
                 chosen = url
-                withAnimation(Motion.quick) { enlarged = enlarged == url ? nil : url }
+                withAnimation(Motion.quick) { store.selection.enlarge(url) }
                 isFocused = true
             },
             // The file under the mouse is the one Space shows, no click needed (spec FT-8c).
@@ -186,13 +184,13 @@ struct TrayFeatureView: View {
         )
         .contextMenu {
             if store.selection.urls.count > 1, store.selection.urls.contains(url) {
-                Button(store.selection.deleteTitle) { store.deleteSelected() }
+                TrayPickedMenu(store: store)
             } else {
                 Self.fileMenu(url, store: store, edit: isScreenshots && ScreenshotFiles.isEditable(url) ? edit : nil,
                               open: opener(url, inTray: trayItem != nil))
                 Divider()
                 if let trayItem {
-                    Button("Remove from Tray") { store.remove(trayItem) }
+                    Button("Remove from Tray") { store.takeOut([trayItem]) }
                 } else {
                     Button("Move to Trash") { store.moveToTrash([url]) }
                 }
@@ -228,7 +226,7 @@ struct TrayFeatureView: View {
                         ForEach(files, id: \.self) { cell($0) }
                     }
                 } else {
-                    let tiles = TrayTiles(in: gridWidth, files: files, wide: enlarged)
+                    let tiles = TrayTiles(in: gridWidth, files: files, wide: store.selection.enlarged)
                     LazyVGrid(columns: tiles.columns, spacing: 10) {
                         ForEach(Array(files.enumerated()), id: \.element) { index, url in
                             cell(url, nameWidth: tiles.nameWidth(at: index)).trayTile(tiles, at: index)
@@ -249,7 +247,7 @@ struct TrayFeatureView: View {
         .focused($isFocused)
         .onKeyPress(.space) {
             guard let chosen else { return .ignored }
-            TrayQuickLook.shared.toggle(chosen)
+            store.preview(chosen)
             return .handled
         }
         .onDisappear { TrayQuickLook.shared.close() }
@@ -293,7 +291,10 @@ extension TrayFeatureView {
         }
         Button("Quick Look") { TrayQuickLook.shared.toggle(url) }
         Button("Open") { if let open { open() } else { NSWorkspace.shared.open(url) } }
+        TrayOpenWithMenu(urls: [url])
         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+        Divider()
+        TrayCopyMenu(urls: [url], store: store)
         Divider()
         // spec FT-24, FT-25, FT-27
         Button("Rename") { store.fileActions.startRenaming(url) }
@@ -310,7 +311,7 @@ extension TrayFeatureView {
             Menu("Convert To") {
                 ForEach(targets, id: \.self) { target in
                     Button(url.pathExtension.lowercased() == "gif" ? "\(target.title) (first frame)" : target.title) {
-                        store.fileActions.convert(url, to: target, store: store)
+                        store.fileActions.convert([url], to: target, store: store)
                     }
                 }
             }

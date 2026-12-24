@@ -1,6 +1,20 @@
 import Foundation
 
 extension WhatsNew {
+    /// The public 1.78.0 release (spec WN-4).
+    static let publicSections1780: [WhatsNewSection] = [
+        WhatsNewSection(title: "Tray", symbol: "tray", items: [
+            WhatsNewItem(symbol: "macwindow.on.rectangle", title: "Open several files at once",
+                         text: "⌘-click the files, then double-click any of them: they all open."),
+            WhatsNewItem(symbol: "square.stack.3d.up", title: "Drag and preview them together",
+                         text: "Dragging one picked file takes them all; Space shows them all, step with the arrows."),
+            WhatsNewItem(symbol: "doc.on.clipboard", title: "Copy, paste and undo",
+                         text: "⌘C and ⌘V copy files to and from the Finder, ⌘⌫ deletes them and ⌘Z brings them back."),
+            WhatsNewItem(symbol: "contextualmenu.and.cursorarrow", title: "More on a right click",
+                         text: "Open With, Copy Path, Duplicate, Compress and Share, and New Folder with Selection in the large Tray.")
+        ])
+    ]
+
     /// The public 1.77.0 release (spec WN-4).
     static let publicSections1770: [WhatsNewSection] = [
         WhatsNewSection(title: "Tray", symbol: "tray", items: [

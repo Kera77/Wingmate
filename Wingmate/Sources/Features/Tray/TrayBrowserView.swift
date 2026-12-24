@@ -17,7 +17,6 @@ struct TrayBrowserView: View {
 
     @Bindable private var browser = TrayBrowser.shared
     @State private var chosen: URL?
-    @State private var enlarged: URL?
     @FocusState private var isFocused: Bool
     @Namespace private var renameSpace
 
@@ -90,7 +89,7 @@ struct TrayBrowserView: View {
                 if browser.showsList {
                     LazyVStack(alignment: .leading, spacing: 0) { ForEach(browser.rows, id: \.url) { row($0) } }
                 } else {
-                    let tiles = TrayTiles(in: gridWidth, files: files, wide: enlarged)
+                    let tiles = TrayTiles(in: gridWidth, files: files, wide: store.selection.enlarged)
                     LazyVGrid(columns: tiles.columns, spacing: 10) {
                         ForEach(Array(files.enumerated()), id: \.element) { index, url in
                             cell(url, nameWidth: tiles.nameWidth(at: index)).trayTile(tiles, at: index)
@@ -106,7 +105,7 @@ struct TrayBrowserView: View {
         .focused($isFocused)
         .onKeyPress(.space) {
             guard let chosen else { return .ignored }
-            TrayQuickLook.shared.toggle(chosen)
+            store.preview(chosen)
             return .handled
         }
         .onDisappear { TrayQuickLook.shared.close() }
@@ -164,15 +163,15 @@ struct TrayBrowserView: View {
         let opener = TrayUnzip.opener(for: url, store: store, inTray: trayItem != nil) { browser.go(to: $0) }
         let editable = ScreenshotFiles.isEditable(url) && url.deletingLastPathComponent() == ScreenshotFiles.folder
         return TrayFileCell(
-            url: url, isChosen: chosen == url, isEnlarged: enlarged == url, nameWidth: nameWidth,
+            url: url, isChosen: chosen == url, isEnlarged: store.selection.enlarged == url, nameWidth: nameWidth,
             selection: store.selection, isRow: browser.showsList, columns: details == nil ? nil : columns,
-            details: details, lead: lead, move: trayItem != nil,
+            details: details, lead: lead,
             actions: store.fileActions, renameSpace: renameSpace,
-            moved: { if let trayItem { store.remove(trayItem) } },
+            drag: { store.drag(from: url) }, openPicked: { store.open(store.selection.ordered) },
             open: editable ? { edit(url) } : opener,
             choose: {
                 chosen = url
-                withAnimation(Motion.quick) { enlarged = enlarged == url ? nil : url }
+                withAnimation(Motion.quick) { store.selection.enlarge(url) }
                 isFocused = true
             },
             hovered: {
@@ -183,7 +182,7 @@ struct TrayBrowserView: View {
         )
         .contextMenu {
             if store.selection.urls.count > 1, store.selection.urls.contains(url) {
-                Button(store.selection.deleteTitle) { store.deleteSelected() }
+                TrayPickedMenu(store: store)
             } else {
                 TrayFeatureView.fileMenu(url, store: store, edit: editable ? edit : nil, open: opener)
                 if TrayUnzip.isFolder(url) {
@@ -193,7 +192,7 @@ struct TrayBrowserView: View {
                 }
                 Divider()
                 if let trayItem {
-                    Button("Remove from Tray") { store.remove(trayItem) }
+                    Button("Remove from Tray") { store.takeOut([trayItem]) }
                 } else {
                     Button("Move to Trash") { store.moveToTrash([url]) }
                 }

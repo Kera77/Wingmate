@@ -11,8 +11,9 @@ final class TrayDragSides {
 
     enum Side: CaseIterable { case convert, airDrop, delete }
 
-    /// The tray file being dragged; nil when no drag runs.
-    private(set) var file: URL?
+    /// The tray files being dragged; none when no drag runs.
+    private(set) var files: [URL] = []
+    var file: URL? { files.first }
     private(set) var hovered: Side?
     /// The format tile under the pointer on the Convert side.
     var targetedFormat: FileConversion.Target?
@@ -22,7 +23,7 @@ final class TrayDragSides {
     /// The delete strip's height with the file over it.
     static let tall: CGFloat = 84
 
-    /// The formats the dragged file converts to.
+    /// The formats every dragged file converts to.
     private(set) var formats: [FileConversion.Target] = []
     /// What each strip adds to the panel now. The glass, the box and its label all follow this one
     /// number, so they move together (spec FT-62).
@@ -68,11 +69,12 @@ final class TrayDragSides {
         return hovered != side ? Self.narrow : side == .delete ? Self.tall : Self.wide
     }
 
-    func began(_ url: URL) {
+    func began(_ urls: [URL]) {
         isClosing = false
         hovered = nil
-        formats = FileConversion.targets(for: url)
-        file = url
+        let common = urls.dropFirst().map { FileConversion.targets(for: $0) }
+        formats = (urls.first.map { FileConversion.targets(for: $0) } ?? []).filter { format in common.allSatisfy { $0.contains(format) } }
+        files = urls
         move()
     }
 
@@ -117,7 +119,7 @@ final class TrayDragSides {
             ticker = nil
             guard isClosing else { return }
             isClosing = false
-            file = nil
+            files = []
             hovered = nil
             targetedFormat = nil
         }
@@ -321,15 +323,16 @@ struct TrayDragSideView: View {
     }
 
     private func perform(_ format: FileConversion.Target?) {
-        guard let file = sides.file else { return }
+        let files = sides.files
+        guard let file = files.first else { return }
         // After the drop has finished: acting inside it left the system's drag hanging (spec FT-3b).
         DispatchQueue.main.async {
             if side == .airDrop {
-                airDrop([file])
+                airDrop(files)
             } else if side == .delete {
                 store.delete(dragging: file)
             } else if let format {
-                store.fileActions.convert(file, to: format, store: store)
+                store.fileActions.convert(files, to: format, store: store)
             }
         }
     }

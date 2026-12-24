@@ -9,21 +9,22 @@ struct TrayFileCell: View {
     /// Clicked: the icon stays larger and the tile is wide enough for the whole name (spec FT-58).
     var isEnlarged = false
     var nameWidth: CGFloat = 90
-    /// Picked with others, to delete them together (spec FT-59).
-    var selection: TraySelection?
+    /// Picked with others, to delete or open them together (spec FT-59, FT-65).
+    let selection: TraySelection
     /// One line with a small icon (list), or a tile.
     var isRow = false
     /// The large list's columns and the row's details; the space before the cell (spec FT-50, FT-53).
     var columns: TrayColumns?
     var details: TrayBrowserEntry?
     var lead: CGFloat = 0
-    /// Dragged out, the file moves (a tray file) or is copied (an attached folder's).
-    var move = false
     /// Renaming in place under the icon (spec FT-27).
     var actions: TrayFileActions?
     /// Where the icon rises from while renaming (spec FT-30).
     var renameSpace: Namespace.ID?
-    var moved: @MainActor () -> Void = {}
+    /// What dragging it out takes along (spec FT-66).
+    let drag: () -> TrayDrag
+    /// A double click on one of several picked files (spec FT-65).
+    var openPicked: () -> Void = {}
     /// What a double click does instead of opening the file.
     var open: (() -> Void)?
     var choose: () -> Void = {}
@@ -37,7 +38,7 @@ struct TrayFileCell: View {
             .background(
                 RoundedRectangle(cornerRadius: AppleStyle.corner(8), style: .continuous)
                     // In the grid the hovered file is the chosen one (spec FT-8c): only its icon grows, no grey (spec FT-19).
-                    .fill(Color.white.level(isSelected || (isChosen && isRow) ? 0.16 : 0))
+                    .fill(Color.white.level(isRow && isEnlarged ? 0.26 : isSelected || (isChosen && isRow) ? 0.16 : 0))
             )
             .overlay(alignment: isRow ? .trailing : .topTrailing) {
                 if isSelected {
@@ -53,14 +54,12 @@ struct TrayFileCell: View {
             .overlay {
                 // The name field takes the clicks while it is edited.
                 if !isRenaming {
-                    TrayDragSource(url: url, move: move, moved: moved) { clicks, keys in
-                        if let selection, !keys.isDisjoint(with: [.command, .shift]) {
-                            selection.click(url, range: keys.contains(.shift))
-                        } else if clicks >= 2 {
-                            if let open { open() } else { NSWorkspace.shared.open(url) }
-                        } else {
-                            selection?.clear(anchor: url)
-                            choose()
+                    TrayDragSource(drag: drag) { clicks, keys in
+                        switch selection.click(url, count: clicks, keys: keys) {
+                        case .opensPicked: openPicked()
+                        case .picking: break
+                        case .plain where clicks == 1: choose()
+                        case .plain: if let open { open() } else { NSWorkspace.shared.open(url) }
                         }
                     }
                 }
@@ -70,14 +69,17 @@ struct TrayFileCell: View {
                 // While a file is dragged nothing it passes over lights up (spec FT-32).
                 let hovering = hovering && !isDragging && NSEvent.pressedMouseButtons == 0
                 withAnimation(Self.pop) { isHovering = hovering }
-                if hovering { hovered() }
+                if hovering {
+                    selection.pointed = url
+                    hovered()
+                }
             }
             .zIndex(isHovering ? 1 : 0)
     }
 
     private var isDragging: Bool { TrayDragSides.shared.file != nil }
 
-    private var isSelected: Bool { selection?.urls.contains(url) == true }
+    private var isSelected: Bool { selection.urls.contains(url) }
 
     private var isRenaming: Bool { actions?.state == .renaming(url) }
 
@@ -131,8 +133,9 @@ struct TrayFileCell: View {
             VStack(spacing: 4) {
                 // The icon grows and lifts a little under the mouse, without a frame (spec FT-18).
                 iconView(side: 44)
-                    .scaleEffect(isHovering || isEnlarged ? 1.16 : 1)
-                    .offset(y: isHovering ? -2 : 0)
+                    // Clicked, it is larger still, within the tile, so nothing moves down (spec FT-58).
+                    .scaleEffect(isEnlarged ? 1.28 : isHovering ? 1.16 : 1)
+                    .offset(y: isHovering && !isEnlarged ? -2 : 0)
                     .shadow(color: .black.opacity(isHovering ? 0.35 : 0), radius: 6, y: 3)
                 // The middle is cut, so the end of the name (a shot's time, the extension) stays (spec FT-11c).
                 name(size: 11, weight: .medium, lines: 2)

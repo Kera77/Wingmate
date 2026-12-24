@@ -39,22 +39,28 @@ enum TrayUnzip {
     /// Unzips next to the zip and hands over what came out; reports progress and failure in the
     /// Tray's bar. Nothing is handed over when cancelled or failed.
     static func unzip(_ zip: URL, report: @escaping (String) -> Void, done: @escaping (URL) -> Void) {
-        guard running.insert(zip).inserted else { return }
+        Task { if let url = await unzip(zip, report: report) { done(url) } }
+    }
+
+    /// What came out; nil when cancelled or failed.
+    static func unzip(_ zip: URL, report: @escaping (String) -> Void) async -> URL? {
+        guard running.insert(zip).inserted else { return nil }
+        defer { running.remove(zip) }
         report("Unzipping…")
-        Task {
-            defer { running.remove(zip) }
-            var outcome = await Task.detached(priority: .userInitiated) { extract(zip, password: nil) }.value
-            while outcome == .needsPassword || outcome == .wrongPassword {
-                guard let password = askPassword(for: zip, wrong: outcome == .wrongPassword) else { return report("") }
-                outcome = await Task.detached(priority: .userInitiated) { extract(zip, password: password) }.value
-            }
-            if case .done(let url) = outcome {
+        var outcome = await Task.detached(priority: .userInitiated) { extract(zip, password: nil) }.value
+        while outcome == .needsPassword || outcome == .wrongPassword {
+            guard let password = askPassword(for: zip, wrong: outcome == .wrongPassword) else {
                 report("")
-                done(url)
-            } else {
-                report("Can't unzip \(zip.lastPathComponent)")
+                return nil
             }
+            outcome = await Task.detached(priority: .userInitiated) { extract(zip, password: password) }.value
         }
+        guard case .done(let url) = outcome else {
+            report("Can't unzip \(zip.lastPathComponent)")
+            return nil
+        }
+        report("")
+        return url
     }
 
     /// The system's usual password dialog; the password is never kept or logged (spec FT-47).

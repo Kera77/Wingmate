@@ -211,7 +211,7 @@ struct TraySelectionTests {
     @Test func onlyTheSideUnderTheFileOpensWide() {
         let sides = TrayDragSides()
         #expect(sides.target(of: .convert) == 0)
-        sides.began(files[0])
+        sides.began([files[0]])
         #expect(sides.target(of: .convert) == TrayDragSides.narrow)
         sides.hover(.airDrop)
         #expect(sides.target(of: .airDrop) == TrayDragSides.wide)
@@ -258,7 +258,7 @@ struct TraySelectionTests {
     /// From Convert down to AirDrop the large Tray's column does not narrow and widen again (spec FT-64).
     @Test func columnStaysWideBetweenItsStrips() {
         let sides = TrayDragSides()
-        sides.began(files[0])
+        sides.began([files[0]])
         for _ in 0..<120 { sides.step(by: 1.0 / 60) }
         #expect(sides.columnSize == TrayDragSides.narrow)
         sides.hover(.convert)

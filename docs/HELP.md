@@ -486,10 +486,18 @@ a site with a path only the pages under it.
 
 ### Tray
 Drop files on the closed notch to keep them here, or on AirDrop to send them. Drag them out into any
-app, a browser or web mail such as a Gmail attachment (dropped in a Finder folder on the same disk the file moves out of the tray, anywhere else it is copied), press Space for Quick Look on the file under the pointer, whose icon grows. In tiles, one click makes a file's tile wider, so its whole name fits; click again to put it back.
-To delete several files at once, ⌘-click each one (⇧-click picks everything in between, ⌘A all of them), then press ⌫,
+app, a browser or web mail such as a Gmail attachment (dropped in a Finder folder on the same disk the file moves out of the tray, anywhere else it is copied), press Space for Quick Look on the file under the pointer, whose icon grows. In tiles, one click makes a file larger and its tile wider, so its whole name fits; click again to put it back. ⌘⌫ deletes the clicked file.
+To delete several files at once, ⌘-click each one (⇧-click picks everything in between, ⌘A all of them), then press ⌫ or ⌘⌫,
 use the button in the bar under the files, or right-click one of them. In the Tray's own tab the files only leave the
-Tray and stay where they are on the Mac; in a folder's tab and in Screenshots they go to the Trash. Esc or a plain click ends the selection. The + adds a folder as its own tab; right-click a tab to
+Tray and stay where they are on the Mac; in a folder's tab and in Screenshots they go to the Trash. Esc or a plain click ends the selection.
+Double-click any of the picked files to open them all (or press ⌘O, or right-click › Open Items): each opens in its usual app, zips are
+unzipped, folders are left out because the Tray shows one folder at a time, and more than 10 items open only when you do it again within three seconds.
+Drag one of the picked files and all of them go along. Space previews all of them; step with the arrow keys.
+⌘C copies the picked files, or else the clicked one or the one under the pointer, so you can paste them in the Finder; ⌘V puts copied files into the Tray, or copies them into the folder on show.
+⌘Z brings back what you last moved to the Trash from the Tray or took out of the Tray; press it again for the one before. It works until Wingmate restarts.
+Right-click a file, or one of several picked ones, for Open With (the apps that can open it, or Other…), Copy, Copy Path, Duplicate, Compress (makes a zip
+beside the file, Archive.zip for several) and Share (AirDrop, Mail, Messages). In a folder of the large Tray there is also New Folder with Selection,
+which moves the files into a new folder and lets you type its name. The + adds a folder as its own tab; right-click a tab to
 change its colour. Downloads can land here too; how long files stay is in Settings › Tray. Right after
 a download the next opening of the notch shows the Tray first, with the file on top (turn it off under
 Smart opening).

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- Tray: double-click one of several picked files to open them all, also with ⌘O or right-click › Open N Items. Zips are unzipped one after the other, folders are left out, more than 10 items ask first (FT-65).
+- Tray: dragging a picked file takes all the picked ones, into other apps and onto Convert, AirDrop and the bin (FT-66).
+- Tray: ⌘C and ⌘V copy files to and from the Finder (FT-67); Space previews all the picked files, stepping with the arrows (FT-68).
+- Tray: ⌘⌫ deletes the picked files, or the one you clicked, as in the Finder; a clicked file grows a little more than before (FT-75).
+- Tray: ⌘Z brings back files moved to the Trash from the Tray, and files taken out of it (FT-71).
+- Tray, right click: Open With (FT-69), Compress (FT-70), Copy Path and Duplicate (FT-72), Share with AirDrop, Mail or Messages (FT-74), and New Folder with Selection in a folder of the large Tray (FT-73). The module's tips and the help say all this.
+
 ## [1.77.0] - 2026-12-24
 
 Public release: delete several Tray files at once, or by dragging, and calmer strips while you drag.

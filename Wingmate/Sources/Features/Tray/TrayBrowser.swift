@@ -292,12 +292,20 @@ final class TrayBrowser {
         reload()
     }
 
-    /// A new folder, its name typed at once.
-    func newFolder(actions: TrayFileActions) {
+    /// A new folder, its name typed at once; `urls` move into it (spec FT-73).
+    func newFolder(with urls: [URL] = [], actions: TrayFileActions) {
         guard let target = location else { return }
         let folder = TrayStore.freeName(for: "untitled folder", in: target)
         guard (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)) != nil else { return }
+        let stayed = urls.filter { url in
+            (try? FileManager.default.moveItem(at: url, to: TrayStore.freeName(for: url.lastPathComponent, in: folder))) == nil
+        }
         reload()
+        guard stayed.isEmpty else {
+            // Only an empty folder goes again.
+            if stayed.count == urls.count { try? FileManager.default.removeItem(at: folder) }
+            return actions.report("Some files could not be moved to the new folder")
+        }
         actions.startRenaming(folder)
     }
 }

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The files picked together in the Tray, to delete them at once (spec FT-59).
+/// The files picked together in the Tray, to delete, open, drag or copy them at once (spec FT-59, FT-65…FT-74).
 @MainActor
 @Observable
 final class TraySelection {
@@ -12,8 +12,17 @@ final class TraySelection {
     @ObservationIgnored private var shown: [URL] = []
     /// Where a ⇧-click's range starts.
     @ObservationIgnored private var anchor: URL?
+    /// The file under the mouse: with nothing picked, ⌘C takes it (spec FT-67).
+    @ObservationIgnored var pointed: URL?
+    /// The clicked file, shown larger: with nothing picked, ⌘⌫ deletes it and ⌘C copies it (spec FT-58, FT-75).
+    private(set) var enlarged: URL?
+    /// What was picked before the last click: a ⌘-double-click's first click takes its file out (spec FT-65).
+    @ObservationIgnored private var before: Set<URL> = []
+    @ObservationIgnored private var ending: Task<Void, Never>?
 
     var isEmpty: Bool { urls.isEmpty }
+    /// The picked files in the order they show.
+    var ordered: [URL] { shown.filter(urls.contains) }
     var deleteTitle: String {
         let count = urls.count > 1 ? "\(urls.count) " : ""
         return isTray ? "Remove \(count)from Tray" : "Move \(count)to Trash"
@@ -26,7 +35,43 @@ final class TraySelection {
         shown = files
         let left = urls.intersection(files)
         if left != urls { urls = left }
+        if let enlarged, !files.contains(enlarged) { self.enlarged = nil }
     }
+
+    enum Click { case plain, picking, opensPicked }
+
+    /// What a click on a file does. A double click on a picked one opens them all, so a single plain
+    /// click there ends the selection only once it cannot become a double click (spec FT-65).
+    func click(_ url: URL, count: Int, keys: NSEvent.ModifierFlags) -> Click {
+        keep()
+        let picks = !keys.isDisjoint(with: [.command, .shift])
+        if count == 2 {
+            let picked = (urls.contains(url) ? urls : before).intersection(shown)
+            if picked.count > 1, picked.contains(url) {
+                urls = picked
+                return .opensPicked
+            }
+        }
+        guard count <= 2 else { return .picking }
+        before = urls
+        if picks {
+            click(url, range: keys.contains(.shift))
+            return .picking
+        }
+        guard urls.count > 1, urls.contains(url) else {
+            clear(anchor: url)
+            return .plain
+        }
+        ending = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(NSEvent.doubleClickInterval))
+            guard !Task.isCancelled else { return }
+            self?.clear(anchor: url)
+        }
+        return .picking
+    }
+
+    /// The click turned out to be a drag or a double click: the selection stays.
+    func keep() { ending?.cancel() }
 
     /// A ⌘-click takes one file in or out; a ⇧-click takes everything from the last clicked one.
     func click(_ url: URL, range: Bool) {
@@ -41,9 +86,15 @@ final class TraySelection {
 
     /// A plain click ends the selection; the next ⇧-click starts there.
     func clear(anchor: URL? = nil) {
+        keep()
         self.anchor = anchor
+        pointed = anchor
+        if anchor == nil { enlarged = nil }
         if !urls.isEmpty { urls = [] }
     }
+
+    /// A click enlarges a file, another one puts it back.
+    func enlarge(_ url: URL) { enlarged = enlarged == url ? nil : url }
 
     func selectAll() { urls = Set(shown) }
 }
@@ -56,17 +107,17 @@ extension TrayStore {
         let isTray = selection.isTray
         selection.clear()
         if isTray {
-            remove(urls.compactMap { trayItemByURL[$0] })
+            takeOut(urls.compactMap { trayItemByURL[$0] })
         } else {
-            // A file inside a picked folder goes with the folder.
-            moveToTrash(urls.filter { url in !urls.contains { url.path.hasPrefix($0.path + "/") } })
+            moveToTrash(Self.topmost(Array(urls)))
         }
     }
 
     func moveToTrash(_ urls: [URL]) {
-        NSWorkspace.shared.recycle(urls) { [weak self] _, error in
+        NSWorkspace.shared.recycle(urls) { [weak self] trashed, error in
             let failed = error != nil
             Task { @MainActor in
+                if !trashed.isEmpty { self?.fileActions.undoable.append(.trashed(trashed)) }
                 self?.refreshShownFiles()
                 TrayBrowser.shared.reload()
                 if failed { self?.fileActions.report("Some files could not be moved to the Trash.") }
@@ -74,13 +125,10 @@ extension TrayStore {
         }
     }
 
-    /// ⌘A, ⌫ and Esc in the Tray; ⌫ and Esc only with files picked (spec FT-59).
+    /// ⌘A, ⌫ and Esc in the Tray; ⌫ and Esc only with files picked (spec FT-59). ⌘O, ⌘C, ⌘V, ⌘Z: spec FT-65, FT-67, FT-71.
     func handleKey(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
-        if flags == .command, event.charactersIgnoringModifiers == "a" {
-            selection.selectAll()
-            return true
-        }
+        if flags == .command { return handleCommand(event.charactersIgnoringModifiers ?? "") }
         guard flags.isEmpty, !selection.isEmpty else { return false }
         switch event.specialKey {
         case .delete?, .deleteForward?: deleteSelected()
@@ -94,7 +142,7 @@ extension TrayStore {
 
 extension TrayStore {
     /// The tray's own file; one inside an opened folder is not, nor is any in a folder's view.
-    private func ownItem(_ url: URL) -> TrayItem? { selection.isTray ? trayItemByURL[url] : nil }
+    func ownItem(_ url: URL) -> TrayItem? { selection.isTray ? trayItemByURL[url] : nil }
 
     func deleteTitle(dragging url: URL) -> String {
         if selection.urls.contains(url) { return selection.deleteTitle }
@@ -106,7 +154,7 @@ extension TrayStore {
         if selection.urls.contains(url) {
             deleteSelected()
         } else if let item = ownItem(url) {
-            remove(item)
+            takeOut([item])
         } else {
             moveToTrash([url])
         }

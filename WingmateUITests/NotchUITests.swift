@@ -102,6 +102,27 @@ final class NotchUITests: WingmateUITestCase {
         XCTAssertTrue(waitGone(name), "the picked files stayed in the Tray")
     }
 
+    /// Several picked files have a menu of their own, and ⌘Z brings back what ⌫ took out (spec FT-65, FT-71).
+    func testPickedFilesHaveAMenuAndComeBack() {
+        launch()
+        send("open:tray")
+        send("trayFiles")
+        let name = app.staticTexts.matching(
+            NSPredicate(format: "value BEGINSWITH %@ OR label BEGINSWITH %@", "Wingmate UITest One", "Wingmate UITest One")
+        ).firstMatch
+        expect(name, "the files are not in the Tray")
+        name.hover()
+        app.typeKey("a", modifierFlags: .command)
+        name.rightClick()
+        let open = app.menuItems.matching(NSPredicate(format: "title BEGINSWITH 'Open ' AND title ENDSWITH ' Items'")).firstMatch
+        expect(open, "no menu item to open them all")
+        app.typeKey(.escape, modifierFlags: [])
+        app.typeKey(.delete, modifierFlags: [])
+        XCTAssertTrue(waitGone(name), "the picked files stayed in the Tray")
+        app.typeKey("z", modifierFlags: .command)
+        expect(name, "⌘Z did not bring the files back")
+    }
+
     /// A file let go on the strip under the module leaves the Tray (spec FT-61).
     func testDraggingToTheBottomRemovesTheFile() {
         launch()

@@ -333,6 +333,16 @@ final class TrayStore {
 // MARK: - The shown files (spec FT-16)
 
 extension TrayStore {
+    /// Taken-out items at their old places (spec FT-71).
+    func putBack(_ removed: [(index: Int, item: TrayItem)]) {
+        var all = items
+        for (index, item) in removed.sorted(by: { $0.index < $1.index }) where !all.contains(where: { $0.id == item.id }) {
+            all.insert(item, at: min(index, all.count))
+        }
+        items = all
+        persist()
+    }
+
     /// The folder's files, newest first, without hidden ones.
     func contents(of folder: TrayFolder) -> [URL] {
         url(of: folder).map(Self.newestFiles(in:)) ?? []

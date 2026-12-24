@@ -19,46 +19,62 @@ enum TrayDragOut {
     }
 }
 
+/// What one drag takes: the file under the pointer, or all the picked ones (spec FT-66).
+struct TrayDrag {
+    let urls: [URL]
+    /// Tray files may move out; an attached folder's are only copied.
+    var move = false
+    /// The files the drag took away from their place.
+    var left: @MainActor ([URL]) -> Void = { _ in }
+}
+
 /// The source of one drag; kept alive until the drag ends, even if the panel closes meanwhile.
 @MainActor
 final class TrayDragOutSession: NSObject, NSDraggingSource {
     private static var running: Set<TrayDragOutSession> = []
 
-    let url: URL
-    let move: Bool
-    let moved: @MainActor () -> Void
+    private let drag: TrayDrag
+    /// Still where they were.
+    private var staying: [URL]
 
-    init(url: URL, move: Bool, moved: @escaping @MainActor () -> Void) {
-        self.url = url
-        self.move = move
-        self.moved = moved
+    init(_ drag: TrayDrag) {
+        self.drag = drag
+        staying = drag.urls
         super.init()
         Self.running.insert(self)
     }
 
     func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
-        TrayDragOut.operations(move: move, outside: context == .outsideApplication)
+        TrayDragOut.operations(move: drag.move, outside: context == .outsideApplication)
     }
 
     func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
         Self.running.remove(self)
         TrayDragSides.shared.ended()
         guard operation != [] else { return }
-        if move && TrayDragOut.tookFile(url) {
-            moved()
-            DiagnosticsLog.append("tray", "file moved out")
-        } else {
-            DiagnosticsLog.append("tray", "file copied out")
+        guard drag.move else { return DiagnosticsLog.append("tray", "files copied out") }
+        letGo()
+        guard !staying.isEmpty, operation == .move else { return }
+        // The Finder may still be moving the last of several.
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            letGo()
         }
+    }
+
+    /// Each file by itself: only what really left its place leaves the tray (spec FT-66).
+    private func letGo() {
+        let gone = staying.filter { TrayDragOut.tookFile($0) }
+        staying.removeAll(where: gone.contains)
+        if !gone.isEmpty { drag.left(gone) }
+        DiagnosticsLog.append("tray", "files out: \(gone.count) moved, \(staying.count) stayed")
     }
 }
 
 /// Over a tray cell: a drag starts the file promise; clicks go to `click` (1 or 2, with its modifier keys); right
 /// clicks fall through to the cell's context menu.
 struct TrayDragSource: NSViewRepresentable {
-    let url: URL
-    let move: Bool
-    let moved: @MainActor () -> Void
+    let drag: () -> TrayDrag
     let click: (Int, NSEvent.ModifierFlags) -> Void
 
     func makeNSView(context: Context) -> TrayDragSourceView {
@@ -72,17 +88,13 @@ struct TrayDragSource: NSViewRepresentable {
     }
 
     private func update(_ view: TrayDragSourceView) {
-        view.url = url
-        view.move = move
-        view.moved = moved
+        view.drag = drag
         view.click = click
     }
 }
 
 final class TrayDragSourceView: NSView {
-    var url: URL?
-    var move = false
-    var moved: @MainActor () -> Void = {}
+    var drag: () -> TrayDrag = { TrayDrag(urls: []) }
     var click: (Int, NSEvent.ModifierFlags) -> Void = { _, _ in }
 
     private var downEvent: NSEvent?
@@ -100,18 +112,25 @@ final class TrayDragSourceView: NSView {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let downEvent, let url else { return }
+        guard let downEvent else { return }
         let start = downEvent.locationInWindow
         let now = event.locationInWindow
         guard hypot(now.x - start.x, now.y - start.y) > 3 else { return }
         self.downEvent = nil
-        let source = TrayDragOutSession(url: url, move: move, moved: moved)
-        let item = NSDraggingItem(pasteboardWriter: url as NSURL)
-        let icon = NSWorkspace.shared.icon(forFile: url.path)
-        item.setDraggingFrame(NSRect(x: bounds.midX - 22, y: bounds.midY - 22, width: 44, height: 44), contents: icon)
-        beginDraggingSession(with: [item], event: downEvent, source: source)
+        let drag = drag()
+        guard !drag.urls.isEmpty else { return }
+        let items = drag.urls.enumerated().map { index, url in
+            let item = NSDraggingItem(pasteboardWriter: url as NSURL)
+            // A small pile; from the fifth on they lie on each other.
+            let shift = CGFloat(min(index, 4)) * 4
+            item.setDraggingFrame(
+                NSRect(x: bounds.midX - 22 + shift, y: bounds.midY - 22 - shift, width: 44, height: 44), contents: TrayIcons.icon(for: url)
+            )
+            return item
+        }
+        beginDraggingSession(with: items, event: downEvent, source: TrayDragOutSession(drag))
         // Convert and AirDrop open beside the panel (spec FT-29).
-        TrayDragSides.shared.began(url)
+        TrayDragSides.shared.began(drag.urls)
     }
 
     override func mouseUp(with event: NSEvent) {

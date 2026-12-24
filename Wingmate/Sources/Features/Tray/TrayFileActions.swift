@@ -19,6 +19,15 @@ final class TrayFileActions {
     var draft = ""
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var clearTask: Task<Void, Never>?
+    enum Undoable {
+        /// Where each file was, and where it is in the Trash.
+        case trashed([URL: URL])
+        /// Out of the tray, with their places in it.
+        case removed([(index: Int, item: TrayItem)])
+    }
+
+    /// What ⌘Z brings back, the last one first (spec FT-71).
+    @ObservationIgnored var undoable: [Undoable] = []
     /// A file got a new name: the tray reads its files again.
     @ObservationIgnored var renamedFile: () -> Void = {}
 
@@ -98,26 +107,29 @@ final class TrayFileActions {
     }
 
     /// Converts into a new file beside the original, or into the tray folder (spec FT-26).
-    func convert(_ url: URL, to target: FileConversion.Target, store: TrayStore) {
+    func convert(_ urls: [URL], to target: FileConversion.Target, store: TrayStore) {
+        guard let first = urls.first else { return }
         task?.cancel()
-        state = .converting(url, target)
-        let folder = Self.destination(for: url, trayFolder: store.folder)
+        state = .converting(first, target)
         task = Task { [weak self] in
-            do {
-                let files = try await FileConversion.convert(url, to: target, into: folder)
-                guard !Task.isCancelled else {
-                    for file in files { try? FileManager.default.removeItem(at: file) }
-                    return
+            var made: [URL] = []
+            var failed = false
+            for url in urls where !Task.isCancelled {
+                do {
+                    let folder = Self.destination(for: url, trayFolder: store.folder)
+                    made += try await FileConversion.convert(url, to: target, into: folder)
+                } catch {
+                    failed = true
                 }
-                store.add(files)
-                DiagnosticsLog.append("tray", "converted to \(target.rawValue)")
-                self?.state = .idle
-            } catch is CancellationError {
-                self?.state = .idle
-            } catch {
-                DiagnosticsLog.append("tray", "conversion to \(target.rawValue) failed")
-                self?.show("Could not convert to \(target.title)")
             }
+            guard !Task.isCancelled else {
+                for file in made { try? FileManager.default.removeItem(at: file) }
+                return
+            }
+            store.add(made)
+            DiagnosticsLog.append("tray", "converted to \(target.rawValue): \(made.count), \(failed ? "some failed" : "all done")")
+            self?.state = .idle
+            if failed { self?.show("Could not convert to \(target.title)") }
         }
     }
 
