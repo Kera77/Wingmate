@@ -1,6 +1,14 @@
 import Foundation
 
 extension WhatsNew {
+    /// The public 1.79.0 release (spec WN-4).
+    static let publicSections1790: [WhatsNewSection] = [
+        WhatsNewSection(title: "Notch", symbol: "rectangle.topthird.inset.filled", items: [
+            WhatsNewItem(symbol: "macbook", title: "Fits MacBooks without a notch",
+                         text: "Everything beside the closed notch fits their thinner menu bar, also as a pill.")
+        ])
+    ]
+
     /// The public 1.78.0 release (spec WN-4).
     static let publicSections1780: [WhatsNewSection] = [
         WhatsNewSection(title: "Tray", symbol: "tray", items: [
