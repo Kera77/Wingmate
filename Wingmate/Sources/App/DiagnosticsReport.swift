@@ -18,6 +18,6 @@ extension DiagnosticsLog {
             let tail = text.split(separator: "\n").suffix(15).joined(separator: "\n")
             lines.append("\n== \(name)\n\(tail)")
         }
-        return lines.joined(separator: "\n")
+        return scrubbed(lines.joined(separator: "\n"))
     }
 }

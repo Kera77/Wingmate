@@ -29,7 +29,7 @@ enum OnboardingPage: Hashable, Sendable {
     /// The pages in order; the same count whatever is switched on (spec OB-43).
     static func list(_ mode: OnboardingMode, hasSwitcher: Bool = true) -> [OnboardingPage] {
         guard mode == .full else { return OnboardingStep.allCases.map(Self.step) }
-        let tabs: [SettingsTab] = [.features, .general, .appearance, .focus, .switcher, .screenshots, .menuBar]
+        let tabs: [SettingsTab] = [.features, .general, .appearance, .focus, .switcher, .screenshots, .automations, .menuBar]
         return [OnboardingStep.welcome, .openClose, .moving].map(Self.step)
             + OnboardingModulesStep.groups.flatMap(\.1).map(Self.module)
             + [OnboardingStep.beside, .power].map(Self.step)

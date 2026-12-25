@@ -56,7 +56,7 @@ enum CallBannerScanner {
 
     struct ScanResult: Sendable {
         let call: IncomingCall?
-        /// Button labels and action names seen while no call was found, for the log.
+        /// Masked button labels and action names seen while no call was found, for the log (spec P-12).
         let labels: [String]
         /// The found banner's texts, to tell another app's notification from a call (spec P-10).
         var texts: [String] = []
@@ -79,7 +79,7 @@ enum CallBannerScanner {
         return ScanResult(call: nil, labels: labels)
     }
 
-    /// Button labels and action names a process shows, for the log; no other text.
+    /// Button labels and action names a process shows, for the log, masked: a window can be a button too (spec P-12).
     static func labels(in pid: pid_t) -> [String] {
         banner(in: pid).labels
     }
@@ -135,7 +135,7 @@ enum CallBannerScanner {
         return ([], [])
     }
 
-    private static func masked(_ text: String) -> String {
+    static func masked(_ text: String) -> String {
         "\(text.prefix(1))…(\(text.count))"
     }
 
@@ -143,7 +143,7 @@ enum CallBannerScanner {
         let role = string(of: element, kAXRoleAttribute) ?? ""
         let texts = [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute].compactMap { string(of: element, $0) }
         if role == kAXButtonRole {
-            banner.labels += texts
+            banner.labels += texts.map(masked)
             if let kind = texts.lazy.compactMap(CallMatcher.action(forLabel:)).first {
                 assign(kind, element: element, action: kAXPressAction, to: &banner)
             }
@@ -157,7 +157,7 @@ enum CallBannerScanner {
         // Banners also offer their buttons as named actions ("Name:Accept\n…").
         for action in actionNames(of: element) where action.hasPrefix("Name:") {
             let name = BannerMatcher.displayName(ofAction: action)
-            banner.labels.append("action:" + name)
+            banner.labels.append("action:" + masked(name))
             if let kind = CallMatcher.action(forLabel: name) {
                 assign(kind, element: element, action: action, to: &banner)
             }

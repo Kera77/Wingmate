@@ -11,7 +11,7 @@ struct BackupSettingsSection: View {
 
     var body: some View {
         Section {
-            Toggle("Include notes", isOn: $includeNotes)
+            Toggle("Include notes and personal lists", isOn: $includeNotes)
             HStack {
                 Button("Export Settings…", action: export)
                 Button("Import Settings…", action: importFile)
@@ -29,8 +29,10 @@ struct BackupSettingsSection: View {
     }
 
     private var footer: String {
-        var text = "Sign-ins, keys, AI chats, clipboard history and tray files are never in the file. "
-            + "Include notes adds the Notes draft; notes in Apple Notes sync through iCloud. "
+        var text = "Sign-ins, keys, AI chats, clipboard history, tray files, mail accounts, the weather's place and saved Terminal "
+            + "commands are never in the file. "
+            + "Include notes and personal lists adds the Notes draft and what names your apps, sites, calendars, lists, places, "
+            + "automations and AI templates: keep such a file to yourself. "
             + "Permissions are not imported: grant them again in Settings › Permissions."
         if let lastImport { text += "\nLast import: \(lastImport)." }
         return text

@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [1.80.0] - 2026-12-25
+
+Public release: nothing personal in logs, the network cache or the settings file.
+
+### Changed
+
+- The tour names Automations, window snapping, the trackpad edge sliders, the keyboard lock and the iPad display; Full setup has the Automations page (OB-45).
+- Settings › Permissions lists Microphone and Location, and everything Full Disk Access is used for (C-13).
+- Export Settings leaves out the chosen mail accounts, the weather's place, and the Terminal's saved commands and tabs; an import keeps the ones on the Mac (BI-9).
+- The Google Chat app is installed only when it is signed with Wingmate's own certificate (GW-48).
+
+### Fixed
+
+- Export Settings could hold the text of a note whose saving was interrupted; it never does now. Lists that name your apps, sites, calendars, places and automations go in only with "Include notes and personal lists", off by default (BI-10).
+- The call log wrote whole button labels, which could be window titles with names and e-mail addresses, and Copy Diagnostics could include them. Only their shape is logged now, the old log is deleted, and e-mail addresses are left out of the report (P-12, C-13).
+- Network replies are kept in memory only: the system's cache wrote the app's requests to disk, with the Beeper and Claude sign-in tokens and chats. The stored cache is deleted at launch (C-14).
+- Every log line is cleaned before it is written: no e-mail address, link path, user name or file name quoted by an error; older logs are cleaned at launch (C-15).
+- The battery tip and the guide point to Settings › General for the low battery limits; the tour no longer names a removed setting.
+
 ## [1.79.0] - 2026-12-24
 
 Public release: Wingmate fits MacBooks without a notch too.

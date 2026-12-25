@@ -95,6 +95,12 @@ struct OnboardingPowerStep: View {
                               + "Quick shortcuts (⌃Space): press it again while holding ⌃ to step through the modules you tick.")
             OnboardingRow(symbol: "arrow.up.left.and.arrow.down.right", title: "Resize",
                           text: "Drag a module's bottom-right corner; it remembers the size.")
+            OnboardingRow(symbol: "bolt.horizontal.circle", title: "Automations",
+                          text: "“When… do…” rules: at a time, with an app, the charger, a display or a meeting. Settings › Automations.")
+            OnboardingRow(symbol: "rectangle.split.2x1", title: "Window snapping",
+                          text: "Drag a window to a screen edge to snap it. Off until you turn it on in Settings › Switcher.")
+            OnboardingRow(symbol: "slider.vertical.3", title: "Trackpad edge sliders",
+                          text: "Slide along the trackpad's edges for volume and brightness. Settings › General › Trackpad.")
         }
     }
 }
@@ -133,7 +139,7 @@ struct OnboardingLookStep: View {
                 Text("In a window").tag(SettingsPresentation.window)
             }
             .pickerStyle(.segmented)
-            Text("More in Settings › Appearance: black notifications, rounded notch, opacity, the look on displays without a notch.")
+            Text("More in Settings › Appearance: rounded notch, accent colour, opacity, the look on displays without a notch.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

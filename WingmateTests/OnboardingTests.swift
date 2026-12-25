@@ -23,6 +23,7 @@ struct OnboardingTests {
         #expect(Set(modules) == Set(FeatureID.allCases))
         #expect(modules.count == FeatureID.allCases.count)
         #expect(!full.contains(.step(.modules)) && !full.contains(.step(.look)))
+        #expect(full.contains(.settings(.automations)))
         #expect(full.first == .step(.welcome) && full.last == .step(.ready))
         #expect(!OnboardingPage.list(.full, hasSwitcher: false).contains(.settings(.switcher)))
     }

@@ -112,7 +112,7 @@ enum OnboardingTips {
             + "Options picks what shows beside the closed notch and which warnings you get; "
             + "a warning's drop-down lists the five apps using the most, each with its own quit.",
         "battery": "Your Mac and connected devices with their charge; click one for its week and the time left. "
-            + "A low device shows beside the notch; set the limit per device in Settings › Notifications.",
+            + "A low device shows beside the notch; set the limit per device in Settings › General › Low battery.",
         "screenTime": "What macOS's Screen Time recorded on this Mac: pick today, yesterday or the last 7 days, and on the right "
             + "apps, websites, categories or notifications. It needs Full Disk Access and Screen Time turned on.",
         "search": "Type to find apps, settings, files, copied texts, notes, reminders, events, shortcuts and AI chats, "

@@ -178,7 +178,8 @@ struct PermissionsSettingsView: View {
                     }
                 }
             } footer: {
-                Text("Wingmate asks for each when a feature first needs it; here they are in one place.")
+                Text("Wingmate asks for each when a feature first needs it; here they are in one place. "
+                    + "Control of other apps (Notes, Mail, Spotify, Finder…) is asked app by app; macOS lists it under Automation.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

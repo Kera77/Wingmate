@@ -42,6 +42,8 @@ final class CallService {
     func start() {
         guard watch == nil else { return }
         CallBannerHider.restoreLeftovers()
+        // Versions up to 1.79 wrote whole button labels, with window titles and names (spec P-12).
+        DiagnosticsLog.remove("calls", ifContaining: "; buttons: ")
         // A banner is looked for as soon as Notification Center adds something (spec P-7).
         bannerHider.onNewBanner = { [weak self] pid in self?.scanNow(pid) }
         // Only while calls are on, or to end a shown call once they were turned off (spec RF-8).
@@ -125,7 +127,7 @@ final class CallService {
         guard !labels.isEmpty else { return }
         let signature = Array(Set(labels)).sorted().joined(separator: " | ")
         guard loggedLabels.count < 100, loggedLabels.insert(signature).inserted else { return }
-        DiagnosticsLog.append("calls", "no call in banner; buttons: \(String(signature.prefix(400)))")
+        DiagnosticsLog.append("calls", "no call in banner; shapes: \(String(signature.prefix(400)))")
     }
 
     /// The shape of a recognised banner (roles, first letters and lengths), once per shape.
@@ -145,7 +147,7 @@ final class CallService {
         if let found {
             misses = 0
             if call == nil {
-                DiagnosticsLog.append("calls", "call banner found; buttons: \(CallBannerScanner.labels(in: found.pid))")
+                DiagnosticsLog.append("calls", "call banner found; shapes: \(CallBannerScanner.labels(in: found.pid))")
                 phoneHider.update(isRinging: true)
             }
             if call?.caller != found.caller { lookUpContact(for: found.caller) }

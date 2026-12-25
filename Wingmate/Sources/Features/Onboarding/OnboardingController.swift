@@ -163,7 +163,7 @@ final class OnboardingController {
 
     var neededPermissions: [Permission] {
         var permissions: [Permission] = [.accessibility]
-        if settings.isEnabled(.notifications) { permissions.append(.fullDiskAccess) }
+        if settings.isEnabled(.notifications) || settings.isEnabled(.screenTime) { permissions.append(.fullDiskAccess) }
         if settings.isEnabled(.calendar) { permissions.append(.calendar) }
         if settings.isEnabled(.reminders) { permissions.append(.reminders) }
         if settings.isEnabled(.battery) { permissions.append(.bluetooth) }

@@ -110,6 +110,9 @@ struct UpdateTests {
         let designated = #"identifier "com.example.old" and certificate leaf = H"9767""#
         #expect(UpdateLogic.requirement(designated, own: "com.example.old", swappedTo: "com.peterkereki.Wingmate")
             == #"identifier "com.peterkereki.Wingmate" and certificate leaf = H"9767""#)
+        // The Google Chat app, signed with the same certificate (spec GW-48).
+        #expect(UpdateLogic.requirement(designated, own: "com.example.old", swappedTo: GoogleChatAppDownload.bundleID)
+            == #"identifier "local.gchat.GoogleChat" and certificate leaf = H"9767""#)
         #expect(UpdateLogic.requirement(designated, own: "com.other", swappedTo: "com.peterkereki.Wingmate") == nil)
     }
 

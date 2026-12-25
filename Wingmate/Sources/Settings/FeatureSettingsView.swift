@@ -54,7 +54,8 @@ struct FeatureSettingsView: View {
                 Text("Drag a row to reorder. At least one module must stay on. › shows a module's shortcut and options: "
                     + "\"Menu bar\" also adds an icon to the menu bar. "
                     + "A module hidden from the modules still runs and opens with its shortcut or the swipe-up row. "
-                    + "Batteries and Screen Time are tabs of System, AI Usage a tab of AI. "
+                    + "Batteries and Screen Time are tabs of System, AI Usage and Claude Code sessions tabs of AI, "
+                    + "Weather a tab of Calendar. "
                     + "A shortcut opens the module; pressing it again closes it. The lock (\"Pin\") keeps it open when opened "
                     + "with its shortcut or the swipe-up row.")
                     .font(.caption)

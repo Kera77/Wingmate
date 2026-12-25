@@ -234,6 +234,25 @@ struct NotificationTests {
         #expect(WebNotificationSource.loggedSite("1a2b.jpeg") == "other")
         #expect(WebNotificationSource.loggedSite(nil) == "-")
         #expect(DiagnosticsLog.scrubbed("path: /Users/anna/Library/x", home: "/Users/anna") == "path: ~/Library/x")
+        // Whatever a line carries (spec C-15).
+        #expect(DiagnosticsLog.scrubbed("“Offer Kiss.pdf” couldn’t be saved in “Clients”.", home: "/Users/anna")
+            == "“…” couldn’t be saved in “…”.")
+        let line = "from anna@example.com at https://chat.example.com/room/AAA?key=1 in /Users/bela/x"
+        #expect(DiagnosticsLog.scrubbed(line, home: "/Users/anna")
+            == "from <e-mail> at https://chat.example.com/… in ~/x")
+        #expect(DiagnosticsLog.scrubbed("keys: [\"app\", \"date\"]", home: "/Users/anna") == "keys: [\"app\", \"date\"]")
+    }
+
+    /// Tokens and chats never reach the disk through the network cache (spec C-14).
+    @Test func theNetworkCacheStaysInMemory() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder.appending(path: "fsCachedData"), withIntermediateDirectories: true)
+        try Data("token".utf8).write(to: folder.appending(path: "Cache.db"))
+        try Data("mine".utf8).write(to: folder.appending(path: "other"))
+        NetworkCache.deleteStored(in: folder)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["other"])
+        try FileManager.default.removeItem(at: folder)
+        #expect(URLCache.shared.diskCapacity == 0)
 
         let noLink: [String: Any] = ["req": ["titl": "x", "body": "https://chat.google.com/dm/ABCDEF123"]]
         #expect(WebNotificationSource.conversationLink(in: noLink) == nil)

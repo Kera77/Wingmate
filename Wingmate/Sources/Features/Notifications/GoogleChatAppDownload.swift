@@ -67,6 +67,10 @@ enum GoogleChatAppDownload {
               Bundle(url: app)?.bundleIdentifier == bundleID else {
             throw UpdateInstaller.Failure(message: "The download is not the Google Chat app.")
         }
+        // The same certificate signs both apps; checked before the running one is touched (spec GW-48).
+        guard await Task.detached(operation: { UpdateLogic.isSignedLikeRunningApp(appAt: app, identifier: bundleID) }).value else {
+            throw UpdateInstaller.Failure(message: "The download is not signed like this copy of Wingmate.")
+        }
         let target = installedURL ?? URL(fileURLWithPath: "/Applications/Google Chat.app")
         let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
         running.forEach { $0.terminate() }

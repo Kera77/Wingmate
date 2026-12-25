@@ -146,8 +146,8 @@ enum UpdateLogic {
 
     /// True if the app at `url` is signed by the same identity as the running app: it satisfies
     /// the running app's designated requirement (spec U-2), or the same requirement with the
-    /// renamed app's identifier (spec U-11).
-    static func isSignedLikeRunningApp(appAt url: URL) -> Bool {
+    /// renamed app's identifier (spec U-11), or another own app's (spec GW-48).
+    static func isSignedLikeRunningApp(appAt url: URL, identifier: String = renamedIdentifier) -> Bool {
         var running: SecCode?
         guard SecCodeCopySelf([], &running) == errSecSuccess, let running else { return false }
         var runningStatic: SecStaticCode?
@@ -160,8 +160,8 @@ enum UpdateLogic {
         if SecStaticCodeCheckValidity(candidate, flags, designated) == errSecSuccess { return true }
         var text: CFString?
         guard SecRequirementCopyString(designated, [], &text) == errSecSuccess, let text,
-              let own = Bundle.main.bundleIdentifier, own != renamedIdentifier,
-              let swapped = requirement(text as String, own: own, swappedTo: renamedIdentifier)
+              let own = Bundle.main.bundleIdentifier, own != identifier,
+              let swapped = requirement(text as String, own: own, swappedTo: identifier)
         else { return false }
         var other: SecRequirement?
         guard SecRequirementCreateWithString(swapped as CFString, [], &other) == errSecSuccess, let other else { return false }

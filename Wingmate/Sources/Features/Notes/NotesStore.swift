@@ -323,7 +323,8 @@ extension NotesStore {
             // Typed on while saving: the next autosave is already scheduled.
             if content.isEqual(to: snapshot), selection == .note(id) { saveState = .saved(Date()) }
         } catch {
-            DiagnosticsLog.append("notes", "save failed: \(error)")
+            // Never the message: Notes may quote the note in it.
+            DiagnosticsLog.append("notes", "save failed\((error as? NotesBridgeError) == .notAuthorized ? ": not authorized" : "")")
             saveState = .failed("\(error)")
         }
     }

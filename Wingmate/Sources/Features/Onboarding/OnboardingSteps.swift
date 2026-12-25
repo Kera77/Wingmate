@@ -40,7 +40,8 @@ extension OnboardingStep {
                 + "Focus on: its lengths open under it, and closing the list keeps it on until you turn it off "
                 + "(a click on its icon beside the notch turns it off), "
                 + "the cup keeps the Mac awake for as long as you pick, "
-                + "the switch holds more quick toggles, "
+                + "the switch holds more quick toggles, the keyboard button locks the keys for cleaning, "
+                + "the iPad button uses an iPad as a display, "
                 + "and the i asks Wingmate Help how anything works. "
                 + "With Spencer installed, its button there switches your window "
                 + "layouts, restores or updates the workspace, and switches by itself when your displays change."
@@ -91,10 +92,11 @@ extension OnboardingPage {
     private static func settingsText(_ tab: SettingsTab) -> String {
         switch tab {
         case .features: "The order of your modules, their shortcuts, the swipe-up row and the strip under the notch."
-        case .general: "Access, backups, displays, gestures, calls, tasks, AI usage and the Claude Code hooks."
+        case .general: "Access, backups, displays, gestures, trackpad edge sliders, calls, tasks, AI usage and the Claude Code hooks."
         case .appearance: "The design, the buttons beside the notch, where Settings open and which module opens first."
         case .focus: "Focus follows mouse: the app under the pointer gets the keyboard, without raising its window."
-        case .switcher: "Switch between windows from the notch, with a shortcut or a swipe."
+        case .switcher: "Switch between windows from the notch, with a shortcut or a swipe, and snap windows to the screen's edges."
+        case .automations: "“When… do…” rules, and a design of their own for external displays."
         case .screenshots: "The screenshot shortcut, its modes, screen recording and the editor."
         case .menuBar: "Spaces between your menu bar icons, and a hiding space: icons left of it stay out of sight until you click it."
         default: "Everything this page sets, the same as in Settings."

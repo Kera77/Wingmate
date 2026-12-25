@@ -445,7 +445,7 @@ files, and files over 500 MB, all to the Trash. An app the Finder removes only w
 which warnings you get. Drag the tiles to put them in another order; right-click a tile › Hide Tile
 hides it, and Options › Tiles shows or hides each one. The Devices tile shows the charge of every
 connected keyboard, mouse, trackpad or headphones. The Batteries tab lists your Mac and connected devices with their charge;
-the low battery limit per device is in Settings › Notifications.
+the low battery limit per device is in Settings › General › Low battery.
 
 ### Screen Time
 A tab of System with what macOS's own Screen Time recorded on this Mac. Pick Today, Yesterday or 7 days:
@@ -715,7 +715,7 @@ Every setting by its name, and what it does. The pages are on the left of the se
 
 ### Settings: General
 - Onboarding: Replay tour shows the first-launch tour again, with the modules' first-use tips; End tour stops
-  it and turns the tips off. Backup: Export Settings…, Import Settings…, Include notes, Restore previous settings.
+  it and turns the tips off. Backup: Export Settings…, Import Settings…, Include notes and personal lists, Restore previous settings.
 - Launch at login starts Wingmate with the Mac.
 - Volume and brightness next to the notch replaces the macOS overlay (needs Accessibility).
 - Displays: a brightness slider and a name for each display; Dim with software when hardware control is missing
@@ -849,8 +849,8 @@ A Focus such as Do Not Disturb is not here: use the moon in the top row.
 
 ### Settings: Automations, Permissions and About
 - Automations: the rules, Automations on, and Design on external displays.
-- Permissions: Full Disk Access, Accessibility, Calendars, Reminders, Contacts, Bluetooth, Screen Recording and System
-  Audio Recording, with what each is for; Allowed means it is granted.
+- Permissions: Full Disk Access, Accessibility, Calendars, Reminders, Contacts, Bluetooth, Screen Recording, System
+  Audio Recording, Microphone and Location, with what each is for; Allowed means it is granted.
 - About: the version, Install updates automatically, Beta updates, Check Now, Copy Diagnostics and Quit Wingmate.
 
 ### Settings: Menu bar
@@ -870,11 +870,14 @@ A Focus such as Do Not Disturb is not here: use the moon in the top row.
 ## Backup: export and import settings
 
 - Settings › General › Backup › Export Settings… saves all settings to a file: modules and their
-  order, Home tiles, design and appearance, shortcuts, quick toggles, module settings, AI defaults and
-  your own templates, layouts and module sizes.
-- Include notes adds the Notes draft that is not saved to Apple Notes yet. Notes saved in Apple
+  order, Home tiles, design and appearance, shortcuts, quick toggles, module settings, AI defaults,
+  layouts and module sizes.
+- Include notes and personal lists (off by default) adds the Notes draft that is not saved to Apple Notes yet, and what
+  names your apps, sites, calendars, lists, places, automations, Apple Shortcuts and AI templates. Turn it on to move
+  everything to your own new Mac, and keep that file to yourself. Notes saved in Apple
   Notes sync through iCloud and are not in the file.
-- Never in the file: passwords, keys and sign-ins, AI chats, clipboard history, tray files.
+- Never in the file: passwords, keys and sign-ins, AI chats, clipboard history, tray files, the chosen mail accounts,
+  the weather's place, and the Terminal's saved commands and open tabs. An import leaves these as they are on the Mac.
 - Import Settings… replaces your current settings with the file's, after you confirm. The current
   settings are backed up first, and Restore previous settings brings them back. Wingmate restarts to
   apply them.
@@ -890,11 +893,11 @@ A Focus such as Do Not Disturb is not here: use the moon in the top row.
   gives every module its own page with its switch; a module switched on shows all its settings
   right there (shortcut, pinning, menu bar icon, pop-ups and its own settings page, such as
   Calendar's or Clipboard's). After the modules come the rest of Settings, one page each:
-  Modules, General, Appearance, Focus, Switcher, Screenshots and Menu bar, then permissions.
+  Modules, General, Appearance, Focus, Switcher, Screenshots, Automations and Menu bar, then permissions.
   A counter shows where you are; Back, Next and Skip tour work on every page.
 - In both ways, the Power moves page lists the swipe-up modules under the swipe-up switch:
   switch on the ones you want in the row and drag them into order.
 - After an update Wingmate shows what is new once. A line about a new setting has a Settings button that
   opens the page with that setting.
 - To report a problem, Settings › About › Copy Diagnostics collects what is needed, without any
-  content.
+  content; e-mail addresses are left out too.

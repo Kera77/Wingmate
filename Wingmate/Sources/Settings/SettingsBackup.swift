@@ -34,10 +34,22 @@ enum SettingsBackup {
         "taskIndicatorLater", "taskIndicatorSnooze", "testPlanAnnounced", "weatherForecast",
         "weatherLastMorning", "appleShortcuts.lastRuns", "batteryKnownDevices", "renameWelcomePending",
         "screenshotEditorFrame",
+        // Personal: addresses, where you are, folders, and commands that may hold a key (spec BI-9).
+        "mailAccounts", "weatherCity", "weatherPlaceName", "terminalCommands", "terminalTabs", "menuBarWallpaperOriginals",
+        // A note half saved to Apple Notes, a running timer's name, and what stands in the menu bar (spec BI-10).
+        "notesUnfinishedWrite", "toolsState", "menuBarKnownIcons", "terminalSelectedTab", "traySelectedFolder",
         lastImportKey
     ]
+    /// Names of sites, calendars, lists, places and people's own texts: only when asked for, with the notes (BI-10).
+    static let personalKeys: Set<String> = [
+        "aiTemplates", "automationRules", "badgeApps", "badgeHidden", "bookingCalendar", "clipboardPageLinkSites", "displayNames",
+        "focusMacNames", "focusMacNamesSource", "mailPrimaryLabel", "meetingNoteFolders", "menuBarHiddenIcons", "notesFolder",
+        "notificationApps", "notificationRules", "notificationSites", "notificationWebAppSites", "remindersLeftSource", "remindersList",
+        "remindersRightSource", "spencer.assignments", "weatherPlaces"
+    ]
+    static let personalPrefix = "appleShortcuts."
     static let excludedPrefixes = [
-        "NS", "Apple", "com.apple", "WebKit", "onboarding.", "renameMigration.", "testPlan", "whatsNew."
+        "claudeUsageAlertState.", "NS", "Apple", "com.apple", "WebKit", "onboarding.", "renameMigration.", "testPlan", "whatsNew."
     ]
     /// A safety net for anything secret a later version might keep in the settings.
     static let excludedWords = ["token", "password", "secret", "credential", "cookie"]
@@ -47,6 +59,7 @@ enum SettingsBackup {
     static func isExported(_ key: String, includeNotes: Bool) -> Bool {
         if noteKeys.contains(key) { return includeNotes }
         if excludedKeys.contains(key) || excludedPrefixes.contains(where: key.hasPrefix) { return false }
+        if personalKeys.contains(key) || key.hasPrefix(personalPrefix) { return includeNotes }
         let lower = key.lowercased()
         return !excludedWords.contains(where: lower.contains)
     }

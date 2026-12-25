@@ -42,7 +42,7 @@ struct CallTests {
         #expect(noisy.detail == "mobile")
         #expect(CallMatcher.describe(texts: ["Notification Center"]).caller == CallMatcher.unknownCaller)
 
-        #expect(CallMatcher.initials(of: "Adam Sample") == "WT")
+        #expect(CallMatcher.initials(of: "Adam Sample") == "AS")
         #expect(CallMatcher.initials(of: "+36 30 123 4567").isEmpty)
     }
 
@@ -93,6 +93,16 @@ struct CallTests {
         #expect(composing.height > plain.height)
         #expect(composing.width <= geometry.windowSize.width)
         #expect(composing.height <= geometry.windowSize.height)
+    }
+
+    /// A window's title can be a button's label: only its shape is logged (spec P-12).
+    @Test func logLabelsShowOnlyTheirShape() {
+        #expect(CallBannerScanner.masked("Inbox - anna@example.com") == "I…(24)")
+    }
+
+    @Test func diagnosticsHaveNoAddresses() {
+        #expect(DiagnosticsLog.withoutAddresses("| Inbox - anna.k@mail.example.com - Mail | Notch@14 200x80")
+            == "| Inbox - <e-mail> - Mail | Notch@14 200x80")
     }
 
     @Test func onlyThePhoneAppsAreHidden() {

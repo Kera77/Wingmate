@@ -11,6 +11,9 @@ struct BackupHelpTests {
         "closeDelay": 1.5, "featureOrder": ["calendar", "notes"], "design": "glass",
         "moduleSizes": Data([1, 2, 3]), "home.tiles": ["a": ["b": true]],
         "notesDraftHTML": "<p>draft</p>", "calculatorText": "1+1", "claudeUsageAccounts": Data([9]),
+        "mailAccounts": ["anna@example.com"], "weatherCity": Data([1]), "terminalCommands": Data([2]),
+        "terminalTabs": ["/x"], "notesUnfinishedWrite": "text", "notificationSites": ["example.com": 1], "appleShortcuts.pinned": ["a"],
+        "claudeUsageAlertState.1": Data([3]),
         "beeper-token": "x", "onboarding.completed": true, "NSWindow Frame": "1 2 3 4", "lastFeature": "ai"
     ]
 
@@ -28,6 +31,9 @@ struct BackupHelpTests {
         let contents = try SettingsBackup.contents(of: data)
         #expect(contents.values["notesDraftHTML"] as? String == "<p>draft</p>")
         #expect(contents.values["calculatorText"] == nil)
+        // Personal lists come along only here; a half saved note never (spec BI-10).
+        #expect(contents.values["notificationSites"] != nil && contents.values["appleShortcuts.pinned"] != nil)
+        #expect(contents.values["notesUnfinishedWrite"] == nil)
     }
 
     @Test func importReplacesButKeepsTheDraftWithoutNotes() throws {

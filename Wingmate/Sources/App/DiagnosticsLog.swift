@@ -13,9 +13,31 @@ enum DiagnosticsLog {
         return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(folder)
     }
 
-    /// The home folder as "~", so the user name stays out of the logs.
+    /// Every line passes here on its way to disk: the home folder as "~", no e-mail address, no link past
+    /// its host, and no name an error message quotes (“Invoice.pdf” couldn’t be saved) (spec C-15).
     nonisolated static func scrubbed(_ text: String, home: String = NSHomeDirectory()) -> String {
-        home.count > 1 ? text.replacingOccurrences(of: home, with: "~") : text
+        let short = home.count > 1 ? text.replacingOccurrences(of: home, with: "~") : text
+        return [
+            (#"(https?://)(?:[^\s/@]*@)?([^\s/?#]+)[/?#]\S*"#, "$1$2/…"),
+            (#"[“„][^“”\n]*”"#, "“…”"),
+            (#"/Users/[^/\s]+"#, "~")
+        ].reduce(withoutAddresses(short)) {
+            $0.replacingOccurrences(of: $1.0, with: $1.1, options: .regularExpression)
+        }
+    }
+
+    /// Lines earlier versions wrote are scrubbed too, and temporary files of interrupted writes go.
+    static func cleanUp() {
+        queue.async {
+            for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [] {
+                let url = directory.appendingPathComponent(name)
+                if name.contains(".log.sb-") {
+                    try? FileManager.default.removeItem(at: url)
+                } else if name.hasSuffix(".log"), let text = try? String(contentsOf: url, encoding: .utf8), scrubbed(text) != text {
+                    try? scrubbed(text).write(to: url, atomically: true, encoding: .utf8)
+                }
+            }
+        }
     }
 
     /// Replaces the log's text.
@@ -43,6 +65,21 @@ enum DiagnosticsLog {
             cache[name] = lines
             try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
         }
+    }
+
+    /// Deletes a log that still has lines an earlier version wrote with content.
+    static func remove(_ name: String, ifContaining marker: String) {
+        queue.async {
+            let url = directory.appendingPathComponent("\(name).log")
+            guard let text = try? String(contentsOf: url, encoding: .utf8), text.contains(marker) else { return }
+            cache[name] = nil
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+
+    /// E-mail addresses never stand in a log or a report (spec C-13).
+    nonisolated static func withoutAddresses(_ text: String) -> String {
+        text.replacingOccurrences(of: #"[^\s@<>"'(]+@[\w-]+(\.[\w-]+)+"#, with: "<e-mail>", options: .regularExpression)
     }
 
     /// Waits until the lines handed over so far are on disk.

@@ -62,7 +62,7 @@ extension NotchController {
             in: windows, screenFrame: model.geometry.screenFrame, primaryHeight: primaryHeight
         )
         guard hidden != model.isHiddenForFullScreen else { return }
-        DiagnosticsLog.append("fullscreen", "\(model.screenName): hidden=\(hidden)")
+        DiagnosticsLog.append("fullscreen", "display \(Int(model.geometry.screenFrame.width)) wide: hidden=\(hidden)")
         model.setHiddenForFullScreen(hidden)
         if hidden {
             setHoveredIndicator(nil)

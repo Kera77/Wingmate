@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.79 elfogadva** · Utolsó módosítás: 2026-12-24 (v1.79.0)
+> Állapot: **v1.80 elfogadva** · Utolsó módosítás: 2026-12-25 (v1.80.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -180,6 +180,9 @@
 | C-10 | (v0.44, v0.67) A beállítások szakaszai közötti váltásnál az új szakasz az oldalsáv irányában úszik be: lejjebb választva alulról, feljebb választva felülről; a régi elhalványul. |
 | C-11 | (v0.48) A beállítások a Beeper és a Google Chat (széles) fül fölött is a saját méretükkel nyílnak meg, így a felső sor nem csúszik ki a képből. |
 | C-12 | (v0.58) A Beállításokban egy lenyitott sor (pl. egy értesítési forrás szabályai, „Modules in the strip”) **magától a látótérbe görget**, nem kell utána görgetni. |
+| C-13 | (C-7, C-8 kiegészítése) **Copy Diagnostics e-mail-cím nélkül:** a jelentésben minden e-mail-cím helyett `<e-mail>` áll. A *Permissions* fülön a **Microphone** és a **Location** is szerepel; a Full Disk Accessnél minden olyan funkció, ami használja; a láb megmondja, hogy más appok vezérlését a macOS apponként kéri (Automation). |
+| C-14 | (hiba, adatvédelem) **Hálózati válasz csak a memóriában:** a macOS gyorsítótára lemezre írta az app kéréseit és válaszait (a Beeper és a Claude hozzáférési tokenjével és beszélgetésekkel együtt). A gyorsítótár csak a memóriában él, a régi, lemezre írt induláskor törlődik. |
+| C-15 | (hiba, adatvédelem; C-7, C-13 kiegészítése) **Minden naplósor szűrve kerül a lemezre:** a saját mappa helyett `~`, az e-mail-cím helyett `<e-mail>`, a linkből csak a gép neve, a hibaüzenetben idézett név helyett `“…”`. A korábbi naplók induláskor ugyanígy megtisztulnak, a félbemaradt írások ideiglenes fájljai törlődnek. Jegyzet mentési hibájának szövege és a képernyő neve nem kerül naplóba. |
 
 ---|---|
 | C-1 | **Jobb klikk** a notch-on vagy a panelen: helyi menü jelenik meg *Beállítások…*, *Névjegy* és *Kilépés* pontokkal. |
@@ -640,6 +643,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | P-1c | (v0.24) A kártyán **csak a hívó neve** áll; a macOS sorából („Név, P, From Your iPhone”) csak az első rész kell. Üzenetnél a cím sorrendje: telefonszám (SMS, majd iMessage), e-mail-cím (iMessage), végül maga a név, amelyet a Messages a meglévő beszélgetésekből old fel. |
 | P-1b | A hívó nevét a banner saját szövegéből veszi (a banner és az Értesítési központ saját elnevezései nélkül); a **képet** és – ha a banner csak számot mutat – a nevet a Névjegyekből (engedély kell). Ha az SMS nem küldhető el, a mező alatt látszik az ok. |
 | P-11 | (hiba, P-1b módosítása) **Hívás közben nincs engedélykérés:** a hívó Névjegyekből keresése a Kontaktok engedélyt soha nem kéri magától (korábban minden hívásnál feljöhetett a rendszer ablaka, például a külön engedélyű Wingmate Dev-ben, C-8c); engedélyt csak a *Permissions* fül / Access sor *Grant…* gombja és a bemutató kér. Engedély nélkül a hívó neve a bannerből jön, kép nélkül. |
+| P-12 | (hiba, adatvédelem) **A hívásnapló nem ír nevet, címet:** a `calls` napló a gombok feliratából csak az első betűt és a hosszt írja (`J…(12)`), mert a Mission Control gombjai ablakcímek (nevek, e-mail-címek). A régi, teljes feliratokat tartalmazó `calls.log` induláskor törlődik. |
 | P-1 | A bejövő (iPhone-ról átirányított vagy FaceTime) hívás **a notchban jelenik meg**: kör alakú monogram, a hívás eredete („from iPhone”) és a hívó neve vagy száma. A hívást az app a macOS saját hívásbanneréből ismeri fel (Accessibility), mert macOS-en nincs hívás-API. Kikapcsolható (Beállítások › General). |
 | P-2 | **Felvétel** (zöld) és **elutasítás** (piros) gomb: a macOS-banner megfelelő gombját nyomja meg. A hívás végén (felvétel, elutasítás, a hívó leteszi) a kártya eltűnik. |
 | P-3 | Harmadik gomb: **üzenet**. Kattintásra beviteli mező jelenik meg; **Enterre** SMS-t (ha nincs SMS-továbbítás, iMessage-et) küld a hívónak a Messages appon keresztül, majd elutasítja a hívást. A számot a banner szövegéből, név esetén a Névjegyekből veszi (engedély kell). |
@@ -1217,6 +1221,7 @@ A Badgeify mintájára: a kiválasztott alkalmazások olvasatlan értesítésein
 | GW-45 | (v1.36.0, GW-34 módosítása a Google Chat-kártyánál) **Zöld pipa, helyben visszavonható:** a kártya pipájára a kártya a helyén marad, a pipa zöld lesz (folyamatban); újabb kattintás a zöld pipán visszavonja (újra szürke, a Wingmate nem jelöli olvasottnak). Ha a pipa a visszavonási időn (3 mp) át zöld marad, a Wingmate olvasottnak jelöli a beszélgetést és a kártya eltűnik. A *Marked as read* sor a Google Chat-kártyánál megszűnik (a Beeper-kártyán, BP-29, marad). |
 | GW-46 | (v1.36.0, GW-38 kiegészítése) **A Google Chat app letöltése:** *Settings › Chats › Google Chat* első sora a natív Google Chat app telepített és legfrissebb verzióját mutatja (a `Kera77/G-Chat` GitHub-repó legutóbbi release-e), mellette *Download* (nincs telepítve), *Update* (van újabb) vagy kikapcsolt *Up to Date* gomb. A gomb letölti a zipet, ellenőrzi a `SHA256SUMS.txt` szerint és hogy a bundle `local.gchat.GoogleChat`, kilépteti a futó appot, a helyére (vagy az `/Applications` mappába) teszi, és elindítja. Hiba esetén a sor a hibát írja. A G-Chat kiadása: `~/G-Chat/scripts/release.sh <verzió>`. |
 | GW-47 | (v1.52.0, GW-46 javítása) **Friss verzió frissítés után:** a telepített Google Chat app verziója mindig a lemezen lévő `Info.plist`-ből jön, mert a `Bundle` a Wingmate kilépéséig az elsőként olvasott verziót adja vissza; így frissítés után a sor azonnal az új verziót és az *Up to Date* gombot mutatja. |
+| GW-48 | (GW-46 kiegészítése) **Aláírás-ellenőrzés:** a letöltött Google Chat app csak akkor kerül a helyére, ha ugyanaz a tanúsítvány írta alá, mint a futó Wingmate-et; különben a sor hibát ír, és a futó app marad. |
 
 ## 4ä. AI modul: Claude és ChatGPT (v0.42)
 
@@ -1786,6 +1791,7 @@ Kilenc lépés; a gyakorlók (●) addig nem engednek tovább magától, amíg a
 | OB-42 | **Full setup – minden más:** a modulok után a *Beside the closed notch* és a *Power moves* lépés, majd a többi *Settings*-oldal egy-egy lapon, ugyanazzal a nézettel: *Modules* (sorrend, gyorsbillentyűk, szalag), *General*, *Appearance* (a *Make it yours* helyett), *Focus*, *Switcher* (ha elérhető), *Screenshots*, *Menu bar*; végül *Permissions* és *You're ready*. Így a végére a felhasználó minden beállításon átment. |
 | OB-43 | **Full setup – haladás:** a pöttyök helyett „n / összes” számláló látszik (a lapok száma a bekapcsolt modulokkal nem változik). Tesztek őrzik: a Full setup minden modult pontosan egyszer tartalmaz, nincs benne a *Choose your modules* és a *Make it yours*, a *You're ready*-vel ér véget; a Quick tour lépései változatlanok. |
 | OB-44 | **Swipe-up modulok a bemutatóban:** a *Power moves* lépésben (mindkét módban) a *Three-finger swipe up* kapcsoló alatt, ha be van kapcsolva, lenyitva ott van a *Swipe-up modules* lista, ugyanaz, mint a *Settings › Modules*-ban (QS-10, QS-18): kapcsolóval választható, mely modulok legyenek a sorban, húzással a sorrendjük. |
+| OB-45 | (OB-19, OB-21, OB-42 kiegészítése) **A bemutató teljes:** a *Power moves* lépésben az *Automations*, a *Window snapping* és a *Trackpad edge sliders* is szerepel; a Full setupban az *Automations* oldal is; a Full Disk Access sor a *Screen Time* miatt is megjelenik. |
 
 ## 4ő+++++++++++. Újdonságok frissítés után (v1.1)
 
@@ -2190,7 +2196,7 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 
 | ID | Követelmény |
 |---|---|
-| BI-1 | *Settings › General › Backup:* **Include notes** kapcsoló, **Export Settings…**, **Import Settings…** és **Restore previous settings** gomb. |
+| BI-1 | *Settings › General › Backup:* **Include notes and personal lists** kapcsoló, **Export Settings…**, **Import Settings…** és **Restore previous settings** gomb. |
 | BI-2 | **Export:** mentési ablak, alapnév `Wingmate Settings ÉÉÉÉ-HH-NN.json`. JSON: fajta, formátumverzió, appverzió, dátum, a beállítások (adat és dátum értékek jelölve, hogy pontosan visszajöjjenek). |
 | BI-3 | **Benne van** minden beállítás: modulok ki/be és sorrendje, Kezdőlap-csempék, design és megjelenés, gyorsbillentyűk, gyorskapcsolók, modulonkénti beállítások, AI-alapértelmezések és saját sablonok, Spencer-hozzárendelések, modulméretek. **Include notes**-szal a Jegyzetek helyi piszkozata is (az Apple Notesban mentett jegyzetek iCloudon szinkronizálódnak, nincsenek a fájlban). |
 | BI-4 | **Soha nincs benne:** bejelentkezés, kulcs, token, jelszó (a Keychain és a Beeper-token fájl eleve nem a beállításokban van; a „token/password/secret/credential/cookie” szót tartalmazó kulcsok is kimaradnak), a Claude-fiókok listája, AI-beszélgetések, vágólap-előzmények, tálcafájlok, számológép-szöveg, napló, és az állapotok (bemutató, újdonságok, utolsó modul, elhalasztott jelzések, időjárás-gyorsítótár, rendszer ablakméretek). |
@@ -2198,6 +2204,8 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | BI-6 | **Alkalmazás újraindítással:** az import a fájlt félreteszi, a Wingmate kilép és újraindul, és a beállításokat az indulás legelején, minden más előtt írja be, így futó modul nem írhatja felül őket. Az import **lecseréli** a beállításokat: ami a fájlban nincs, alapértékre áll; a piszkozat csak akkor cserélődik, ha a fájlban van. |
 | BI-7 | Az új formátumú (újabb Wingmate-ből jött) fájlt visszautasítja („Update Wingmate first”); a fájlban lévő tiltott kulcsokat kihagyja. Az eredmény („N settings imported, M skipped”) a Backup szakasz alján látszik. Engedélyt nem lehet importálni: a szakasz a *Settings › Permissions*-re utal, ahol a hiányzók *Grant…* gombbal vannak (C-8d). Kijelzőhöz kötött beállítás csak ott hat, ahol a kijelző megvan. |
 | BI-8 | Nem Wingmate-fájlnál hibaüzenet, semmi nem változik. Napló (`settings`): csak az eredmény (darabszámok), érték soha. |
+| BI-9 | (BI-3, BI-4 kiegészítése) **Személyes adat sincs a fájlban:** a kiválasztott Mail-fiókok címei, az időjárás helye, a terminál mentett parancsai és nyitott fülei, a háttérképek útvonalai kimaradnak. Importkor a Macen lévők megmaradnak. |
+| BI-10 | (hiba, adatvédelem; BI-1, BI-3, BI-9 módosítása) **Személyes listák csak kérésre:** az Include notes kapcsoló új neve **Include notes and personal lists**, alapból ki. Csak ezzel kerül a fájlba az alkalmazások, oldalak, naptárak, emlékeztetőlisták, helyek, Focus-nevek, kijelzőnevek, automatizálások, Apple Shortcuts, AI-sablonok és Spencer-hozzárendelések listája. Nélküle importkor a Macen lévők megmaradnak. Soha nincs benne a félbeszakadt jegyzetmentés szövege, a futó időzítők állapota és a menüsor ikonjainak listája. |
 
 ---
 
@@ -2627,6 +2635,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.80.0** | Publikus kiadás: adatvédelem: szűrt naplók (P-12, C-13, C-15), hálózati válasz csak a memóriában (C-14), személyes adatok nélküli beállításfájl (BI-9, BI-10), aláírás-ellenőrzés a Google Chat appnál (GW-48), kiegészített bemutató (OB-45) |
 | **v1.79.0** | Publikus kiadás: notch nélküli Maceken a becsukott sáv elemei a vékonyabb menüsorhoz igazodnak (D-79), notch nélküli MacBook a Dev ablakban (U-36) |
 | **v1.78.0** | Publikus kiadás: több Tray fájl megnyitása, kihúzása és Quick Lookja egyszerre (FT-65, FT-66, FT-68), másolás, beillesztés és visszavonás (FT-67, FT-71), Open With, Compress, Copy Path, Duplicate, New Folder with Selection és Share (FT-69, FT-70, FT-72…FT-74), ⌘⌫ törlés (FT-75) |
 | **v1.77.0** | Publikus kiadás: több Tray fájl kijelölése és törlése egyszerre (FT-59), törlés húzással (FT-61), csak a célzott sáv nyílik, folyamatosan és vékony szegéllyel (FT-60, FT-62, FT-63), Convert és AirDrop a nagy Trayben is (FT-64) |
