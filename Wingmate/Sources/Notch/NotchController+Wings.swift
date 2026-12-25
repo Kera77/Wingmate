@@ -192,7 +192,8 @@ extension NotchController {
 
     private func unfoldAfterPeek() {
         guard model.isGathered else { return }
-        if !model.isExpanded, !callIsShown, opens(at: NSEvent.mouseLocation) {
+        // A notch that opens with a swipe stays closed, so the next notice can be flicked too (spec K-43).
+        if !model.isExpanded, !callIsShown, !waitsForOpeningSwipe, opens(at: NSEvent.mouseLocation) {
             model.setGathered(false)
             hideStrip()
             setHoveredIndicator(nil)

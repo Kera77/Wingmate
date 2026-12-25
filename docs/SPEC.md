@@ -1,6 +1,6 @@
 # Wingmate – specifikáció
 
-> Állapot: **v1.80 elfogadva** · Utolsó módosítás: 2026-12-25 (v1.80.0)
+> Állapot: **v1.81 elfogadva** · Utolsó módosítás: 2026-12-25 (v1.81.0)
 > Személyes használatra készülő macOS app, amely a MacBook notch-ot interaktív felületté alakítja.
 
 ## 0. Általános döntések
@@ -2297,6 +2297,7 @@ A meglévő Keep Awake (QT-2, QT-3, QT-5) saját gombot kap a felső sorban, és
 | K-40 | (v1.28.3, K-8e bővítése) **Felpöccintés:** a meeting visszaszámlálóra hoverezve **két ujjal felfelé swipe**-olva a visszaszámláló eltűnik, ugyanúgy, mintha az X-re kattintanánk. A bejelentett meeting sora (PV-67) továbbra is csak összecsukódik, a visszaszámláló marad. |
 | K-41 | (v1.30.3, K-7, CL-6 és CC-4 módosítása) **Nincs ikon a notch bal oldalán meetinghez és Claude-hoz:** a közelgő vagy futó esemény videó-/naptárikonja és a dolgozó Claude chat ikonja nem jelenik meg a bal oldalon; a visszaszámláló kapszula és a dolgozó pontok jobb oldalon maradnak. A bal oldalon marad a zene borítója (MU-2), a felvétel pöttye és ideje (SH-5c), a lemerülő eszközök ikonja (BT-3) és az app-jelvények (B-4). |
 | K-42 | (v1.64.0, K-7 és CL-59 módosítása) **A meeting-visszaszámláló a kerek vég szélén:** ha a becsukott notch vége kerek (*Rounded notch*, vagy pill külső kijelzőn), és a jobb oldal utolsó eleme a meeting visszaszámlálója, a jobb szélen a 8 pt-es üres rész helyett ugyanakkora a rés, mint a munkamenetek és a deploy félkörénél (CL-59, pl. 32 pt-es notchnál 2 pt). A sorrend nem változik (CS-30): ha usage vagy munkamenet is látszik, az áll a szélen. Kinyílt visszaszámlálónál (PV-69) és szögletes notchnál a 8 pt marad. |
+| K-43 | (hiba, K-40, CL-42 és PV-48 javítása) **Egymás után felpöccinthető:** ha egy meeting visszaszámlálóját felfelé pöccintéssel eltünteted, a következő meeting azonnal kinyílik, és az is elpöccinthető, nem kell lemenni a notchról. Ha nincs több meeting, de a helyére a munkamenetek csúsznak, azok nyílnak le; az utolsó munkamenet után ugyanígy a meeting jön. Más ikon (pl. usage), ami az egér alá csúszik, továbbra sem nyílik le, amíg az egér el nem hagyja a sort. Ha a notch lefelé swipe-ra nyílik (N-35), egy mellette álló értesítés elpöccintése után nem nyílik ki magától, így a következő értesítés is elpöccinthető. |
 | AI-39 | (v1.19.2) **Sablonok gomb kiemelés nélkül:** az AI modul fejlécének sablon-gombja (előre beállított promptok) hoverre nem kap háttér-kiemelést; csak az ikon színe lesz kicsit erősebb. |
 
 ## 4ő-X. My Day: a nap áttekintése (v1.24.3)
@@ -2635,6 +2636,7 @@ Jelenleg nincs.
 | **v0.72.0** | Felvétel-jelző: a pötty hoverre stop gombbá tágul, nincs lelógó sáv (SH-5b); Google Chat: a betöltött üzenetek a lista kártyáján is látszanak, a visszajelölés kimarad (GW-17c) |
 | **v1.32.6** | Teszt build: natív Google Chat app forrásként (GW-38), pinelt notch is csuk felfelé swipe-ra (N-46), jelszó-felugró megtartja a fókuszt (F-21), Tray húzás közben nem emel ki (FT-32), egy haptika a swipe-up modulválasztóra (QS-19). |
 | **v1.32.5** | Teszt build: Keep Awake Never, a kijelző is ébren, újraindulás után is (KA-19); Devices csempe a Statsban (SY-20); Toggles görgetés húzás közben (QT-21); Pin-es modul kiválasztva is rögzít (SC-18); Tray átnevezés középen, Finder-szerű kijelöléssel (FT-30); simább oldalsávok, zöld + nélkül (FT-31). |
+| **v1.81.0** | Publikus kiadás: a becsukott notchnál egymás után több dolog is felpöccinthető (K-43) |
 | **v1.80.0** | Publikus kiadás: adatvédelem: szűrt naplók (P-12, C-13, C-15), hálózati válasz csak a memóriában (C-14), személyes adatok nélküli beállításfájl (BI-9, BI-10), aláírás-ellenőrzés a Google Chat appnál (GW-48), kiegészített bemutató (OB-45) |
 | **v1.79.0** | Publikus kiadás: notch nélküli Maceken a becsukott sáv elemei a vékonyabb menüsorhoz igazodnak (D-79), notch nélküli MacBook a Dev ablakban (U-36) |
 | **v1.78.0** | Publikus kiadás: több Tray fájl megnyitása, kihúzása és Quick Lookja egyszerre (FT-65, FT-66, FT-68), másolás, beillesztés és visszavonás (FT-67, FT-71), Open With, Compress, Copy Path, Duplicate, New Folder with Selection és Share (FT-69, FT-70, FT-72…FT-74), ⌘⌫ törlés (FT-75) |

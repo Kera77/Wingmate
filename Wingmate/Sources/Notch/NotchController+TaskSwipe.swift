@@ -32,13 +32,29 @@ extension NotchController {
         guard area.contains(NSEvent.mouseLocation), abs(event.scrollingDeltaY) >= abs(event.scrollingDeltaX) else { return nil }
         if isSwipeUp(event) {
             Haptics.perform(.open, settings: settings)
-            suppressIndicatorHover = true
             withAnimation(NotchView.quickAnimation) {
                 calendar.dismissIndicator(meeting)
-                setHoveredIndicator(nil)
+                dropNextDown(after: index)
             }
         }
         return true
+    }
+
+    /// What was at `index` was flicked away: the next thing that can be flicked drops down without
+    /// leaving the notch; anything else that slid under the pointer waits (spec K-43).
+    func dropNextDown(after index: Int) {
+        suppressIndicatorHover = true
+        setHoveredIndicator(IndicatorItem.nextToFlick(after: index, in: collapsedRow().items))
+    }
+
+    /// After a flick the next thing to flick stays down, or gives way to another such one under
+    /// the pointer; without one nothing drops down (spec K-8f, K-43).
+    func keepNextDown(at slot: Int?, items: [IndicatorItem]) {
+        guard let current = model.hoveredIndicator, items.indices.contains(current), items[current].canBeFlicked else {
+            setHoveredIndicator(nil)
+            return
+        }
+        if let slot, slot != current, items[slot].canBeFlicked, settlesOn("i\(slot)") { setHoveredIndicator(slot) }
     }
 
     /// Over the tasks drop-down with its list picker a sideways swipe changes the list (spec R-19);
@@ -89,5 +105,23 @@ extension NotchController {
         guard model.heldLabelHeight != nil, tasks.shown == nil else { return }
         suppressIndicatorHover = true
         setHoveredIndicator(nil)
+    }
+}
+
+extension IndicatorItem {
+    /// A swipe up on its hovered details takes something away (spec K-40, CL-39).
+    var canBeFlicked: Bool {
+        switch self {
+        case .meeting, .sessions: true
+        default: false
+        }
+    }
+
+    /// What drops down after the thing at `index` was flicked away: what slid into its place if that
+    /// can be flicked too, else the nearest meeting before it, else any (spec K-43).
+    static func nextToFlick(after index: Int, in items: [IndicatorItem]) -> Int? {
+        if items.indices.contains(index), items[index].canBeFlicked { return index }
+        let meetings = items.indices.filter { if case .meeting = items[$0] { true } else { false } }
+        return meetings.last { $0 < index } ?? meetings.first
     }
 }

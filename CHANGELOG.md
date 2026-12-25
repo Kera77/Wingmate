@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.81.0] - 2026-12-25
+
+Public release: flick away one thing after another at the closed notch.
+
+### Fixed
+
+- Notch: several things can be flicked away one after another without leaving the notch. After a meeting's countdown the next one opens in its place (or the sessions, if they slid there), and a notch that opens with a swipe down no longer opens by itself after a notice beside it was flicked away. The help and the calendar's tip say so (K-43).
+
 ## [1.80.0] - 2026-12-25
 
 Public release: nothing personal in logs, the network cache or the settings file.

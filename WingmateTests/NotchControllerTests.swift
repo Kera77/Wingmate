@@ -32,6 +32,21 @@ struct NotchControllerTests {
         #expect(NotchController.unfoldDelay(sinceGatherStarted: 1) == NotchController.holdAfterLift)
     }
 
+    /// Spec K-43: after a flick the next meeting drops down, or the sessions that slid into its place.
+    @Test func nextThingToFlick() {
+        let date = Date()
+        let meeting = IndicatorItem.meeting(CalendarEvent(
+            id: "m", title: "M", start: date, end: date.addingTimeInterval(600), isAllDay: false, color: .fallback, meetingURL: nil
+        ))
+        let sessions = IndicatorItem.sessions([ClaudeSession(id: "a", project: "P", state: .ready, since: date, lastEvent: date)])
+        #expect(IndicatorItem.nextToFlick(after: 0, in: [meeting, .working]) == 0)
+        #expect(IndicatorItem.nextToFlick(after: 1, in: [meeting, .working]) == 0)
+        #expect(IndicatorItem.nextToFlick(after: 0, in: [.working, meeting]) == 1)
+        #expect(IndicatorItem.nextToFlick(after: 0, in: [sessions]) == 0)
+        #expect(IndicatorItem.nextToFlick(after: 0, in: [.working, sessions]) == nil)
+        #expect(IndicatorItem.nextToFlick(after: 0, in: []) == nil)
+    }
+
     @Test func shrinkingIsTellingNarrowerOrLower() {
         let wide = CGRect(x: 0, y: 0, width: 760, height: 420)
         #expect(NotchController.shrank(from: wide, to: CGRect(x: 100, y: 0, width: 560, height: 420)))

@@ -109,7 +109,7 @@ extension NotchController {
             let area = layout.rect(notchRect: model.rowRect, labelHeight: IndicatorLayout.labelHeight)
                 .insetBy(dx: -4, dy: -NotchGeometry.topEdgeTolerance)
             if area.contains(point) {
-                setHoveredIndicator(nil)
+                keepNextDown(at: layout.slot(at: point, notchRect: model.rowRect), items: items)
                 return
             }
             suppressIndicatorHover = false
@@ -143,7 +143,7 @@ extension NotchController {
 
     /// While one icon's details are down, passing over another icon on the way does not swap
     /// them: it takes over only once the pointer rests on it (spec N-23).
-    private func settlesOn(_ target: String) -> Bool {
+    func settlesOn(_ target: String) -> Bool {
         let current = model.hoveredIndicator.map { "i\($0)" } ?? model.hoveredBadge.map { "b" + $0 }
         guard let current, current != target else {
             pendingHover = nil

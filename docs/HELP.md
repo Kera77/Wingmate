@@ -167,6 +167,7 @@ swipe up over it with two fingers. Open My Day on the first unlock turns this of
   it sits in the row of the Calendar and Weather tabs, otherwise at the strip's end.
 - Before a meeting a countdown waits beside the closed notch; hover it for the name and Join.
   To hide it, swipe up with two fingers while the pointer is on it (in the drop-down there is also an X).
+  With several, the next one opens in its place: swipe up again, without moving off the notch.
   With a rounded notch or a pill, a countdown that stands last sits right at the notch's round end.
   Settings › Calendar sets the countdown and how many minutes before it starts.
 - Calendar access is granted in Settings › Calendar.

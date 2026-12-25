@@ -38,12 +38,12 @@ extension NotchController {
         if isSwipeUp(event) {
             Haptics.perform(.open, settings: settings)
             // With sessions left the next one drops down without leaving the notch (spec CL-42).
-            suppressIndicatorHover = sessions.count <= 1
+            suppressIndicatorHover = false
             withAnimation(NotchView.quickAnimation) {
                 notices.sessions.removeFromNotch(session)
                 SessionRowHover.id = nil
                 model.hoveredSessionProject = nil
-                setHoveredIndicator(nil)
+                if sessions.count > 1 { setHoveredIndicator(nil) } else { dropNextDown(after: index) }
             }
         }
         return true

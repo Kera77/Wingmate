@@ -6,7 +6,7 @@ import SwiftUI
 extension NotchController {
     /// Pointing at the closed notch only hints; a swipe down opens it. Wings keep their hover and
     /// a notification under the notch its own setting (spec DS-5).
-    private var waitsForOpeningSwipe: Bool {
+    var waitsForOpeningSwipe: Bool {
         (GestureSettings.shared.notchOnSwipe || model.reveal.closedBySwipe) && !settings.hoverPreview && notifications.peek == nil
     }
 
